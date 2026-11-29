@@ -23,6 +23,7 @@ const UI = {
     ['trade', '⚖', 'Trade'],
     ['fleets', '➤', 'Hangar'],
     ['stats', '∿', 'Statistics'],
+    ['achievements', '✠', 'Achievements'],
     ['log', '☰', 'Chronicle'],
     ['settings', '⚙', 'Settings'],
   ],
@@ -743,6 +744,22 @@ const UI = {
       return `<div class="tpost ${open ? '' : 'closed'} ${post.id === this.tradeSel ? 'sel' : ''}">${head}${sec.join('')}</div>`;
     }).join('');
     return this.panel(`Trade (${posts.length} post${posts.length > 1 ? 's' : ''})`, `<p class="small muted">You hold ${cry(G.res.crypto)} (a Finance District mines ${DATA.resources.crypto.icon} 0.05 per Cycle). Ship contracts and officers cost Crypto Shards; the exchange swaps materials and buys them for shards, always at a loss. New stock every ${T.restock} Cycles.</p>${out}`);
+  },
+
+  // Achievements (js/achievements.js): every one, unlocked or with its progress.
+  screen_achievements() {
+    const u = Achievements.load(), all = Object.entries(Achievements.list), done = all.filter(([id]) => u[id]).length;
+    const why = State.slot === 'tester' ? 'Tester mode never earns achievements.'
+      : !State.achievementsAllowed() ? `This game is on <b>${State.diff().name}</b>: achievements are earned on <b>Commander</b> only.`
+      : G.over ? 'This voyage is over.' : 'This game earns achievements. Each pays its Crypto Shards into the game where you earn it.';
+    const tiles = all.map(([id, a]) => {
+      const got = u[id];
+      let prog = '';
+      if (!got && a[5]) { try { const [h, n] = a[5](G); const pc = Math.max(0, Math.min(100, (h / n) * 100)); prog = `<div class="ach-bar"><i style="width:${pc}%"></i></div><small class="muted">${U.fmt1(Math.min(h, n))} / ${U.fmt1(n)}</small>`; } catch (e) { /* no progress */ } }
+      return `<div class="ach ${got ? 'got' : ''}"><span class="ach-i">${a[1]}</span><div class="ach-b"><b>${U.esc(a[0])}</b><small>${U.esc(a[2])}</small>
+        ${got ? `<small class="good">✓ Cycle ${got.cycle} · ${got.date}</small>` : prog}${a[3] ? `<small class="res-crypto">${DATA.resources.crypto.icon} ${a[3]}</small>` : ''}</div></div>`;
+    }).join('');
+    return this.panel(`Achievements (${done} / ${all.length})`, `<p class="small ${Achievements.active() ? 'muted' : 'bad'}">${why} Unlocks are kept in this browser across games.</p><div class="achgrid">${tiles}</div>`);
   },
 
   screen_settings() {

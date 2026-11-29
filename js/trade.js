@@ -88,6 +88,8 @@ const Trade = {
     const offer = post.ships[i];
     G.res.crypto = Math.round((G.res.crypto - offer.price) * 100) / 100;
     offer.stock--;
+    G.stats.shipsBought = (G.stats.shipsBought || 0) + 1;
+    G.stats.deals = (G.stats.deals || 0) + 1;
     const types = Object.keys(DATA.shipTypes).filter((k) => DATA.shipTypes[k].size === offer.size && !DATA.shipTypes[k].monster && !DATA.shipTypes[k].structure);
     const sh = Ships.make(U.pick(types), { rarity: offer.rarity });
     G.ships[sh.id] = sh;
@@ -111,6 +113,7 @@ const Trade = {
     const r = this.offerList(post, list)[i];
     G.res[r.from] -= r.give * times;
     G.res[r.to] = Math.round((G.res[r.to] + r.get * times) * 100) / 100;
+    G.stats.deals = (G.stats.deals || 0) + 1;
     Log.add(`⚖ Traded ${r.give * times} ${DATA.resources[r.from].name} for ${U.amount(r.to, r.get * times)} ${DATA.resources[r.to].name} at ${this.title(post)}.`);
     return true;
   },
@@ -132,6 +135,8 @@ const Trade = {
     G.officerDefs[key] = def;
     G.officers[key] = true;
     post.officer = null;
+    G.stats.officersHired = (G.stats.officersHired || 0) + 1;
+    G.stats.deals = (G.stats.deals || 0) + 1;
     Log.add(`⚖ ${def.rank} ${def.name}, ${def.title}, signs on at ${this.title(post)}. Assign them to a fleet in the Hangar.`, 'good');
     return key;
   },

@@ -2,6 +2,15 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.79.0 — 2026-11-29
+- **Achievements.** 29 achievements across expansion, exploration, war, the fleet, the economy, trade and survival, e.g. First Foothold, Edge of the Shroud, Raid Breaker, Warlord's End, Silence the Choir, Not One Lost, Omega, Cage the Sun, Black Marketeer, The Long Watch.
+  - Earned only on **Commander**, never in tester mode. Unlocks are kept in this browser across games.
+  - Each pays a small Crypto Shard reward (0.25–3) into the game where it's earned.
+  - New **Achievements** screen in the menu (after Statistics): every achievement with its reward, the date and Cycle it was earned, or a progress bar.
+  - A banner and a sound when one unlocks; it's also written to the Chronicle.
+  - The starting fleet's Epic ship doesn't count for the ship-rarity achievements.
+- New stats behind them: raids repelled, pirate bands and Warlord fleets destroyed, systems taken per alien empire, flawless battles, deals, ship contracts bought, officers hired.
+
 ## 0.78.0 — 2026-11-28
 - **Lower Crypto Shard prices**, in line with a Finance District's 0.05 per Cycle: ship contracts from about 0.2 (Normal, small) to 1.2 × size (Epic) and 3 × size (Legendary); officers 0.8–2 shards.
 - **Ship contracts instead of ships on display:** a post offers 2–3 contracts such as "Epic · Medium hull, 1 in stock". The ship is built when you buy it (random type of that size, rolled stats and weapons). Stock is limited, smaller for better rarities, and renews with the post.

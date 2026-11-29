@@ -125,7 +125,7 @@ Rare special stars (proposed): a **Red Hypergiant** (luminosity class 0, about 1
 | Adaptive | *locked, coming later:* starts like Learning and hardens toward Commander as the empire grows | | | |
 | Commander | from Cycle 25, no grace period, 6 % × aggression, 6-Cycle cooldown, raids at ×1.15 of your strength (Learning ×0.9) | ore income ×1.4, +1 to ship rolls, 100 starting ore | ×1.25 (colony expeditions excepted) | yes |
 
-Commander is "the way the game is meant to be played"; achievements (not built yet) can only be earned there.
+Commander is "the way the game is meant to be played"; achievements (v0.79, `js/achievements.js`) can only be earned there, never in tester mode; unlocks are kept per browser across games and each pays a small Crypto Shard reward into the game where it's earned.
 
 Raids go for outlying colonies first; the capital system is only targeted when it is the only one a raid can reach (v0.57, all difficulties).
 

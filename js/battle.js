@@ -478,6 +478,14 @@ const Battle = {
     let outcome = '';
     if (won) {
       G.stats.battlesWon++;
+      // for the achievements (js/achievements.js)
+      if (b.kind === 'defend') G.stats.raidsRepelled = (G.stats.raidsRepelled || 0) + 1;
+      if (b.kind === 'attack' && s.guard && s.guard.owner === 'pirate') {
+        G.stats.piratesBeaten = (G.stats.piratesBeaten || 0) + 1;
+        if (s.guard.name === 'Pirate Warlord') G.stats.warlordsBeaten = (G.stats.warlordsBeaten || 0) + 1;
+      }
+      if (b.kind === 'attack' && s.owner && s.owner !== 'player') (G.stats.captured = G.stats.captured || {})[s.owner] = ((G.stats.captured || {})[s.owner] || 0) + 1;
+      if (b.units.filter((x) => x.side === 'enemy' && x.ref !== 'defense').length >= 5 && !b.units.some((x) => x.side === 'player' && x.ref !== 'defense' && x.dead)) G.stats.flawless = (G.stats.flawless || 0) + 1;
       // wrecks may leave usable weapons behind (monster claws are no use to anyone)
       const drops = [];
       b.units.filter((x) => x.side === 'enemy' && x.dead && x.ref !== 'defense' && !DATA.shipTypes[x.type].monster).forEach((x) => {
@@ -512,6 +520,7 @@ const Battle = {
     if (G.reports.length > 30) G.reports.length = 30;
     if (b.maint) this.say(b.maint);
     Log.add(`⚔ Battle at ${s.name}. Lost: ${myLost.join(', ') || 'none'}. Destroyed: ${theirLost.join(', ') || 'none'}. ${outcome}${b.maint ? ' ' + b.maint : ''}`, won ? 'good' : 'bad');
+    Achievements.check();
 
     // the fleet heads home (or is gone)
     Ships.cleanup();

@@ -19,6 +19,7 @@ const Game = {
     AI.tick();
     Battle.checkFactions();
     G.cycle++;
+    Achievements.check();
     if (G.battle) UI.screen = 'battle';
     State.save();
     UI.render();
@@ -214,9 +215,9 @@ const Game = {
     subtitles: () => { Voice.subtitles = !Voice.subtitles; Voice.savePrefs(); },
     save: () => { State.save(); Log.add('Chronicle saved.'); },
     export: () => { UI.saveText = State.exportSave(); },
-    tradeship: (a) => { const [p, i] = a.split(':').map(Number); const sh = Trade.buyShip(p, i); if (sh) { UI.lastShip = sh.id; UI.splashShip(sh); } },
-    tradex: (a) => { const [p, i, n, list] = a.split(':'); Trade.exchange(+p, +i, +n || 1, list || 'rates'); },
-    tradeofficer: (a) => { const key = Trade.hireOfficer(+a); if (key) UI.officerModal(key); },
+    tradeship: (a) => { const [p, i] = a.split(':').map(Number); const sh = Trade.buyShip(p, i); if (sh) { UI.lastShip = sh.id; UI.splashShip(sh); Achievements.check(); } },
+    tradex: (a) => { const [p, i, n, list] = a.split(':'); if (Trade.exchange(+p, +i, +n || 1, list || 'rates')) Achievements.check(); },
+    tradeofficer: (a) => { const key = Trade.hireOfficer(+a); if (key) { UI.officerModal(key); Achievements.check(); } },
     gotrade: (a) => { UI.tradeSel = a === '' ? null : +a; UI.screen = 'trade'; },
     setopen: (a) => { UI.setOpen = UI.setOpen || {}; UI.setOpen[a] = !UI.setOpen[a]; },
     import: () => {
