@@ -50,7 +50,7 @@ const Trade = {
         const l = loss(), give = T.lot;
         const fair = to === 'crypto' ? give * T.value[from] / T.shardValue : give * T.value[from] / T.value[to];
         const get = to === 'crypto' ? Math.max(0.01, Math.floor(fair * (1 - l) * 100) / 100) : Math.max(1, Math.floor(fair * (1 - l)));
-        return { from, to, give, get, loss: Math.round(l * 100) };
+        return { from, to, give, get, loss: Math.round(l * 100), stock: T.exchangeStock };
       };
       const pairs = (list) => list.flatMap((a) => list.filter((b) => b !== a).map((b) => offer(a, b)));
       post.rates = [...pairs(T.gathered), ...pairs(T.crafted)];
@@ -69,7 +69,12 @@ const Trade = {
     return Math.round(T.shipPrice[rarity] * T.sizePrice[size] * mult * (0.9 + Math.random() * 0.2) * 100) / 100;
   },
   // Posts saved before v0.76.1 (ship cards for sale, three exchange offers) get the new kind of stock.
-  migrate() { for (const p of G.trade || []) if (!p.sell || (p.ships || []).some((x) => x.type)) this.restock(p); },
+  migrate() {
+    for (const p of G.trade || []) {
+      if (!p.sell || (p.ships || []).some((x) => x.type)) this.restock(p);
+      for (const r of [...(p.rates || []), ...(p.sell || [])]) if (r.stock == null) r.stock = DATA.trade.exchangeStock; // v0.79.2: exchange stock
+    }
+  },
 
   // Once per Cycle: posts whose time has come restock.
   tick() { for (const p of G.trade || []) if (G.cycle >= p.next) this.restock(p); },
@@ -103,6 +108,7 @@ const Trade = {
   exchangeBlocker(post, i, times = 1, list = 'rates') {
     const r = this.offerList(post, list)[i];
     if (!r) return 'No offer';
+    if ((r.stock ?? Infinity) < times) return r.stock > 0 ? `Only ${r.stock} left` : 'Sold out';
     if (!this.open(post)) return 'Closed';
     if ((G.res[r.from] || 0) < r.give * times) return `Not enough ${DATA.resources[r.from].name}`;
     return null;
@@ -112,6 +118,7 @@ const Trade = {
     if (!post || this.exchangeBlocker(post, i, times, list)) return false;
     const r = this.offerList(post, list)[i];
     G.res[r.from] -= r.give * times;
+    r.stock -= times;
     G.res[r.to] = Math.round((G.res[r.to] + r.get * times) * 100) / 100;
     G.stats.deals = (G.stats.deals || 0) + 1;
     Log.add(`⚖ Traded ${r.give * times} ${DATA.resources[r.from].name} for ${U.amount(r.to, r.get * times)} ${DATA.resources[r.to].name} at ${this.title(post)}.`);

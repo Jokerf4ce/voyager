@@ -607,6 +607,7 @@ DATA.trade = {
   value: { metal: 1, organics: 1, rare: 2, chemicals: 2, electronics: 2.5 }, // what one unit is worth, for the rates
   shardValue: 400,  // value units per Crypto Shard (fair: 400 Metals = 1 shard)
   lot: 50,          // units given per trade
+  exchangeStock: 5, // trades per offer until the next stock (v0.79.2)
 };
 
 // Pirates (v0.77): regular ships guarding dens. Strength grows with the distance from your home system (danger d):

@@ -915,3 +915,4 @@ body.touring [data-dragship] { cursor: not-allowed; }
 .achpop p { margin: 2px 0; }
 .achpop .btnrow { justify-content: center; margin-top: 8px; }
 @keyframes achpop { 0% { transform: scale(.3); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
+.trate.soldout { opacity: .45; }

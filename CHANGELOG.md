@@ -2,6 +2,9 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.79.2 — 2026-11-29
+- **Exchange stock:** every material-exchange offer (including selling for Crypto Shards) can be taken **5 times**, then it's sold out until the post's next stock (every 12 Cycles). Each row shows how many are left; the buttons are ×1 and ×all-that's-left.
+
 ## 0.79.1 — 2026-11-29
 - **Achievement popover:** an unlock now opens a popover in the middle of the screen (big icon, name, what it was for, the shard reward, "n of 29 unlocked") instead of the small banner. Several unlocks at once come one after another (Next ▸); "All achievements" jumps to the Achievements screen.
 

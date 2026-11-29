@@ -728,13 +728,13 @@ const UI = {
       }
       if (post.services.includes('exchange')) {
         const R = DATA.resources;
-        const row = (r, i, list) => `<div class="trate"><span><b class="res-${r.from}">${R[r.from].icon} ${r.give} ${R[r.from].name}</b> → <b class="res-${r.to}">${R[r.to].icon} ${U.amount(r.to, r.get)}${r.to === 'crypto' ? '' : ' ' + R[r.to].name}</b> <small class="bad">−${r.loss} %</small></span>
-          <span class="btnrow">${[1, 5].map((n) => this.btn(`×${n}`, 'tradex', `${post.id}:${i}:${n}:${list}`, !!Trade.exchangeBlocker(post, i, n, list), 'small')).join('')}</span></div>`;
+        const row = (r, i, list) => `<div class="trate${r.stock ? '' : ' soldout'}"><span><b class="res-${r.from}">${R[r.from].icon} ${r.give} ${R[r.from].name}</b> → <b class="res-${r.to}">${R[r.to].icon} ${U.amount(r.to, r.get)}${r.to === 'crypto' ? '' : ' ' + R[r.to].name}</b> <small class="bad">−${r.loss} %</small></span>
+          <span class="btnrow"><small class="${r.stock ? 'muted' : 'bad'}">${r.stock ? `${r.stock} left` : 'sold out'}</small>${[...new Set([1, Math.max(1, r.stock)])].map((n) => this.btn(`×${n}`, 'tradex', `${post.id}:${i}:${n}:${list}`, !!Trade.exchangeBlocker(post, i, n, list), 'small')).join('')}</span></div>`;
         const group = (title, filter) => { const rows = post.rates.map((r, i) => [r, i]).filter(([r]) => filter(r.from)).map(([r, i]) => row(r, i, 'rates')).join(''); return rows ? `<h5>${title}</h5>${rows}` : ''; };
         sec.push(`<h4>${T.services.exchange.icon} Material exchange</h4>
           ${group('Gathered ↔ gathered', (k) => T.gathered.includes(k))}${group('Crafted ↔ crafted', (k) => T.crafted.includes(k))}
           <h5>Sell for Crypto Shards</h5>${(post.sell || []).map((r, i) => row(r, i, 'sell')).join('')}
-          <p class="small muted">Every deal takes a cut: the loss against a fair swap. Rates change with the stock.</p>`);
+          <p class="small muted">Every deal takes a cut: the loss against a fair swap. Each offer can be taken ${T.exchangeStock} times; rates and stock renew with the post.</p>`);
       }
       if (post.services.includes('officers')) {
         const o = post.officer;
