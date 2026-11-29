@@ -907,9 +907,11 @@ body.touring [data-dragship] { cursor: not-allowed; }
 .ach-b { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
 .ach-bar { height: 5px; background: #2a2420; margin-top: 3px; }
 .ach-bar i { display: block; height: 100%; background: var(--gold); opacity: .7; }
-#achtoast { position: fixed; top: 64px; left: 50%; transform: translate(-50%, -20px); opacity: 0; transition: opacity .3s, transform .3s; z-index: 60; pointer-events: none; display: flex; flex-direction: column; gap: 6px; }
-#achtoast.show { opacity: 1; transform: translate(-50%, 0); }
-.ach-t { display: flex; gap: 10px; align-items: center; background: #1a160e; border: 2px solid var(--gold); padding: 8px 14px; box-shadow: 0 6px 24px rgba(0,0,0,.6); }
-.ach-t div { display: flex; flex-direction: column; }
-.ach-t small { color: var(--ash); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
-.ach-t .ach-i { color: var(--gold); }
+/* the unlock popover */
+.achpop { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 10px; }
+.achpop-i { font-size: 64px; line-height: 1; color: var(--gold); text-shadow: 0 0 18px rgba(224, 176, 64, .55); animation: achpop .6s ease-out; }
+.achpop-k { letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
+.achpop h2 { margin: 2px 0; font-size: 26px; color: var(--bone); letter-spacing: .04em; }
+.achpop p { margin: 2px 0; }
+.achpop .btnrow { justify-content: center; margin-top: 8px; }
+@keyframes achpop { 0% { transform: scale(.3); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }

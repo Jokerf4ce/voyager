@@ -64,19 +64,21 @@ const Achievements = {
       if (a[3]) G.res.crypto = Math.round((G.res.crypto + a[3]) * 100) / 100;
       Log.add(`✠ Achievement: ${a[0]}. ${a[2]}${a[3] ? ` +${a[3]} Crypto Shards.` : ''}`, 'good');
     }
-    if (got.length) { this.store(u); this.toast(got); }
+    if (got.length) { this.store(u); this.pending.push(...got); if (typeof Sfx !== 'undefined') Sfx.play('rare'); this.showNext(); }
     return got;
   },
 
-  // A banner at the top for new unlocks.
-  toast(ids) {
-    if (typeof document === 'undefined') return;
-    let box = document.getElementById('achtoast');
-    if (!box) { box = document.createElement('div'); box.id = 'achtoast'; document.body.appendChild(box); }
-    box.innerHTML = ids.map((id) => { const a = this.list[id]; return `<div class="ach-t"><span class="ach-i">${a[1]}</span><div><small>Achievement unlocked</small><b>${U.esc(a[0])}</b>${a[3] ? `<small>+${a[3]} Crypto Shards</small>` : ''}</div></div>`; }).join('');
-    box.className = 'show';
-    clearTimeout(this.hide);
-    this.hide = setTimeout(() => { box.className = ''; }, 5200);
-    if (typeof Sfx !== 'undefined') Sfx.play('rare');
+  // Unlocks waiting to be shown, one popover each (Game.afterModal shows the next when a modal closes).
+  pending: [],
+  showNext() {
+    if (typeof UI === 'undefined' || UI.modalOpen || !this.pending.length) return false;
+    const id = this.pending.shift(), a = this.list[id];
+    const n = Object.keys(this.load()).length, all = Object.keys(this.list).length;
+    UI.modal(`<div class="achpop"><div class="achpop-i">${a[1]}</div><small class="achpop-k">✠ Achievement unlocked</small>
+      <h2>${U.esc(a[0])}</h2><p>${U.esc(a[2])}</p>
+      ${a[3] ? `<p class="res-crypto">${DATA.resources.crypto.icon} +${a[3]} Crypto Shards</p>` : ''}
+      <small class="muted">${n} of ${all} unlocked${this.pending.length ? ` · ${this.pending.length} more` : ''}</small>
+      <div class="btnrow">${UI.btn(this.pending.length ? 'Next ▸' : 'Onward', 'close', '', false, 'gold')}${UI.btn('All achievements', 'goach')}</div></div>`);
+    return true;
   },
 };

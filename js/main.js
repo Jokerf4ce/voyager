@@ -29,6 +29,7 @@ const Game = {
   // Shows the next thing that needs attention: events, then the end screen.
   afterModal() {
     if (UI.modalOpen) return;
+    if (Achievements.showNext()) return;
     if (G.pendingEvents.length) { UI.showEvent(); return; }
     if (G.over === 'lose' && !this.overShown) { this.overShown = true; UI.screen = 'gameover'; UI.render(); return; }
     if (G.over && !this.overShown) {
@@ -97,6 +98,7 @@ const Game = {
     screen: (a) => { if (UI.screen === 'battle' && a !== 'battle' && G.battle && G.battle.phase === 'over') Battle.close(); UI.screen = a; },
     slot: (a) => { Game.switchSlot(a); },
     close: () => { UI.closeModal(); },
+    goach: () => { Achievements.pending = []; UI.closeModal(); UI.screen = 'achievements'; },
     // fleets and ships
     selship: (a) => { UI.selShip = UI.selShip === a ? null : a; if (UI.selShip && UI.narrow()) UI.scrollToShip = true; },
     shift: (a) => { const [sid, d] = a.split('|'); Ships.shift(sid, +d); },

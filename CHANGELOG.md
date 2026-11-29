@@ -2,6 +2,9 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.79.1 — 2026-11-29
+- **Achievement popover:** an unlock now opens a popover in the middle of the screen (big icon, name, what it was for, the shard reward, "n of 29 unlocked") instead of the small banner. Several unlocks at once come one after another (Next ▸); "All achievements" jumps to the Achievements screen.
+
 ## 0.79.0 — 2026-11-29
 - **Achievements.** 29 achievements across expansion, exploration, war, the fleet, the economy, trade and survival, e.g. First Foothold, Edge of the Shroud, Raid Breaker, Warlord's End, Silence the Choir, Not One Lost, Omega, Cage the Sun, Black Marketeer, The Long Watch.
   - Earned only on **Commander**, never in tester mode. Unlocks are kept in this browser across games.
