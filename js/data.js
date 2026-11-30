@@ -144,9 +144,9 @@ DATA.settleGrowth = 1.2;
 // Ships are cards: every build rolls a type (within the size you chose), a rarity, stats and weapons.
 // Sizes beat each other like rock-paper-scissors: Small beats Large, Large beats Medium, Medium beats Small.
 DATA.sizes = {
-  S: { name: 'Small', beats: 'L', req: null, cost: { metal: 30, electronics: 6 }, weaponDmg: 5 },
-  M: { name: 'Medium', beats: 'S', req: null, cost: { metal: 70, electronics: 20, chemicals: 10 }, weaponDmg: 10 },
-  L: { name: 'Large', beats: 'M', req: null, cost: { metal: 160, rare: 40, electronics: 50, chemicals: 30 }, weaponDmg: 18 },
+  S: { name: 'Small',   beats: 'L', req: null, cost: { metal: 30, electronics: 6 }, weaponDmg: 5 },
+  M: { name: 'Medium',  beats: 'S', req: null, cost: { metal: 70, electronics: 20, chemicals: 10 }, weaponDmg: 10 },
+  L: { name: 'Large',   beats: 'M', req: null, cost: { metal: 160, rare: 40, electronics: 50, chemicals: 30 }, weaponDmg: 18 },
 };
 DATA.sizeAdvantage = 1.5;    // damage multiplier against the size you beat
 DATA.sizeDisadvantage = 0.7; // ... and against the size that beats you
@@ -190,11 +190,11 @@ DATA.statSpread = { shield: 0.15, hull: 0.15, speed: 0.15, maneuver: 0.2, dmg: 0
 // factor (normal, sd `spread`, kept within ±30 %). Better ships cost much more to keep flying.
 DATA.upkeep = { scale: 3, rarityExp: 1.5, qualityExp: 2, spread: 0.12, chemShare: 0.25 }; // chemShare: Chemicals per Metal of upkeep (v0.65; was 0.5)
 DATA.shipRarities = {
-  normal: { name: 'Normal', rate: 0.769, mult: 1.0, color: '#a3a3a3' },
-  strong: { name: 'Strong', rate: 0.20, mult: 1.2, color: '#4059ac' },
-  epic: { name: 'Epic', rate: 0.02, mult: 1.45, color: '#a060d0', extraSlot: true },
-  legendary: { name: 'Legendary', rate: 0.01, mult: 1.75, color: '#db8432', extraSlot: true },
-  omega: { name: 'Omega', rate: 0.001, mult: 2.2, color: '#440b11', extraSlot: true },
+  normal:    { name: 'Normal',    rate: 0.769,  mult: 1.0,  color: '#a3a3a3' },
+  strong:    { name: 'Strong',    rate: 0.20,   mult: 1.2,  color: '#4059ac' },
+  epic:      { name: 'Epic',      rate: 0.02,   mult: 1.45, color: '#a060d0',   extraSlot: true },
+  legendary: { name: 'Legendary', rate: 0.01,   mult: 1.75, color: '#db8432',   extraSlot: true },
+  omega:     { name: 'Omega',     rate: 0.001,  mult: 2.2,  color: '#440b11',   extraSlot: true },
 };
 
 // Weapons: physical hits hull hard and bounces off shields; energy strips shields but barely scratches hull.
@@ -204,14 +204,19 @@ DATA.damageTypes = {
 };
 // dmg multiplies the size's base weapon damage; cd = turns to recharge after firing; acc = hit chance before evasion.
 DATA.weaponModels = {
-  autocannon: { name: 'Autocannon', kind: 'physical', dmg: 1.0, cd: 0, acc: 95, weight: 4 },
-  massdriver: { name: 'Mass Driver', kind: 'physical', dmg: 1.6, cd: 1, acc: 85, weight: 3 },
-  railgun: { name: 'Railgun', kind: 'physical', dmg: 2.4, cd: 2, acc: 80, weight: 2 },
-  torpedo: { name: 'Torpedo Rack', kind: 'physical', dmg: 3.4, cd: 3, acc: 70, weight: 1 },
-  pulse: { name: 'Pulse Laser', kind: 'energy', dmg: 1.0, cd: 0, acc: 100, weight: 4 },
-  ion: { name: 'Ion Lance', kind: 'energy', dmg: 1.6, cd: 1, acc: 90, weight: 3 },
-  plasma: { name: 'Plasma Projector', kind: 'energy', dmg: 2.4, cd: 2, acc: 80, weight: 2 },
-  particle: { name: 'Particle Beam', kind: 'energy', dmg: 3.4, cd: 3, acc: 75, weight: 1 },
+
+  autocannon: { name: 'Autocannon',        kind: 'physical', dmg: 1.0, cd: 0, acc: 95,   weight: 4   },
+  massdriver: { name: 'Heavy Autocannon',  kind: 'physical', dmg: 1.6, cd: 1, acc: 85,   weight: 3   },
+  railgun:    { name: 'Torpedo',           kind: 'physical', dmg: 2.4, cd: 2, acc: 80,   weight: 2   },
+  torpedo:    { name: 'Missle Rack',       kind: 'physical', dmg: 3.4, cd: 3, acc: 70,   weight: 1   },
+  mac:        { name: 'MAC Battery',       kind: 'physical', dmg: 5.0, cd: 8, acc: 95,   weight: 0.5 },
+
+  pulse:      { name: 'Pulse Laser',       kind: 'energy',   dmg: 1.0, cd: 0, acc: 100,  weight: 4   },
+  ion:        { name: 'Heavy Pulse Laser', kind: 'energy',   dmg: 1.6, cd: 1, acc: 90,   weight: 3   },
+  plasma:     { name: 'Plasma Cannon',     kind: 'energy',   dmg: 2.4, cd: 2, acc: 80,   weight: 2   },
+  particle:   { name: 'Phase Gun',         kind: 'energy',   dmg: 3.4, cd: 3, acc: 75,   weight: 1   },
+  glass:      { name: 'Glassing Lance',    kind: 'energy',   dmg: 5.0, cd: 8, acc: 95,   weight: 0.5 },
+
   // monster and structure weapons
   claws: { name: 'Rending Claws', kind: 'physical', dmg: 1.3, cd: 0, acc: 90, weight: 0 },
   spit: { name: 'Acid Spit', kind: 'energy', dmg: 1.8, cd: 1, acc: 85, weight: 0 },
@@ -367,21 +372,21 @@ DATA.shipNames = ['Penitent', 'Ashborn', 'Last Rite', 'Mercy\'s End', 'Grave Hym
 //   group  where it is listed: 'economy' or 'military'
 DATA.techMax = 10;
 DATA.techs = {
-  scanning: { group: 'economy', name: 'Advanced Mineral Scanning', cost: 20, growth: 1.35, mods: { metal: 0.05 }, desc: '+5 % Metals' },
-  lattice: { group: 'economy', name: 'Deep Lattice Drilling', cost: 30, growth: 1.35, mods: { rare: 0.05 }, desc: '+5 % Rare Minerals' },
-  biovats: { group: 'economy', name: 'Bio-Vat Cultures', cost: 20, growth: 1.35, mods: { organics: 0.05 }, desc: '+5 % Organics' },
-  microfab: { group: 'economy', name: 'Microfabrication', cost: 30, growth: 1.35, mods: { electronics: 0.05 }, desc: '+5 % Electronics' },
-  catalysis: { group: 'economy', name: 'Reagent Catalysis', cost: 30, growth: 1.35, mods: { chemicals: 0.05 }, desc: '+5 % Chemicals' },
-  reactor: { group: 'economy', name: 'Reactor Litanies', cost: 35, growth: 1.35, mods: { power: 0.04 }, desc: '+4 % Power' },
-  rationing: { group: 'economy', name: 'Ration Protocols', cost: 35, growth: 1.35, mods: { infra: 0.04 }, desc: '+4 % Infrastructure' },
-  coldlogic: { group: 'economy', name: 'Cold Logic Engines', cost: 35, growth: 1.35, mods: { compute: 0.04 }, desc: '+4 % Compute' },
-  ossuary: { group: 'economy', name: 'Ossuary Indexing', cost: 25, growth: 1.35, mods: { research: 0.05 }, desc: '+5 % Research' },
-  austerity: { group: 'economy', name: 'Austerity Rites', cost: 40, growth: 1.35, mods: { upkeep: -0.03 }, desc: '−3 % ship upkeep' },
-  plasmaweave: { group: 'military', name: 'Plasma Weave', cost: 40, growth: 1.35, mods: { atk: 0.03 }, desc: '+3 % weapon damage' },
-  bonehulls: { group: 'military', name: 'Bone-grown Hulls', cost: 40, growth: 1.35, mods: { hp: 0.03 }, desc: '+3 % ship shields and hull' },
-  augurs: { group: 'military', name: 'Targeting Augurs', cost: 45, growth: 1.35, mods: { acc: 0.02 }, desc: '+2 % hit chance' },
-  martyr: { group: 'military', name: 'Martyr Walls', cost: 35, growth: 1.35, mods: { bastion: 0.06 }, desc: '+6 % Planetary Defenses strength' },
-  reliquary: { group: 'military', name: 'Field Reliquaries', cost: 30, growth: 1.35, mods: { repair: 0.1 }, desc: '+10 % repair speed at home' },
+  scanning:    { group: 'economy',  name: 'Advanced Mineral Scanning',  cost: 20, growth: 1.35, mods: { metal: 0.05       }, desc: '+5 % Metals' },
+  lattice:     { group: 'economy',  name: 'Deep Lattice Drilling',      cost: 30, growth: 1.35, mods: { rare: 0.05        }, desc: '+5 % Rare Minerals' },
+  biovats:     { group: 'economy',  name: 'Bio-Vat Cultures',           cost: 20, growth: 1.35, mods: { organics: 0.05    }, desc: '+5 % Organics' },
+  microfab:    { group: 'economy',  name: 'Microfabrication',           cost: 30, growth: 1.35, mods: { electronics: 0.05 }, desc: '+5 % Electronics' },
+  catalysis:   { group: 'economy',  name: 'Reagent Catalysis',          cost: 30, growth: 1.35, mods: { chemicals: 0.05   }, desc: '+5 % Chemicals' },
+  reactor:     { group: 'economy',  name: 'Reactor Litanies',           cost: 35, growth: 1.35, mods: { power: 0.04       }, desc: '+4 % Power' },
+  rationing:   { group: 'economy',  name: 'Ration Protocols',           cost: 35, growth: 1.35, mods: { infra: 0.04       }, desc: '+4 % Infrastructure' },
+  coldlogic:   { group: 'economy',  name: 'Cold Logic Engines',         cost: 35, growth: 1.35, mods: { compute: 0.04     }, desc: '+4 % Compute' },
+  ossuary:     { group: 'economy',  name: 'Ossuary Indexing',           cost: 25, growth: 1.35, mods: { research: 0.05    }, desc: '+5 % Research' },
+  austerity:   { group: 'economy',  name: 'Austerity Rites',            cost: 40, growth: 1.35, mods: { upkeep: -0.03     }, desc: '−3 % ship upkeep' },
+  plasmaweave: { group: 'military', name: 'Plasma Weave',               cost: 40, growth: 1.35, mods: { atk: 0.03         }, desc: '+3 % weapon damage' },
+  bonehulls:   { group: 'military', name: 'Bone-grown Hulls',           cost: 40, growth: 1.35, mods: { hp: 0.03          }, desc: '+3 % ship shields and hull' },
+  augurs:      { group: 'military', name: 'Targeting Augurs',           cost: 45, growth: 1.35, mods: { acc: 0.02         }, desc: '+2 % hit chance' },
+  martyr:      { group: 'military', name: 'Martyr Walls',               cost: 35, growth: 1.35, mods: { bastion: 0.06     }, desc: '+6 % Planetary Defenses strength' },
+  reliquary:   { group: 'military', name: 'Field Reliquaries',          cost: 30, growth: 1.35, mods: { repair: 0.1       }, desc: '+10 % repair speed at home' },
 };
 
 
