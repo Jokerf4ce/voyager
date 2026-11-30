@@ -5,7 +5,7 @@ let G = null;
 const State = {
   newGame() {
     G = {
-      version: 15,
+      version: 85,
       cycle: 1,
       officerDefs: Officers.generate(1), // this game's officers (one at the start), rolled (js/officers.js); DATA.officers reads them
       officers: null,     // officers you command, by key (set below)
