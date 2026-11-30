@@ -48,7 +48,24 @@ const State = {
   },
 
   // Difficulty of this game (DATA.difficulty); saves from before difficulties existed are Learning.
-  diff() { return DATA.difficulty[G && G.difficulty] || DATA.difficulty.learning; },
+  diff() {
+    const d = DATA.difficulty[G && G.difficulty] || DATA.difficulty.learning;
+    return d.adapt ? this.adaptive(d) : d;
+  },
+  // Adaptive: 0 (like Learning) … 1 (like Commander), by colonies founded besides the capital.
+  adaptLevel() {
+    const d = DATA.difficulty.adaptive;
+    const n = (typeof AI !== 'undefined' && G && G.systems) ? AI.foundedColonies() : 0;
+    return Math.max(0, Math.min(1, n / d.adapt.colonies));
+  },
+  adaptive(d) {
+    const t = this.adaptLevel(), L = DATA.difficulty.learning, C = DATA.difficulty.commander, mix = (a, b) => a + (b - a) * t;
+    return Object.assign({}, d, {
+      level: t,
+      raids: { graceColonies: L.raids.graceColonies, chance: mix(L.raids.chance, C.raids.chance), cooldown: Math.round(mix(L.raids.cooldown, C.raids.cooldown)), strength: mix(L.raids.strength, C.raids.strength) },
+      ai: { income: mix(L.ai.income, C.ai.income), bias: mix(L.ai.bias, C.ai.bias), startOre: d.ai.startOre },
+    });
+  },
   // A price after the difficulty's cost multiplier (rounded up). what: a price the difficulty may exempt ('colonize').
   cost(c, what) { const d = this.diff(), m = what && (d.exempt || []).includes(what) ? 1 : d.costMult, out = {}; for (const k in c) out[k] = m === 1 ? c[k] : Math.ceil(c[k] * m); return out; },
   // Later achievements can only be unlocked on difficulties that allow them.

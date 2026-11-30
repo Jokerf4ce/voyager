@@ -271,7 +271,7 @@ const UI = {
       <h1>The Covenant Ends</h1>
       <p class="flavor">The last colony falls. The frozen souls in the Ark-holds will never wake.<br>Something in the dark sings over the ruins.</p>
       <div class="stats go-stats">
-        <div><small>Difficulty</small><b>${State.diff().name}</b></div>
+        <div><small>Difficulty</small><b>${State.diff().name}${State.diff().level != null ? ` <small title="How far Adaptive has hardened toward Commander">${Math.round(State.diff().level * 100)} %</small>` : ''}</b></div>
         <div><small>Cycles endured</small>${n(G.cycle)}</div>
         <div><small>Systems charted</small>${n(st.explored)}</div>
         <div><small>Worlds taken</small>${n(st.coloniesTaken)}</div>
@@ -401,7 +401,7 @@ const UI = {
         }
       }
       return `<div class="planet-row ${p.colony ? 'settled' : ''} ${this.selPlanet === p.idx ? 'sel' : ''}" data-act="selplanet" data-a="${p.idx}">${this.planetImg(s, p, 40)}
-        <div><b>${U.esc(Colonies.planetName(s, p))}</b> <span class="muted small">${Planets.label(p)}</span>
+        <div><b>${U.esc(Colonies.planetName(s, p))}</b> <span class="muted small">${Planets.label(p)}</span>${Trade.at(s.id) && Trade.at(s.id).planet === p.idx ? ` <span class="tmark" title="${U.esc(Trade.title(Trade.at(s.id)))}">⚖ ${U.esc(DATA.trade.kinds[Trade.at(s.id).kind].name)}</span>` : ''}
         <div class="small">${this.habText(p, true)}</div>
         <div class="small muted">${this.planetMods(p)} · surface ${p.slots.surface} · orbit ${p.slots.orbit}</div>
         ${p.colony ? `<div class="small" style="color:${owner.color}">${s.owner === 'player' ? this.yieldText(p) : 'Colony'}</div>` : ''}
@@ -795,7 +795,7 @@ const UI = {
     const colorDrawer = open.colors ? `<div class="sdrawer"><div class="colors">${colors.map(([m, l]) =>
       `<label class="colorpick"><input type="color" value="${DATA.shipPalettes.player[m]}" data-input="shipcolor" data-mat="${m}"><span>${l}</span></label>`).join('')}</div></div>` : '';
     const diff = tile('⚖', 'Difficulty', `<div class="srow"><b class="diff-name d-${G.difficulty || 'learning'}">${State.diff().name}</b></div>
-      <small class="muted">${State.achievementsAllowed() ? 'Achievements can be earned.' : 'No achievements.'} Set when the game starts; it can't be changed.</small>`);
+      <small class="muted">${State.diff().level != null ? `Hardened ${Math.round(State.diff().level * 100)} % toward Commander (${AI.foundedColonies()} of ${DATA.difficulty.adaptive.adapt.colonies} colonies). ` : ''}${State.achievementsAllowed() ? 'Achievements can be earned.' : 'No achievements.'} Set when the game starts; it can't be changed.</small>`);
     const save = tile('⛁', 'Save', `
       <div class="srow">${this.btn('Save now', 'save', '', false, 'small')}${this.btn('Export', 'export', '', false, 'small')}${this.btn('Import', 'import', '', false, 'small')}</div>
       <textarea id="savebox" placeholder="Export puts the save here. Paste a save, then Import.">${U.esc(this.saveText || '')}</textarea>`);

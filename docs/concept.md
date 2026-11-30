@@ -122,7 +122,7 @@ Rare special stars (proposed): a **Red Hypergiant** (luminosity class 0, about 1
 | Difficulty | Raids | Xenos | Prices | Achievements |
 |---|---|---|---|---|
 | Learning | grace period until 3 colonies besides the capital, then rare (2.5 % × aggression, 12-Cycle cooldown) | normal | ×1 | no |
-| Adaptive | *locked, coming later:* starts like Learning and hardens toward Commander as the empire grows | | | |
+| Adaptive | starts like Learning and hardens toward Commander as the empire grows (v0.80) | | | |
 | Commander | from Cycle 25, no grace period, 6 % × aggression, 6-Cycle cooldown, raids at ×1.15 of your strength (Learning ×0.9) | ore income ×1.4, +1 to ship rolls, 100 starting ore | ×1.25 (colony expeditions excepted) | yes |
 
 Commander is "the way the game is meant to be played"; achievements (v0.79, `js/achievements.js`) can only be earned there, never in tester mode; unlocks are kept per browser across games and each pays a small Crypto Shard reward into the game where it's earned.
@@ -133,7 +133,7 @@ Raids go for outlying colonies first; the capital system is only targeted when i
 - v0.56: Commander at ×1.5 prices and raids from Cycle 12 was lost in all 5 games by Cycle 50–78; the bot never founded a second colony.
 - v0.57: Learning 5/5 survived, 12–22 colonies at Cycle 100, about 7 raids per game. Commander 5/5 survived, 4–14 colonies at Cycle 100, about 15 raids per game, losing a colony to almost every raid. The bot fights on auto and under-builds its fleet, so a human should hold more raids off.
 
-**Open:** how Adaptive measures empire growth and how fast it ramps.
+**Decided (v0.80):** Adaptive measures growth by colonies founded besides the capital; it moves linearly from Learning to Commander values (raid chance, cooldown, strength; xeno income and bias; maintenance) and arrives at 15 colonies. Grace period as Learning, standard prices, no achievements.
 
 **Tutorial practice battle** (decided v0.58): the tutorial explains raids and battles with a staged raid and a live practice fight. Those steps (`demo:` in `DATA.tutorial`) run in a sandbox copy of `G` that is never saved; the real game is restored when a step without `demo` is shown or the tutorial ends.
 
@@ -369,3 +369,5 @@ Recorded audio files can be added as tracks alongside the generated ones.
 **In maintenance** (decided v0.74.0, per ship since v0.75.1): to stop the strongest fleet from answering every fight, each surviving ship (by its own hull lost) is in maintenance after each battle for 4 Cycles + 1 per 25 % of total hull lost (max 7; −1 Learning, +1 Commander, always within 4–7; v0.74.3, was 1–4). It can still fight, fatigued (−25 % damage, shields start at 50 %); a stamp marks its card. Fleets are deliberately **not** stationed in systems (no reach limit): that gets tedious as the empire grows. The ship cost per Cycle is called **Upkeep**, so "maintenance" only means this state.
 
 **Trading posts** (decided v0.76.0): 18 % of newly charted systems (not home, not xeno-held) get a post on a planet: Black Market (speciality ships, better rarities, pricier, worst rates), Exchange Hub (speciality exchange, best rates) or Independent Station (speciality officers, cheaper). 1–3 services: ship contracts (rarity + hull size, built on purchase, limited stock) and officers for Crypto Shards (the currency's first use; prices sized to 0.05 shards per Finance District per Cycle), and an exchange (gathered↔gathered, crafted↔crafted, any material → shards at 400 Metal-value per shard) always at a loss (v0.78), each offer 5 trades per stock (v0.79.2). Stock renews every 12 Cycles. Trade is remote (no fleet travel) while the system isn't held by the xenos. Data in `DATA.trade`, logic in `js/trade.js`, posts in `G.trade`.
+
+**Battle rewards** (v0.80): a won battle pays 0.02 + 0.01 Crypto Shards per enemy ship destroyed (`DATA.battleShards`).

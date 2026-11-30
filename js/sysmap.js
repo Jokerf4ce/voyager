@@ -170,6 +170,14 @@ const SystemMap = {
         }
       }
       if (UI.selPlanet === p.idx) StarMap.brackets(ctx, pos, half + 3, '#f0e8d0');
+      const post = typeof Trade !== 'undefined' && Trade.at(s.id);
+      if (post && post.planet === p.idx) { // the trading post's planet
+        const f0 = ctx.font;
+        ctx.font = '16px monospace';
+        ctx.fillStyle = Trade.open(post) ? '#f0c860' : '#706050';
+        ctx.fillText('⚖', pos.x + half + 9, pos.y - half - 1);
+        ctx.font = f0;
+      }
       ctx.fillStyle = p.colony && s.owner ? DATA.factions[s.owner].color : '#a89a80';
       ctx.fillText(ROMAN[p.idx], pos.x, pos.y + half + 9);
       ctx.fillStyle = DATA.habitability[p.hab].color;

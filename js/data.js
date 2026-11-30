@@ -252,11 +252,13 @@ DATA.difficulty = {
     points: ['Achievements enabled', 'No grace period', 'Challenging raids', 'Ships are destroyed forever', 'Standard prices',],
     costMult: 1.25, exempt: ['colonize'], raids: { graceColonies: 0, fromCycle: 25, chance: 0.06, cooldown: 6, strength: 1.15 }, ai: { income: 1.4, bias: 1, startOre: 100 }, achievements: true
   },
+  // Adaptive (v0.80): grace like Learning, then raids, the xenos' growth and maintenance move from Learning toward
+  // Commander as your empire grows (State.adaptLevel: founded colonies / adapt.colonies). Prices stay standard.
   adaptive: {
-    name: 'Adaptive', tag: 'Coming later', locked: true,
-    desc: 'Starts gently and hardens toward Commander as your empire grows. Don\'t relax to much, you will regret it.',
-    points: ['Achievements disabled', 'Grace period before raids', 'Adaptive raids', 'Ships are destroyed forever', 'Standard prices', ],
-    costMult: 1, raids: DATA.raids, ai: { income: 1, bias: 0, startOre: 40 }, achievements: false
+    name: 'Adaptive', tag: 'Grows with you',
+    desc: 'Starts gently and hardens toward Commander as your empire grows. Don\'t relax too much, you will regret it.',
+    points: ['Achievements disabled', 'Grace period before raids', 'Raids harden as you grow', 'Ships are destroyed forever', 'Standard prices', ],
+    costMult: 1, raids: DATA.raids, ai: { income: 1, bias: 0, startOre: 40 }, achievements: false, adapt: { colonies: 15 }
   },
   learning: {
     name: 'Learning', tag: 'A relaxed start',
@@ -265,6 +267,8 @@ DATA.difficulty = {
     costMult: 1, raids: DATA.raids, ai: { income: 1, bias: 0, startOre: 40 }, achievements: false
   },
 };
+// Crypto Shards for a won battle (v0.80): base + perKill for every enemy ship destroyed (a Finance District mines 0.05 per Cycle).
+DATA.battleShards = { base: 0.02, perKill: 0.01 };
 DATA.battleStartMs = 2000;                 // a battle waits this long before the first ship acts (the warning and music go first)
 DATA.battleFxMs = 2000;                    // how long MISS / RESTORED float over a card
 DATA.restore = { shield: 0.25, hull: 0.1 }; // battle action Restore: part of max shields / hull regained

@@ -325,7 +325,8 @@ const Ships = {
   maintCycles(lostFrac) {
     const M = DATA.maintenance;
     const n = M.base + Math.floor(Math.max(0, lostFrac) / M.per + 1e-9);
-    return Math.max(M.base, Math.min(M.max, Math.min(M.max, n) + (M.diff[G.difficulty] || 0)));
+    const adj = G.difficulty === 'adaptive' ? Math.round(M.diff.learning + (M.diff.commander - M.diff.learning) * State.adaptLevel()) : (M.diff[G.difficulty] || 0);
+    return Math.max(M.base, Math.min(M.max, Math.min(M.max, n) + adj));
   },
   // Once per Cycle, before new battles: every ship in maintenance gets one Cycle closer to ready.
   tickMaint() { for (const sh of this.all()) if (sh.maint > 0) sh.maint--; },

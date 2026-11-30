@@ -163,7 +163,7 @@ Object.assign(UI, {
           </ol>
           <p class="small muted">Blue bar: shields. Orange bar: hull. <b>Restore</b> shows what it would give back.</p>
           <p><b>Officers:</b> the officer leading your fleet (next to its name) gives its ships passive bonuses for the whole battle. Its <b>★ ability</b> can be used once per battle on your turn and doesn't use the ship's turn.</p>
-          <p><b>⚙ In maintenance:</b> after a battle every surviving ship is in maintenance for ${DATA.maintenance.base} Cycles plus 1 for every ${Math.round(DATA.maintenance.per * 100)} % of its hull it lost (up to ${DATA.maintenance.max}; one less on Learning and one more on Commander, never below ${DATA.maintenance.base}). It can still fight, but fatigued: −${Math.round((1 - DATA.maintenance.dmg) * 100)} % damage, and shields start at ${Math.round(DATA.maintenance.shields * 100)} %.</p></section>
+          <p><b>⚙ In maintenance:</b> after a battle every surviving ship is in maintenance for ${DATA.maintenance.base} Cycles plus 1 for every ${Math.round(DATA.maintenance.per * 100)} % of its hull it lost (up to ${DATA.maintenance.max}; one less on Learning, one more on Commander, Adaptive in between, never below ${DATA.maintenance.base}). It can still fight, but fatigued: −${Math.round((1 - DATA.maintenance.dmg) * 100)} % damage, and shields start at ${Math.round(DATA.maintenance.shields * 100)} %.</p></section>
       </div>
       <div class="btnrow">${this.btn('Close', 'close', '', false, 'gold')}</div></div>`);
     this.$('modal').querySelector('.modal-box').classList.add('wide');

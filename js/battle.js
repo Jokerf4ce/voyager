@@ -491,7 +491,10 @@ const Battle = {
       b.units.filter((x) => x.side === 'enemy' && x.dead && x.ref !== 'defense' && !DATA.shipTypes[x.type].monster).forEach((x) => {
         if (Math.random() < 0.3 && x.weapons.length) { const w = Object.assign({}, U.pick(x.weapons)); delete w.cdLeft; w.id = 'w' + (G.nextWeaponId++); G.armory.push(w); drops.push(w.name); }
       });
-      outcome = `Victory.${drops.length ? ` Salvaged ${drops.join(', ')}.` : ''}`;
+      const kills = b.units.filter((x) => x.side === 'enemy' && x.dead && x.ref !== 'defense').length;
+      const shards = Math.round((DATA.battleShards.base + DATA.battleShards.perKill * kills) * 100) / 100;
+      G.res.crypto = Math.round((G.res.crypto + shards) * 100) / 100;
+      outcome = `Victory. +${shards} Crypto Shards.${drops.length ? ` Salvaged ${drops.join(', ')}.` : ''}`;
       if (b.kind === 'attack') {
         if (s.owner && s.owner !== 'player') {
           const old = Colonies.capture(s.id, 'player');
