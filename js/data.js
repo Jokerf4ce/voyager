@@ -271,7 +271,7 @@ DATA.difficulty = {
 DATA.battleShards = { base: 0.02, perKill: 0.01 };
 DATA.battleStartMs = 2000;                 // a battle waits this long before the first ship acts (the warning and music go first)
 DATA.battleFxMs = 2000;                    // how long MISS / RESTORED float over a card
-DATA.restore = { shield: 0.25, hull: 0.1 }; // battle action Restore: part of max shields / hull regained
+DATA.restore = { shield: 0.25, hull: 0.1, cd: 3 }; // battle action Restore: part of max shields / hull regained; then cd of the ship's own turns before it can Restore again (v0.80.1)
 // Hangar: ships in no fleet wait at an Orbital Shipyard. Each shipyard holds `base` ships at level 1, plus
 // `perLevel` for every level above 1; all shipyards add up.
 DATA.hangar = { base: 10, perLevel: 2 };
@@ -551,7 +551,7 @@ DATA.tutorial = [
   },
   {
     screen: 'battle', demo: 'fight', pos: 'side', target: '#board .bcontrols', title: 'Your turn',
-    text: 'On your ship\'s turn, pick one:<br>• <b>Fire</b> a weapon. Each button shows the damage and hit chance; small, fast ships can make you <b>MISS</b>.<br>• <b>Restore</b>: hold position and regain {restore}.<br>• <b>Move</b>: drag the ship to another lane, or use ◀ ▶ on its card. Ships in between slide over.<br><br>Try it: this practice fight doesn\'t count.<br><br>Your fleet\'s <b>officer</b> sits next to its name below the ships: the <b>★ ability</b> can be used once per battle, on your turn, and doesn\'t use the ship\'s turn.'
+    text: 'On your ship\'s turn, pick one:<br>• <b>Fire</b> a weapon. Each button shows the damage and hit chance; small, fast ships can make you <b>MISS</b>.<br>• <b>Restore</b>: hold position and regain {restore}; that ship then needs 3 turns before it can Restore again.<br>• <b>Move</b>: drag the ship to another lane, or use ◀ ▶ on its card. Ships in between slide over.<br><br>Try it: this practice fight doesn\'t count.<br><br>Your fleet\'s <b>officer</b> sits next to its name below the ships: the <b>★ ability</b> can be used once per battle, on your turn, and doesn\'t use the ship\'s turn.'
   },
   {
     screen: 'battle', demo: 'fight', pos: 'side', target: '#board .bhead2 .btnrow', title: 'Auto, and after the fight',

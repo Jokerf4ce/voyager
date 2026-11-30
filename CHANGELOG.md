@@ -2,6 +2,9 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.80.1 — 2026-11-30
+- **Restore has a 3-turn cooldown:** after a ship restores, it can't restore again for its next 3 turns (it can still fire or move). The button shows "recharging 3 / 2 / 1"; this applies to the xenos and pirates too. Rules of engagement and the tutorial say so (`DATA.restore.cd`).
+
 ## 0.80.0 — 2026-11-30
 - **Adaptive difficulty is playable.** It starts like Learning (grace until you've founded 3 colonies, rare and small raids, xenos growing slowly) and hardens toward Commander as your empire grows: at 15 colonies besides your capital, raid chance, cooldown and strength, the xenos' income and aggression and the maintenance time match Commander. Prices stay standard and achievements stay off. Settings shows how far it has hardened ("Hardened 53 % toward Commander, 8 of 15 colonies").
 - **Won battles pay Crypto Shards:** 0.02 plus 0.01 for every enemy ship destroyed (e.g. +0.07 for a five-ship fleet), shown in the victory line and the Chronicle.

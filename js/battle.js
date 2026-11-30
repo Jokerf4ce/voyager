@@ -180,6 +180,7 @@ const Battle = {
     if (b.turn >= b.order.length) return this.newRound();
     const u = b.units[b.order[b.turn]];
     for (const w of u.weapons) w.cdLeft = Math.max(0, w.cdLeft - 1);
+    if (u.restoreCd > 0) u.restoreCd--;
     if (!u.weapons.some((w) => w.cdLeft === 0)) { this.say(`${u.name} recharges its weapons.`); return this.endTurn(); }
   },
 
@@ -315,13 +316,14 @@ const Battle = {
     return { shield: Math.min(u.shieldMax - u.shield, Math.round(u.shieldMax * DATA.restore.shield)),
              hull: Math.min(u.hullMax - u.hull, Math.round(u.hullMax * DATA.restore.hull)) };
   },
-  canRestore(u) { const g = this.restoreGain(u); return g.shield > 0 || g.hull > 0; },
+  canRestore(u) { if ((u.restoreCd || 0) > 0) return false; const g = this.restoreGain(u); return g.shield > 0 || g.hull > 0; },
   restore(u) {
     if (!u || !this.canRestore(u)) return false;
     const g = this.restoreGain(u);
     u.shield += g.shield; u.hull += g.hull;
     const parts = [g.shield && `${g.shield} shield`, g.hull && `${g.hull} hull`].filter(Boolean).join(' and ');
     this.say(`${u.name} holds position and restores ${parts}.`, u.side);
+    u.restoreCd = DATA.restore.cd + 1; // counts down at the start of each of its turns: unavailable for the next cd turns
     G.battle.lastHit = { to: G.battle.units.indexOf(u), t: Date.now(), restore: true };
     this.fx(G.battle.units.indexOf(u), 'restore');
     this.endTurn();
