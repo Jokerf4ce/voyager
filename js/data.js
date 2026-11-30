@@ -250,7 +250,7 @@ DATA.difficulty = {
     name: 'Commander', tag: 'The way the game is meant to be played',
     desc: 'They will find you, strive to survive! Make sure you keep your economy and fleet growing to win the war.',
     points: ['Achievements enabled', 'No grace period', 'Challenging raids', 'Ships are destroyed forever', 'Standard prices',],
-    costMult: 1.25, exempt: ['colonize'], raids: { graceColonies: 0, fromCycle: 25, chance: 0.06, cooldown: 6, strength: 1.15 }, ai: { income: 1.4, bias: 1, startOre: 100 }, achievements: true
+    costMult: 1.25, exempt: ['colonize'], raids: { graceColonies: 0, fromCycle: 25, chance: 0.06, cooldown: 8, strength: 1.10 }, ai: { income: 1.4, bias: 1, startOre: 100 }, achievements: true
   },
   // Adaptive (v0.80): grace like Learning, then raids, the xenos' growth and maintenance move from Learning toward
   // Commander as your empire grows (State.adaptLevel: founded colonies / adapt.colonies). Prices stay standard.
@@ -481,7 +481,7 @@ DATA.config = {
   offlineEfficiency: 0.5,
   historyMax: 400,        // Cycles kept for the Statistics screen
   statsMax: 5,            // metrics drawn at once on the Statistics screen
-  saveKey: 'voyager_save_v15',
+  saveKey: 'voyager_save',
 };
 
 // ---------- Tutorial ----------
