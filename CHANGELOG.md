@@ -2,6 +2,10 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.82.1 — 2026-12-01
+- **Weapons have rarity groups** (`from` in `DATA.weaponModels`): a ship, forged weapon or wreck only rolls models of its rarity group or below. Autocannon, Heavy Autocannon, Pulse Laser and Heavy Pulse Laser: every rarity. Torpedo and Plasma Cannon: Strong or better. Missle Rack and Phase Gun: Epic or better. **MAC Battery and Glassing Lance: Legendary or Omega only.** Xeno and pirate ships follow the same groups. A weapon's tooltip names its group.
+- Playtest bot (4 games each): Learning 4/4 (defences won 19/24, was 13/22), Commander 4/4 (was 3/4; defences 20/56, was 18/50).
+
 ## 0.82.0 — 2026-12-01
 - **The Shipyard is part of the Hangar.** The Shipyard menu entry is gone; the Hangar screen now opens with a **Shipyard** panel (lay down a Small, Medium or Large hull, the rarity rates, and the Weapon Forge), followed by the fleets, the hangar, Auto scrap, the officers and the armory. New ships are unveiled on the splash and appear right below in their fleet or the hangar.
 - The system panel's "Shipyard" button is now "Hangar"; the tutorial's Shipyard step opens the Hangar.

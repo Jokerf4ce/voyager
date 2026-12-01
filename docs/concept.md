@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.82.0**.
+Version at the time of writing: **v0.82.1**.
 
 ---
 
@@ -249,15 +249,18 @@ You choose and pay for a **hull size**; the type, rarity, stats, design and weap
 ### 7.2 Weapons — **Decided**
 Rolled with the ship (one per slot, at the ship's rarity) and swappable in the Hangar. **Physical** weapons do ×1.5 to
 hull and ×0.5 to shields; **energy** the reverse. Heavier models hit harder, recharge longer and are rarer
-(`DATA.weaponModels`):
+(`DATA.weaponModels`). **Every model has a rarity group** (`from`, decided v0.82.1): only a ship, forged weapon or
+wreck of that rarity or better can roll it; within what a rarity allows, the weight sets how common a model is.
 
-| Physical | Energy | Damage | Recharge | Accuracy |
-|---|---|---|---|---|
-| Autocannon | Pulse Laser | ×1.0 | 0 | 95 / 100 % |
-| Heavy Autocannon | Heavy Pulse Laser | ×1.6 | 1 | 85 / 90 % |
-| Torpedo | Plasma Cannon | ×2.4 | 2 | 80 / 80 % |
-| Missle Rack | Phase Gun | ×3.4 | 3 | 70 / 75 % |
-| MAC Battery | Glassing Lance | ×5.0 | 8 | 95 / 95 % |
+| Physical | Energy | Damage | Recharge | Accuracy | Rolls on |
+|---|---|---|---|---|---|
+| Autocannon | Pulse Laser | ×1.0 | 0 | 95 / 100 % | every rarity |
+| Heavy Autocannon | Heavy Pulse Laser | ×1.6 | 1 | 85 / 90 % | every rarity |
+| Torpedo | Plasma Cannon | ×2.4 | 2 | 80 / 80 % | Strong or better |
+| Missle Rack | Phase Gun | ×3.4 | 3 | 70 / 75 % | Epic or better |
+| MAC Battery | Glassing Lance | ×5.0 | 8 | 95 / 95 % | Legendary or Omega |
+
+This applies to every side: xeno and pirate ships follow the same groups.
 
 Weapons come from: the ship roll; **scrapping** a ship (weapons to the armory, 30 % of its hull cost back);
 **wrecks** (30 % chance per destroyed enemy ship, pirates included); the **Weapon Forge** (25 Rare Minerals +

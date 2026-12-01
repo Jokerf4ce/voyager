@@ -203,19 +203,21 @@ DATA.damageTypes = {
   energy: { name: 'Energy', icon: '◆', shield: 1.5, hull: 0.5, color: '#60b0e0' },
 };
 // dmg multiplies the size's base weapon damage; cd = turns to recharge after firing; acc = hit chance before evasion.
+// Weapon models. from = the lowest rarity that can roll it (v0.82.1): a ship, forged weapon or wreck of a lower rarity
+// never gets it. Within what a rarity allows, weight sets how common a model is.
 DATA.weaponModels = {
 
-  autocannon: { name: 'Autocannon',        kind: 'physical', dmg: 1.0, cd: 0, acc: 95,   weight: 4   },
-  massdriver: { name: 'Heavy Autocannon',  kind: 'physical', dmg: 1.6, cd: 1, acc: 85,   weight: 3   },
-  railgun:    { name: 'Torpedo',           kind: 'physical', dmg: 2.4, cd: 2, acc: 80,   weight: 2   },
-  torpedo:    { name: 'Missle Rack',       kind: 'physical', dmg: 3.4, cd: 3, acc: 70,   weight: 1   },
-  mac:        { name: 'MAC Battery',       kind: 'physical', dmg: 5.0, cd: 8, acc: 95,   weight: 0.5 },
+  autocannon: { name: 'Autocannon',        kind: 'physical', dmg: 1.0, cd: 0, acc: 95,   weight: 4, from: 'normal' },
+  massdriver: { name: 'Heavy Autocannon',  kind: 'physical', dmg: 1.6, cd: 1, acc: 85,   weight: 3, from: 'normal' },
+  railgun:    { name: 'Torpedo',           kind: 'physical', dmg: 2.4, cd: 2, acc: 80,   weight: 2, from: 'strong' },
+  torpedo:    { name: 'Missle Rack',       kind: 'physical', dmg: 3.4, cd: 3, acc: 70,   weight: 1, from: 'epic' },
+  mac:        { name: 'MAC Battery',       kind: 'physical', dmg: 5.0, cd: 8, acc: 95,   weight: 0.5, from: 'legendary' },
 
-  pulse:      { name: 'Pulse Laser',       kind: 'energy',   dmg: 1.0, cd: 0, acc: 100,  weight: 4   },
-  ion:        { name: 'Heavy Pulse Laser', kind: 'energy',   dmg: 1.6, cd: 1, acc: 90,   weight: 3   },
-  plasma:     { name: 'Plasma Cannon',     kind: 'energy',   dmg: 2.4, cd: 2, acc: 80,   weight: 2   },
-  particle:   { name: 'Phase Gun',         kind: 'energy',   dmg: 3.4, cd: 3, acc: 75,   weight: 1   },
-  glass:      { name: 'Glassing Lance',    kind: 'energy',   dmg: 5.0, cd: 8, acc: 95,   weight: 0.5 },
+  pulse:      { name: 'Pulse Laser',       kind: 'energy',   dmg: 1.0, cd: 0, acc: 100,  weight: 4, from: 'normal' },
+  ion:        { name: 'Heavy Pulse Laser', kind: 'energy',   dmg: 1.6, cd: 1, acc: 90,   weight: 3, from: 'normal' },
+  plasma:     { name: 'Plasma Cannon',     kind: 'energy',   dmg: 2.4, cd: 2, acc: 80,   weight: 2, from: 'strong' },
+  particle:   { name: 'Phase Gun',         kind: 'energy',   dmg: 3.4, cd: 3, acc: 75,   weight: 1, from: 'epic' },
+  glass:      { name: 'Glassing Lance',    kind: 'energy',   dmg: 5.0, cd: 8, acc: 95,   weight: 0.5, from: 'legendary' },
 
   // monster and structure weapons
   claws: { name: 'Rending Claws', kind: 'physical', dmg: 1.3, cd: 0, acc: 90, weight: 0 },

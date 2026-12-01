@@ -116,16 +116,18 @@ Energy weapons strip shields; physical weapons break hulls. A mixed loadout hand
 
 | Model | Type | Damage factor | Recharge (cd) | Accuracy | Roll weight |
 |---|---|---|---|---|---|
-| Autocannon | Physical | 1.0 | 0 | 95 % | 4 |
-| Heavy Autocannon | Physical | 1.6 | 1 | 85 % | 3 |
-| Torpedo | Physical | 2.4 | 2 | 80 % | 2 |
-| Missle Rack | Physical | 3.4 | 3 | 70 % | 1 |
-| MAC Battery | Physical | 5.0 | 8 | 95 % | 0.5 |
-| Pulse Laser | Energy | 1.0 | 0 | 100 % | 4 |
-| Heavy Pulse Laser | Energy | 1.6 | 1 | 90 % | 3 |
-| Plasma Cannon | Energy | 2.4 | 2 | 80 % | 2 |
-| Phase Gun | Energy | 3.4 | 3 | 75 % | 1 |
-| Glassing Lance | Energy | 5.0 | 8 | 95 % | 0.5 |
+| Autocannon | Physical | 1.0 | 0 | 95 % | 4 (every rarity) |
+| Heavy Autocannon | Physical | 1.6 | 1 | 85 % | 3 (every rarity) |
+| Torpedo | Physical | 2.4 | 2 | 80 % | 2 (Strong+) |
+| Missle Rack | Physical | 3.4 | 3 | 70 % | 1 (Epic+) |
+| MAC Battery | Physical | 5.0 | 8 | 95 % | 0.5 (Legendary+) |
+| Pulse Laser | Energy | 1.0 | 0 | 100 % | 4 (every rarity) |
+| Heavy Pulse Laser | Energy | 1.6 | 1 | 90 % | 3 (every rarity) |
+| Plasma Cannon | Energy | 2.4 | 2 | 80 % | 2 (Strong+) |
+| Phase Gun | Energy | 3.4 | 3 | 75 % | 1 (Epic+) |
+| Glassing Lance | Energy | 5.0 | 8 | 95 % | 0.5 (Legendary+) |
+
+Each model rolls only on its rarity group or better (`from`, v0.82.1): a Normal ship only gets the four light models; an Epic one can get anything but the MAC Battery and Glassing Lance.
 
 Only Planetary Defenses carry these (the old monster weapons, Rending Claws and Acid Spit, remain in the data for very old saves):
 

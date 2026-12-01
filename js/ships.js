@@ -25,7 +25,11 @@ const Ships = {
   // A weapon for a ship of the given size. kindBias: 'physical' | 'energy' | null.
   makeWeapon(size, rarity = 'normal', kindBias = null, modelKey = null) {
     if (!modelKey) {
-      const pool = Object.entries(DATA.weaponModels).filter(([, m]) => m.weight > 0 && (!kindBias || Math.random() < 0.25 || m.kind === kindBias));
+      // only models this rarity may carry (DATA.weaponModels[].from), then the faction's kind bias
+      const order = Object.keys(DATA.shipRarities), ri = order.indexOf(rarity);
+      const allowed = Object.entries(DATA.weaponModels).filter(([, m]) => m.weight > 0 && order.indexOf(m.from || 'normal') <= ri);
+      let pool = allowed.filter(([, m]) => !kindBias || Math.random() < 0.25 || m.kind === kindBias);
+      if (!pool.length) pool = allowed;
       const total = pool.reduce((a, [, m]) => a + m.weight, 0);
       let r = Math.random() * total;
       modelKey = pool[pool.length - 1][0];
