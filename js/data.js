@@ -47,15 +47,15 @@ DATA.habitability = {
 // habMod: added to planet habitability (hard radiation around hot giants).
 // radius: in solar radii (typical main-sequence values), used to draw the solar system map to scale.
 DATA.starClasses = {
-  O: { name: 'O-type Blue Giant', color: '#9bb0ff', size: 3, radius: 10, weight: 1, planets: [1, 3], temps: { hot: 3, temperate: 0.4, frozen: 0.5 }, solar: 1.6, habMod: -1, desc: 'Searing, short-lived and drowned in radiation. Hot worlds; little can live here.' },
-  B: { name: 'B-type Blue-White Star', color: '#aabfff', size: 3, radius: 5, weight: 2, planets: [2, 4], temps: { hot: 2.5, temperate: 0.6, frozen: 0.6 }, solar: 1.4, habMod: -1, desc: 'Violent and luminous. Its planets are scoured by ultraviolet light.' },
+  O: { name: 'O-type Blue Giant', color: '#9bb0ff', size: 3, radius: 10, weight: 1, planets: [1, 3], temps: { hot: 3, temperate: 0.4, frozen: 0.5 }, solar: 2, habMod: -1, desc: 'Searing, short-lived and drowned in radiation. Hot worlds; little can live here.' },
+  B: { name: 'B-type Blue-White Star', color: '#aabfff', size: 3, radius: 5, weight: 2, planets: [2, 4], temps: { hot: 2.5, temperate: 0.6, frozen: 0.6 }, solar: 1.5, habMod: -1, desc: 'Violent and luminous. Its planets are scoured by ultraviolet light.' },
   A: { name: 'A-type White Star', color: '#cad7ff', size: 2, radius: 1.8, weight: 3, planets: [2, 5], temps: { hot: 1.8, temperate: 1, frozen: 0.8 }, solar: 1.25, habMod: 0, desc: 'Bright and fast-burning. Strong starlight for power.' },
   F: { name: 'F-type Yellow-White Star', color: '#f8f7ff', size: 2, radius: 1.3, weight: 4, planets: [2, 5], temps: { hot: 1.3, temperate: 1.3, frozen: 0.9 }, solar: 1.1, habMod: 0, desc: 'A little hotter than the old Sun. Good odds for temperate worlds.' },
   G: { name: 'G-type Yellow Dwarf', color: '#fff4c8', size: 2, radius: 1.0, weight: 5, planets: [2, 5], temps: { hot: 1, temperate: 2, frozen: 1 }, solar: 1.0, habMod: 0, desc: 'Like the Sun the Covenant fled. The best chance of a living world.' },
   K: { name: 'K-type Orange Dwarf', color: '#ffd2a1', size: 1, radius: 0.75, weight: 6, planets: [2, 5], temps: { hot: 0.8, temperate: 1.3, frozen: 1.4 }, solar: 0.9, habMod: 0, desc: 'Calm and long-lived. Cooler worlds, steady light.' },
   // Not main sequence: a luminosity class 0 red hypergiant (like VY Canis Majoris). Never rolled randomly;
   // the galaxy places one near the start for show.
-  H: { name: 'Red Hypergiant', color: '#ff5a32', size: 4, radius: 1400, weight: 0, planets: [1, 3], temps: { hot: 3, temperate: 0.2, frozen: 1 }, solar: 2.0, habMod: -2, desc: 'A dying star wider than the orbit of Jupiter, shedding its own skin into the dark. Its light is overwhelming; nothing living belongs here.' },
+  H: { name: 'Red Hypergiant', color: '#ff5a32', size: 4, radius: 1400, weight: 0, planets: [1, 3], temps: { hot: 3, temperate: 0.2, frozen: 1 }, solar: 3, habMod: -2, desc: 'A dying star wider than the orbit of Jupiter, shedding its own skin into the dark. Its light is overwhelming; nothing living belongs here.' },
   // Stellar remnants: rare special systems. kind picks how they are drawn. mult: extra planet bonuses
   // (all remnants are rich in Rare Minerals).
   D: { kind: 'dwarf', name: 'White Dwarf', color: '#e8f0ff', size: 1, radius: 0.012, weight: 0.8, planets: [1, 3], temps: { hot: 0.3, temperate: 0.2, frozen: 3 }, solar: 0.4, habMod: -1, mult: { rare: 1.5 }, desc: 'The cooling corpse of a star, no bigger than a world. Its old planets are scorched cinders rich in heavy elements.' },
