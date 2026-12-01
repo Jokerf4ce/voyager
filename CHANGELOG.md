@@ -2,6 +2,10 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.88.0 — 2026-12-01
+- **Five more ship designs per type** (twenty-one each, 45 new sprites). Scout: periscope, twin-dish, gyro, comet, spider. Fighter: Y-wing, boomerang, diamond, tri-blade, pod racer. Heavy: cross gunship, siege gun, armadillo, catamaran bomber, flying fortress. Corvette: hatchet, searchlight, scorpion, double-decker, rotary. Frigate: comb, trimaran, pod string, bulwark, harpooner. Gunboat: howitzer, flak tower, broadside barge, drill, beam emitter. Destroyer: harrier, tower bridge, keel blade, chain, sunburst. Battleship: castle, twin lance, step pyramid, hammerhead dreadnought, skyscraper. Carrier: box kite, ventral hangar, fan, arcology, twin towers.
+- **frigate_15 redesigned:** the curved "sickle" is now a **pagoda**, three tapering decks stacked up, each with a flared roof and a turret. Ships that rolled it keep their design slot and simply look new.
+
 ## 0.87.0 — 2026-12-01
 - **Rarity pity:** every Normal hull from the shipyard in a row makes better rarities more likely (+25 % of their odds each: after 4 Normals in a row about 46 % Strong-or-better instead of 23 %), and after 9 Normals in a row the next hull is at least Strong. A better hull resets it. The Shipyard shows the current odds and a pity line. Over 2,000 test builds: longest Normal streak 9, 32 % Strong or better.
 - **Relief fleet:** the first time every ship you have is destroyed (in battle or lost on a mission, not by scrapping), a Relief Fleet arrives at home: two Small, two Medium, one Large, one of them Strong. Once per game; the battle report and the Chronicle announce it.

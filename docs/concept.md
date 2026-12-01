@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.87.0**.
+Version at the time of writing: **v0.88.0**.
 
 ---
 
@@ -560,7 +560,7 @@ follows. It can be skipped and replayed from Settings.
 - Inspired by *Graveyard Keeper* and *Quasimorph*: a limited, desaturated palette (deep blacks, rust, sickly greens,
   bone white) with sharp accents for danger and rarity; low-resolution art scaled up with `image-rendering: pixelated`.
 - **Ship sprites:** a 3/4 view rendered from small low-poly models (`tools/shipart/render.py`): flat shading, panel
-  lines, dark outline, rim light, dithered engine glow; one shared scale. Each type has **sixteen designs**; a ship
+  lines, dark outline, rim light, dithered engine glow; one shared scale. Each type has **twenty-one designs**; a ship
   rolls one and keeps it. The templates are embedded in `js/shipsprites.js` as data URIs (one file, works from
   `file://`, and the pixels can be read for recolouring without a tainted canvas). Sprites are grey templates painted on the fly from `DATA.shipPalettes`: the Covenant
   (bone/rust/cyan, or your own colours from Settings), the Chorus, the Iron Remnant, pirates (rust/red).
