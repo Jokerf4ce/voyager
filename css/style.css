@@ -1107,3 +1107,4 @@ body.touring [data-dragship] { cursor: not-allowed; }
 .cl-bar .bar { width: 100%; }
 .cl-btn { text-align: right; } .cl-btn .btn { width: 64px; margin: 0; }
 @media (max-width: 700px) { .cline { grid-template-columns: minmax(0, 1fr) auto; } .cl-bar { grid-column: 1 / -1; } }
+.bleco td.warn { color: #e0b040; } .bleco .stattable td, .bleco .stattable th { text-align: right; } .bleco .stattable td:first-child, .bleco .stattable th:first-child { text-align: left; }

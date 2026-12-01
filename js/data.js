@@ -115,9 +115,9 @@ DATA.layers = { surface: 'Surface', orbit: 'Orbit' };
 // positive = uses, negative = provides. gathers: which gathered resource the building extracts.
 DATA.buildings = {
   // gathering
-  mine: { name: 'Planetary mining rig', layers: ['surface'], gathers: 'metal', desc: 'Mines Metals (+2 × planet rating)', cost: { metal: 30 }, cap: { power: 1, infra: 1 } },
-  drill: { name: 'Core Drill', layers: ['surface'], gathers: 'rare', desc: 'Drills Rare Minerals (+2 × planet rating)', cost: { metal: 45 }, cap: { power: 1, infra: 1 } },
-  harvester: { name: 'Bio-Harvester', layers: ['surface'], gathers: 'organics', desc: 'Harvests Organics (+2 × planet rating)', cost: { metal: 35 }, cap: { power: 1, infra: 1 } },
+  mine: { name: 'Planetary mining rig', layers: ['surface'], gathers: 'metal', desc: 'Mines Metals (+2.5 × planet rating × size per level)', cost: { metal: 30 }, cap: { power: 1, infra: 1 } },
+  drill: { name: 'Core Drill', layers: ['surface'], gathers: 'rare', desc: 'Drills Rare Minerals (+2 × planet rating × size per level)', cost: { metal: 45 }, cap: { power: 1, infra: 1 } },
+  harvester: { name: 'Bio-Harvester', layers: ['surface'], gathers: 'organics', desc: 'Harvests Organics (+1.5 × planet rating × size per level)', cost: { metal: 35 }, cap: { power: 1, infra: 1 } },
   skimmer: { name: 'Atmosphere Skimmer', layers: ['orbit'], gathers: 'organics', also: 'rare', desc: 'Skims Organics and Rare Minerals from the atmosphere below', cost: { metal: 50 }, cap: { power: 1, infra: 1 } },
   // refining
   refinery: { name: 'Fabrication Center', layers: ['surface', 'orbit'], desc: 'Turns 2 Metals + 0.5 Rare into 2 Electronics', cost: { metal: 50, rare: 10 }, cap: { power: 2, infra: 1 }, refines: { out: 'electronics', in: { metal: 2, rare: 0.5 }, amount: 2 } },
@@ -137,6 +137,9 @@ DATA.buildings = {
 };
 
 // Settling another planet in a system you already hold (no expedition needed). Grows with planets owned.
+// Gathering (v0.93): a colony yields rating × size × (base + perLevel × levels of its gathering buildings) per Cycle.
+// Metals are needed for almost everything, so they gather fastest (it was 1 + 2 × levels for all three).
+DATA.gather = { metal: { base: 1.5, perLevel: 2.5 }, rare: { base: 1, perLevel: 2 }, organics: { base: 1, perLevel: 1.5 } };
 DATA.settleCost = { metal: 60, electronics: 20, chemicals: 10 };
 // Colony prices (v0.89.1): settling a planet and a colony expedition both cost their base × the planet's
 // habitability factor (DATA.colonize.hab) × a distance factor: +perHop for every hyperlane hop from the capital's

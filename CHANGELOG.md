@@ -2,6 +2,11 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.93.0 — 2026-12-02
+- **More Metals.** Gathering is data now (`DATA.gather`): a colony yields rating × size × (base + per-level × levels). Metals: base 1.5, +2.5 per mining rig level (was 1, +2). Organics: +1.5 per level (was +2), they piled up. Rare Minerals unchanged. Building descriptions show the new numbers.
+- **The bot tracks the economy.** Per material: net per Cycle at Cycles 50 / 100 / 200, share of all output, share of Cycles with a low stock, builds it held back, stock at the end. Shown as an *Economy* table on every Bot Lab card (with ▲▼ against the last run) and printed by `playtest.py`. The bot also builds Chemical Plants when Chemicals run low (they pay a quarter of the upkeep), and skips the commander editor.
+- Playtest (3 games each, 150 Cycles), before → after: Metals net per Cycle at C50 Learning 43 → 52, Commander 40 → 49; at C100 98 → 135 and 68 → 165. Chemicals low-stock Cycles 9–16 % → 4–7 %. Colonies at C100 Learning 16–23 → 23–50, Commander 9–17 → 16–37. All games survived; Commander defences won 6/26 → 18/26.
+
 ## 0.92.1 — 2026-12-02
 - Hover cards (and the resource cards on the top bar) now sit **below and to the right of the cursor** and follow it as it moves; at the right or bottom edge of the screen they flip to the left or above. With the keyboard they still sit under the focused element.
 

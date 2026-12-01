@@ -222,7 +222,7 @@ const UI = {
     const d = DATA.buildings[k];
     const ico = (r) => { const x = DATA.resources[r] || DATA.capacities[r]; return `<span class="res-${r}" title="${x.name}">${x.icon}</span>`; };
     const num = (v) => U.fmt1 ? U.fmt1(v) : v;
-    if (d.gathers) return [d.gathers, d.also].filter(Boolean).map((r) => `+2 ${ico(r)}`).join(' / ') + ' <span class="muted">× planet rating</span>';
+    if (d.gathers) return [d.gathers, d.also].filter(Boolean).map((r) => `+${num(DATA.gather[r].perLevel)} ${ico(r)}`).join(' / ') + ' <span class="muted">× planet rating</span>';
     if (d.refines) return Object.entries(d.refines.in).map(([r, v]) => `${num(v)} ${ico(r)}`).join(' + ') + ` → ${num(d.refines.amount)} ${ico(d.refines.out)}`;
     const gives = Object.entries(d.cap || {}).filter(([, v]) => v < 0);
     if (gives.length) return gives.map(([r, v]) => `+${-v} ${ico(r)}`).join(' ') + (d.solar ? ' <span class="muted">× starlight</span>' : '');
@@ -926,6 +926,15 @@ const UI = {
           ${g.trades != null ? row('Trades', `<td><b>${g.trades}</b> <small class="muted">lots per game</small></td>`) : ''}
           ${g.errors.length ? row('Script errors', `<td class="bad">⚠ ${g.errors.length}: ${U.esc(g.errors[0])}</td>`) : ''}
         </table>
+        ${g.econ ? `<details class="blgames bleco" open><summary class="small">Economy</summary><div class="tablewrap"><table class="stattable small">
+          <tr><th>Material</th><th ${this.hint('Net change per Cycle (income minus refinery inputs and upkeep), average over the games', 'Net per Cycle')}>Net C50</th><th>C100</th><th>C200</th>
+          <th ${this.hint('Share of everything gathered or made over the run', 'Share of output')}>Share</th><th ${this.hint('Share of Cycles its stock was low (Metals under 60, Organics under 30, the rest under 15–20)', 'Low stock')}>Low</th>
+          <th ${this.hint('How often per game it was the material a wanted building lacked', 'Blocked builds')}>Blocked</th><th>Stock at end</th></tr>
+          ${Bot.econRes.map((r) => { const e = g.econ[r], p = prev && prev.digest.econ && prev.digest.econ[r];
+            const f = (v) => (v == null ? '<span class="muted">–</span>' : `${v > 0 ? '+' : ''}${v}`);
+            return `<tr><td class="res-${r}">${DATA.resources[r].icon} ${DATA.resources[r].name}</td><td>${f(e.net50)}</td><td>${f(e.net100)}</td><td>${f(e.net200)}</td><td>${e.share} %</td>
+              <td class="${e.low >= 40 ? 'bad' : e.low >= 15 ? 'warn' : ''}">${e.low} %${p ? delta(e.low, p.low, ' %', -1) : ''}</td><td class="${e.short >= 20 ? 'bad' : ''}">${e.short}</td><td>${e.end == null ? '–' : U.fmt(e.end)}</td></tr>`; }).join('')}
+        </table></div><p class="small muted">A healthy economy has no material that is low most of the time or blocks most builds.</p></details>` : ''}
         ${games ? `<details class="blgames"><summary class="small">Each game</summary><div class="tablewrap"><table class="stattable small"><tr><th>Game</th><th>Result</th><th>Colonies</th><th>Ships</th><th>Raids</th><th>Defences</th><th>Colonies lost</th><th>Attacks</th><th>Xeno systems</th></tr>${games}</table></div></details>` : ''}
       </div>`;
     };

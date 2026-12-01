@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.92.1**.
+Version at the time of writing: **v0.93.0**.
 
 ---
 
@@ -168,7 +168,10 @@ buildable surface.
 | **Crypto Shards** ♃ | currency | Finance Districts (+0.05 per level per Cycle), won battles, achievements, selling materials | ship contracts, officers, the Dyson Sphere |
 | **Research** ✎ | points | Research Labs (+2 each), capital +1 | research projects |
 
-A colony gathers rating × size per Cycle; each gathering building level adds 2 × that.
+A colony gathers **rating × size × (base + per-level yield × levels of its gathering buildings)** per Cycle
+(`DATA.gather`, v0.93): Metals base 1.5, +2.5 per level; Rare Minerals base 1, +2 per level; Organics base 1, +1.5
+per level. Metals gather fastest because almost everything costs them (before v0.93 all three were 1 + 2 per level,
+and the playtest bot found Metals blocking most builds while Organics and Rare piled up).
 
 ### 6.2 Capacities and rationing — **Decided**
 - **Power** ⏻ (colony base 2 × starlight, Power Plants +6, Solar Arrays +4 × starlight; hot worlds ×1.3), **Infrastructure** ⇄
@@ -188,9 +191,9 @@ planet layer has slots; a slot holds one building type, levelled without limit (
 
 | Building | Layer | Effect |
 |---|---|---|
-| Planetary mining rig | surface | Metals (+2 × rating) |
-| Core Drill | surface | Rare Minerals (+2 × rating) |
-| Bio-Harvester | surface | Organics (+2 × rating) |
+| Planetary mining rig | surface | Metals (+2.5 × rating × size per level) |
+| Core Drill | surface | Rare Minerals (+2 × rating × size per level) |
+| Bio-Harvester | surface | Organics (+1.5 × rating × size per level) |
 | Atmosphere Skimmer | orbit | Organics and Rare Minerals |
 | Fabrication Center | both | 2 Metals + 0.5 Rare → 2 Electronics |
 | Chemical Plant | both | 2 Organics + 0.5 Rare → 2 Chemicals |
@@ -643,6 +646,8 @@ follows. It can be skipped and replayed from Settings.
   results with earlier runs (the last 12 are kept in the browser, with their version). Results are a card per
   difficulty in plain words: a verdict (green: all games survived; amber: survived but under 40 % of raid defences
   won; red: games lost), colonies at Cycle 50/100/200/300 as an average with the range, first raid, raid defences
-  won (with a bar), colonies lost, attacks, ships, xeno systems and trades at the end; ▲▼ marks the change since the
+  won (with a bar), colonies lost, attacks, ships, xeno systems and trades at the end; an **Economy** table per
+  material (net per Cycle at Cycle 50/100/200, share of all output, share of Cycles its stock was low, builds it
+  blocked per game, stock at the end; the same numbers print in `playtest.py`); ▲▼ marks the change since the
   previous run of the same difficulty; *Each game* lists the games one by one. Balance changes
   are checked with it before and after.

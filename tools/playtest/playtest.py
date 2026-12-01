@@ -88,6 +88,22 @@ def main():
               + f" | colonies at C50 {snap(50)}, C100 {snap(100)}, C200 {snap(200)}"
               + f" | first raid {[g['firstRaid'] for g in games]}"
               + f" | defences won {sum(g['defended']['win'] for g in games)}/{sum(g['defended']['win'] + g['defended']['lose'] for g in games)}")
+    # the economy: per material, averaged over the games (the same numbers as the Bot Lab's Economy table)
+    RES = ['metal', 'rare', 'organics', 'electronics', 'chemicals']
+    for d, games in results.items():
+        cyc = sum(g.get('econ', {}).get('cycles', 0) for g in games) or 1
+        made_all = sum(sum(g.get('econ', {}).get('made', {}).get(r, 0) for r in RES) for g in games) or 1
+        def avg(v):
+            v = [x for x in v if x is not None]
+            return round(sum(v) / len(v), 1) if v else None
+        print(f"{d} economy (net per Cycle at C50 / C100 / C200 · share of output · low-stock Cycles · builds blocked per game · stock at end):")
+        for r in RES:
+            net = [avg([g['snaps'].get(str(c), {}).get('net', {}).get(r) for g in games]) for c in (50, 100, 200)]
+            share = round(sum(g.get('econ', {}).get('made', {}).get(r, 0) for g in games) / made_all * 100)
+            low = round(sum(g.get('econ', {}).get('low', {}).get(r, 0) for g in games) / cyc * 100)
+            short = round(sum(g.get('econ', {}).get('short', {}).get(r, 0) for g in games) / len(games))
+            end = avg([g.get('res', {}).get(r) for g in games])
+            print(f"  {r:11s} net {net[0]} / {net[1]} / {net[2]} · share {share} % · low {low} % · blocked {short} · end {end}")
     if a.json:
         with open(a.json, 'w') as f:
             json.dump(results, f, indent=1)

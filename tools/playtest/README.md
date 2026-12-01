@@ -47,6 +47,12 @@ absolute.
 
 ## Output
 
+After the per-difficulty summary, an **economy** block per difficulty: for each material the net change per Cycle
+at Cycles 50 / 100 / 200, its share of all output, how often its stock was low (Metals under 60, Organics under 30,
+the rest under 15–20), how many wanted buildings it held back per game, and the stock at the end. The bot spends
+Metals as soon as it has them, so Metals always hold back the most builds; watch the low-stock share and the end
+stocks instead.
+
 One line per game (Cycle reached, result, colonies, ships, raids, colonies lost, defences and attacks won-lost, trades, final
 stores, xeno systems), then a summary per difficulty. With `--json`, each game also has `snaps` (colonies, fleet power, Metal
 income and upkeep at Cycles 25, 50, 100, 150, 200), `raids` (Cycle and size), `captured` and `defLog` (your

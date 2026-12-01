@@ -34,12 +34,16 @@ const Bot = {
     Ships.build = (z) => { const s = bld(z); if (s && Bot.T) Bot.T.built++; return s; };
   },
 
-  reset() { this.T = { raids: [], captured: [], built: 0, defended: { win: 0, lose: 0 }, attacks: { win: 0, lose: 0 }, snaps: {}, defLog: [] }; },
+  reset() { this.T = { raids: [], captured: [], built: 0, defended: { win: 0, lose: 0 }, attacks: { win: 0, lose: 0 }, snaps: {}, defLog: [], econ: { cycles: 0, low: {}, short: {}, made: {} } }; },
+  // Economy tracking (v0.93): the five materials the economy runs on, and when a stock counts as "low".
+  econRes: ['metal', 'rare', 'organics', 'electronics', 'chemicals'],
+  econLow: { metal: 60, rare: 15, organics: 30, electronics: 20, chemicals: 20 },
 
   // One Cycle of the bot: orders, then End Cycle.
   step() {
     const T = this.T;
     if (UI.splash) UI.closeSplash();
+    if (!G.commander || UI.pickingCommander) { G.commander = G.commander || Commander.random(); UI.cmdDraft = null; UI.pickingCommander = false; if (UI.modalOpen) UI.closeModal(); } // the bot doesn't sit for a portrait
     if (UI.modalOpen && !this.running) { const b = document.querySelector('#modal [data-act]'); if (b) b.click(); else UI.closeModal(); }
     // battles: defend with the most rested (then strongest) fleet at home, then let it play out
     let g = 0;
@@ -74,7 +78,12 @@ const Bot = {
       const c = G.systems.filter((s) => s.explored && !s.owner && !Missions.colonizeBlocker(s.id, Galaxy.bestPlanet(s))).sort((a, b) => Missions.distance(a.id) - Missions.distance(b.id))[0];
       if (c) Missions.colonize(c.id, Galaxy.bestPlanet(c));
     }
-    const tryBuild = (k) => { const x = Colonies.best(k); if (!x || x.why || !afford(x.cost)) return false; return Colonies.build(x.ref, x.layer, k); };
+    const tryBuild = (k) => {
+      const x = Colonies.best(k);
+      if (!x || x.why) return false;
+      if (!afford(x.cost)) { const lack = Object.keys(x.cost).find((r) => G.res[r] - (reserve[r] || 0) < x.cost[r]); if (lack) T.econ.short[lack] = (T.econ.short[lack] || 0) + 1; return false; } // what held the build back
+      return Colonies.build(x.ref, x.layer, k);
+    };
     for (const s of Colonies.playerSystems()) for (const p of s.planets) if (!p.colony && afford(Colonies.settleCost(p, s.id)) && G.res.metal > 120) Colonies.settle(s.id, p.idx);
     // economy: capacity first, then a fixed priority, a couple of builds per Cycle
     const want = [];
@@ -86,7 +95,7 @@ const Bot = {
     if (net.rare < 1.5) want.push('drill');
     if (net.electronics < 3) want.push('refinery');
     if (net.organics < 1) want.push('harvester');
-    if (net.chemicals < 1) want.unshift('chemplant');
+    if (net.chemicals < 1 || G.res.chemicals < this.econLow.chemicals * 3) want.unshift('chemplant'); // Chemicals pay a quarter of the upkeep
     if (G.res.rare > 150 && G.res.metal > 150) want.unshift('refinery'); // turn piled-up Rare into Electronics
     want.push('drill', 'mine', 'lab', 'refinery', 'chemplant');
     if (raidsSoon) want.unshift('bastion');
@@ -112,8 +121,13 @@ const Bot = {
     }
     this.trade();
     Game.endCycle();
+    // economy: low stocks and what was made (gross income) this Cycle
+    const E = T.econ, inc = Economy.income(), netNow = Economy.net();
+    E.cycles++;
+    for (const r of this.econRes) { if (G.res[r] < this.econLow[r]) E.low[r] = (E.low[r] || 0) + 1; E.made[r] = (E.made[r] || 0) + Math.max(0, inc[r] || 0); }
     for (const c of [25, 50, 100, 150, 200, 300]) if (G.cycle === c) T.snaps[c] = { planets: Colonies.playerPlanets().length, systems: Colonies.playerSystems().length,
-      power: Math.round(Ships.groupPower(Ships.all())), ships: Ships.all().length, metalNet: +Economy.net().metal.toFixed(1), upkeep: +Ships.upkeep().toFixed(1),
+      power: Math.round(Ships.groupPower(Ships.all())), ships: Ships.all().length, metalNet: +netNow.metal.toFixed(1), upkeep: +Ships.upkeep().toFixed(1),
+      net: Object.fromEntries(this.econRes.map((r) => [r, +(netNow[r] || 0).toFixed(1)])), stock: Object.fromEntries(this.econRes.map((r) => [r, Math.round(G.res[r])])),
       ai: AI.ids.map((id) => G.systems.filter((s) => s.owner === id).length).join('/') };
   },
 
@@ -138,7 +152,7 @@ const Bot = {
     const T = this.T;
     return { cycle: G.cycle, over: G.over, planets: Colonies.playerPlanets().length, systems: Colonies.playerSystems().length,
       ships: Ships.all().length, built: T.built, raids: T.raids, captured: T.captured, defended: T.defended, attacks: T.attacks, snaps: T.snaps,
-      defLog: T.defLog, trades: T.trades || 0, firstRaid: T.raids.length ? T.raids[0].c : null, stats: G.stats,
+      defLog: T.defLog, trades: T.trades || 0, econ: T.econ, firstRaid: T.raids.length ? T.raids[0].c : null, stats: G.stats,
       ai: AI.ids.map((id) => G.systems.filter((s) => s.owner === id).length), aiAlive: AI.ids.filter((id) => G.ai[id].alive).length,
       res: Object.fromEntries(Object.entries(G.res).map(([k, v]) => [k, Math.round(v)])) };
   },
@@ -158,7 +172,28 @@ const Bot = {
       c50: snap(50), c100: snap(100), c200: snap(200), c300: snap(300), firstRaid: games.map((g) => g.firstRaid), raids: sum((g) => g.raids.length),
       defWin: sum((g) => g.defended.win), defAll: sum((g) => g.defended.win + g.defended.lose), attWin: sum((g) => g.attacks.win), attAll: sum((g) => g.attacks.win + g.attacks.lose),
       lostColonies: sum((g) => g.captured.length), ships: Math.round(sum((g) => g.ships) / n), trades: Math.round(sum((g) => g.trades || 0) / n),
-      xenos: Math.round(sum((g) => (g.ai || []).reduce((a, v) => a + v, 0)) / n), planets: games.map((g) => g.planets), errors: games.flatMap((g) => g.errors || []).slice(0, 3) };
+      xenos: Math.round(sum((g) => (g.ai || []).reduce((a, v) => a + v, 0)) / n), planets: games.map((g) => g.planets), errors: games.flatMap((g) => g.errors || []).slice(0, 3),
+      econ: this.econDigest(games) };
+  },
+  // Per material, over all games: net per Cycle at Cycle 50 / 100 / 200 (average), the share of Cycles its stock
+  // was low (Bot.econLow), how often it was the one a wanted building lacked (per game), its share of everything
+  // gathered or made, and the stock at the end (average).
+  econDigest(games) {
+    const avg = (a) => { const v = a.filter((x) => x != null); return v.length ? Math.round(v.reduce((p, x) => p + x, 0) / v.length * 10) / 10 : null; };
+    const madeAll = games.reduce((a, g) => a + this.econRes.reduce((b, r) => b + ((g.econ && g.econ.made[r]) || 0), 0), 0) || 1;
+    const out = {};
+    for (const r of this.econRes) {
+      const cyc = games.reduce((a, g) => a + ((g.econ && g.econ.cycles) || 0), 0) || 1;
+      out[r] = {
+        net50: avg(games.map((g) => g.snaps[50] && g.snaps[50].net && g.snaps[50].net[r])), net100: avg(games.map((g) => g.snaps[100] && g.snaps[100].net && g.snaps[100].net[r])),
+        net200: avg(games.map((g) => g.snaps[200] && g.snaps[200].net && g.snaps[200].net[r])),
+        low: Math.round(games.reduce((a, g) => a + ((g.econ && g.econ.low[r]) || 0), 0) / cyc * 100),
+        short: Math.round(games.reduce((a, g) => a + ((g.econ && g.econ.short[r]) || 0), 0) / games.length),
+        share: Math.round(games.reduce((a, g) => a + ((g.econ && g.econ.made[r]) || 0), 0) / madeAll * 100),
+        end: avg(games.map((g) => g.res && g.res[r])),
+      };
+    }
+    return out;
   },
 
   // Runs the games one Cycle at a time, yielding to the page between slices so the progress shows.

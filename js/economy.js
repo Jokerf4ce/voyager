@@ -422,11 +422,12 @@ const Economy = {
     const size = DATA.planetSizes[p.size].yield;
     const k = m.all * eff;
     const out = { metal: 0, rare: 0, organics: 0, electronics: 0, chemicals: 0, research: 0, crypto: 0, inputs: { metal: 0, rare: 0, organics: 0 } };
-    // gathered: base colony output plus 2 × rating per gathering building level
+    // gathered: rating × size × (the colony's base + the per-level yield × gathering building levels) (DATA.gather)
     for (const res of ['metal', 'rare', 'organics']) {
       let lv = 0;
       for (const [key, d] of Object.entries(DATA.buildings)) if (d.gathers === res || d.also === res) lv += L(key);
-      out[res] = this.rating(p, res) * size * (1 + 2 * lv) * (m[res] || 1) * ((st.mult || {})[res] || 1) * k;
+      const G2 = DATA.gather[res];
+      out[res] = this.rating(p, res) * size * (G2.base + G2.perLevel * lv) * (m[res] || 1) * ((st.mult || {})[res] || 1) * k;
     }
     // refined: fixed inputs, bonuses raise output only
     for (const [key, d] of Object.entries(DATA.buildings)) {
