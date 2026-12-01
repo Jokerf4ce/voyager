@@ -484,9 +484,6 @@ DATA.galaxy = {
 };
 
 DATA.config = {
-  offlineSecondsPerCycle: 60,
-  offlineMaxCycles: 120,
-  offlineEfficiency: 0.5,
   historyMax: 400,        // Cycles kept for the Statistics screen
   statsMax: 5,            // metrics drawn at once on the Statistics screen
   saveKey: 'voyager_save',

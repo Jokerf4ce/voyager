@@ -1,4 +1,4 @@
-// Voyager — game state, empire modifiers, save/load and offline progress.
+// Voyager — game state, empire modifiers, save/load.
 
 let G = null;
 
@@ -146,32 +146,6 @@ const State = {
     const data = JSON.parse(decodeURIComponent(escape(atob(str.trim()))));
     if (!data || data.version !== State.saveVersion) throw new Error('Not a Voyager save');
     G = data;
-  },
-
-  // Idle layer: while the game was closed, the empire keeps producing at reduced efficiency.
-  // AI and fleets are frozen, so nothing bad happens offline.
-  applyOffline() {
-    const secs = (Date.now() - (G.lastSeen || Date.now())) / 1000;
-    const cycles = Math.min(DATA.config.offlineMaxCycles, Math.floor(secs / DATA.config.offlineSecondsPerCycle));
-    if (cycles < 1 || G.over) return null;
-    const inc = Economy.net();
-    const eff = DATA.config.offlineEfficiency;
-    const gained = {
-      metal: Math.max(0, inc.metal) * cycles * eff,
-      rare: Math.max(0, inc.rare) * cycles * eff,
-      organics: Math.max(0, inc.organics) * cycles * eff,
-      electronics: inc.electronics * cycles * eff,
-      chemicals: inc.chemicals * cycles * eff,
-      research: inc.research * cycles * eff,
-      crypto: inc.crypto * cycles * eff,
-    };
-    for (const k in gained) G.res[k] += gained[k];
-    for (const sh of Object.values(G.ships)) if (sh.maint > 0) sh.maint = Math.max(0, sh.maint - cycles); // maintenance finishes while you are away
-    const completed = Research.tick();
-    for (let i = 0; i < Math.min(cycles, DATA.construction.cycles); i++) Colonies.tickBuild(true); // construction finishes while you are away (quietly)
-    const mins = Math.floor(secs / 60);
-    Log.add(`While you were away (${mins} min), the Covenant endured: ` + Object.entries(gained).map(([k, v]) => `+${U.amount(k, v)} ${DATA.resources[k].name}`).join(', ') + '.', 'good');
-    return { mins, cycles, gained, completed };
   },
 };
 
