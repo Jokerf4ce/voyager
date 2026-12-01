@@ -2,6 +2,9 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.92.1 — 2026-12-02
+- Hover cards (and the resource cards on the top bar) now sit **below and to the right of the cursor** and follow it as it moves; at the right or bottom edge of the screen they flip to the left or above. With the keyboard they still sit under the focused element.
+
 ## 0.92.0 — 2026-12-01
 - **In construction** list at the top of the Buildings screen: every construction site and system project, soonest first, with the level it is going to, where it is, a progress bar, the Cycles left and *Open*. A colony's own view shows just its sites.
 - **Hover cards everywhere.** Every hover text in the game is now shown as a hover card in the style of the resource cards on the top bar, instead of the browser's plain tooltip: a heading (taken from a short first sentence such as "Small: beats Large"), the text, and a list when the text has several " · " parts. It sits below the element, or above when there's no room, and disappears on leaving, clicking or scrolling. Reusable for new code: `UI.hint(text, heading)` gives the attributes; plain `title="…"` attributes are converted automatically.

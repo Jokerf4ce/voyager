@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.92.0**.
+Version at the time of writing: **v0.92.1**.
 
 ---
 
@@ -620,7 +620,9 @@ follows. It can be skipped and replayed from Settings.
 
 **Decided.**
 - **Hover text** (v0.92): every hover text is a hover card in the style of the top bar's resource cards (`#hint`,
-  `UI.showHint`), never the browser's own tooltip. New code writes `${UI.hint('text', 'Heading')}` into a tag; plain
+  `UI.showHint`), never the browser's own tooltip. Cards (these and the
+  resource cards) sit **below and to the right of the cursor** and follow it, flipping left or up at the screen's
+  edges (`UI.placeAtCursor`); with the keyboard they sit under the element. New code writes `${UI.hint('text', 'Heading')}` into a tag; plain
   `title="…"` attributes are converted on the first hover. A short first sentence ("Name: …") becomes the heading,
   text with three or more " · " parts becomes a list.
 - `index.html` loads the scripts in order; one file per system in `js/`; all game content as data in `js/data.js`;

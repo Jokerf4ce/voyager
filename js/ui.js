@@ -135,9 +135,19 @@ const UI = {
     this.tipKey = el.dataset.tip;
     tip.innerHTML = this.tipHtml(this.tipKey) + (this.tipKey === 'ration' ? '' : this.tipLists(this.tipKey));
     tip.classList.add('show');
-    const r = el.getBoundingClientRect(), w = tip.offsetWidth;
-    tip.style.left = Math.max(6, Math.min(window.innerWidth - w - 6, r.left + r.width / 2 - w / 2)) + 'px';
-    tip.style.top = (r.bottom + 8) + 'px';
+    this.placeAtCursor(tip, el);
+  },
+  // Hover cards sit below and to the right of the cursor (flipped left / up at the screen's edges). Without a
+  // known cursor (keyboard focus, touch) they go under the element.
+  mouse: null,
+  placeAtCursor(card, el) {
+    if (!card || !el) return;
+    const w = card.offsetWidth, h = card.offsetHeight, W = window.innerWidth, H = window.innerHeight, gap = 14;
+    let x, y;
+    if (this.mouse && el && el.matches(':hover')) { x = this.mouse.x + gap; y = this.mouse.y + gap + 4; if (x + w > W - 6) x = this.mouse.x - w - gap; if (y + h > H - 6) y = this.mouse.y - h - gap; }
+    else { const r = el.getBoundingClientRect(); x = r.left + r.width / 2 - w / 2; y = r.bottom + 8; if (y + h > H - 6) y = r.top - h - 8; }
+    card.style.left = Math.max(6, Math.min(W - w - 6, x)) + 'px';
+    card.style.top = Math.max(6, Math.min(H - h - 6, y)) + 'px';
   },
   hideTip() { this.tipKey = null; const tip = this.$('tip'); if (tip) tip.classList.remove('show'); },
 
@@ -168,9 +178,7 @@ const UI = {
     this.hintEl = el;
     card.innerHTML = this.hintHtml(text, el.dataset.hintHead);
     card.classList.add('show');
-    const r = el.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
-    card.style.left = Math.max(6, Math.min(window.innerWidth - w - 6, r.left + r.width / 2 - w / 2)) + 'px';
-    card.style.top = (r.bottom + 8 + h > window.innerHeight - 6 ? Math.max(6, r.top - h - 8) : r.bottom + 8) + 'px';   // below, or above if there's no room
+    this.placeAtCursor(card, el);
   },
   hideHint() { this.hintEl = null; const card = this.$('hint'); if (card) card.classList.remove('show'); },
 

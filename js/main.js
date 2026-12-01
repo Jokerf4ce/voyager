@@ -293,6 +293,7 @@ document.addEventListener('click', (ev) => {
 // Hover cards on the top bar (resources and capacities). Touch: tap to show, tap elsewhere to hide.
 document.addEventListener('pointerover', (ev) => {
   if (ev.pointerType !== 'mouse') return;
+  UI.mouse = { x: ev.clientX, y: ev.clientY };
   const el = ev.target.closest && ev.target.closest('#top-res [data-tip]');
   if (el) UI.showTip(el);
 });
@@ -309,10 +310,18 @@ document.addEventListener('pointerdown', (ev) => {
 document.addEventListener('focusin', (ev) => { const el = ev.target.closest && ev.target.closest('#top-res [data-tip]'); if (el) UI.showTip(el); });
 document.addEventListener('focusout', (ev) => { if (ev.target.closest && ev.target.closest('#top-res [data-tip]')) UI.hideTip(); });
 
+// The cursor's position: hover cards follow it (UI.placeAtCursor).
+document.addEventListener('pointermove', (ev) => {
+  if (ev.pointerType && ev.pointerType !== 'mouse') return;
+  UI.mouse = { x: ev.clientX, y: ev.clientY };
+  if (UI.hintEl) UI.placeAtCursor(UI.$('hint'), UI.hintEl);
+  if (UI.tipKey) { const t = UI.$('tip'); if (t && t.classList.contains('show')) UI.placeAtCursor(t, document.querySelector(`#top-res [data-tip="${UI.tipKey}"]`)); }
+}, { passive: true });
 // Hover cards for every other hover text: title="…" and data-hint (UI.hint / UI.showHint). Mouse only; touch
 // devices keep the browser's own long-press behaviour.
 document.addEventListener('pointerover', (ev) => {
   if (ev.pointerType && ev.pointerType !== 'mouse') return;
+  UI.mouse = { x: ev.clientX, y: ev.clientY };
   const el = ev.target.closest && ev.target.closest('[title], [data-hint]');
   if (!el || el.closest('#top-res [data-tip]') || el.tagName === 'IFRAME') return;
   if (el !== UI.hintEl) UI.showHint(el);
