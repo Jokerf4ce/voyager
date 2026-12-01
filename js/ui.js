@@ -151,6 +151,14 @@ const UI = {
   btn(label, act, a = '', disabled = false, cls = '') {
     return `<button class="btn ${cls}" data-act="${act}" data-a="${a}" ${disabled ? 'disabled' : ''}>${label}</button>`;
   },
+  // A colony's output and its refineries' inputs, as separate html (the Colonies screen shows them on two lines).
+  yieldParts(p) {
+    const y = Economy.planetYield(p, Economy.caps().eff);
+    const out = ['metal', 'rare', 'organics', 'electronics', 'chemicals', 'research', 'crypto'].filter((k) => y[k] > 0.001)
+      .map((k) => `<span class="res-${k}">${DATA.resources[k].icon}${U.rate(k, y[k])}</span>`).join(' ');
+    const eats = Object.entries(y.inputs).filter(([, v]) => v > 0).map(([k, v]) => `<span class="res-${k}">${DATA.resources[k].icon}${U.fmt1(v)}</span>`).join(' ');
+    return { out: out || '<span class="muted">no output</span>', eats };
+  },
   yieldText(p) {
     const y = Economy.planetYield(p, Economy.caps().eff);
     const parts = ['metal', 'rare', 'organics', 'electronics', 'chemicals', 'research', 'crypto'].filter((k) => y[k] > 0.001)
@@ -442,20 +450,29 @@ const UI = {
       const capital = s.id === G.homeId && p.idx === (G.homePlanet || 0);
       const chips = ['surface', 'orbit'].flatMap((L) => Object.entries(p.colony[L]).filter(([, v]) => v > 0)
         .map(([k, v]) => `<span class="bchip" title="${U.esc(DATA.buildings[k].name)} Lv ${v} (${DATA.layers[L].toLowerCase()})">${this.bIcon(k, 20)}<b>${v}</b></span>`)).join('');
-      const slots = ['surface', 'orbit'].map((L) => Colonies.slots(p, L) ? `${L === 'surface' ? '▤' : '◌'}${Colonies.slotsUsed(p, L)}/${Colonies.slots(p, L)}` : '').filter(Boolean).join(' ');
+      // slot meters: used / total per layer, as a short bar
+      const meter = (L) => { const max = Colonies.slots(p, L), used = Colonies.slotsUsed(p, L);
+        return max ? `<div class="cmeter" title="${DATA.layers[L]}: ${used} of ${max} slots used"><span>${DATA.layers[L]}</span><b class="${used >= max ? 'full' : ''}">${used}/${max}</b><i><u style="width:${used / max * 100}%"></u></i></div>`
+          : `<div class="cmeter none"><span>${DATA.layers[L]}</span><b class="muted">—</b></div>`; };
+      const y = this.yieldParts(p);
       return `<div class="crow ${open ? 'open' : ''}"><div class="chead" data-act="colopen" data-a="${ref}">
-          ${this.planetImg(s, p, 32)}
-          <div class="grow"><b>${U.esc(Colonies.planetName(s, p))}</b>${capital ? ' <span class="lvl">Capital</span>' : ''} <small class="muted">${Planets.label(p)} · ${slots} slots</small>
-            <div class="small">${this.habText(p, true)} · ${this.yieldText(p)}</div>
-            <div class="chips">${chips || '<small class="muted">no buildings</small>'}</div></div>
-          <span class="muted">${open ? '▾' : '▸'}</span></div>
+          ${this.planetImg(s, p, 44)}
+          <div class="ctitle"><b>${U.esc(Colonies.planetName(s, p))}</b>${capital ? ' <span class="lvl">Capital</span>' : ''}<br><small class="muted">${Planets.label(p)}</small></div>
+          <div class="cmeters">${meter('surface')}${meter('orbit')}</div>
+          <span class="muted ccaret">${open ? '▾' : '▸'}</span></div>
+        <div class="cinfo">
+          <span class="ck">Habitability</span><span>${this.habText(p, true)}</span>
+          <span class="ck">Produces</span><span class="cyield">${y.out}</span>
+          ${y.eats ? `<span class="ck">Refining uses</span><span class="cyield">${y.eats}</span>` : ''}
+          <span class="ck">Buildings</span><span class="chips">${chips || '<small class="muted">none yet</small>'}</span>
+        </div>
         ${open ? this.colonyDetail(s, p) : ''}</div>`;
     };
     const free = s.planets.filter((p) => !p.colony);
-    const freeRow = (p) => `<div class="crow unsettled"><div class="chead">${this.planetImg(s, p, 32)}
-        <div class="grow"><b>${U.esc(Colonies.planetName(s, p))}</b> <small class="muted">${Planets.label(p)} · surface ${p.slots.surface} · orbit ${p.slots.orbit}</small>
-          <div class="small">${this.habText(p, true)} · ${this.planetMods(p)}</div></div>
-        ${this.btn(`Settle ${U.costText(Colonies.settleCost(p))}`, 'settle', s.id + ':' + p.idx, !Colonies.canAfford(Colonies.settleCost(p)), 'small')}</div></div>`;
+    const freeRow = (p) => `<div class="crow unsettled"><div class="chead">${this.planetImg(s, p, 44)}
+        <div class="ctitle"><b>${U.esc(Colonies.planetName(s, p))}</b><br><small class="muted">${Planets.label(p)} · surface ${p.slots.surface} · orbit ${p.slots.orbit} slots</small></div>
+        <div class="csettle">${this.btn(`Settle <small>${U.costText(Colonies.settleCost(p))}</small>`, 'settle', s.id + ':' + p.idx, !Colonies.canAfford(Colonies.settleCost(p)), 'small')}</div></div>
+        <div class="cinfo"><span class="ck">Habitability</span><span>${this.habText(p, true)}</span><span class="ck">Resources</span><span>${this.planetMods(p)}</span></div></div>`;
     const st = DATA.starClasses[s.star];
     return `<div class="panel csys" id="csys-${s.id}"><div class="star-line">${this.starImg(s, 32)}<h3>${U.esc(s.name)}</h3>
         <span class="small" style="color:${st.color}">${st.name}</span> <span class="muted small">· starlight ×${st.solar} Power</span></div>
@@ -502,20 +519,22 @@ const UI = {
         const row = (k) => {
           const b = DATA.buildings[k], lvl = p.colony[L][k] || 0;
           const cost = Colonies.buildCost(p, L, k), why = Colonies.blocker(p, L, k), c = site(k);
-          if (c) return `<div class="bld building">${this.bIcon(k, 24)}<div class="grow"><b>${b.name}</b>${lvl ? ` <span class="lvl">Lv ${lvl}</span>` : ''} <span class="res-power">⚒ ${lvl ? `→ Lv ${lvl + 1}` : 'under construction'}</span><br><small title="${U.esc(b.desc)}">${this.bDesc(k)}</small></div>
-            <div class="right"><small>${c.eta} Cycle${c.eta > 1 ? 's' : ''} left</small><div class="bar build-bar"><i style="width:${(c.total - c.eta) / c.total * 100}%"></i></div><small class="muted">site draws ${this.capText(DATA.construction.cap, false)}</small></div></div>`;
-          return `<div class="bld ${lvl ? '' : 'new'}">${this.bIcon(k, 24)}<div class="grow"><b>${b.name}</b>${lvl ? ` <span class="lvl">Lv ${lvl}</span>` : ''}<br><small title="${U.esc(b.desc)}">${this.bDesc(k)}</small>${this.capUses(b.cap) ? ` <small>· ${this.capUses(b.cap)}</small>` : ''}</div>
-            <div class="right">${U.costText(cost)}${this.levelTag(lvl + 1)}<br>${why && why !== 'Not enough resources' ? `<small class="bad">${why}</small><br>` : ''}${!why || why === 'Not enough resources' ? this.rationTag(Colonies.buildEffect(p, L, k)) : ''}${this.btn(lvl ? 'Upgrade' : 'Build', 'build', `${s.id}:${p.idx}:${L}:${k}`, !!why)}${lvl ? ' ' + this.demolishBtn(`${s.id}:${p.idx}:${L}:${k}`) : ''}</div></div>`;
+          const name = `<div class="cb-name">${this.bIcon(k, 28)}<div><b>${b.name}</b>${lvl ? ` <span class="lvl">Lv ${lvl}</span>` : ''}<br><small title="${U.esc(b.desc)}">${this.bDesc(k)}</small>${this.capUses(b.cap) ? `<br><small class="muted">${this.capUses(b.cap)}</small>` : ''}</div></div>`;
+          if (c) return `<div class="cbld building">${name}<div class="cb-side"><span class="res-power">⚒ ${lvl ? `→ Lv ${lvl + 1}` : 'under construction'} · ${c.eta} Cycle${c.eta > 1 ? 's' : ''} left</span><div class="bar build-bar"><i style="width:${(c.total - c.eta) / c.total * 100}%"></i></div><small class="muted">site draws ${this.capText(DATA.construction.cap, false)}</small></div></div>`;
+          const notes = `${why && why !== 'Not enough resources' ? `<small class="bad">${why}</small>` : ''}${!why || why === 'Not enough resources' ? this.rationTag(Colonies.buildEffect(p, L, k)).replace(/<br>$/, '') : ''}`;
+          return `<div class="cbld ${lvl ? '' : 'new'}">${name}<div class="cb-side"><div class="cb-cost">${U.costText(cost)}${this.levelTag(lvl + 1)}</div>${notes ? `<div class="cb-note">${notes}</div>` : ''}
+            <div class="cb-btns">${this.btn(lvl ? 'Upgrade' : 'Build', 'build', `${s.id}:${p.idx}:${L}:${k}`, !!why, 'small cbb')}${lvl ? this.demolishBtn(`${s.id}:${p.idx}:${L}:${k}`).replace('btn small danger demolish', 'btn small danger demolish cbx') : '<span class="cbx"></span>'}</div></div></div>`;
         };
         return `<div class="layer"><h4>${DATA.layers[L]} <span class="${used >= max ? 'bad' : 'muted'}">${used}/${max} slots</span></h4>
           ${built.map(row).join('')}
           ${used < max ? `<details data-key="${s.id}:${p.idx}:${L}" ${built.length ? '' : 'open'}><summary>Construct new (${avail.length})</summary>${avail.map(row).join('')}</details>` : ''}</div>`;
       };
-      return `<div class="cdetail"><div class="sys-head">
-        <div><div class="muted">${Planets.label(p)} · ${this.planetMods(p)}</div>
-        <div class="small muted">${Planets.factors(p)}</div>
-        <div class="small">${this.habText(p)}</div>
-        <div class="small">${Object.entries(Economy.planetCaps(p)).map(([k, v]) => `<span class="res-${k}">${DATA.capacities[k].icon} ${U.fmt1(v.use)}/${U.fmt1(v.give)}</span>`).join(' · ')} <span class="muted">(used/provided here)</span></div></div></div>
+      return `<div class="cdetail"><div class="cinfo cfacts">
+          <span class="ck">Planet</span><span>${Planets.factors(p)}</span>
+          <span class="ck">Resources</span><span>${this.planetMods(p)}</span>
+          <span class="ck">Building costs</span><span>${p.slots.surface ? `×${Colonies.habMult(p, 'surface')} on the surface, ` : 'no surface, '}×${Colonies.habMult(p, 'orbit')} in orbit</span>
+          <span class="ck">Capacity here</span><span>${Object.entries(Economy.planetCaps(p)).map(([k, v]) => `<span class="res-${k}">${DATA.capacities[k].icon} ${U.fmt1(v.use)}/${U.fmt1(v.give)}</span>`).join(' · ')} <small class="muted">used / provided</small></span>
+        </div>
         <div class="layers">${layer('surface')}${layer('orbit')}</div></div>`;
   },
 

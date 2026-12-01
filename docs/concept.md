@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.85.3**.
+Version at the time of writing: **v0.85.4**.
 
 ---
 
@@ -484,6 +484,11 @@ Statistics, Achievements, Chronicle, Settings; in tester mode also Bot Lab.
 - **Overview:** empire summary, construction sites, raids and battle reports.
 - **Battle:** the board (enemy lanes, your lanes, the officer beside them), fleet power inside the bar at the top,
   actions aligned left, the log and rules beside the board; *Rules of engagement* opens as a popover.
+- **Buildings:** one row per building type, its Auto button the same size at the right edge; opened rows list
+  where it stands and where it can go, buttons one size and right-aligned (§6.3).
+- **Colonies:** per system (star, system projects), one card per colony: planet, name and class, Surface/Orbit slot
+  meters; labelled lines for habitability, output, refinery inputs and buildings. Opened: labelled planet facts, then
+  both layers side by side, each building with its cost and equal, right-aligned buttons.
 - **Statistics:** every Cycle is recorded (net change and stockpile per resource; fleet power, raid strength,
   colonies, fleet upkeep), up to 400 Cycles (`G.history`). Up to five metrics are drawn as lines, on a shared axis or
   each on its own scale; Compare presets; hover for every value at a Cycle; a summary table.

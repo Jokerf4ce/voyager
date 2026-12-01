@@ -2,6 +2,9 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.85.4 — 2026-12-01
+- **Colonies screen reworked, with more room.** Each colony is a roomier card: a bigger planet, the name with its class on its own line, and Surface / Orbit slot meters (used/total with a bar) on the right. Below, labelled lines: Habitability, Produces, Refining uses (no longer squeezed into brackets) and Buildings. An opened colony shows its planet facts as labelled lines (planet, resources, building costs, capacity here), then the two layers side by side with wider building cards: name, level and effect on the left; cost, any warning and the Upgrade/Build and Demolish buttons (always the same size, right-aligned) on the right. Unsettled planets use the same layout with the Settle button on the right. Narrow screens stack it.
+
 ## 0.85.3 — 2026-12-01
 - **Buildings screen reworked.** Its rows shared a class name (`brow`) with the battle board's lanes, which had since become a flex row, so an opened building put its details beside the header and the Auto buttons drifted. The rows are now `bldrow`: every Auto button is the same size at the right edge; an opened row lists each colony and each place to build as where · level or cost · buttons, with Open, Demolish, Build and Upgrade all one size and right-aligned. On narrow screens the location goes on its own line.
 
