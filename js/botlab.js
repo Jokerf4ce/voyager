@@ -155,9 +155,10 @@ const Bot = {
     const snap = (c) => games.map((g) => (g.snaps[c] ? g.snaps[c].planets : null));
     const sum = (f) => games.reduce((a, g) => a + f(g), 0);
     return { n, survived: n - lost.length, won: won.length, lostAt: lost.map((g) => g.cycle).sort((a, b) => a - b),
-      c50: snap(50), c100: snap(100), c200: snap(200), firstRaid: games.map((g) => g.firstRaid), raids: sum((g) => g.raids.length),
+      c50: snap(50), c100: snap(100), c200: snap(200), c300: snap(300), firstRaid: games.map((g) => g.firstRaid), raids: sum((g) => g.raids.length),
       defWin: sum((g) => g.defended.win), defAll: sum((g) => g.defended.win + g.defended.lose), attWin: sum((g) => g.attacks.win), attAll: sum((g) => g.attacks.win + g.attacks.lose),
-      lostColonies: sum((g) => g.captured.length), ships: Math.round(sum((g) => g.ships) / n), errors: games.flatMap((g) => g.errors || []).slice(0, 3) };
+      lostColonies: sum((g) => g.captured.length), ships: Math.round(sum((g) => g.ships) / n), trades: Math.round(sum((g) => g.trades || 0) / n),
+      xenos: Math.round(sum((g) => (g.ai || []).reduce((a, v) => a + v, 0)) / n), planets: games.map((g) => g.planets), errors: games.flatMap((g) => g.errors || []).slice(0, 3) };
   },
 
   // Runs the games one Cycle at a time, yielding to the page between slices so the progress shows.
@@ -192,7 +193,7 @@ const Bot = {
           progress(done, total, d, i + 1, G.cycle);
           await new Promise((r) => setTimeout(r, 0));
         }
-        if (games.length) run.diffs[d] = { digest: this.digest(games), games: games.map((g) => ({ cycle: g.cycle, over: g.over, planets: g.planets, ships: g.ships, raids: g.raids.length, firstRaid: g.firstRaid, lost: g.captured.length, def: g.defended, att: g.attacks, ai: g.ai, errors: g.errors })) };
+        if (games.length) run.diffs[d] = { digest: this.digest(games), games: games.map((g) => ({ cycle: g.cycle, over: g.over, planets: g.planets, ships: g.ships, raids: g.raids.length, firstRaid: g.firstRaid, lost: g.captured.length, def: g.defended, att: g.attacks, ai: g.ai, trades: g.trades || 0, errors: g.errors })) };
       }
     } finally {
       this.T = null; this.running = false;

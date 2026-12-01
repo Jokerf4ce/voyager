@@ -770,14 +770,50 @@ const UI = {
     const diffs = ['learning', 'adaptive', 'commander'].map((d) => `<button class="btn small${o.diffs.includes(d) ? ' on' : ''}" data-act="botdiff" data-a="${d}">${DATA.difficulty[d].name}</button>`).join('');
     const est = Math.max(1, Math.round(o.diffs.length * o.games * o.cycles * 0.03));
     const hist = Bot.history();
-    const runCard = (run, first) => {
-      const rows = Object.entries(run.diffs).map(([d, x]) => { const g = x.digest;
-        const list = (a) => `<small>${a.map((v) => (v == null ? '—' : v)).join(' · ')}</small>`;
-        return `<tr><td><b>${DATA.difficulty[d].name}</b></td><td class="${g.survived === g.n ? 'good' : 'bad'}">${g.survived}/${g.n}${g.won ? ` <small>(${g.won} won)</small>` : ''}${g.lostAt.length ? `<br><small class="bad">lost at C${g.lostAt.join(', ')}</small>` : ''}</td>
-          <td>${list(g.c50)}</td><td>${list(g.c100)}</td><td>${list(g.c200)}</td><td>${list(g.firstRaid)}</td>
-          <td>${g.defWin}/${g.defAll}</td><td>${g.attWin}/${g.attAll}</td><td>${g.lostColonies}</td><td>${g.ships}</td>${g.errors.length ? `<td class="bad" title="${U.esc(g.errors.join(' | '))}">⚠ ${g.errors.length}</td>` : '<td></td>'}</tr>`; }).join('');
-      return `<div class="botrun ${first ? 'latest' : ''}"><div class="botrun-h"><b>v${run.version}</b> <small class="muted">${run.at} · ${run.games} game${run.games > 1 ? 's' : ''} × ${run.cycles} Cycles · ${run.seconds} s${run.cancelled ? ' · cancelled' : ''}</small></div>
-        <div class="tablewrap"><table class="stattable small"><tr><th>Difficulty</th><th>Survived</th><th>Colonies C50</th><th>C100</th><th>C200</th><th>First raid</th><th>Defences won</th><th>Attacks won</th><th>Colonies lost</th><th>Ships (avg)</th><th></th></tr>${rows}</table></div></div>`;
+    // A run, in plain words: one card per difficulty (verdict, colonies over time, raids, fleet), the change since the
+    // previous run of the same difficulty, and the games one by one on request.
+    const avg = (a) => { const v = a.filter((x) => x != null); return v.length ? v.reduce((p, x) => p + x, 0) / v.length : null; };
+    const range = (a) => { const v = a.filter((x) => x != null); return v.length > 1 && Math.min(...v) !== Math.max(...v) ? `${Math.min(...v)}–${Math.max(...v)}` : ''; };
+    const pct = (w, all) => (all ? Math.round(w / all * 100) : null);
+    const delta = (now, before, unit = '', good = 1) => {
+      if (now == null || before == null) return '';
+      const d = Math.round((now - before) * 10) / 10;
+      if (Math.abs(d) < 0.5) return '<small class="muted"> (same as last run)</small>';
+      return ` <small class="${d * good > 0 ? 'good' : 'bad'}">(${d > 0 ? '▲ +' : '▼ '}${d}${unit} vs last run)</small>`;
+    };
+    const diffCard = (d, x, prev, cycles) => {
+      const g = x.digest, p = prev && prev.digest;
+      const surv = g.survived / g.n, defP = pct(g.defWin, g.defAll), pDefP = p ? pct(p.defWin, p.defAll) : null;
+      const verdict = surv < 1 ? ['bad', `Lost ${g.n - g.survived} of ${g.n} games`] : defP != null && defP < 40 ? ['warn', 'Survives, but loses most raid defences'] : ['good', `Survived all ${g.n} game${g.n > 1 ? 's' : ''}`];
+      const mile = (c) => { const a = g['c' + c] || []; const m = avg(a); return m == null ? '<td class="muted">not reached</td>'
+        : `<td><b>${Math.round(m)}</b>${range(a) ? ` <small class="muted">(${range(a)})</small>` : ''}${delta(m, p && avg(p['c' + c] || []), '', 1)}</td>`; };
+      const fr = avg(g.firstRaid || []);
+      const row = (label, value, hint) => `<tr><th>${label}${hint ? `<br><small class="muted">${hint}</small>` : ''}</th>${value}</tr>`;
+      const bar = (v, cls) => (v == null ? '' : `<span class="blbar ${cls}"><i style="width:${v}%"></i></span>`);
+      const games = (x.games || []).map((m, i) => `<tr><td>Game ${i + 1}</td><td class="${m.over === 'lose' ? 'bad' : 'good'}">${m.over === 'lose' ? `☠ fell at Cycle ${m.cycle}` : m.over === 'win' ? `✠ won at Cycle ${m.cycle}` : `alive at Cycle ${m.cycle}`}</td>
+        <td>${m.planets}</td><td>${m.ships}</td><td>${m.raids}${m.firstRaid ? ` <small class="muted">(first C${m.firstRaid})</small>` : ''}</td>
+        <td>${m.def ? `${m.def.win} won, ${m.def.lose} lost` : ''}</td><td>${m.lost}</td><td>${m.att ? `${m.att.win} won, ${m.att.lose} lost` : ''}</td><td>${(m.ai || []).join(' / ')}</td>${m.errors && m.errors.length ? `<td class="bad" title="${U.esc(m.errors.join(' | '))}">⚠ error</td>` : ''}</tr>`).join('');
+      return `<div class="blcard">
+        <div class="blhead"><b class="diff-name d-${d}">${DATA.difficulty[d].name}</b><span class="blverdict ${verdict[0]}">${verdict[1]}</span>${g.won ? `<small class="good">✠ ${g.won} won outright</small>` : ''}</div>
+        ${g.lostAt.length ? `<p class="small bad">Fell at Cycle ${g.lostAt.join(', ')}.</p>` : ''}
+        <table class="bltable small">
+          ${[50, 100, 200, 300].filter((c) => c <= (cycles || 200)).map((c, k) => row(`Colonies at Cycle ${c}`, mile(c), k ? '' : 'average, range in brackets')).join('')}
+          ${row('First raid', fr == null ? '<td class="muted">no raids</td>' : `<td>Cycle <b>${Math.round(fr)}</b>${range(g.firstRaid || []) ? ` <small class="muted">(${range(g.firstRaid)})</small>` : ''}</td>`, 'when the xenos first attacked')}
+          ${row('Raid defences won', g.defAll ? `<td><b>${g.defWin} of ${g.defAll}</b> (${defP} %) ${bar(defP, defP >= 60 ? 'good' : defP >= 40 ? 'warn' : 'bad')}${delta(defP, pDefP, ' %', 1)}</td>` : '<td class="muted">no raids fought</td>', 'all games together')}
+          ${row('Colonies lost to raids', `<td><b>${g.lostColonies}</b> <small class="muted">(${(g.lostColonies / g.n).toFixed(1)} per game)</small>${delta(g.lostColonies / g.n, p && p.lostColonies / p.n, '', -1)}</td>`)}
+          ${row('Attacks won', g.attAll ? `<td><b>${g.attWin} of ${g.attAll}</b></td>` : '<td class="muted">none launched</td>', 'pirate dens and xeno worlds')}
+          ${row('Ships at the end', `<td><b>${g.ships}</b> <small class="muted">per game</small></td>`)}
+          ${g.xenos != null ? row('Xeno systems at the end', `<td><b>${g.xenos}</b> <small class="muted">per game, both empires</small></td>`, 'fewer is better for you') : ''}
+          ${g.trades != null ? row('Trades', `<td><b>${g.trades}</b> <small class="muted">lots per game</small></td>`) : ''}
+          ${g.errors.length ? row('Script errors', `<td class="bad">⚠ ${g.errors.length}: ${U.esc(g.errors[0])}</td>`) : ''}
+        </table>
+        ${games ? `<details class="blgames"><summary class="small">Each game</summary><div class="tablewrap"><table class="stattable small"><tr><th>Game</th><th>Result</th><th>Colonies</th><th>Ships</th><th>Raids</th><th>Defences</th><th>Colonies lost</th><th>Attacks</th><th>Xeno systems</th></tr>${games}</table></div></details>` : ''}
+      </div>`;
+    };
+    const runCard = (run, i) => {
+      const prevOf = (d) => hist.slice(i + 1).find((r) => r.diffs[d]);
+      return `<div class="botrun ${i === 0 ? 'latest' : ''}"><div class="botrun-h">${i === 0 ? '<span class="lvl">Latest</span> ' : ''}<b>v${run.version}</b> <small class="muted">${run.at} · ${run.games} game${run.games > 1 ? 's' : ''} per difficulty, up to ${run.cycles} Cycles each · took ${run.seconds} s${run.cancelled ? ' · cancelled' : ''}</small></div>
+        <div class="blcards">${Object.entries(run.diffs).map(([d, x]) => { const pr = prevOf(d); return diffCard(d, x, pr && pr.diffs[d], run.cycles); }).join('')}</div></div>`;
     };
     return this.panel('Bot Lab', `
       <p class="small muted">Runs whole games with the playtest bot, in this tab and in memory: your tester game is saved first and comes back untouched afterwards. The bot expands steadily, balances its economy, builds a fleet once raids are near, defends with its most rested fleet and fights on auto. It plays worse than a person, so compare runs with each other (before and after a change) rather than reading them as absolute. The same bot runs headless with <code>tools/playtest/playtest.py</code>.</p>
@@ -786,7 +822,8 @@ const UI = {
       <div class="btnrow sortrow"><small class="muted">Cycles</small>${seg('botcycles', [[50, '50'], [100, '100'], [200, '200'], [300, '300']], o.cycles)}</div>
       <div class="btnrow">${this.btn(`▶ Run ${o.diffs.length * o.games} game${o.diffs.length * o.games > 1 ? 's' : ''}`, 'botrun', '', !o.diffs.length, 'gold')}<small class="muted">about ${est < 60 ? est + ' s' : Math.round(est / 60) + ' min'}; the tab is busy meanwhile</small></div>
       <h4>Runs ${hist.length ? `<small class="muted">(newest first, kept in this browser)</small> ${this.btn('Clear', 'botclear', '', false, 'small')}` : ''}</h4>
-      ${hist.length ? hist.map((r, i) => runCard(r, i === 0)).join('') : '<p class="small muted">No runs yet.</p>'}`);
+      ${hist.length ? `<p class="small muted">How to read it: each difficulty gets a card. The colour says how it went (green fine, amber shaky, red games lost). Colony counts are averages with the range across games in brackets. ▲▼ compare with the previous run of the same difficulty, so run once before a change and once after. <b>Each game</b> opens the games one by one.</p>` : ''}
+      ${hist.length ? hist.map((r, i) => runCard(r, i)).join('') : '<p class="small muted">No runs yet.</p>'}`);
   },
 
   screen_settings() {

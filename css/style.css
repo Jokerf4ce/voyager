@@ -940,3 +940,18 @@ body.touring [data-dragship] { cursor: not-allowed; }
 
 /* an officer's type (Officers.types) */
 .otype { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+
+/* Bot Lab results (UI.screen_botlab) */
+.blcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 10px; }
+.blcard { border: 1px solid var(--edge); padding: 8px 10px; background: rgba(255,255,255,.02); }
+.blhead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.blverdict { padding: 1px 8px; border: 1px solid currentColor; font-size: 12px; }
+.blverdict.good { color: #9ac070; } .blverdict.warn { color: #e0b040; } .blverdict.bad { color: #e06060; }
+.bltable { width: 100%; border-collapse: collapse; }
+.bltable th { text-align: left; font-weight: normal; color: var(--ash); padding: 3px 8px 3px 0; vertical-align: top; width: 44%; }
+.bltable td { padding: 3px 0; border-bottom: 1px solid var(--edge); vertical-align: top; }
+.bltable th small, .bltable td small { font-size: 11px; }
+.blbar { display: inline-block; width: 70px; height: 6px; background: #2a2622; vertical-align: middle; margin-left: 4px; }
+.blbar i { display: block; height: 100%; } .blbar.good i { background: #9ac070; } .blbar.warn i { background: #e0b040; } .blbar.bad i { background: #e06060; }
+.blgames { margin-top: 6px; } .blgames summary { cursor: pointer; color: var(--gold); }
+.blgames .stattable th, .blgames .stattable td { text-align: left; padding-right: 10px; }

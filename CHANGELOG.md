@@ -2,6 +2,13 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.85.2 — 2026-12-01
+- **Bot Lab results are readable:** one card per difficulty, in plain words. A coloured verdict (green: survived every game; amber: survived but lost most raid defences; red: games lost), then colonies at Cycle 50 / 100 / 200 / 300 as an average with the range across games, the first raid, raid defences won with a bar, colonies lost per game, attacks, ships, xeno systems and trades at the end. ▲▼ show the change since the previous run of the same difficulty (green better, red worse); *Each game* opens the games one by one. Milestones past the run's length are left out, and a short "how to read it" line sits above the runs.
+- Concept: starlight of O-type stars ×2, B-type ×1.5, the Red Hypergiant ×3 (v0.85.1).
+
+## 0.85.1 — 2026-12-01
+- Balancing: more starlight from O-type Blue Giants (×2, was ×1.6), B-type stars (×1.5, was ×1.4) and the Red Hypergiant (×3, was ×2).
+
 ## 0.85.0 — 2026-12-01
 - **Officer types:** every officer now has a type, shown on its card, which sets its ★ ability and one of its two passives. **Ten new types and abilities**, on top of the three existing ones (Line Admiral · Hold the Line, Trickster · Smoke and Mirrors, Augur · Prophecy of Ruin):
   - Gunnery Master · **Full Broadside**: the active ship's weapons recharge at once, next shot +50 % damage.

@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.85.0**.
+Version at the time of writing: **v0.85.2**.
 
 ---
 
@@ -67,8 +67,8 @@ Morgan–Keenan classes. The home system is always a G star.
 
 | Class | Star | Planets | Temperatures lean | Starlight (Power) | Habitability |
 |---|---|---|---|---|---|
-| O | Blue giant | 1–3 | strongly hot | ×1.6 | −1 |
-| B | Blue-white | 2–4 | hot | ×1.4 | −1 |
+| O | Blue giant | 1–3 | strongly hot | ×2 | −1 |
+| B | Blue-white | 2–4 | hot | ×1.5 | −1 |
 | A | White | 2–5 | hot | ×1.25 | — |
 | F | Yellow-white | 2–5 | hot/temperate | ×1.1 | — |
 | G | Yellow dwarf | 2–5 | temperate | ×1.0 | — |
@@ -79,7 +79,7 @@ Starlight multiplies Power in the system (colony base Power, Solar Arrays, a Dys
 
 Rare stellar remnants: **White Dwarf** (1–3 mostly frozen planets, starlight ×0.4, habitability −1, Rare Minerals
 ×1.5), **Pulsar** (1–2, ×0.3, −2, Rare ×1.5, Compute ×2), **Black Hole** (1–2, ×0.2, −2, Rare ×1.5, Compute ×2.5).
-The **Red Hypergiant** has starlight ×2 and habitability −2. Exact values: `DATA.starClasses`.
+The **Red Hypergiant** has starlight ×3 and habitability −2. Exact values: `DATA.starClasses`.
 
 ### 4.3 Maps — **Decided**
 - **Star Map:** a pan/zoom view (drag, wheel, pinch; zoom, home and selected-system buttons; a minimap). Pixel art is
@@ -559,5 +559,9 @@ follows. It can be skipped and replayed from Settings.
   once raids are near, defends with its most rested fleet, attacks weak targets and fights on auto. It runs two ways:
   headless with `tools/playtest/playtest.py`, and in the game as the **Bot Lab** (tester mode only): pick
   difficulties, games and Cycles, run them in memory (the tester game is saved first and restored), and compare the
-  results per difficulty with earlier runs (the last 12 are kept in the browser, with their version). Balance changes
+  results with earlier runs (the last 12 are kept in the browser, with their version). Results are a card per
+  difficulty in plain words: a verdict (green: all games survived; amber: survived but under 40 % of raid defences
+  won; red: games lost), colonies at Cycle 50/100/200/300 as an average with the range, first raid, raid defences
+  won (with a bar), colonies lost, attacks, ships, xeno systems and trades at the end; ▲▼ marks the change since the
+  previous run of the same difficulty; *Each game* lists the games one by one. Balance changes
   are checked with it before and after.
