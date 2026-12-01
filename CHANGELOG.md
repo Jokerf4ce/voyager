@@ -2,6 +2,9 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.86.2 — 2026-12-01
+- **The battle screen fits a 1920×1080 desktop without a scrollbar.** After every render the board shrinks in steps until it fits (`UI.fitBattle`): smaller ship pictures first, then tighter cards and gaps, then the ship type, stats and finally the weapon lists are hidden. With five ships a side, three weapons each and the officer, a 1920 browser between 870 and 1080 px tall keeps everything but the type line; it used to overflow by up to 80 px. Very small windows (e.g. 1366×650) still scroll inside the board.
+
 ## 0.86.1 — 2026-12-01
 - **A colony's buildings open on the Buildings screen.** Clicking a colony on the Colonies screen (or *Open* next to a building on the Buildings screen) shows that colony on the Buildings screen, in the same style as the empire-wide list: the colony's header (planet, slot meters) and labelled facts, then a panel per layer with one row per building (icon, name and level, effect, cost, then Upgrade/Build and Demolish, always the same size, at the right) and *Construct new* below. ◂ Colonies goes back, *All buildings* shows the empire-wide list (as does the menu), ◂ Previous / Next ▸ steps through your colonies. Colonies no longer expand inline; each card says *Buildings ▸*.
 - Tutorial: the Colonies step says where a colony opens.

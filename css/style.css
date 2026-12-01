@@ -1045,3 +1045,11 @@ body.touring [data-dragship] { cursor: not-allowed; }
 .bhead.static .grow { flex: 1 1 240px; }
 .cv-side { max-width: 320px; }
 .cv-side .ration, .cv-side .bad { display: inline-block; line-height: 1.2; }
+/* v0.86.2: the battle board shrinks step by step until it fits the screen without scrolling (UI.fitBattle adds
+   fit1 … fit5 to #board; each level only takes away). */
+.board.fit1 .sc-img { height: 72px; }
+.board.fit2 { gap: 5px; } .board.fit2 .sc-img { height: 56px; } .board.fit2 .scard { padding: 3px 5px 4px; gap: 1px; }
+.board.fit2 .bgap { height: 12px; } .battlescreen .board.fit2 .bside { padding: 5px 8px; } .board.fit2 .sc-stats { font-size: 12px; } .board.fit2 .sc-weps { gap: 1px; }
+.board.fit3 .sc-img { height: 44px; } .board.fit3 .bgap { height: 8px; } .board.fit3 .sc-type { display: none; }
+.board.fit4 .sc-img { height: 36px; } .board.fit4 .sc-stats { display: none; } .board.fit4 { gap: 3px; }
+.board.fit5 .sc-weps { display: none; }

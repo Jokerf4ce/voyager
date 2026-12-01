@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.86.1**.
+Version at the time of writing: **v0.86.2**.
 
 ---
 
@@ -494,7 +494,10 @@ Statistics, Achievements, Chronicle, Settings; in tester mode also Bot Lab.
 ### 14.2 Screens — **Decided**
 - **Overview:** empire summary, construction sites, raids and battle reports.
 - **Battle:** the board (enemy lanes, your lanes, the officer beside them), fleet power inside the bar at the top,
-  actions aligned left, the log and rules beside the board; *Rules of engagement* opens as a popover.
+  actions aligned left, the log and rules beside the board; *Rules of engagement* opens as a popover. The board
+  never scrolls on a desktop screen: after every render it shrinks in steps (`UI.fitBattle`: smaller ship pictures,
+  tighter cards, then the ship type, stats and weapon list hidden) until it fits; a 1920×1080 browser keeps the
+  weapon lists.
 - **Buildings:** one row per building type, its Auto button the same size at the right edge; opened rows list
   where it stands and where it can go, buttons one size and right-aligned (§6.3).
 - **Colonies:** per system (star, system projects), one card per colony: planet, name and class, Surface/Orbit slot

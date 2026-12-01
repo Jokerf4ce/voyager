@@ -574,6 +574,18 @@ Object.assign(UI, {
   },
 
   // The officer's card (beside your lanes) gets the size of a ship card.
+  // Shrink the battle board in steps (fit1 … fit5: smaller pictures, tighter cards, then fewer details) until it
+  // fits without a scrollbar, e.g. on a 1920×1080 desktop browser. Runs after every render of the battle screen.
+  fitBattle() {
+    const board = this.$('board');
+    if (!board) return;
+    const levels = ['fit1', 'fit2', 'fit3', 'fit4', 'fit5'];
+    board.classList.remove(...levels);
+    for (const l of levels) {
+      if (board.scrollHeight <= board.clientHeight + 1) break;
+      board.classList.add(l);
+    }
+  },
   sizeOfficerCard() {
     const ship = document.querySelector('.bside.player .scard[data-unit]');
     const oc = document.querySelector('.bocol.player .bocard');
