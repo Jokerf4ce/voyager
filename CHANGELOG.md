@@ -2,6 +2,11 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.81.0 — 2026-12-01
+- **Bot Lab** (tester mode only, a new menu entry): run whole games with the playtest bot inside the game to check balance. Pick the difficulties (Learning, Adaptive, Commander), games each (1–10) and Cycles (50–300), then ▶ Run; a progress overlay shows each game and can be cancelled. The games run in memory: the tester game is saved first and comes back untouched.
+- Each run is listed (newest first, the last 12 kept in this browser, with the version number) per difficulty: games survived (and lost at which Cycle), colonies at Cycles 50, 100 and 200, the first raid of each game, defences and attacks won, colonies lost to raids, average ships and any errors. Compare runs before and after a change.
+- **One bot:** the bot moved from `tools/playtest/playtest.py` into `js/botlab.js`; the headless script now drives that same file, so both always play alike.
+
 ## 0.80.5 — 2026-12-01
 - **Fixed: saves didn't load.** Since 0.80.2 new games were saved as version 85 but loading still expected 15, so every reload started a new galaxy (and Import refused every save). The save version is now one constant, `State.saveVersion` (85), used for saving, loading and import.
 - **Documentation brought up to date with the game, and `docs/concept.md` is now the source of truth.** The concept was rewritten system by system (galaxy, planets, economy, ships, maintenance, officers, combat, enemies and pirates, trade, difficulty including Adaptive, achievements, interface, audio, art, tester mode, saves), with the open questions gathered in one list. `docs/combat.md` now covers the new weapons, Restore's cooldown, maintenance, pirates, battle shards and the current raid numbers; the README, the playtest bot's notes and `CLAUDE.md` follow.

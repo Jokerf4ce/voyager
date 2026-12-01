@@ -56,6 +56,24 @@ const Game = {
     this.welcome();
   },
 
+  // Bot Lab: a progress overlay (plain DOM: UI.render stands still during the run), then the results.
+  async botRun() {
+    if (Bot.running || State.slot !== 'tester') return;
+    const ov = document.createElement('div');
+    ov.id = 'botoverlay';
+    ov.innerHTML = `<div class="botbox"><h3>⚗ Bot Lab</h3><p id="botmsg">Starting…</p><div class="ach-bar"><i id="botbar" style="width:0%"></i></div><button class="btn" id="botcancel">Cancel</button></div>`;
+    document.body.appendChild(ov);
+    ov.querySelector('#botcancel').onclick = () => { Bot.cancel = true; ov.querySelector('#botmsg').textContent = 'Stopping after this game…'; };
+    const o = UI.botOpts;
+    await Bot.run(o, (done, total, d, i, c) => {
+      ov.querySelector('#botmsg').textContent = `${DATA.difficulty[d].name}, game ${i} of ${o.games} · Cycle ${c} · ${done} of ${total} done`;
+      ov.querySelector('#botbar').style.width = `${Math.round(((done + Math.min(1, c / o.cycles)) / total) * 100)}%`;
+    });
+    ov.remove();
+    UI.screen = 'botlab';
+    UI.render();
+  },
+
   // A new real game opens with the tour, then asks for the difficulty when the tour ends or is skipped
   // (Tutorial.finish). The Assistant wakes you; before the first click the browser blocks sound, so the first click plays it.
   welcome() {
@@ -221,6 +239,11 @@ const Game = {
     tradex: (a) => { const [p, i, n, list] = a.split(':'); if (Trade.exchange(+p, +i, +n || 1, list || 'rates')) Achievements.check(); },
     tradeofficer: (a) => { const key = Trade.hireOfficer(+a); if (key) { UI.officerModal(key); Achievements.check(); } },
     gotrade: (a) => { UI.tradeSel = a === '' ? null : +a; UI.screen = 'trade'; },
+    botdiff: (a) => { const o = UI.botOpts; o.diffs = o.diffs.includes(a) ? o.diffs.filter((d) => d !== a) : ['learning', 'adaptive', 'commander'].filter((d) => d === a || o.diffs.includes(d)); },
+    botgames: (a) => { UI.botOpts.games = +a; },
+    botcycles: (a) => { UI.botOpts.cycles = +a; },
+    botclear: () => { Bot.clearHistory(); },
+    botrun: () => { Game.botRun(); },
     setopen: (a) => { UI.setOpen = UI.setOpen || {}; UI.setOpen[a] = !UI.setOpen[a]; },
     import: () => {
       try { State.importSave(UI.$('savebox').value); Game.overShown = false; State.save(); Log.add('Save imported.'); }
@@ -400,12 +423,13 @@ window.addEventListener('DOMContentLoaded', () => {
   setInterval(() => State.save(), 10000);
   // Battles: enemy ships (and yours on Auto) act one at a time so you can follow along.
   setInterval(() => {
+    if (Bot.running) return;
     if (G && G.battle && G.battle.phase === 'over' && G.battleQueue.length && !UI.modalOpen) {
       G.battle.overTicks = (G.battle.overTicks || 0) + 1;
       if (G.battle.overTicks >= 5) { Battle.close(); State.save(); UI.render(); } // the next battle starts on its own (about 3 s)
       return;
     }
-    if (!G || !G.battle || G.battle.phase !== 'fight' || UI.screen !== 'battle' || UI.modalOpen) return;
+    if (Bot.running || !G || !G.battle || G.battle.phase !== 'fight' || UI.screen !== 'battle' || UI.modalOpen) return;
     // a new fight on screen holds for DATA.battleStartMs before the first shot, so it doesn't land on the warning
     if (Battle.heldFor !== G.battle) { Battle.heldFor = G.battle; Battle.holdUntil = Date.now() + DATA.battleStartMs; }
     if (Date.now() < Battle.holdUntil) return;

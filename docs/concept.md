@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.80.5**.
+Version at the time of writing: **v0.81.0**.
 
 ---
 
@@ -446,7 +446,7 @@ and **End Cycle**; a side menu (it collapses 10 seconds after the cursor leaves)
 game uses at most **95 % of the screen height**; new screens must fit. The version shows in the bottom-right corner.
 
 **Menu:** Overview, Battle, Star Map, Solar System, Buildings, Colonies, Research, Shipyard, Trade, Hangar,
-Statistics, Achievements, Chronicle, Settings.
+Statistics, Achievements, Chronicle, Settings; in tester mode also Bot Lab.
 
 ### 14.2 Screens — **Decided**
 - **Overview:** empire summary, construction sites, raids and battle reports.
@@ -525,5 +525,9 @@ follows. It can be skipped and replayed from Settings.
   opening (production, missions, research, raids, battles fought out on the spot), with 3 extra colonies holding
   random buildings, 10 systems charted, ships of every rarity, a trading post with all three services next door,
   1,500 of each material and 60 Crypto Shards. It never earns achievements and never touches the real save.
-- **Playtest bot** (`tools/playtest/playtest.py`): plays whole games headless with the real code and reports per
-  difficulty. Balance changes are checked with it before and after.
+- **Playtest bot** (`js/botlab.js`): a scripted player that expands steadily, balances its economy, builds a fleet
+  once raids are near, defends with its most rested fleet, attacks weak targets and fights on auto. It runs two ways:
+  headless with `tools/playtest/playtest.py`, and in the game as the **Bot Lab** (tester mode only): pick
+  difficulties, games and Cycles, run them in memory (the tester game is saved first and restored), and compare the
+  results per difficulty with earlier runs (the last 12 are kept in the browser, with their version). Balance changes
+  are checked with it before and after.

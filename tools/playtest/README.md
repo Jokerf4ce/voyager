@@ -1,6 +1,7 @@
 # Playtest bot
 
-`playtest.py` plays whole games of Voyager in a headless browser and reports what happened. It runs the real game
+`playtest.py` plays whole games of Voyager in a headless browser and reports what happened. The bot itself is
+`js/botlab.js`; the same bot runs inside the game as the **Bot Lab** in tester mode (no Python needed there). It runs the real game
 code (it serves the repo locally and drives `index.html` with Playwright), so every rule, price and AI decision is
 the real one. Use it to compare difficulties or check a balance change before and after.
 

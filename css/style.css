@@ -917,3 +917,13 @@ body.touring [data-dragship] { cursor: not-allowed; }
 @keyframes achpop { 0% { transform: scale(.3); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
 .trate.soldout { opacity: .45; }
 .tmark { color: #e0c070; font-size: 12px; white-space: nowrap; }
+/* Bot Lab (v0.81) */
+#botoverlay { position: fixed; inset: 0; background: rgba(0,0,0,.75); z-index: 80; display: flex; align-items: center; justify-content: center; }
+.botbox { background: #14110e; border: 2px solid var(--gold); padding: 18px 22px; width: min(460px, 90vw); display: flex; flex-direction: column; gap: 10px; }
+.botbox h3 { margin: 0; color: var(--gold); }
+.botbox .ach-bar { height: 8px; }
+.botrun { border: 1px solid var(--edge); background: #12100e; padding: 8px 10px; margin-bottom: 10px; }
+.botrun.latest { border-color: var(--gold); }
+.botrun-h { margin-bottom: 4px; }
+.tablewrap { overflow-x: auto; }
+.botrun .stattable td small { display: inline; }

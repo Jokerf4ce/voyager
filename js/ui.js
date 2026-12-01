@@ -26,6 +26,7 @@ const UI = {
     ['achievements', '✠', 'Achievements'],
     ['log', '☰', 'Chronicle'],
     ['settings', '⚙', 'Settings'],
+    ['botlab', '⚗', 'Bot Lab', 'tester'], // tester mode only
   ],
 
   $(id) { return document.getElementById(id); },
@@ -141,7 +142,8 @@ const UI = {
 
   renderNav() {
     const alert = { battle: G.battle ? 'alert' : '', fleets: '', gameover: 'alert' };
-    const screens = G.over === 'lose' ? [['gameover', '☠', 'Fallen'], ...this.screens] : this.screens;
+    const avail = this.screens.filter((x) => x[3] !== 'tester' || State.slot === 'tester');
+    const screens = G.over === 'lose' ? [['gameover', '☠', 'Fallen'], ...avail] : avail;
     this.$('nav').innerHTML = screens.map(([id, ico, label]) =>
       `<button class="nav-btn ${this.screen === id ? 'active' : ''} ${alert[id] || ''}" data-act="screen" data-a="${id}"><span>${ico}</span><em>${label}${id === 'battle' && G.battle ? ' !' : ''}</em></button>`).join('');
   },
@@ -760,6 +762,33 @@ const UI = {
         ${got ? `<small class="good">✓ Cycle ${got.cycle} · ${got.date}</small>` : prog}${a[3] ? `<small class="res-crypto">${DATA.resources.crypto.icon} ${a[3]}</small>` : ''}</div></div>`;
     }).join('');
     return this.panel(`Achievements (${done} / ${all.length})`, `<p class="small ${Achievements.active() ? 'muted' : 'bad'}">${why} Unlocks are kept in this browser across games.</p><div class="achgrid">${tiles}</div>`);
+  },
+
+  // Bot Lab (tester mode): run whole games with the playtest bot (js/botlab.js) to check balance.
+  screen_botlab() {
+    if (State.slot !== 'tester') return this.panel('Bot Lab', '<p class="muted">The Bot Lab is part of tester mode (Settings → Open tester mode).</p>');
+    const o = this.botOpts || (this.botOpts = { diffs: ['learning', 'commander'], games: 5, cycles: 200 });
+    const seg = (act, list, cur) => list.map(([v, l]) => `<button class="btn small${cur === v ? ' on' : ''}" data-act="${act}" data-a="${v}">${l}</button>`).join('');
+    const diffs = ['learning', 'adaptive', 'commander'].map((d) => `<button class="btn small${o.diffs.includes(d) ? ' on' : ''}" data-act="botdiff" data-a="${d}">${DATA.difficulty[d].name}</button>`).join('');
+    const est = Math.max(1, Math.round(o.diffs.length * o.games * o.cycles * 0.03));
+    const hist = Bot.history();
+    const runCard = (run, first) => {
+      const rows = Object.entries(run.diffs).map(([d, x]) => { const g = x.digest;
+        const list = (a) => `<small>${a.map((v) => (v == null ? '—' : v)).join(' · ')}</small>`;
+        return `<tr><td><b>${DATA.difficulty[d].name}</b></td><td class="${g.survived === g.n ? 'good' : 'bad'}">${g.survived}/${g.n}${g.won ? ` <small>(${g.won} won)</small>` : ''}${g.lostAt.length ? `<br><small class="bad">lost at C${g.lostAt.join(', ')}</small>` : ''}</td>
+          <td>${list(g.c50)}</td><td>${list(g.c100)}</td><td>${list(g.c200)}</td><td>${list(g.firstRaid)}</td>
+          <td>${g.defWin}/${g.defAll}</td><td>${g.attWin}/${g.attAll}</td><td>${g.lostColonies}</td><td>${g.ships}</td>${g.errors.length ? `<td class="bad" title="${U.esc(g.errors.join(' | '))}">⚠ ${g.errors.length}</td>` : '<td></td>'}</tr>`; }).join('');
+      return `<div class="botrun ${first ? 'latest' : ''}"><div class="botrun-h"><b>v${run.version}</b> <small class="muted">${run.at} · ${run.games} game${run.games > 1 ? 's' : ''} × ${run.cycles} Cycles · ${run.seconds} s${run.cancelled ? ' · cancelled' : ''}</small></div>
+        <div class="tablewrap"><table class="stattable small"><tr><th>Difficulty</th><th>Survived</th><th>Colonies C50</th><th>C100</th><th>C200</th><th>First raid</th><th>Defences won</th><th>Attacks won</th><th>Colonies lost</th><th>Ships (avg)</th><th></th></tr>${rows}</table></div></div>`;
+    };
+    return this.panel('Bot Lab', `
+      <p class="small muted">Runs whole games with the playtest bot, in this tab and in memory: your tester game is saved first and comes back untouched afterwards. The bot expands steadily, balances its economy, builds a fleet once raids are near, defends with its most rested fleet and fights on auto. It plays worse than a person, so compare runs with each other (before and after a change) rather than reading them as absolute. The same bot runs headless with <code>tools/playtest/playtest.py</code>.</p>
+      <div class="btnrow sortrow"><small class="muted">Difficulties</small>${diffs}</div>
+      <div class="btnrow sortrow"><small class="muted">Games each</small>${seg('botgames', [[1, '1'], [3, '3'], [5, '5'], [10, '10']], o.games)}</div>
+      <div class="btnrow sortrow"><small class="muted">Cycles</small>${seg('botcycles', [[50, '50'], [100, '100'], [200, '200'], [300, '300']], o.cycles)}</div>
+      <div class="btnrow">${this.btn(`▶ Run ${o.diffs.length * o.games} game${o.diffs.length * o.games > 1 ? 's' : ''}`, 'botrun', '', !o.diffs.length, 'gold')}<small class="muted">about ${est < 60 ? est + ' s' : Math.round(est / 60) + ' min'}; the tab is busy meanwhile</small></div>
+      <h4>Runs ${hist.length ? `<small class="muted">(newest first, kept in this browser)</small> ${this.btn('Clear', 'botclear', '', false, 'small')}` : ''}</h4>
+      ${hist.length ? hist.map((r, i) => runCard(r, i === 0)).join('') : '<p class="small muted">No runs yet.</p>'}`);
   },
 
   screen_settings() {
