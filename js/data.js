@@ -531,7 +531,7 @@ DATA.tutorial = [
   },
   {
     screen: 'buildings', target: '#main .brow', title: 'Buildings',
-    text: 'Every building type in one list. <b>Auto</b> builds where it gives the most for the price; click a row to choose the colony yourself.<br><br>Each level costs more, and from level 6 the price doubles every level, so <b>go wide</b>: found new colonies instead of stacking towers. Every build or upgrade takes <b>{build} Cycles</b>, and the construction site draws 3 Power and 3 Infrastructure until it is done. The red <b>✕</b> demolishes a building and gives back a quarter of what it cost.'
+    text: 'Every building type in one list. <b>Auto</b> builds where it gives the most for the price; click a row to choose the colony yourself.<br><br>Each level costs more, and from level 6 the price doubles every level. Every build or upgrade takes <b>{build} Cycles</b>, and the construction site draws 3 Power and 3 Infrastructure until it is done. The red <b>✕</b> demolishes a building and gives back a quarter of what it cost.'
   },
   {
     screen: 'research', target: '#main .panel', title: 'Research',
@@ -543,7 +543,7 @@ DATA.tutorial = [
   },
   {
     screen: 'fleets', target: '#main .fleetrow, #main .panel', title: 'Hangar: fleets',
-    text: 'Ships fight in fleets of up to five, and every ship costs upkeep each Cycle (Metals and a quarter as much Chemicals), the more the rarer and better-rolled it is; drag a ship onto a fleet slot to set its lane, or into the hangar. The hangar holds the ships in no fleet: {hangar} per Orbital Shipyard, +2 per shipyard level, and you can sort it. <b>Auto scrap</b> breaks up the ships you don\'t want, by rarity, hull and roll quality. From the Star Map you send a fleet to clear a guarded system or to strike a xeno world. Keep a fleet at home: when <b style="color:#ff5a4a">! RAID</b> appears on the map, something is coming for one of your colonies.<br><br>Each fleet can be led by an <b>officer</b> (the ＋ Officer slot after the fleet\'s ships). Officers give the fleet\'s ships passive bonuses in battle and have one ★ ability, set by their type (Gunnery Master, Spymaster, War Chaplain and ten more). More officers are hired at trading posts; now and then a post offers one of ten <b>Legends</b>.'
+    text: 'Ships fight in fleets of up to five, and every ship costs upkeep each Cycle (Metals and a quarter as much Chemicals), the more the rarer and better-rolled it is; drag a ship onto a fleet slot to set its lane, or into the hangar. The hangar holds the ships in no fleet: {hangar} per Orbital Shipyard, +2 per shipyard level, and you can sort it. <b>Auto scrap</b> breaks up the ships you don\'t want, by rarity, hull and roll quality. From the Star Map you send a fleet to clear a guarded system or to strike a xeno world. Keep a fleet at home: when <b style="color:#ff5a4a">! RAID</b> appears on the map, something is coming for one of your colonies.<br><br>Each fleet can be led by an <b>officer</b> (the ＋ Officer slot after the fleet\'s ships). Officers give the fleet\'s ships passive bonuses in battle and have one ★ ability, set by their type (Gunnery Master, Spymaster, War Chaplain and ten more).'
   },
   {
     screen: 'stats', target: '#main .panel', title: 'Statistics',
@@ -620,7 +620,6 @@ DATA.trade = {
   shipPrice: { normal: 0.2, strong: 0.5, epic: 1.2, legendary: 3, omega: 8 }, // × size below, ±10 %
   sizePrice: { S: 1, M: 1.5, L: 2.2 },
   officerPrice: [0.8, 2],
-  legendChance: 0.25, legendPrice: 3, // a post that recruits offers one of the ten legends (Officers.legends) this often, for this many shards (× the post's prices)
   // the exchange: every gathered material for every other gathered one, every crafted for every other crafted,
   // and every material for Crypto Shards; always at a loss
   gathered: ['metal', 'rare', 'organics'],
