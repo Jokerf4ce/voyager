@@ -516,7 +516,7 @@ const Battle = {
     b.result = result;
     if (typeof Sfx !== 'undefined') Sfx.play(result === 'win' ? 'victory' : 'defeat', { delay: 0.5 }); // after the last shot lands
     const m = State.mods();
-    const myLost = [], theirLost = [];
+    const myLost = [], theirLost = [], buried = [];
     // every surviving ship goes into maintenance, longer the more of its hull it lost (DATA.maintenance)
     const mine = b.units.filter((x) => x.side === 'player' && x.ref !== 'defense');
     const fl = b.fleetId != null ? Ships.fleet(b.fleetId) : null;
@@ -532,7 +532,7 @@ const Battle = {
     for (const u of mine) {
       const ship = G.ships[u.ref];
       if (!ship) continue;
-      if (u.dead) { myLost.push(ship.name); delete G.ships[u.ref]; } else ship.hullNow = Math.max(1, Math.round(u.hull / m.hp));
+      if (u.dead) { myLost.push(ship.name); if (Ships.bury(ship, `the battle at ${s.name}`)) buried.push(ship.name); delete G.ships[u.ref]; } else ship.hullNow = Math.max(1, Math.round(u.hull / m.hp));
     }
     // their ships
     const enemyShips = b.kind === 'attack' ? (s.guard ? s.guard.ships : []) : b.threat.ships;
@@ -599,7 +599,8 @@ const Battle = {
     const enemyName = b.kind === 'attack' ? (s.guard && s.guard.name) || (DATA.factions[s.owner] || {}).name || 'Pirates' : b.threat.name;
     this.say(outcome);
     const rep = { c: G.cycle, sys: s.name, enemy: enemyName, myLost, theirLost, outcome, won, lost: !won, gains: gains.res };
-    b.report = { result, sys: s.name, enemy: enemyName, myLost, theirLost, gains, maint: maintNote };
+    b.report = { result, sys: s.name, enemy: enemyName, myLost, theirLost, gains, maint: maintNote, buried };
+    if (buried.length) Log.add(`☩ ${buried.join(', ')} ${buried.length > 1 ? 'are' : 'is'} laid in the Graveyard. On Learning, a fallen ship can be revived in the Hangar for what it first cost.`);
     if (typeof UI !== 'undefined' && !(typeof Bot !== 'undefined' && Bot.running) && !(typeof Tutorial !== 'undefined' && Tutorial.realG)) UI.battleReport(b.report); // before any achievement popover
     G.reports.unshift(rep);
     if (G.reports.length > 30) G.reports.length = 30;

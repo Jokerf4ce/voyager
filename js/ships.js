@@ -170,6 +170,7 @@ const Ships = {
     Colonies.pay(this.buildCost(size));
     const types = Object.keys(DATA.shipTypes).filter((k) => DATA.shipTypes[k].size === size && !DATA.shipTypes[k].monster && !DATA.shipTypes[k].structure);
     const ship = this.make(U.pick(types));
+    ship.paid = Object.assign({}, this.buildCost(size)); // what it cost: the price to revive it (Graveyard)
     G.ships[ship.id] = ship;
     // straight into a fleet at home that has room, otherwise the hangar
     const f = this.roomyFleet();
@@ -311,11 +312,54 @@ const Ships = {
     return n;
   },
 
+  // ---- the Graveyard (Learning only, DATA.graveyard) ----
+  graveyardOn() { return !!State.diff().graveyard; },
+  // A destroyed ship of Strong rarity or better is laid to rest, weapons and all, to be revived later.
+  bury(ship, where) {
+    if (!ship || !this.graveyardOn()) return false;
+    const order = Object.keys(DATA.shipRarities);
+    if (order.indexOf(ship.rarity) < order.indexOf(DATA.graveyard.minRarity)) return false;
+    G.graveyard = G.graveyard || [];
+    G.graveyard.unshift({ ship: JSON.parse(JSON.stringify(ship)), died: G.cycle, where: where || '' });
+    if (G.graveyard.length > DATA.graveyard.max) G.graveyard.length = DATA.graveyard.max;
+    return true;
+  },
+  // The price to revive: what the ship first cost (its hull, or the Crypto Shards paid at a trading post);
+  // ships from before v0.86 and the starting fleet cost a hull of their size at today's prices.
+  reviveCost(g) { return g.ship.paid ? Object.assign({}, g.ship.paid) : this.buildCost(g.ship.size); },
+  reviveBlocker(i) {
+    const g = (G.graveyard || [])[i];
+    if (!g) return 'Gone';
+    if (!this.graveyardOn()) return 'Only on Learning';
+    if (!Colonies.yards().length) return 'No Orbital Shipyard';
+    if (!Colonies.canAfford(this.reviveCost(g))) return 'Not enough resources';
+    if (this.hangarFree() <= 0 && !this.roomyFleet()) return 'Hangar full';
+    return null;
+  },
+  revive(i) {
+    if (this.reviveBlocker(i)) return null;
+    const g = G.graveyard[i];
+    Colonies.pay(this.reviveCost(g));
+    G.graveyard.splice(i, 1);
+    const ship = g.ship;
+    if (G.ships[ship.id]) ship.id = 's' + (G.nextShipId++);
+    ship.hullNow = ship.hull; ship.maint = 0; delete ship.starter; delete ship.scrapped;
+    G.ships[ship.id] = ship;
+    const f = this.roomyFleet();
+    if (f) f.ships.push(ship.id);
+    Log.add(`☩ ${DATA.shipRarities[ship.rarity].name} ${DATA.shipTypes[ship.type].name} "${ship.name}" is raised from the Graveyard, rebuilt around its old keel${f ? `, and joins ${f.name}` : ''}.`, 'good');
+    return ship;
+  },
+  // Let a fallen ship rest: it leaves the Graveyard for good.
+  dismissGrave(i) { if (G.graveyard && G.graveyard[i]) G.graveyard.splice(i, 1); },
+
   // An event or disaster takes one ship of a fleet. Returns true if a ship was lost.
   loseRandom(fleetId) {
     const f = this.fleet(fleetId);
     if (!f || !f.ships.length) return false;
-    delete G.ships[U.pick(f.ships)];
+    const lost = U.pick(f.ships);
+    this.bury(G.ships[lost], 'lost on a mission');
+    delete G.ships[lost];
     this.cleanup();
     return true;
   },

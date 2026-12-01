@@ -114,6 +114,7 @@ Object.assign(UI, {
       <div class="brep-rows small">
         <div class="kv"><span>Enemy ships destroyed</span><b>${r.theirLost.length}</b></div><div class="muted">${list(r.theirLost)}</div>
         <div class="kv"><span>Your ships lost</span><b class="${r.myLost.length ? 'bad' : ''}">${r.myLost.length}</b></div><div class="muted">${list(r.myLost)}</div>
+        ${r.buried && r.buried.length ? `<div class="good">☩ In the Graveyard, to be revived in the Hangar: ${list(r.buried)}</div>` : ''}
         ${r.maint.length ? `<div class="kv"><span>In maintenance</span><b>${r.maint.length}</b></div><div class="muted">${r.maint.map(U.esc).join(', ')} Cycles</div>` : ''}
       </div>
       <div class="btnrow">${this.btn('Onward', 'close', '', false, 'gold')}</div></div>`);
@@ -298,6 +299,7 @@ Object.assign(UI, {
         <div class="cardrow wrap hangar-drop" data-dropship="hangar">${hangar.map((sh) => cardOf(sh)).join('')}
         ${sel && selFleet && !selFleet.mission && !full ? this.emptySlot('assign', `${sel.id}|hangar`, '＋ to hangar') : ''}</div>
         ${hangar.length ? '' : '<p class="muted small">Empty. New ships join a fleet at home with room, or wait here. Drop a ship here to take it out of its fleet.</p>'}`) +
+      this.graveyardPanel() +
       this.autoScrapPanel() +
       this.panel(`Officers (${Ships.officers().length})`, `<p class="small muted">Each fleet can be led by one officer (＋ Officer on the fleet). Passives apply to its ships in battle; the ★ ability is used once per battle.</p>
         <div class="ocards">${Ships.officers().map((k) => { const f = Ships.officerFleet(k); return this.officerCard(k, { foot: `<small class="${f ? 'good' : 'muted'}">${f ? `Leads ${U.esc(f.name)}` : 'Not leading a fleet'}</small>` }); }).join('')}</div>`) +
@@ -306,6 +308,23 @@ Object.assign(UI, {
         return ws.length ? `<div class="kv"><span>${DATA.sizes[z].name}</span><span class="wlist">${ws.map((w) => this.weaponChip(w)).join('')}</span></div>` : '';
       }).join('') : '<p class="muted small">No spare weapons. Scrap ships, salvage wrecks or use the Weapon Forge.</p>');
     return `<div class="fleetscreen"><div>${left}</div><aside class="side">${sel ? this.shipDetail(sel) : this.panel('Ship', '<p class="muted">Select a ship to see its stats, refit its weapons or move it.</p>')}</aside></div>`;
+  },
+
+  // The Graveyard (Learning only): fallen Strong-or-better ships, revived for what they first cost.
+  graveyardPanel() {
+    if (!Ships.graveyardOn()) return '';
+    const gy = G.graveyard || [];
+    const row = (g, i) => {
+      const sh = g.ship, rar = DATA.shipRarities[sh.rarity], why = Ships.reviveBlocker(i);
+      return `<div class="grave">
+        <img class="px grave-img" src="${Sprites.shipImg(sh.type, 'player', sh.variant || 0)}" alt="">
+        <div class="grave-name"><b>${U.esc(sh.name)}</b><br><small><span style="color:${rar.color}">${rar.name}</span> ${DATA.shipTypes[sh.type].name} · ${DATA.sizes[sh.size].name} · Q ${sh.quality}</small>
+          <br><small class="muted">fell in Cycle ${g.died}${g.where ? `, ${U.esc(g.where)}` : ''} · ${sh.weapons.filter(Boolean).map((w) => U.esc(w.name)).join(', ') || 'no weapons'}</small></div>
+        <div class="grave-side"><div>${U.costText(Ships.reviveCost(g))}</div>${why && why !== 'Not enough resources' ? `<small class="bad">${why}</small>` : ''}
+          <div class="cb-btns">${this.btn('☩ Revive', 'revive', i, !!why, 'small gold cbb')}${this.btn('Let rest', 'gravedismiss', i, false, 'small cbb')}</div></div></div>`;
+    };
+    return this.panel(`☩ Graveyard (${gy.length})`, `<p class="small muted">Learning only. ${DATA.shipRarities[DATA.graveyard.minRarity].name} or rarer ships that are destroyed rest here, weapons and all. Revive one for what it first cost (its hull, or the Crypto Shards paid at a trading post); it comes back with full hull and joins a fleet with room or the hangar. The newest ${DATA.graveyard.max} are kept.</p>
+      ${gy.length ? gy.map(row).join('') : '<p class="muted small">No fallen ships. May it stay that way.</p>'}`);
   },
 
   // Auto scrap: filters, a preview and the button (Ships.scrapFilter).

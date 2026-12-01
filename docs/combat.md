@@ -338,7 +338,7 @@ A system's Bastions (surface) and Defense Platforms (orbit) fight together as **
 ## 5. After a battle
 
 **Your ships:**
-- Destroyed ships are **gone for good**.
+- Destroyed ships are **gone for good**, except on Learning: Strong or rarer ships go to the **Graveyard** and can be revived in the Hangar for what they first cost (concept §7.5).
 - Survivors keep their hull damage. Shields are full again for the next battle.
 - At home, hulls repair **20 % of max hull per Cycle**, but only while upkeep is fully paid.
 - Every survivor is **in maintenance** for 4 Cycles, +1 for every 25 % of its own hull it lost, up to 7 (Learning −1, Commander +1, always 4–7). It can fight meanwhile, fatigued (concept §7.4).

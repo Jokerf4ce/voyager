@@ -271,10 +271,13 @@ DATA.difficulty = {
   learning: {
     name: 'Learning', tag: 'A relaxed start',
     desc: 'Learn the game. The xenos leave you alone until you have founded {grace} colonies besides your capital, and raids stay rare.',
-    points: ['Achievements disabled', 'Grace period before raids', 'Rare, small raids', 'Destroyed ships can be renewed', 'Cheaper prices', ],
-    costMult: 1, raids: DATA.raids, ai: { income: 1, bias: 0, startOre: 40 }, achievements: false
+    points: ['Achievements disabled', 'Grace period before raids', 'Rare, small raids', 'Destroyed Strong+ ships can be revived', 'Cheaper prices', ],
+    costMult: 1, raids: DATA.raids, ai: { income: 1, bias: 0, startOre: 40 }, achievements: false, graveyard: true
   },
 };
+// Graveyard (Learning only, v0.86): destroyed ships of minRarity or rarer can be revived for what they first cost.
+// The newest `max` are kept.
+DATA.graveyard = { minRarity: 'strong', max: 20 };
 // Crypto Shards for a won battle (v0.80): base + perKill for every enemy ship destroyed (a Finance District mines 0.05 per Cycle).
 DATA.battleShards = { base: 0.02, perKill: 0.01 };
 DATA.battleSalvage = 0.5; // a win salvages this share of the hull cost (DATA.sizes, at this game's prices) of every enemy ship destroyed
@@ -563,7 +566,7 @@ DATA.tutorial = [
   },
   {
     screen: 'battle', demo: 'fight', pos: 'side', target: '#board .bhead2 .btnrow', title: 'Auto, and after the fight',
-    text: '<b>Auto</b> fights for you, <b>Resolve instantly</b> skips to the end, <b>Retreat</b> pulls out (in a defense, that loses the system). <b>End Cycle</b> is locked while a fight is on.<br><br>Afterwards, damage stays: fleets at home repair {repair} % of their hull per Cycle, and destroyed ships are gone for good. After every fight each surviving ship is <b>in maintenance</b> for 4 to 7 Cycles, the longer the more hull it lost: it can still fight, but <b>fatigued</b> (less damage, half shields), so keep spare ships and a second fleet ready. A victory salvages half the hull cost of every enemy ship destroyed, a few Crypto Shards and sometimes weapons for the armory; a battle report sums it up.<br><br><b>⚖ Rules of engagement</b>, under the battle log, sums all of this up with diagrams.'
+    text: '<b>Auto</b> fights for you, <b>Resolve instantly</b> skips to the end, <b>Retreat</b> pulls out (in a defense, that loses the system). <b>End Cycle</b> is locked while a fight is on.<br><br>Afterwards, damage stays: fleets at home repair {repair} % of their hull per Cycle, and destroyed ships are gone for good (on Learning, Strong or rarer ones wait in the <b>Graveyard</b> in the Hangar, to be revived for what they first cost). After every fight each surviving ship is <b>in maintenance</b> for 4 to 7 Cycles, the longer the more hull it lost: it can still fight, but <b>fatigued</b> (less damage, half shields), so keep spare ships and a second fleet ready. A victory salvages half the hull cost of every enemy ship destroyed, a few Crypto Shards and sometimes weapons for the armory; a battle report sums it up.<br><br><b>⚖ Rules of engagement</b>, under the battle log, sums all of this up with diagrams.'
   },
   {
     target: '.nav-btn[data-a="settings"]', nav: true, title: 'The void is listening',

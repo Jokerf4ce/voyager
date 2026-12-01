@@ -2,6 +2,11 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.86.0 — 2026-12-01
+- **Graveyard (Learning only):** a destroyed ship of Strong or rarer quality, in battle or lost on a mission, is laid in the Graveyard with its weapons (the newest 20 are kept). The Hangar's new Graveyard panel revives it for what it first cost (its hull price when built, or the Crypto Shards paid at a trading post; the starting fleet costs a hull at today's prices). It comes back as it was, with full hull, and joins a fleet with room or the hangar. **Let rest** removes it. The battle report and the Chronicle name the ships that went to the Graveyard. This fulfils the Learning card's promise (now "Destroyed Strong+ ships can be revived").
+- Ships now remember what they cost (`ship.paid`); saves get an empty Graveyard.
+- Tutorial: the "after the fight" step mentions the Graveyard.
+
 ## 0.85.4 — 2026-12-01
 - **Colonies screen reworked, with more room.** Each colony is a roomier card: a bigger planet, the name with its class on its own line, and Surface / Orbit slot meters (used/total with a bar) on the right. Below, labelled lines: Habitability, Produces, Refining uses (no longer squeezed into brackets) and Buildings. An opened colony shows its planet facts as labelled lines (planet, resources, building costs, capacity here), then the two layers side by side with wider building cards: name, level and effect on the left; cost, any warning and the Upgrade/Build and Demolish buttons (always the same size, right-aligned) on the right. Unsettled planets use the same layout with the Settle button on the right. Narrow screens stack it.
 

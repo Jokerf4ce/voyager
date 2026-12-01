@@ -243,6 +243,8 @@ const Game = {
     botgames: (a) => { UI.botOpts.games = +a; },
     botcycles: (a) => { UI.botOpts.cycles = +a; },
     botclear: () => { Bot.clearHistory(); },
+    revive: (a) => { Ships.revive(+a); },
+    gravedismiss: (a) => { Ships.dismissGrave(+a); },
     botrun: () => { Game.botRun(); },
     setopen: (a) => { UI.setOpen = UI.setOpen || {}; UI.setOpen[a] = !UI.setOpen[a]; },
     import: () => {

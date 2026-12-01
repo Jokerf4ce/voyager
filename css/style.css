@@ -1012,3 +1012,9 @@ body.touring [data-dragship] { cursor: not-allowed; }
   .cmeters { flex-direction: column; gap: 4px; }
   .cbld { grid-template-columns: 1fr; } .cb-side { align-items: stretch; text-align: left; } .cb-btns { justify-content: flex-end; }
 }
+
+/* Graveyard (UI.graveyardPanel) */
+.grave { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 8px 14px; align-items: center; padding: 8px 10px; border: 1px dashed #3a3430; background: #110f0e; margin-bottom: 6px; }
+.grave-img { max-width: 72px; max-height: 56px; filter: grayscale(1) brightness(.75); justify-self: center; }
+.grave-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; text-align: right; }
+@media (max-width: 700px) { .grave { grid-template-columns: 56px minmax(0, 1fr); } .grave-side { grid-column: 1 / -1; align-items: stretch; } }

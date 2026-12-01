@@ -97,6 +97,7 @@ const Trade = {
     G.stats.deals = (G.stats.deals || 0) + 1;
     const types = Object.keys(DATA.shipTypes).filter((k) => DATA.shipTypes[k].size === offer.size && !DATA.shipTypes[k].monster && !DATA.shipTypes[k].structure);
     const sh = Ships.make(U.pick(types), { rarity: offer.rarity });
+    sh.paid = { crypto: offer.price }; // the price to revive it (Graveyard)
     G.ships[sh.id] = sh;
     const f = Ships.roomyFleet();
     if (f) f.ships.push(sh.id);

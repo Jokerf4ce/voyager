@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.85.4**.
+Version at the time of writing: **v0.86.0**.
 
 ---
 
@@ -281,7 +281,7 @@ as they leave the slipway.
   a mission takes one Cycle per hyperlane hop each way, can be recalled on the way out, and the fleet can't be
   changed while away.
 - **Repairs:** fleets at home repair 20 % of max hull per Cycle while upkeep is paid. Shields recharge after every
-  battle. Destroyed ships are gone for good.
+  battle. Destroyed ships are gone for good, except on Learning (§7.5).
 - **Starting fleet** (the Home Guard): two small, one medium and one large ship of random types; one of the four, at
   random, is Epic. For the first 25 Cycles the starting ships don't count toward raid strength
   (`DATA.raidScale.starterGrace`). Starting stores: 500 Metals, 100 Rare, 150 Organics, 30 Electronics,
@@ -296,6 +296,17 @@ Adaptive moves between them, always within 4–7 (`DATA.maintenance`).
   "⚙ 2 of 4 in maintenance"; Defend buttons list the most rested fleets first and count fatigued ships; Attack buttons
   count ships still in maintenance on arrival. Swap rested ships in from the hangar to field a fresh fleet.
 - It counts down every Cycle, also while the game is closed.
+
+### 7.5 The Graveyard (Learning only) — **Decided**
+- On **Learning**, a destroyed ship of **Strong or rarer** quality (`DATA.graveyard.minRarity`) is laid in the
+  **Graveyard** with its weapons, in a battle or lost on a mission. The newest 20 are kept (`DATA.graveyard.max`).
+- In the Hangar's Graveyard panel it can be **revived for what it first cost**: the hull price paid when it was built
+  (stored as `ship.paid`), or the Crypto Shards paid at a trading post; ships without a record (the starting fleet,
+  ships from before v0.86) cost a hull of their size at today's prices. Reviving needs an Orbital Shipyard and room
+  in a fleet at home or the hangar. The ship comes back as it was (stats, weapons, name, look) with full hull and
+  out of maintenance. **Let rest** removes it from the Graveyard.
+- The battle report and the Chronicle say which ships went to the Graveyard. Adaptive and Commander have no
+  Graveyard (`DATA.difficulty.learning.graveyard`).
 
 ## 8. Officers
 
@@ -444,13 +455,13 @@ Pirates don't move; they fight only when attacked. Beating a den clears the syst
 | Maintenance time | −1 Cycle | −1 → +1 | +1 Cycle |
 | Prices | ×1 | ×1 | ×1.25 (colony expeditions excepted) |
 | Achievements | no | no | **yes** |
+| Graveyard (§7.5) | **yes** | no | no |
 
 - **Adaptive** moves linearly from Learning to Commander values by **colonies founded besides the capital**,
   arriving at 15 (`adapt.colonies`). Settings shows how far it has hardened.
 - Commander is "the way the game is meant to be played".
 
 **Open** (the difficulty cards promise more than the rules do):
-- The Learning card says "Destroyed ships can be renewed"; there is no way to renew a destroyed ship yet.
 - The Learning card says "Cheaper prices" and the Commander card "Standard prices"; in the rules Learning is ×1 and
   Commander ×1.25. Either the cards or the prices should change.
 
