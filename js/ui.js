@@ -19,7 +19,6 @@ const UI = {
     ['buildings', '▦', 'Buildings'],
     ['colonies', '⌂', 'Colonies'],
     ['research', '☍', 'Research'],
-    ['shipyard', '⚒', 'Shipyard'],
     ['trade', '⚖', 'Trade'],
     ['fleets', '➤', 'Hangar'],
     ['stats', '∿', 'Statistics'],
@@ -411,7 +410,7 @@ const UI = {
     }).join('');
     if (s.owner === 'player') {
       const yard = s.planets.find((p) => p.colony && p.colony.orbit.shipyard > 0);
-      body += `<div class="btnrow">${this.btn('Manage colonies', 'gocolony', s.id)}${yard ? this.btn('Shipyard', 'goyard') : ''}</div>`;
+      body += `<div class="btnrow">${this.btn('Manage colonies', 'gocolony', s.id)}${yard ? this.btn('Hangar', 'goyard') : ''}</div>`;
     }
     return this.panel('System', body);
   },

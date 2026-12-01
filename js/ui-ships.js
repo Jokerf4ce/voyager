@@ -1,10 +1,10 @@
-// Voyager — screens for ships: ship cards, the Shipyard (build gacha, Arks, weapon forge),
+// Voyager — screens for ships: ship cards, the Hangar with its Shipyard panel (build gacha, weapon forge),
 // the Hangar screen (fleets, hangar, armory, refits) and the Battle board. Extends UI (js/ui.js).
 
 Object.assign(UI, {
   selShip: null,      // ship id selected on the Hangar screen
   hangarSort: 'built', // how the hangar is sorted (see hangarSorts)
-  lastShip: null,     // ship just built (shown big on the Shipyard)
+  lastShip: null,     // ship just built
   lastWeapon: null,   // weapon just forged
 
   factionColor(owner) { return (DATA.factions[owner] || DATA.factions.player).color; },
@@ -216,8 +216,9 @@ Object.assign(UI, {
     if (el) { el.classList.remove('show'); el.innerHTML = ''; }
   },
 
-  // ---------- Shipyard ----------
-  screen_shipyard() {
+  // ---------- Shipyard (a panel on the Hangar screen since v0.82) ----------
+  screen_shipyard() { this.screen = 'fleets'; return this.screen_fleets(); }, // old links land on the Hangar
+  shipyardPanel() {
     const yards = Colonies.yards();
     if (!yards.length) return this.panel('Shipyard', '<p>No planet has an Orbital Shipyard. Build one in orbit on the Buildings or Colonies screen.</p>');
     const tile = (size) => {
@@ -232,21 +233,13 @@ Object.assign(UI, {
         ${this.btn('Lay down a hull', 'buildship', size, !!why, 'gold')}
       </div>`;
     };
-    const last = this.lastShip && (G.ships[this.lastShip] || (this.lastScrapped && this.lastScrapped.id === this.lastShip ? this.lastScrapped : null));
-    const reveal = last ? `<div class="reveal r-${last.rarity}">${this.shipCard(last, { cls: 'big' })}
-        <div><h3 style="color:${DATA.shipRarities[last.rarity].color}">${DATA.shipRarities[last.rarity].name.toUpperCase()}</h3>
-        <p class="small">${DATA.shipTypes[last.type].desc}</p>
-        <p class="small muted">${last.scrapped ? '<span class="bad">Auto scrap: broken up for parts right away.</span>' : Ships.fleetOf(last.id) ? 'Joined ' + U.esc(Ships.fleetOf(last.id).name) + '.' : 'Waiting in the hangar.'}</p>
-        ${last.scrapped ? '' : `<div class="btnrow">${this.btn('Show in Hangar', 'gofleets')}</div>`}</div></div>` : '';
+    // (a new ship is unveiled on the splash and shows up in its fleet or the hangar below)
     const lw = this.lastWeapon && G.armory.find((w) => w.id === this.lastWeapon);
-    return this.panel('Shipyard', `<p class="flavor">Every hull is laid down blind. The forge-priests swear the machine-spirit chooses what it becomes.</p>
-        <p class="small muted">Choose a size and pay; the type, rarity, stats and weapons are rolled. Every stat is drawn from a normal distribution around the type's average, so no two ships are alike; Q on a card shows how well it rolled (100 = average). Rarity shifts the average up. Rates: ${this.rarityRates()}.</p>
-        <div class="buildtiles">${['S', 'M', 'L'].map(tile).join('')}</div>${reveal}`) +
-      `<div class="grid2">` +
-      this.panel('Weapon Forge', `<p class="small">${DATA.forge.desc} Fit forged weapons to ships on the Hangar screen.</p>
+    return this.panel('Shipyard', `<p class="small muted">Choose a size and pay; the type, rarity, stats and weapons are rolled. Every stat is drawn from a normal distribution around the type's average, so no two ships are alike; Q on a card shows how well it rolled (100 = average). Rarity shifts the average up. Rates: ${this.rarityRates()}.</p>
+        <div class="buildtiles">${['S', 'M', 'L'].map(tile).join('')}</div>
+        <h4>Weapon Forge</h4><p class="small muted">${DATA.forge.desc} Forged weapons go to the armory; fit them in a ship's details.</p>
         <div class="btnrow">${['S', 'M', 'L'].map((z) => this.btn(`${DATA.sizes[z].name} weapon <small>${U.costText(State.cost(DATA.forge.cost))}</small>`, 'forge', z, !Ships.unlocked(z) || !Colonies.canAfford(State.cost(DATA.forge.cost)))).join('')}</div>
-        ${lw ? `<div class="forged">New: ${this.weaponChip(lw)} <small class="muted">(${DATA.sizes[lw.size].name})</small></div>` : ''}`) +
-      `</div>`;
+        ${lw ? `<div class="forged">New: ${this.weaponChip(lw)} <small class="muted">(${DATA.sizes[lw.size].name})</small></div>` : ''}`);
   },
 
   // ---------- Fleets ----------
@@ -276,9 +269,9 @@ Object.assign(UI, {
     const hangar = Ships.hangar().sort((a, b) => sortFn(a, b) || a.built - b.built || String(a.id).localeCompare(String(b.id)));
     const cap = Ships.hangarCap(), full = hangar.length >= cap;
     const up = Ships.upkeep();
-    const left = this.panel('Fleets', `<p class="small muted">Drag a ship onto a fleet slot or into the hangar (or click it, then click a free slot). A ship's position is its <b>lane in battle</b>: it shoots the enemy opposite first, so put your heaviest guns where they face the biggest threats. Fleets on a mission can't be changed. Up to ${DATA.fleetMax} ships per fleet. Send fleets out from the Star Map.</p>
+    const left = this.shipyardPanel() + this.panel('Fleets', `<p class="small muted">Drag a ship onto a fleet slot or into the hangar (or click it, then click a free slot). A ship's position is its <b>lane in battle</b>: it shoots the enemy opposite first, so put your heaviest guns where they face the biggest threats. Fleets on a mission can't be changed. Up to ${DATA.fleetMax} ships per fleet. Send fleets out from the Star Map.</p>
         <div class="small">${Ships.all().length} ships · upkeep <b class="res-metal">${U.fmt1(up)}</b> Metals + <b class="res-chemicals">${U.fmt1(up * DATA.upkeep.chemShare)}</b> Chemicals per Cycle${G.unpaid ? ' · <span class="bad">unpaid: no repairs</span>' : ''}</div>
-        ${fleets || '<p class="muted">No fleets. Build ships at the Shipyard.</p>'}`) +
+        ${fleets || '<p class="muted">No fleets. Build ships in the Shipyard above.</p>'}`) +
       this.panel(`Hangar <span class="${hangar.length > cap ? 'bad' : full ? 'res-power' : 'muted'}">${hangar.length} / ${cap}</span>`, `
         <p class="small muted">Ships in no fleet wait here. Each Orbital Shipyard holds ${DATA.hangar.base} ships, plus ${DATA.hangar.perLevel} for every level above 1.${cap ? '' : ' <span class="bad">You have no shipyard, so there is no room.</span>'}${full ? ' <span class="res-power">Full: new ships need a fleet with room.</span>' : ''}</p>
         <div class="btnrow sortrow"><small class="muted">Sort</small>${Object.entries(sorts).map(([k, s]) => this.btn(s.label, 'hangarsort', k, false, 'small' + (this.hangarSort === k ? ' on' : ''))).join('')}</div>

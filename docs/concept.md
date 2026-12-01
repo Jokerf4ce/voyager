@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.81.0**.
+Version at the time of writing: **v0.82.0**.
 
 ---
 
@@ -265,7 +265,10 @@ Weapons come from: the ship roll; **scrapping** a ship (weapons to the armory, 3
 as they leave the slipway.
 
 ### 7.3 Fleets and the Hangar — **Decided**
-- **Fleets are global.** One screen, the **Hangar**, lists every fleet (up to **5 ships**, one side of a battle), the
+- **One screen for ships:** the **Hangar** (decided v0.82; there is no separate Shipyard screen) opens with the
+  **Shipyard** panel (build a hull, the rarity rates, the Weapon Forge), then the fleets, the hangar, Auto scrap, the
+  officers and the armory.
+- **Fleets are global.** The Hangar lists every fleet (up to **5 ships**, one side of a battle), the
   hangar (ships in no fleet: 10 per Orbital Shipyard, +2 per level above 1, all shipyards added) and the armory.
   Ships move by drag and drop; the hangar sorts by newest, hull, rarity, power, type or name.
 - **No map positions.** Fleets aren't stationed anywhere (deliberately: stationing gets tedious as the empire grows).
@@ -445,7 +448,7 @@ A top bar with the resources and capacities (hover or tap for a card with produc
 and **End Cycle**; a side menu (it collapses 10 seconds after the cursor leaves); the screen in the centre. The whole
 game uses at most **95 % of the screen height**; new screens must fit. The version shows in the bottom-right corner.
 
-**Menu:** Overview, Battle, Star Map, Solar System, Buildings, Colonies, Research, Shipyard, Trade, Hangar,
+**Menu:** Overview, Battle, Star Map, Solar System, Buildings, Colonies, Research, Trade, Hangar,
 Statistics, Achievements, Chronicle, Settings; in tester mode also Bot Lab.
 
 ### 14.2 Screens — **Decided**
@@ -465,7 +468,7 @@ Statistics, Achievements, Chronicle, Settings; in tester mode also Bot Lab.
 A guided tour (`DATA.tutorial`, 18 steps) opens with every new real game (never in tester mode). A panel explains one
 thing at a time, opens its screen and outlines the element in gold. It covers resources, Cycles, the maps, exploring
 and expanding, colonies, buildings, research, the shipyard, the Hangar, Statistics, raids and a playable practice
-battle (in a sandbox copy of the game that is never saved). The game is locked while it runs; the difficulty picker
+battle (in a sandbox copy of the game that is never saved). The Shipyard and fleets steps both open the Hangar. The game is locked while it runs; the difficulty picker
 follows. It can be skipped and replayed from Settings.
 
 **Rule:** whenever a game system changes, update the tutorial in the same change.

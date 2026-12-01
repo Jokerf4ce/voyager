@@ -13,9 +13,8 @@ Or open `index.html` locally in a browser. No server or build step is needed. Sa
 - **End Cycle** (or Space/Enter) advances one turn. Everything that happens is recorded in the **Chronicle**.
 - **Star Map:** an endless galaxy under a pan/zoom camera. Send **survey probes** to chart systems and **colony expeditions** to settle them; attack **pirate dens** and alien worlds with your fleets. Some charted systems hide a **trading post** (⚖).
 - **Buildings, Colonies, Research:** one empire-wide building list (or Auto), system projects like the Dyson Sphere, and 15 stacking research projects.
-- **Shipyard:** pick a hull size; type, rarity (Normal → Omega), stats and weapons are rolled. Plus the Weapon Forge.
 - **Trade:** ship contracts and officers for Crypto Shards, and a material exchange (always at a loss).
-- **Hangar:** fleets of up to 5 ships, the hangar and the armory; officers lead fleets. After a battle each ship is **in maintenance** for 4–7 Cycles and fights fatigued.
+- **Hangar:** the Shipyard (pick a hull size; type, rarity from Normal to Omega, stats and weapons are rolled) and the Weapon Forge, then fleets of up to 5 ships, the hangar and the armory; officers lead fleets. After a battle each ship is **in maintenance** for 4–7 Cycles and fights fatigued.
 - **Battles:** turn-based card battles in five lanes: fire, move or Restore; Auto, Resolve instantly or Retreat. A win pays a few Crypto Shards.
 - **Statistics** and **Achievements** (earned on Commander only).
 - **Difficulty:** *Commander* (the intended way to play; achievements), *Adaptive* (starts gently, hardens as you grow) or *Learning* (grace period, rare raids).
@@ -69,6 +68,6 @@ js/map.js         star map canvas (galaxy)
 js/sysmap.js      solar system map canvas (one system)
 js/ui.js          screens and modals (Overview, maps' panels, Buildings, Colonies, Research, Trade, Statistics, Achievements, Settings)
 js/tutorial.js    first-play guided tour (its steps are DATA.tutorial in data.js)
-js/ui-ships.js    ship cards, Shipyard, Hangar, officers and Battle screens
+js/ui-ships.js    ship cards, the Hangar (with its Shipyard panel), officers and the Battle screen
 js/main.js        turn loop, input, boot
 ```

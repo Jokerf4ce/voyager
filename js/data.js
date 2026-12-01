@@ -527,11 +527,11 @@ DATA.tutorial = [
     text: 'Research Labs produce Research. Spend it here on small, lasting advantages: richer yields, cheaper upkeep, stronger ships and defenses. Every project can be researched up to <b>{techmax}</b> times; each level adds its bonus again and costs more. Pick one and it advances every Cycle, level after level.'
   },
   {
-    screen: 'shipyard', target: '#main .buildtile, #main .panel', title: 'Shipyard',
+    screen: 'fleets', target: '#main .buildtile, #main .panel', title: 'Hangar: the Shipyard',
     text: 'You need an <b>Orbital Shipyard</b> in orbit around one of your planets. Then choose a hull: <b>Small</b>, <b>Medium</b> or <b>Large</b>, all available from the start. The exact type, stats and weapons are rolled, from Normal up to a one-in-a-thousand <b>Omega</b>, and every new ship is unveiled on screen as it leaves the slipway.<br><br>Small beats Large, Large beats Medium, and Medium beats Small.'
   },
   {
-    screen: 'fleets', target: '#main .panel', title: 'Hangar and fleets',
+    screen: 'fleets', target: '#main .fleetrow, #main .panel', title: 'Hangar: fleets',
     text: 'Ships fight in fleets of up to five, and every ship costs upkeep each Cycle (Metals and a quarter as much Chemicals), the more the rarer and better-rolled it is; drag a ship onto a fleet slot to set its lane, or into the hangar. The hangar holds the ships in no fleet: {hangar} per Orbital Shipyard, +2 per shipyard level, and you can sort it. <b>Auto scrap</b> breaks up the ships you don\'t want, by rarity, hull and roll quality. From the Star Map you send a fleet to clear a guarded system or to strike a xeno world. Keep a fleet at home: when <b style="color:#ff5a4a">! RAID</b> appears on the map, something is coming for one of your colonies.<br><br>Each fleet can be led by an <b>officer</b> (the ＋ Officer slot after the fleet\'s ships). Officers give the fleet\'s ships passive bonuses in battle and have one ★ ability.'
   },
   {

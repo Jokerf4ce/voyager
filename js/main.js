@@ -183,7 +183,7 @@ const Game = {
     },
     colsys: (a) => { UI.colSys = +a; },
     colopen: (a) => { UI.colOpen[a] = !UI.colOpen[a]; },
-    goyard: () => { UI.screen = 'shipyard'; },
+    goyard: () => { UI.screen = 'fleets'; UI.selShip = null; }, // the Shipyard is part of the Hangar (v0.82)
     demolish: (a) => {
       const [sid, pi, layer, k] = a.split(':'), { s, p } = Colonies.get(sid + ':' + pi);
       if (!p || !p.colony || !(p.colony[layer][k] > 0)) return;

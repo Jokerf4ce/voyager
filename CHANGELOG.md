@@ -2,6 +2,10 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.82.0 — 2026-12-01
+- **The Shipyard is part of the Hangar.** The Shipyard menu entry is gone; the Hangar screen now opens with a **Shipyard** panel (lay down a Small, Medium or Large hull, the rarity rates, and the Weapon Forge), followed by the fleets, the hangar, Auto scrap, the officers and the armory. New ships are unveiled on the splash and appear right below in their fleet or the hangar.
+- The system panel's "Shipyard" button is now "Hangar"; the tutorial's Shipyard step opens the Hangar.
+
 ## 0.81.0 — 2026-12-01
 - **Bot Lab** (tester mode only, a new menu entry): run whole games with the playtest bot inside the game to check balance. Pick the difficulties (Learning, Adaptive, Commander), games each (1–10) and Cycles (50–300), then ▶ Run; a progress overlay shows each game and can be cancelled. The games run in memory: the tester game is saved first and comes back untouched.
 - Each run is listed (newest first, the last 12 kept in this browser, with the version number) per difficulty: games survived (and lost at which Cycle), colonies at Cycles 50, 100 and 200, the first raid of each game, defences and attacks won, colonies lost to raids, average ships and any errors. Compare runs before and after a change.
