@@ -2,6 +2,10 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.94.0 — 2026-12-02
+- **New research: Economy AI** (one level, 60 Research), in a new *Systems* section on the Research screen. **Auto** building on the Buildings screen now needs it; until then the Auto buttons read *needs Economy AI*. Once researched, the Economy AI **runs on Compute**: 5, +1 for every 3 colonies you hold (`DATA.econAI`). It counts like a building's Compute draw (too little Compute rations production) and shows in the Compute hover card. Tester games start with it.
+- Tutorial: the Buildings and Research steps mention it.
+
 ## 0.93.0 — 2026-12-02
 - **More Metals.** Gathering is data now (`DATA.gather`): a colony yields rating × size × (base + per-level × levels). Metals: base 1.5, +2.5 per mining rig level (was 1, +2). Organics: +1.5 per level (was +2), they piled up. Rare Minerals unchanged. Building descriptions show the new numbers.
 - **The bot tracks the economy.** Per material: net per Cycle at Cycles 50 / 100 / 200, share of all output, share of Cycles with a low stock, builds it held back, stock at the end. Shown as an *Economy* table on every Bot Lab card (with ▲▼ against the last run) and printed by `playtest.py`. The bot also builds Chemical Plants when Chemicals run low (they pay a quarter of the upkeep), and skips the commander editor.

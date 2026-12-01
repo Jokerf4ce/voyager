@@ -668,7 +668,9 @@ const UI = {
     const row = (k) => {
       const d = DATA.buildings[k], h = Colonies.holdings(k), open = this.bOpen === k;
       const best = Colonies.best(k);
-      const autoBtn = best
+      const autoBtn = !Research.econAI()
+        ? `<button class="btn small bauto" disabled title="Locked: research the Economy AI (Research) to build automatically.">Auto <small>needs Economy AI</small></button>`
+        : best
         ? `<button class="btn gold small bauto" data-act="bauto" data-a="${k}" ${best.why ? 'disabled' : ''} title="${best.lvl ? 'Upgrade' : 'Build'} at ${U.esc(Colonies.planetName(best.s, best.p))}${best.layer === 'orbit' ? ' (orbit)' : ''}${best.why ? ': ' + U.esc(best.why) : ''}">Auto <small>${U.costText(best.cost)}</small></button>`
         : `<button class="btn small bauto" disabled title="No colony has room">Auto <small>no room</small></button>`;
       let detail = '';
@@ -714,11 +716,12 @@ const UI = {
       const t = DATA.techs[id], lvl = Research.level(id), max = Research.maxed(id);
       return `<div class="tech ${cur === id ? 'cur' : ''} ${max ? 'done' : ''}">
         <div><b>${t.name}</b> ${pips(id)} <span class="lvl">${lvl}/${Research.max(id)}</span><br>
-          <small class="muted">${t.desc} per level${lvl ? ` · now <b class="good">${Research.total(id)}</b>` : ''}</small></div>
+          <small class="muted">${Research.max(id) === 1 ? `${t.desc}.${lvl ? ' <b class="good">Unlocked.</b>' : ''}` : `${t.desc} per level${lvl ? ` · now <b class="good">${Research.total(id)}</b>` : ''}`}</small></div>
         <div class="right">${max ? '<span class="lvl">Complete</span>' : `<span class="res-research">${DATA.resources.research.icon}${U.fmt(Research.cost(id))}</span><br>${this.btn(cur === id ? 'Researching' : 'Research', 'research', id, cur === id)}`}</div></div>`;
     };
     const group = (g) => Object.keys(DATA.techs).filter((id) => DATA.techs[id].group === g).map(row).join('');
     return this.panel('Current Project', curHtml)
+      + this.panel('Archives of the Covenant · Systems', `<p class="muted small">One-time unlocks. The Economy AI builds for you (<b>Auto</b> on the Buildings screen) and runs on ${DATA.econAI.base} Compute, +1 for every ${DATA.econAI.perColonies} colonies you hold${Research.econAI() ? ` (now ${Research.econAICompute()})` : ''}.</p>${group('systems')}`)
       + this.panel('Archives of the Covenant · Economy', `<p class="muted small">Research is made by Research Labs. Each project gives a small bonus and can be researched up to ${DATA.techMax} times; every level costs more than the last.</p>${group('economy')}`)
       + this.panel('Archives of the Covenant · War', group('military'));
   },

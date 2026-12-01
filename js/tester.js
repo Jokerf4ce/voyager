@@ -11,6 +11,7 @@ const Tester = {
     State.newGame();
     G.difficulty = 'learning';
     G.commander = Commander.random();
+    G.techs.econai = 1; // the Economy AI, so Auto works in tests
     const home = G.systems[G.homeId];
     const dH = U.distances(home.id);
     const aiHomes = Object.values(G.ai).map((a) => a.homeId);

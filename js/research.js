@@ -8,6 +8,9 @@ const Research = {
   // Cost of the next level: cost × growth^(level).
   cost(id) { const t = DATA.techs[id]; return Math.ceil(t.cost * Math.pow(t.growth, this.level(id))); },
   available(id) { return !this.maxed(id); },
+  // The Economy AI (DATA.techs.econai): Auto building needs it; it draws Compute while it runs.
+  econAI() { return this.level('econai') > 0; },
+  econAICompute() { return this.econAI() ? DATA.econAI.base + Math.floor(Colonies.playerPlanets().length / DATA.econAI.perColonies) : 0; },
 
   select(id) {
     if (!this.available(id)) return;
@@ -40,7 +43,9 @@ const Research = {
 
   // The bonus all levels of a tech give together, as text ("+15 % Metals").
   total(id, lvl = this.level(id)) {
-    const t = DATA.techs[id], [k, v] = Object.entries(t.mods)[0];
+    const t = DATA.techs[id], first = Object.entries(t.mods || {})[0];
+    if (!first) return t.desc;                                                 // unlocks (Economy AI) have no bonus
+    const [k, v] = first;
     const pct = Math.round(Math.abs(v) * lvl * 100);
     return t.desc.replace(/\d+ %/, `${pct} %`).replace(/^[+−]/, v < 0 ? '−' : '+').replace(/ from the same inputs$/, '');
   },

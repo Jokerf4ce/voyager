@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.93.0**.
+Version at the time of writing: **v0.94.0**.
 
 ---
 
@@ -184,7 +184,8 @@ and the playtest bot found Metals blocking most builds while Organics and Rare p
 
 ### 6.3 Buildings — **Decided**
 Managed in one empire-wide list (Buildings screen), not colony by colony. Each building type shows its total level
-and its colonies; you build at a colony you pick, or with **Auto**, which picks the best output per cost. Every row has its Auto button at the right edge, all the same size;
+and its colonies; you build at a colony you pick, or with **Auto**, which picks the best output per cost (Auto needs the
+Economy AI research, §6.6). Every row has its Auto button at the right edge, all the same size;
 an opened row lists each colony and each place to build as where · level or cost · buttons, the buttons one size
 and right-aligned. Each
 planet layer has slots; a slot holds one building type, levelled without limit (`DATA.buildings`).
@@ -229,12 +230,16 @@ See §4.4 and §5.3. Survey probes cost a flat fee; colony expeditions and settl
 expeditions are exempt from the difficulty price multiplier.
 
 ### 6.6 Research — **Decided**
-15 small stacking projects (`DATA.techs`), each up to 10 levels (`DATA.techMax`); level n costs base × 1.35^(n−1).
+15 small stacking projects and one unlock (`DATA.techs`), each project up to 10 levels (`DATA.techMax`); level n costs base × 1.35^(n−1).
 A project continues level after level; when complete, the cheapest unfinished one is picked.
 - Economy (10): +5 % Metals, Rare Minerals, Organics, Electronics, Chemicals and Research; +4 % Power,
   Infrastructure and Compute; −3 % ship upkeep.
 - Military (5): +3 % weapon damage, +3 % shields and hull, +2 % hit chance, +6 % Planetary Defenses, +10 % repair
   speed.
+- **Systems** (one-time unlocks, v0.94): **Economy AI** (60 Research, one level). **Auto** building on the Buildings
+  screen needs it (until then the Auto buttons read *needs Economy AI*). Once researched it **runs on Compute**:
+  5, +1 for every 3 colonies (planets) you hold (`DATA.econAI`), counted like a building's draw, so too little
+  Compute rations production. The Compute hover card lists it. Tester games have it.
 
 ## 7. Ships and fleets
 

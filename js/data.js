@@ -391,7 +391,11 @@ DATA.shipNames = ['Penitent', 'Ashborn', 'Last Rite', 'Mercy\'s End', 'Grave Hym
 // mods are added once per level (see State.mods): +0.05 metal = +5 % Metals per level.
 //   group  where it is listed: 'economy' or 'military'
 DATA.techMax = 10;
+// The Economy AI's Compute draw once researched: base + 1 per `perColonies` colonies (planets) you hold.
+DATA.econAI = { base: 5, perColonies: 3 };
 DATA.techs = {
+  // an unlock (v0.94): one level; Auto building needs it, and while it runs it draws Compute (DATA.econAI)
+  econai:      { group: 'systems',  name: 'Economy AI',                 cost: 60, growth: 1,    max: 1, mods: {},                   desc: 'Unlocks Auto building. Runs on 5 Compute, +1 for every 3 colonies you hold' },
   scanning:    { group: 'economy',  name: 'Advanced Mineral Scanning',  cost: 20, growth: 1.35, mods: { metal: 0.05       }, desc: '+5 % Metals' },
   lattice:     { group: 'economy',  name: 'Deep Lattice Drilling',      cost: 30, growth: 1.35, mods: { rare: 0.05        }, desc: '+5 % Rare Minerals' },
   biovats:     { group: 'economy',  name: 'Bio-Vat Cultures',           cost: 20, growth: 1.35, mods: { organics: 0.05    }, desc: '+5 % Organics' },
@@ -537,11 +541,11 @@ DATA.tutorial = [
   },
   {
     screen: 'buildings', target: '#main .brow', title: 'Buildings',
-    text: 'Every building type in one list, with everything <b>in construction</b> at the top. <b>Auto</b> builds where it gives the most for the price; click a row to choose the colony yourself.<br><br>Each level costs more, and from level 6 the price doubles every level. Every build or upgrade takes <b>{build} Cycles</b>, and the construction site draws 3 Power and 3 Infrastructure until it is done. The red <b>✕</b> demolishes a building and gives back a quarter of what it cost.'
+    text: 'Every building type in one list, with everything <b>in construction</b> at the top. <b>Auto</b> builds where it gives the most for the price, once you have researched the <b>Economy AI</b> (it then runs on Compute); click a row to choose the colony yourself.<br><br>Each level costs more, and from level 6 the price doubles every level. Every build or upgrade takes <b>{build} Cycles</b>, and the construction site draws 3 Power and 3 Infrastructure until it is done. The red <b>✕</b> demolishes a building and gives back a quarter of what it cost.'
   },
   {
     screen: 'research', target: '#main .panel', title: 'Research',
-    text: 'Research Labs produce Research. Spend it here on small, lasting advantages: richer yields, cheaper upkeep, stronger ships and defenses. Every project can be researched up to <b>{techmax}</b> times; each level adds its bonus again and costs more. Pick one and it advances every Cycle, level after level.'
+    text: 'Research Labs produce Research. Spend it here on small, lasting advantages: richer yields, cheaper upkeep, stronger ships and defenses. Every project can be researched up to <b>{techmax}</b> times; each level adds its bonus again and costs more. Pick one and it advances every Cycle, level after level.<br><br>One project is a one-time unlock: the <b>Economy AI</b> lets you build with <b>Auto</b>, but it runs on Compute (5, +1 for every 3 colonies).'
   },
   {
     screen: 'fleets', target: '#main .buildtile, #main .panel', title: 'Hangar: the Shipyard',

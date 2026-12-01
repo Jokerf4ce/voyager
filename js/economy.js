@@ -253,6 +253,7 @@ const Colonies = {
   },
 
   buildAuto(key) {
+    if (!Research.econAI()) return false; // Auto needs the Economy AI
     const b = this.best(key);
     if (!b || b.why) return false;
     return this.build(b.ref, b.layer, key);
@@ -358,9 +359,10 @@ const Economy = {
       for (const key in s.projects || {}) if (s.projects[key]) out.power.cap += Colonies.projectPower(s, key);
       for (const c of s.projectBuild || []) for (const [k, v] of Object.entries(DATA.construction.cap)) out[k].buildings += v;
     }
+    out.compute.ai = Research.econAICompute(); // the Economy AI runs on Compute (DATA.econAI)
     let eff = 1;
     for (const k in out) {
-      out[k].used = out[k].buildings + out[k].ships;
+      out[k].used = out[k].buildings + out[k].ships + (out[k].ai || 0);
       out[k].free = out[k].cap - out[k].used;
       if (out[k].used > out[k].cap) eff = Math.min(eff, out[k].cap / out[k].used);
     }
@@ -402,6 +404,7 @@ const Economy = {
         for (const c of s.projectBuild || []) if (DATA.construction.cap[k]) byType['Construction sites'] = (byType['Construction sites'] || 0) + DATA.construction.cap[k];
       }
       for (const [n, v] of Object.entries(byType)) minus.push([n, v]);
+      if (k === 'compute' && Research.econAI()) minus.push(['Economy AI', Research.econAICompute()]);
     }
     const sort = (a) => a.filter(([, v]) => v > 0.004).sort((a, b) => b[1] - a[1]);
     return { plus: sort(plus), minus: sort(minus) };
