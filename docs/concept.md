@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.83.0**.
+Version at the time of writing: **v0.84.0**.
 
 ---
 
@@ -334,7 +334,11 @@ The **Face Workshop** (`tools/faces/index.html`) builds faces from picture tiles
   25 rounds (an attack withdraws, a defense holds).
 - A battle waits 2 seconds before the first shot, so the warning and music go first. Several battles in one Cycle
   queue up.
-- **A win pays Crypto Shards:** 0.02 + 0.01 per enemy ship destroyed (`DATA.battleShards`), plus salvage.
+- **A win pays Crypto Shards:** 0.02 + 0.01 per enemy ship destroyed (`DATA.battleShards`), plus salvage: **half the
+  hull cost** of every enemy ship destroyed (its size's build cost at this game's prices, `DATA.battleSalvage`), and
+  sometimes weapons. Retreats, stalemates and defeats salvage nothing.
+- **Battle report:** when a battle ends, a small popover sums up the resources gained, enemy ships destroyed, your
+  losses and who went into maintenance (not in the tutorial's practice fight or Bot Lab runs).
 - **A defense lost** means the system falls to the raiders.
 
 **Open:** abilities per ship type (Carriers launching fighters, Scouts spotting), boarding or capturing ships, fleet

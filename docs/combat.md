@@ -345,7 +345,8 @@ A system's Bastions (surface) and Defense Platforms (orbit) fight together as **
 
 **A victory:**
 - **Crypto Shards:** 0.02 + 0.01 per enemy ship destroyed (`DATA.battleShards`).
-- **Salvage:** weapons may drop (see 2.3).
+- **Salvage:** half the hull cost of every enemy ship destroyed (`DATA.battleSalvage` × the build cost of its size, at this game's prices; e.g. a Large wreck gives 80 Metals, 20 Rare, 25 Electronics, 15 Chemicals at standard prices), and weapons may drop (see 2.3).
+- **Battle report:** a popover lists everything gained and lost.
 - **Attack on an alien world:** the system is **captured**:
   - Each building there loses one level.
 - **Attack on a pirate den:** the system is cleared and can be settled.

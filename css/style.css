@@ -927,3 +927,13 @@ body.touring [data-dragship] { cursor: not-allowed; }
 .botrun-h { margin-bottom: 4px; }
 .tablewrap { overflow-x: auto; }
 .botrun .stattable td small { display: inline; }
+
+/* battle report popover (UI.battleReport) */
+.brep { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 320px; padding: 4px 8px; text-align: center; }
+.brep-k { letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
+.brep h2 { margin: 2px 0 0; font-size: 26px; } .brep h2.good { color: #9ac070; } .brep h2.bad { color: #e06060; }
+.brep h4 { margin: 8px 0 2px; }
+.brep-res { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; font-size: 18px; }
+.brep-res small { font-size: 11px; opacity: .75; }
+.brep-rows { width: 100%; text-align: left; margin-top: 8px; border-top: 1px solid rgba(255,255,255,.08); padding-top: 6px; }
+.brep-rows .muted { margin: 0 0 4px; }

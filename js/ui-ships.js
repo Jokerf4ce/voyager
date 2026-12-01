@@ -99,6 +99,26 @@ Object.assign(UI, {
       <ul class="opass-mini">${o.passives.map((p) => `<li>${U.esc(p.text)}</li>`).join('')}</ul></div>`;
   },
 
+  // The battle report: a small popover when a battle ends, summing up what it won (salvage, shards, weapons) and lost.
+  battleReport(r) {
+    const head = { win: ['VICTORY', 'good'], lose: ['DEFEAT', 'bad'], retreat: ['WITHDRAWN', ''], draw: ['STALEMATE', ''] }[r.result] || ['BATTLE OVER', ''];
+    const res = Object.entries(r.gains.res).filter(([, v]) => v > 0);
+    const gained = res.length || r.gains.weapons.length
+      ? `<div class="brep-res">${res.map(([k, v]) => `<span class="res-${k}">${DATA.resources[k].icon} +${U.amount(k, v)} <small>${DATA.resources[k].name}</small></span>`).join('')}</div>
+        ${r.gains.weapons.length ? `<p class="small">⚙ Weapons to the armory: ${r.gains.weapons.map(U.esc).join(', ')}</p>` : ''}`
+      : `<p class="muted small">Nothing gained. Only a win salvages the wrecks.</p>`;
+    const list = (a) => (a.length ? a.map(U.esc).join(', ') : 'none');
+    this.modal(`<div class="brep"><small class="brep-k">Battle report · ${U.esc(r.sys)}</small>
+      <h2 class="${head[1]}">${head[0]}</h2><p class="muted small">against ${U.esc(r.enemy)}</p>
+      <h4>Resources gained</h4>${gained}
+      <div class="brep-rows small">
+        <div class="kv"><span>Enemy ships destroyed</span><b>${r.theirLost.length}</b></div><div class="muted">${list(r.theirLost)}</div>
+        <div class="kv"><span>Your ships lost</span><b class="${r.myLost.length ? 'bad' : ''}">${r.myLost.length}</b></div><div class="muted">${list(r.myLost)}</div>
+        ${r.maint.length ? `<div class="kv"><span>In maintenance</span><b>${r.maint.length}</b></div><div class="muted">${r.maint.map(U.esc).join(', ')} Cycles</div>` : ''}
+      </div>
+      <div class="btnrow">${this.btn('Onward', 'close', '', false, 'gold')}</div></div>`);
+  },
+
   // The officer in battle: a card as big as the ship cards, at the end of your row (portrait, name, passives and
   // the ability button: once per battle, on your turn).
   battleOfficer(b) {

@@ -477,7 +477,7 @@ const Battle = {
     if (b.kind === 'defend') b.threat.ships = survivors;
 
     const won = result === 'win';
-    let outcome = '';
+    let outcome = '', gains = { res: {}, weapons: [] };
     if (won) {
       G.stats.battlesWon++;
       // for the achievements (js/achievements.js)
@@ -493,10 +493,18 @@ const Battle = {
       b.units.filter((x) => x.side === 'enemy' && x.dead && x.ref !== 'defense' && !DATA.shipTypes[x.type].monster).forEach((x) => {
         if (Math.random() < 0.3 && x.weapons.length) { const w = Object.assign({}, U.pick(x.weapons)); delete w.cdLeft; w.id = 'w' + (G.nextWeaponId++); G.armory.push(w); drops.push(w.name); }
       });
-      const kills = b.units.filter((x) => x.side === 'enemy' && x.dead && x.ref !== 'defense').length;
-      const shards = Math.round((DATA.battleShards.base + DATA.battleShards.perKill * kills) * 100) / 100;
+      const killed = b.units.filter((x) => x.side === 'enemy' && x.dead && x.ref !== 'defense');
+      const shards = Math.round((DATA.battleShards.base + DATA.battleShards.perKill * killed.length) * 100) / 100;
       G.res.crypto = Math.round((G.res.crypto + shards) * 100) / 100;
-      outcome = `Victory. +${shards} Crypto Shards.${drops.length ? ` Salvaged ${drops.join(', ')}.` : ''}`;
+      // salvage: half the hull cost of every enemy ship destroyed (DATA.battleSalvage), at this game's prices
+      const salvage = {};
+      for (const x of killed) {
+        if (!DATA.sizes[x.size]) continue;
+        for (const [k, v] of Object.entries(Ships.buildCost(x.size))) salvage[k] = (salvage[k] || 0) + v * DATA.battleSalvage;
+      }
+      for (const k in salvage) { salvage[k] = Math.floor(salvage[k]); if (salvage[k] > 0) G.res[k] += salvage[k]; else delete salvage[k]; }
+      gains = { res: Object.assign({}, salvage, shards > 0 ? { crypto: shards } : {}), weapons: drops };
+      outcome = `Victory. +${shards} Crypto Shards${Object.keys(salvage).length ? `, salvage ${Object.entries(salvage).map(([k, v]) => `${v} ${DATA.resources[k].name}`).join(', ')}` : ''}.${drops.length ? ` Salvaged ${drops.join(', ')}.` : ''}`;
       if (b.kind === 'attack') {
         if (s.owner && s.owner !== 'player') {
           const old = Colonies.capture(s.id, 'player');
@@ -520,7 +528,9 @@ const Battle = {
     }
     const enemyName = b.kind === 'attack' ? (s.guard && s.guard.name) || (DATA.factions[s.owner] || {}).name || 'Pirates' : b.threat.name;
     this.say(outcome);
-    const rep = { c: G.cycle, sys: s.name, enemy: enemyName, myLost, theirLost, outcome, won, lost: !won };
+    const rep = { c: G.cycle, sys: s.name, enemy: enemyName, myLost, theirLost, outcome, won, lost: !won, gains: gains.res };
+    b.report = { result, sys: s.name, enemy: enemyName, myLost, theirLost, gains, maint: maintNote };
+    if (typeof UI !== 'undefined' && !(typeof Bot !== 'undefined' && Bot.running) && !(typeof Tutorial !== 'undefined' && Tutorial.realG)) UI.battleReport(b.report); // before any achievement popover
     G.reports.unshift(rep);
     if (G.reports.length > 30) G.reports.length = 30;
     if (b.maint) this.say(b.maint);

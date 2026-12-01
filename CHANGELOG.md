@@ -2,6 +2,11 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.84.0 — 2026-12-01
+- **Battle salvage:** a victory now also yields half the hull cost of every enemy ship destroyed (`DATA.battleSalvage` = 0.5 × the build cost of its size at this game's prices). A Small wreck gives 15 Metals and 3 Electronics, a Medium 35/10/5 Chemicals, a Large 80 Metals, 20 Rare, 25 Electronics, 15 Chemicals. Retreats, stalemates and defeats salvage nothing.
+- **Battle report:** when a battle ends, a popover sums up the resources gained (salvage, Crypto Shards, weapons), enemy ships destroyed, your losses and who is in maintenance. Achievement popovers wait until it is closed; the next queued battle waits too.
+- Tutorial: the "after the fight" step mentions salvage and the report.
+
 ## 0.83.0 — 2026-12-01
 - **Five new ship designs per type** (sixteen each, 45 new sprites). Scout: halo probe, dragonfly, pathfinder, arrow, seed pod. Fighter: warbird delta, ring-wing, gull-wing, hornet, spearhead. Heavy: flying wing, pod gunship, hammerhead bomber, dropship, missile truck. Corvette: needle gunship, ring-drive, manta, sawback, hunter. Frigate: escort carrier, cruciform, tower frigate, sickle, lantern. Gunboat: quad cannon, siege tower, shield wall, gatling, lance battery. Destroyer: serpent, split blade, cruiser, coil lance, reaver. Battleship: sponson dreadnought, crown, twin deck, anvil, star fortress. Carrier: silo carrier, swept-wing carrier, honeycomb, trident carrier, dome. New ships roll from all sixteen; existing ships keep their look.
 - **Fix: loading a save crashed** after away progress was removed (v0.82.5 left a call to the deleted `State.applyOffline` in `js/main.js`, and the Overview's Capacities panel still described offline production as "undefined%"). Both are gone.
