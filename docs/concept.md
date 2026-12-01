@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.90.0**.
+Version at the time of writing: **v0.90.1**.
 
 ---
 
@@ -526,7 +526,7 @@ Pirates don't move; they fight only when attacked. Beating a den clears the syst
 
 ### 14.1 Layout — **Decided**
 A top bar with the resources and capacities (hover or tap for a card with producers and consumers), the Cycle counter
-and **End Cycle**; a side menu (it collapses 10 seconds after the cursor leaves); the screen in the centre. The whole
+and **End Cycle**; a side menu (only ☰ opens or closes it; the choice is kept in the browser); the screen in the centre. The whole
 game uses at most **95 % of the screen height**; new screens must fit. The version shows in the bottom-right corner.
 
 **Menu:** Overview, Battle, Star Map, Solar System, Buildings, Colonies, Research, Trade, Hangar,

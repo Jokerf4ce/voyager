@@ -415,14 +415,12 @@ window.addEventListener('DOMContentLoaded', () => {
   const firstGesture = () => { Game.gestured = true; Voice.activated = true; Sfx.warm(); Music.start(); if (!UI.pickingDifficulty) Voice.trigger(Game.fresh ? 'first' : 'start'); Game.fresh = false; UI.renderTop(); };
   document.addEventListener('pointerdown', firstGesture, { once: true });
   document.addEventListener('keydown', firstGesture, { once: true });
-  // Side menu: ☰ toggles it; it collapses on its own 10 s after the cursor leaves it.
-  const nav = UI.$('nav');
-  let navTimer = null;
-  const armNav = () => { clearTimeout(navTimer); navTimer = setTimeout(() => document.body.classList.add('nav-collapsed'), 10000); };
-  nav.addEventListener('mouseenter', () => clearTimeout(navTimer));
-  nav.addEventListener('mouseleave', armNav);
-  UI.$('btn-menu').onclick = () => { document.body.classList.toggle('nav-collapsed'); if (!nav.matches(':hover')) armNav(); };
-  armNav();
+  // Side menu: only ☰ opens or closes it (it never collapses on its own); the choice is kept in this browser.
+  try { if (localStorage.getItem('voyager-nav') === 'collapsed') document.body.classList.add('nav-collapsed'); } catch (e) { /* no storage */ }
+  UI.$('btn-menu').onclick = () => {
+    const c = document.body.classList.toggle('nav-collapsed');
+    try { localStorage.setItem('voyager-nav', c ? 'collapsed' : 'open'); } catch (e) { /* no storage */ }
+  };
   if (location.hash === '#tester' || location.hash === '#admin') { // #admin: the old name
     State.slot = 'tester';
     if (location.hash === '#admin') history.replaceState(null, '', '#tester');

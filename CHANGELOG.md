@@ -2,6 +2,9 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.90.1 — 2026-12-01
+- **The side menu no longer collapses on its own** (it used to close 10 seconds after the cursor left it). Only ☰ opens or closes it, and the choice is remembered in this browser.
+
 ## 0.90.0 — 2026-12-01
 - **Make your commander.** Right after choosing the difficulty of a new game you give your commander a name and build a portrait from the face parts: tabs for head, eyes, brows, nose, mouth, hair, beard, headgear, outfit, marks, background and colours (every tile shows your face with that choice), with random name and random face. *Begin the voyage* starts the game.
 - The **Overview** shows your commander's portrait and name at the top of *The Last Covenant*, with an *Edit* button. Older saves show *Create your commander* there. Tester games get a random commander.
