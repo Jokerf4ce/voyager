@@ -63,6 +63,66 @@ const Officers = {
     boarding:  { name: 'Marine Commander', passive: 'hull' },
     snare:     { name: 'Void Warden',      passive: 'acc' },
   },
+  // Legends (v0.89): ten hand-made officers with their own story and portrait. A trading post that recruits
+  // sometimes offers one (DATA.trade.legendChance, at DATA.trade.legendPrice); each can join a game once.
+  //   type: an Officers.types key (sets the ability), passives: [stat, value] (top of the rolled ranges)
+  legends: {
+    thorne: { name: 'Maren Thorne', rank: 'Admiral', title: 'The Unbroken Wall', type: 'brace', passives: [['shield', 0.18], ['hull', 0.14]],
+      flavor: 'Held the Ninefold Gate for forty days while the Chorus sang at her hull. Nine ships went in. Nine came out, every one of them scorched black. She has never once ordered a retreat.',
+      face: { head: 'square', eyes: 'narrow', brows: 'heavy', nose: 'broad', mouth: 'grim', hair: 'crop', beard: 'none', headgear: 'helmet', outfit: 'armor', marks: ['scar', 'wrinkles'], bg: 'banner',
+        colors: { skin: '#c89a78', hair: '#c0b8b0', iris: '#7a9ab0', cloth: '#3a3c44', cloth2: '#a8a8b0', trim: '#b0b0b8', metal: '#4a4c54', bg: '#2a1a14', glow: '#f0c060' } } },
+    okonkwo: { name: 'Kaz Okonkwo-Vell', rank: 'Commodore', title: 'The Thunder Choir', type: 'broadside', passives: [['physical', 0.15], ['acc', 0.07]],
+      flavor: 'Tunes his batteries by ear and conducts a broadside like a hymn. Deaf in one ear, and swears it improved his aim.',
+      face: { head: 'oval', eyes: 'wide', brows: 'raised', nose: 'broad', mouth: 'smirk', hair: 'short', beard: 'full', headgear: 'cap', outfit: 'uniform', marks: ['earring'], bg: 'plain',
+        colors: { skin: '#6e4630', hair: '#1c1410', iris: '#c08040', cloth: '#3a2a20', cloth2: '#d0b080', trim: '#d0a040', metal: '#4a3a2a', bg: '#3a1c10', glow: '#ffb050' } } },
+    ilvane: { name: 'Sister Ilvane', rank: 'Fleet Augur', title: 'The Red Hymnal', type: 'fervor', passives: [['dmgS', 0.18], ['speed', 2]],
+      flavor: 'Preaches from the gunnery deck with a censer in one hand and a firing key in the other. Her crews do not fear death; they find it rude to keep it waiting.',
+      face: { head: 'long', eyes: 'closed', brows: 'none', nose: 'straight', mouth: 'neutral', hair: 'bald', beard: 'none', headgear: 'hood', outfit: 'robe', marks: ['tattoo', 'thirdeye'], bg: 'halo',
+        colors: { skin: '#d8c0a8', iris: '#ff5040', cloth: '#5a1418', cloth2: '#d8c8a0', trim: '#c07040', metal: '#3a2020', bg: '#24080a', glow: '#ff6040' } } },
+    merrow: { name: 'Dax Merrow', rank: 'Wing Commander', title: 'The Laughing Comet', type: 'evasive', passives: [['speedS', 3], ['evade', 8]],
+      flavor: 'Flew a lifeboat through the Shardveil on a bet and came back with the pot and three new scars. Grins when the alarms go off.',
+      face: { head: 'oval', eyes: 'normal', brows: 'raised', nose: 'straight', mouth: 'smirk', hair: 'mohawk', beard: 'stubble', headgear: 'visor', outfit: 'coat', marks: ['scar', 'freckles'], bg: 'stars',
+        colors: { skin: '#ecc8a8', hair: '#c04020', iris: '#40c0f0', cloth: '#26303a', cloth2: '#a06030', trim: '#c07040', metal: '#3a4450', bg: '#0c1420', glow: '#40d0ff' } } },
+    arden: { name: 'Nyx Arden', rank: 'Lord Captain', title: 'The Cartographer of Lies', type: 'jam', passives: [['acc', 0.07], ['evade', 7]],
+      flavor: 'Keeps three star charts: the true one, the one she sells, and the one she lets the enemy steal. Nobody has seen her sleep, or blink.',
+      face: { head: 'gaunt', eyes: 'cyber', brows: 'flat', nose: 'hooked', mouth: 'neutral', hair: 'slick', beard: 'none', headgear: 'none', outfit: 'coat', marks: ['monocle'], bg: 'stars',
+        colors: { skin: '#b0a090', hair: '#2a3040', iris: '#a0ff80', cloth: '#1a1e24', cloth2: '#5a6a74', trim: '#8a8a94', metal: '#2a3038', bg: '#081014', glow: '#80ff90' } } },
+    rusk: { name: 'Halcyon Rusk', rank: 'Captain', title: 'The Patient Wrench', type: 'repairs', passives: [['hull', 0.14], ['shield', 0.15]],
+      flavor: 'Rebuilt the Penitent Star from three wrecks and a stubborn prayer. Talks to reactors the way other people talk to children.',
+      face: { head: 'square', eyes: 'narrow', brows: 'heavy', nose: 'broad', mouth: 'neutral', hair: 'short', beard: 'moustache', headgear: 'cap', outfit: 'uniform', marks: ['cyberjaw', 'wrinkles'], bg: 'plain',
+        colors: { skin: '#e0b090', hair: '#e8e0d0', iris: '#6a9a70', cloth: '#4a3a24', cloth2: '#c8a060', trim: '#c08040', metal: '#5a5048', bg: '#201a10', glow: '#f0d070' } } },
+    vask: { name: 'Ottoline Vask', rank: 'Vice Admiral', title: 'The Hound of Tessaly', type: 'mark', passives: [['dmgL', 0.16], ['acc', 0.06]],
+      flavor: 'Has chased the same Remnant dreadnought across eleven systems. When she finally catches it, she intends to say something polite.',
+      face: { head: 'long', eyes: 'narrow', brows: 'stern', nose: 'hooked', mouth: 'frown', hair: 'braids', beard: 'none', headgear: 'none', outfit: 'admiral', marks: ['eyepatch'], bg: 'banner',
+        colors: { skin: '#f0d0b4', hair: '#3a2a20', iris: '#c0a040', cloth: '#2a2030', cloth2: '#b0a0c0', trim: '#d0a040', metal: '#3a3040', bg: '#1a1024', glow: '#e0c060' } } },
+    baal: { name: 'Grigor Baal', rank: 'Commander', title: 'The Anchor', type: 'boarding', passives: [['hull', 0.14], ['dmgM', 0.15]],
+      flavor: 'Has boarded forty-one ships and left with every one of them. Carries the anchor chain of the first around his shoulders; it has not been cleaned.',
+      face: { head: 'square', eyes: 'normal', brows: 'heavy', nose: 'broad', mouth: 'snarl', hair: 'bald', beard: 'full', headgear: 'none', outfit: 'armor', marks: ['scar', 'tattoo'], bg: 'plain',
+        colors: { skin: '#a87858', hair: '#602020', iris: '#c06040', cloth: '#3a2a20', cloth2: '#8a7060', trim: '#a04040', metal: '#4a4040', bg: '#200c08', glow: '#ff7040' } } },
+    veyra: { name: 'Veyra of the Deep', rank: 'Fleet Marshal', title: 'The Drowned Star', type: 'snare', passives: [['acc', 0.07], ['energy', 0.15]],
+      flavor: 'Came back from a collapsed warp lane with her ship, her crew and nine minutes nobody can account for. Gravity bends a little when she is angry.',
+      face: { head: 'gaunt', eyes: 'wide', brows: 'none', nose: 'none', mouth: 'neutral', hair: 'long', beard: 'none', headgear: 'circlet', outfit: 'robe', marks: ['visor', 'tattoo'], bg: 'halo',
+        colors: { skin: '#9890b0', hair: '#e8e0d0', iris: '#70e0ff', cloth: '#14243a', cloth2: '#6aa0c0', trim: '#b0b0b8', metal: '#243040', bg: '#060c18', glow: '#70e0ff' } } },
+    rook: { name: 'Tamsin Rook', rank: 'Admiral', title: 'The Old Clock', type: 'strike', passives: [['dmgM', 0.16], ['speed', 2]],
+      flavor: 'Times every salvo to the tick of a brass pocket watch older than the Ark. Seventy-nine years old, and the watch has never once been late.',
+      face: { head: 'oval', eyes: 'narrow', brows: 'stern', nose: 'straight', mouth: 'grim', hair: 'bun', beard: 'none', headgear: 'none', outfit: 'admiral', marks: ['wrinkles', 'monocle'], bg: 'banner',
+        colors: { skin: '#e0b090', hair: '#e8e0d0', iris: '#8090a0', cloth: '#1e2a3a', cloth2: '#c8c0b0', trim: '#d0a040', metal: '#3a4050', bg: '#3a2a10', glow: '#f0d070' } } },
+  },
+  // A legend as an officer definition (the same shape as a rolled officer).
+  legendDef(key) {
+    const L = this.legends[key], t = this.types[L.type];
+    return {
+      name: L.name, rank: L.rank, title: L.title, type: t.name, legend: key, flavor: L.flavor, face: JSON.parse(JSON.stringify(L.face)),
+      passives: L.passives.map(([stat, value]) => ({ stat, value, text: this.passives.find((p) => p[0] === stat)[3](value) })),
+      ability: { key: L.type, ...this.abilities[L.type] },
+    };
+  },
+  // Legends not yet in this game (hired, or on offer at a post).
+  legendsLeft() {
+    const taken = new Set([...Object.values((typeof G !== 'undefined' && G && G.officerDefs) || {}), ...((G && G.trade) || []).map((p) => p.officer && p.officer.def)].filter(Boolean).map((d) => d.legend).filter(Boolean));
+    return Object.keys(this.legends).filter((k) => !taken.has(k));
+  },
+
   // An officer's type name (from its ability; officers from before v0.85 have no type field).
   typeOf(o) { return (o && (o.type || (this.types[o.ability && o.ability.key] || {}).name)) || ''; },
   // one ability each (Battle.abilities)

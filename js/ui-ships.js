@@ -68,7 +68,8 @@ Object.assign(UI, {
   officerCard(key, opts = {}) {
     const o = opts.def || DATA.officers[key];
     const pic = opts.def ? `<img class="px portrait" src="${Faces.render(o.face)}" width="${Faces.W}" height="${Faces.H}" alt="">` : this.portrait(key, 80);
-    return `<div class="ocard ${opts.cls || ''}">
+    return `<div class="ocard ${opts.cls || ''}${o.legend ? ' legend' : ''}">
+      ${o.legend ? '<span class="olegend">✦ Legend</span>' : ''}
       <div class="ohead">${pic}<div><small class="muted">${U.esc(o.rank)}</small><br><b>${U.esc(o.name)}</b><br><i>${U.esc(o.title)}</i>${Officers.typeOf(o) ? `<br><span class="otype">${U.esc(Officers.typeOf(o))}</span>` : ''}</div></div>
       <ul class="opass">${o.passives.map((p) => `<li>${U.esc(p.text)}</li>`).join('')}</ul>
       <div class="oabil"><b>★ ${U.esc(o.ability.name)}</b> <small class="muted">once per battle · free action</small><br><small>${U.esc(o.ability.text)}</small></div>

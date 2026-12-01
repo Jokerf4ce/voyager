@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.88.0**.
+Version at the time of writing: **v0.89.0**.
 
 ---
 
@@ -358,6 +358,23 @@ Adaptive moves between them, always within 4–7 (`DATA.maintenance`).
   have no type field; their type is read from their ability.
 - A new game starts with **one officer**, who leads the Home Guard.
 - More are **hired at trading posts** (§11) for Crypto Shards.
+- **Legends** (v0.89, `Officers.legends`): ten hand-made officers with their own name, title, story and portrait, a
+  fixed type and passives at the top of the rolled ranges. When a post that recruits restocks, it offers a legend
+  instead of a rolled officer 25 % of the time (`DATA.trade.legendChance`), for 3 Crypto Shards × the post's prices
+  (`legendPrice`). Each legend can join a game only once. Their cards carry a gold *Legend* tag.
+
+  | Legend | Type | Passives |
+  |---|---|---|
+  | Admiral Maren Thorne, The Unbroken Wall | Iron Warden | +18 % shields, +14 % hull |
+  | Commodore Kaz Okonkwo-Vell, The Thunder Choir | Gunnery Master | +15 % physical damage, +7 % hit chance |
+  | Fleet Augur Sister Ilvane, The Red Hymnal | War Chaplain | +18 % Small-ship damage, +2 speed |
+  | Wing Commander Dax Merrow, The Laughing Comet | Ace Pilot | +3 Small-ship speed, +8 evasion |
+  | Lord Captain Nyx Arden, The Cartographer of Lies | Spymaster | +7 % hit chance, +7 evasion |
+  | Captain Halcyon Rusk, The Patient Wrench | Chief Engineer | +14 % hull, +15 % shields |
+  | Vice Admiral Ottoline Vask, The Hound of Tessaly | Huntmaster | +16 % Large-ship damage, +6 % hit chance |
+  | Commander Grigor Baal, The Anchor | Marine Commander | +14 % hull, +15 % Medium-ship damage |
+  | Fleet Marshal Veyra of the Deep, The Drowned Star | Void Warden | +7 % hit chance, +15 % energy damage |
+  | Admiral Tamsin Rook, The Old Clock | Strike Leader | +16 % Medium-ship damage, +2 speed |
 - Saves from before v0.73 keep the three hand-made officers (`DATA.officerPresets`: Kroll, Sable, Iszra), which the
   Face Workshop also uses.
 

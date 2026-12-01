@@ -2,6 +2,10 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.89.0 — 2026-12-01
+- **Ten legendary officers** (`Officers.legends`), each with a hand-made name, title, story and portrait, a fixed type and passives at the top of the rolled ranges: Admiral Maren Thorne (Iron Warden), Commodore Kaz Okonkwo-Vell (Gunnery Master), Sister Ilvane (War Chaplain), Dax Merrow (Ace Pilot), Nyx Arden (Spymaster), Halcyon Rusk (Chief Engineer), Ottoline Vask (Huntmaster), Grigor Baal (Marine Commander), Veyra of the Deep (Void Warden) and Tamsin Rook (Strike Leader). A trading post that recruits offers a legend instead of a rolled officer 25 % of the time when it restocks, for 3 Crypto Shards × its prices; each legend can join a game once. Legend cards carry a gold *Legend* tag.
+- Tutorial: the fleets step mentions Legends.
+
 ## 0.88.0 — 2026-12-01
 - **Five more ship designs per type** (twenty-one each, 45 new sprites). Scout: periscope, twin-dish, gyro, comet, spider. Fighter: Y-wing, boomerang, diamond, tri-blade, pod racer. Heavy: cross gunship, siege gun, armadillo, catamaran bomber, flying fortress. Corvette: hatchet, searchlight, scorpion, double-decker, rotary. Frigate: comb, trimaran, pod string, bulwark, harpooner. Gunboat: howitzer, flak tower, broadside barge, drill, beam emitter. Destroyer: harrier, tower bridge, keel blade, chain, sunburst. Battleship: castle, twin lance, step pyramid, hammerhead dreadnought, skyscraper. Carrier: box kite, ventral hangar, fan, arcology, twin towers.
 - **frigate_15 redesigned:** the curved "sickle" is now a **pagoda**, three tapering decks stacked up, each with a flared roof and a turret. Ships that rolled it keep their design slot and simply look new.

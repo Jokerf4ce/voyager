@@ -57,6 +57,11 @@ const Trade = {
       post.sell = [...T.gathered, ...T.crafted].map((k) => offer(k, 'crypto'));
     } else { post.rates = []; post.sell = []; }
     if (post.services.includes('officers')) {
+      const legends = Officers.legendsLeft();
+      if (legends.length && Math.random() < T.legendChance) { // a legend (Officers.legends), once per game each
+        post.officer = { def: Officers.legendDef(U.pick(legends)), price: Math.round(T.legendPrice * K.priceMult * 100) / 100 };
+        return;
+      }
       const o = Officers.generate(1).o1;
       const names = new Set(Object.values(DATA.officers).map((x) => x.name));
       for (let i = 0; i < 10 && names.has(o.name); i++) Object.assign(o, Officers.generate(1).o1);

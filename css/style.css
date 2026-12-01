@@ -1057,3 +1057,7 @@ body.touring [data-dragship] { cursor: not-allowed; }
 /* pity (DATA.pity) */
 .pity { color: #e0b040; margin-top: 2px; }
 .brep-relief { margin: 6px 0; padding: 6px 8px; border: 1px solid #9ac070; color: #c8e0a8; background: rgba(154,192,112,.08); }
+
+/* legendary officers (Officers.legends) */
+.ocard.legend { border-color: var(--gold); box-shadow: 3px 3px 0 #000, 0 0 14px rgba(224,176,64,.25); position: relative; }
+.olegend { align-self: flex-start; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: #1a1408; background: var(--gold); padding: 1px 6px; }
