@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.85.2**.
+Version at the time of writing: **v0.85.3**.
 
 ---
 
@@ -178,7 +178,9 @@ A colony gathers rating × size per Cycle; each gathering building level adds 2 
 
 ### 6.3 Buildings — **Decided**
 Managed in one empire-wide list (Buildings screen), not colony by colony. Each building type shows its total level
-and its colonies; you build at a colony you pick, or with **Auto**, which picks the best output per cost. Each
+and its colonies; you build at a colony you pick, or with **Auto**, which picks the best output per cost. Every row has its Auto button at the right edge, all the same size;
+an opened row lists each colony and each place to build as where · level or cost · buttons, the buttons one size
+and right-aligned. Each
 planet layer has slots; a slot holds one building type, levelled without limit (`DATA.buildings`).
 
 | Building | Layer | Effect |

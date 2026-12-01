@@ -2,6 +2,9 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.85.3 — 2026-12-01
+- **Buildings screen reworked.** Its rows shared a class name (`brow`) with the battle board's lanes, which had since become a flex row, so an opened building put its details beside the header and the Auto buttons drifted. The rows are now `bldrow`: every Auto button is the same size at the right edge; an opened row lists each colony and each place to build as where · level or cost · buttons, with Open, Demolish, Build and Upgrade all one size and right-aligned. On narrow screens the location goes on its own line.
+
 ## 0.85.2 — 2026-12-01
 - **Bot Lab results are readable:** one card per difficulty, in plain words. A coloured verdict (green: survived every game; amber: survived but lost most raid defences; red: games lost), then colonies at Cycle 50 / 100 / 200 / 300 as an average with the range across games, the first raid, raid defences won with a bar, colonies lost per game, attacks, ships, xeno systems and trades at the end. ▲▼ show the change since the previous run of the same difficulty (green better, red worse); *Each game* opens the games one by one. Milestones past the run's length are left out, and a short "how to read it" line sits above the runs.
 - Concept: starlight of O-type stars ×2, B-type ×1.5, the Red Hypergiant ×3 (v0.85.1).

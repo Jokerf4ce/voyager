@@ -560,23 +560,28 @@ const UI = {
       let detail = '';
       if (open) {
         const spots = Colonies.placements(k);
+        // every line: where (left) · cost or level (middle) · buttons of one size (right)
+        const line = (cls, left, mid, btns) => `<div class="bline ${cls}"><div class="bl-where">${left}</div><div class="bl-mid">${mid}</div><div class="bl-btns">${btns}</div></div>`;
         detail = `<div class="bdetail">
           <h4>On ${h.list.length} ${h.list.length === 1 ? 'colony' : 'colonies'}</h4>
-          ${h.list.length ? h.list.map((x) => `<div class="kv"><span>${where(x)}</span><span><b class="lvl">Lv ${x.lvl}</b> ${this.btn('Open', 'gocolony', x.ref, false, 'small')} ${Colonies.constructing(x.p, x.layer, k) ? '<small class="res-power">⚒ upgrading</small>' : this.demolishBtn(`${x.ref}:${x.layer}:${k}`)}</span></div>`).join('') : '<p class="muted small">None yet.</p>'}
+          ${h.list.length ? h.list.map((x) => line('', where(x), `<b class="lvl">Lv ${x.lvl}</b>${Colonies.constructing(x.p, x.layer, k) ? ' <small class="res-power">⚒ upgrading</small>' : ''}`,
+            this.btn('Open', 'gocolony', x.ref, false, 'small bb') + (Colonies.constructing(x.p, x.layer, k) ? '<span class="bb bb-gap"></span>' : this.demolishBtn(`${x.ref}:${x.layer}:${k}`).replace('btn small danger demolish', 'btn small danger demolish bb')))).join('')
+            : '<p class="muted small">None yet.</p>'}
           <h4>Build at</h4>
-          ${spots.length ? spots.map((x, i) => `<div class="kv spot ${x === best ? 'best' : ''}"><span>${where(x)} ${x.lvl ? `<span class="muted">Lv ${x.lvl} → ${x.lvl + 1}</span>` : '<span class="muted">new slot</span>'}
-              ${d.gathers || Object.values(d.cap || {}).some((v) => v < 0) ? `<span class="muted">· output ×${U.fmt1(x.value)}</span>` : ''} ${x === best ? '<span class="res-power">★ Auto pick</span>' : ''}</span>
-              <span>${U.costText(x.cost)}${this.levelTag(x.lvl + 1)} ${x.why && x.why !== 'Not enough resources' ? `<small class="bad">${x.why}</small>` : ''} ${this.btn(x.lvl ? 'Upgrade' : 'Build', 'bplace', `${x.ref}:${x.layer}:${k}`, !!x.why, 'small')}</span></div>`).join('')
+          ${spots.length ? spots.map((x) => line(x === best ? 'best' : '',
+              `${where(x)} <small class="muted">${x.lvl ? `Lv ${x.lvl} → ${x.lvl + 1}` : 'new slot'}${d.gathers || Object.values(d.cap || {}).some((v) => v < 0) ? ` · output ×${U.fmt1(x.value)}` : ''}</small>${x === best ? ' <small class="res-power">★ Auto pick</small>' : ''}`,
+              `${U.costText(x.cost)}${this.levelTag(x.lvl + 1)}${x.why && x.why !== 'Not enough resources' ? ` <small class="bad">${x.why}</small>` : ''}`,
+              this.btn(x.lvl ? 'Upgrade' : 'Build', 'bplace', `${x.ref}:${x.layer}:${k}`, !!x.why, 'small bb bb-wide'))).join('')
             : `<p class="muted small">No colony has a free ${d.layers.join(' or ')} slot${d.gathers ? ' on a planet with this resource' : ''}. Settle more planets.</p>`}
         </div>`;
       }
-      return `<div class="brow ${open ? 'open' : ''}">
+      return `<div class="bldrow ${open ? 'open' : ''}">
         <div class="bhead" data-act="bopen" data-a="${k}" title="${U.esc(d.desc)}">
           ${this.bIcon(k, 24)}
           <div class="grow"><b>${U.esc(d.name)}</b> ${h.levels ? `<span class="lvl">Lv ${h.levels}</span><small class="muted"> on ${h.list.length}</small>` : '<small class="muted">none</small>'}
             <div class="bsub"><small>${this.bDesc(k)}</small> <small class="muted">· ${d.layers.map((l) => DATA.layers[l]).join('/')}</small>${this.capUses(d.cap) ? ` <small>· ${this.capUses(d.cap)}</small>` : ''}</div></div>
           ${autoBtn}
-          <span class="muted">${open ? '▾' : '▸'}</span>
+          <span class="muted bcaret">${open ? '▾' : '▸'}</span>
         </div>
         ${detail}
       </div>`;

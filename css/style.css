@@ -150,8 +150,8 @@ small, .small { font-size: 16px; }
 .colony .sys-head { border-bottom: 1px dashed var(--edge); padding-bottom: 8px; }
 
 /* empire-wide building list */
-.brow { border: 1px solid #2a2420; background: #141210; padding: 4px 6px; margin-bottom: 3px; }
-.brow.open { border-color: var(--edge-hi); box-shadow: inset 3px 0 0 var(--rust); }
+.bldrow { border: 1px solid #2a2420; background: #141210; padding: 4px 6px; margin-bottom: 3px; }
+.bldrow.open { border-color: var(--edge-hi); box-shadow: inset 3px 0 0 var(--rust); }
 .bhead { display: flex; align-items: center; gap: 8px; cursor: pointer; }
 .grow { flex: 1 1 auto; min-width: 0; }
 .bsub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.1; }
@@ -955,3 +955,23 @@ body.touring [data-dragship] { cursor: not-allowed; }
 .blbar i { display: block; height: 100%; } .blbar.good i { background: #9ac070; } .blbar.warn i { background: #e0b040; } .blbar.bad i { background: #e06060; }
 .blgames { margin-top: 6px; } .blgames summary { cursor: pointer; color: var(--gold); }
 .blgames .stattable th, .blgames .stattable td { text-align: left; padding-right: 10px; }
+
+/* Buildings screen rows (UI.screen_buildings): head = icon · name (grows) · Auto (fixed, right) · caret;
+   detail lines = where · cost/level · buttons of one size, right-aligned */
+.bldrow .bhead .grow { flex: 1 1 auto; min-width: 0; }
+.bldrow .bauto { margin-left: auto; width: 150px; }
+.bldrow .bcaret { width: 12px; text-align: center; flex-shrink: 0; }
+.bline { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 4px 12px; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,.04); }
+.bline.best { background: rgba(208, 160, 32, .06); }
+.bl-where { min-width: 0; }
+.bl-mid { text-align: right; white-space: nowrap; }
+.bl-btns { display: flex; gap: 6px; justify-content: flex-end; width: 176px; }
+.bline .bb { width: 85px; min-height: 26px; box-sizing: border-box; text-align: center; justify-content: center; padding-left: 4px; padding-right: 4px; margin: 0; }
+.bline .bb-wide { width: 176px; }
+.bline .bb-gap { display: inline-block; }
+.bdetail h4 { margin: 8px 0 2px; }
+@media (max-width: 700px) {
+  .bline { grid-template-columns: minmax(0, 1fr) auto; }
+  .bl-where { grid-column: 1 / -1; }
+  .bldrow .bauto { width: 120px; }
+}
