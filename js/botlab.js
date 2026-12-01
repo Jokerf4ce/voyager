@@ -62,7 +62,7 @@ const Bot = {
     if (G.cycle === 1) for (const sh of Ships.all()) if (sh.type === 'scout') Ships.scrap(sh.id);
     // while expanding, keep enough in store for the next colony expedition
     const expanding = planets < 8 && !G.expeditions.length; // from the start: don't spend the first expedition's Electronics on buildings
-    const cc = Missions.colonizeCost({ hab: 3 }), reserve = expanding ? { electronics: cc.electronics, chemicals: cc.chemicals, rare: 15 } : { rare: 10 }; // keep Rare for the refineries
+    const cc = Missions.colonizeCost({ hab: 3 }), reserve = expanding ? { metal: cc.metal + 20, electronics: cc.electronics, chemicals: cc.chemicals, rare: 15 } : { metal: 40, rare: 10 }; // the expedition's price, a float of Metals so the refineries don't stall, Rare for the refineries
     const afford = (c) => Object.entries(c).every(([k, v]) => G.res[k] - (reserve[k] || 0) >= v);
     // expansion first: survey nearby, send colonists, settle planets in owned systems
     const cands = G.systems.filter((s) => s.explored && !s.owner && !Missions.guard(s)).length;
@@ -87,6 +87,7 @@ const Bot = {
     if (net.electronics < 3) want.push('refinery');
     if (net.organics < 1) want.push('harvester');
     if (net.chemicals < 1) want.unshift('chemplant');
+    if (G.res.rare > 150 && G.res.metal > 150) want.unshift('refinery'); // turn piled-up Rare into Electronics
     want.push('drill', 'mine', 'lab', 'refinery', 'chemplant');
     if (raidsSoon) want.unshift('bastion');
     if (G.cycle > 40) want.push('platform', 'finance');
@@ -96,7 +97,7 @@ const Bot = {
     const power = Ships.groupPower(Ships.all());
     const goal = raidsSoon ? 60 + G.cycle * 4 : 30;
     if (yard && power < goal && net.metal > 2 && net.chemicals > 0.3) {
-      for (const z of ['M', 'S', 'L']) if (!Ships.blocker(z) && afford(Ships.buildCost(z)) && G.res.metal > 80) { Ships.build(z); break; }
+      for (const z of G.res.rare > 120 ? ['L', 'M', 'S'] : ['M', 'S', 'L']) if (!Ships.blocker(z) && afford(Ships.buildCost(z)) && G.res.metal > 80) { Ships.build(z); break; }
     }
     // fleets: hangar ships fill fleets
     for (const s of Ships.hangar()) { let f = G.fleets.find((x) => !x.mission && x.ships.length < 5); if (!f) f = Ships.newFleet(); Ships.assign(s.id, f.id); }
@@ -109,17 +110,35 @@ const Bot = {
         .map((s) => ({ s, e: Missions.guard(s) ? Ships.groupPower(Missions.guard(s).ships) : 10 })).filter((x) => p > x.e * 1.5).sort((a, b) => a.e - b.e)[0];
       if (t) Missions.launch(f.id, 'attack', t.s.id);
     }
+    this.trade();
     Game.endCycle();
     for (const c of [25, 50, 100, 150, 200, 300]) if (G.cycle === c) T.snaps[c] = { planets: Colonies.playerPlanets().length, systems: Colonies.playerSystems().length,
       power: Math.round(Ships.groupPower(Ships.all())), ships: Ships.all().length, metalNet: +Economy.net().metal.toFixed(1), upkeep: +Ships.upkeep().toFixed(1),
       ai: AI.ids.map((id) => G.systems.filter((s) => s.owner === id).length).join('/') };
   },
 
+  // Trading: swap a pile-up for what is short, at any open post with an exchange (gathered ↔ gathered,
+  // crafted ↔ crafted); a few lots per Cycle at most.
+  trade() {
+    const surplus = { metal: 600, rare: 250, organics: 400, electronics: 300, chemicals: 400 };
+    const short = (list) => list.slice().sort((a, b) => G.res[a] / surplus[a] - G.res[b] / surplus[b])[0];
+    let lots = 0;
+    for (const post of G.trade || []) {
+      if (!Trade.open(post)) continue;
+      (post.rates || []).forEach((r, i) => {
+        if (lots >= 3 || !(r.stock > 0) || G.res[r.from] - r.give < surplus[r.from]) return;
+        const list = DATA.trade.gathered.includes(r.from) ? DATA.trade.gathered : DATA.trade.crafted;
+        if (r.to !== short(list.filter((k) => k !== r.from)) || G.res[r.to] > surplus[r.to] / 2) return;
+        if (Trade.exchange(post.id, i)) { lots++; this.T.trades = (this.T.trades || 0) + 1; }
+      });
+    }
+  },
+
   summary() {
     const T = this.T;
     return { cycle: G.cycle, over: G.over, planets: Colonies.playerPlanets().length, systems: Colonies.playerSystems().length,
       ships: Ships.all().length, built: T.built, raids: T.raids, captured: T.captured, defended: T.defended, attacks: T.attacks, snaps: T.snaps,
-      defLog: T.defLog, firstRaid: T.raids.length ? T.raids[0].c : null, stats: G.stats,
+      defLog: T.defLog, trades: T.trades || 0, firstRaid: T.raids.length ? T.raids[0].c : null, stats: G.stats,
       ai: AI.ids.map((id) => G.systems.filter((s) => s.owner === id).length), aiAlive: AI.ids.filter((id) => G.ai[id].alive).length,
       res: Object.fromEntries(Object.entries(G.res).map(([k, v]) => [k, Math.round(v)])) };
   },

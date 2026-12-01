@@ -30,20 +30,24 @@ A run of 10 games × 200 Cycles takes about two minutes.
   ships in maintenance, then the strongest.
 - Scraps the starting scout (it only costs upkeep).
 - Sends one survey probe at a time, sends colonists to the nearest free charted system, and settles more planets in
-  its systems when Metal is plentiful. While expanding it keeps the Electronics and Chemicals for the next expedition.
+  its systems when Metal is plentiful. While expanding it keeps the next expedition's
+  Metals (plus a 20 Metal float), Electronics and Chemicals in store; otherwise a float of 40 Metals, so the
+  refineries never stall.
 - Builds up to two buildings: capacity first (power, habitation, compute), then whatever income is short
-  (Metal, Rare, Electronics, Organics, Chemicals), then a fixed order; Bastions once raids are near.
+  (Metal, Rare, Electronics, Organics, Chemicals), then a fixed order; Bastions once raids are near; an extra Fabrication Center when Rare Minerals pile up.
 - Builds one ship per Cycle while its fleet is below a target that grows with the Cycle, if the economy carries the
-  upkeep; fills fleets from the hangar.
+  upkeep (Large hulls first when Rare Minerals pile up); fills fleets from the hangar.
+- **Trades** at open trading posts: up to three lots per Cycle, swapping a pile-up (over 600 Metals, 250 Rare,
+  400 Organics, 300 Electronics, 400 Chemicals) for the scarcest resource of the same group.
 - Once raids are possible it keeps its strongest fleet at home and sends the others after weak targets.
 
 It is a decent player, not a good one: it fights on auto, under-builds its fleet, doesn't swap rested ships into
-fleets, and ignores trading posts and achievements, so it loses more raid defences than a human would. Compare results between difficulties or versions with the same bot rather than reading them as
+fleets, doesn't buy ships or officers at trading posts and ignores achievements, so it loses more raid defences than a human would. Compare results between difficulties or versions with the same bot rather than reading them as
 absolute.
 
 ## Output
 
-One line per game (Cycle reached, result, colonies, ships, raids, colonies lost, defences and attacks won-lost, xeno
-systems), then a summary per difficulty. With `--json`, each game also has `snaps` (colonies, fleet power, Metal
+One line per game (Cycle reached, result, colonies, ships, raids, colonies lost, defences and attacks won-lost, trades, final
+stores, xeno systems), then a summary per difficulty. With `--json`, each game also has `snaps` (colonies, fleet power, Metal
 income and upkeep at Cycles 25, 50, 100, 150, 200), `raids` (Cycle and size), `captured` and `defLog` (your
 fleet's power against each raid's).

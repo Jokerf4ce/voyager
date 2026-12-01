@@ -75,7 +75,7 @@ def main():
                     print(f"{d} {i + 1}: cycle {r['cycle']} {r['over'] or 'alive'} | colonies {r['planets']} | ships {r['ships']} | "
                           f"raids {len(r['raids'])} (first C{r['firstRaid']}) | lost {len(r['captured'])} | "
                           f"defended {r['defended']['win']}-{r['defended']['lose']} | attacks {r['attacks']['win']}-{r['attacks']['lose']} | "
-                          f"xenos {r['ai']} | errors {len(r['errors'])}", flush=True)
+                          f"trades {r.get('trades', 0)} | res {r.get('res', {})} | xenos {r['ai']} | errors {len(r['errors'])}", flush=True)
             browser.close()
     finally:
         srv.kill()
