@@ -39,7 +39,7 @@ css/style.css     UI styling
 js/data.js        all game content: buildings, ship types, rarities, weapons, techs, events, factions
 js/util.js        helpers (random, formatting, pathfinding)
 js/planets.js     planet classes: size × composition × temperature
-js/state.js       game state G, empire modifiers, save/load, offline progress
+js/state.js       game state G, empire modifiers, save/load
 js/galaxy.js      galaxy generation and starting positions
 js/economy.js     colonies, buildings, per-Cycle production
 js/research.js    research

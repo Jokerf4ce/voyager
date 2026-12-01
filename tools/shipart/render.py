@@ -12,8 +12,8 @@ The sprites are colourless templates: every pixel is a grey level that stands fo
 (DATA.shipPalettes in js/data.js), so one image per ship type serves every faction.
 
 Output:
-  assets/ships/<type>.png   the grey templates (to look at); ship types have eleven designs: <type>.png and
-                            <type>_2.png … <type>_11.png (a ship rolls one when it is built)
+  assets/ships/<type>.png   the grey templates (to look at); ship types have sixteen designs: <type>.png and
+                            <type>_2.png … <type>_16.png (a ship rolls one when it is built)
   js/shipsprites.js         the same templates as data URIs plus the grey -> (material, shade) table,
                             so the game can read the pixels even when opened straight from disk
 
@@ -1526,7 +1526,590 @@ def carrier_k(m):  # hive: a swollen segmented body, its back studded with launc
     for sd in (-1, 1): m.turret(sd * 0.48, 0.1, -0.1, 0.06, 0.2)
     for x in (-0.2, 0.0, 0.2): m.engine(x, -0.05, -1.25, 0.09, 0.09, 0.12)
 
-VARIANTS = {t: [globals()[f'{t}_{c}'] for c in 'bcdefghijk'] for t in
+# ---------------------------------------------------------------- variants 12-16: five more designs per ship type (v0.83)
+# Small
+def scout_l(m):    # halo probe: a round core inside a vertical sensor halo, a glowing eye at the front
+    m.egg(0.13, 0.13, -0.4, 0.35, 'hull', taper=0.35, mid=0.5)
+    m.ring(0.0, 0.26, 0.03, 16, 'metal', 0.03)                                                   # the halo
+    m.ring(0.0, 0.262, 0.031, 16, 'accent', 0.008)
+    for a in (math.pi / 4, 3 * math.pi / 4, 5 * math.pi / 4, 7 * math.pi / 4):
+        cx, cy = 0.17 * math.cos(a), 0.17 * math.sin(a)
+        m.block(cx - 0.012, cx + 0.012, cy - 0.012, cy + 0.012, -0.03, 0.03, 'metal')
+    m.block(-0.05, 0.05, -0.05, 0.05, 0.33, 0.42, 'glow', (0.5, 0.5))                            # the eye
+    m.spike(0, 0.12, 0.05, 0.012, 0.3, 'metal', 0.06)
+    m.engine(0, 0, -0.4, 0.06, 0.06, 0.1)
+
+def scout_m(m):    # dragonfly: a long segmented tail, a bulb head and two pairs of glass wings
+    m.egg(0.08, 0.07, 0.1, 0.6, 'hull', taper=0.4, mid=0.45)
+    m.block(-0.05, 0.05, 0.05, 0.1, 0.35, 0.55, 'glass', (0.6, 0.4))
+    for k in range(5): m.block(-0.035, 0.035, -0.035, 0.035, -0.6 + k * 0.14, -0.48 + k * 0.14, 'metal' if k % 2 else 'hull')
+    for sd in (-1, 1):
+        m.plate(sd, 0.06, 0.2, 0.35, 0.5, 0.15, 0.25, 0.03, 0.008, 'glass', 0.06)               # front wings
+        m.plate(sd, 0.06, 0.0, 0.14, 0.44, -0.1, -0.02, 0.03, 0.008, 'glass', 0.05)             # rear wings
+        xb(m, sd * 0.48, sd * 0.52, 0.04, 0.08, 0.12, 0.24, 'accent')
+    m.engine(0, 0, -0.6, 0.04, 0.04, 0.08)
+
+def scout_n(m):    # pathfinder: a chunky sensor pod with a big forward lens and side thrusters on pylons
+    m.block(-0.12, 0.12, -0.1, 0.1, -0.35, 0.25, 'hull', (0.85, 0.85))
+    m.block(-0.12, 0.12, -0.1, 0.1, 0.25, 0.35, 'glass', (0.7, 0.7))                              # the lens
+    m.block(-0.06, 0.06, 0.1, 0.15, -0.25, 0.1, 'accent', (0.8, 1))
+    m.block(-0.012, 0.012, 0.15, 0.32, -0.2, -0.16, 'metal')
+    for sd in (-1, 1):
+        xb(m, sd * 0.12, sd * 0.28, -0.02, 0.02, -0.2, -0.1, 'metal')
+        m.block(sd * 0.3 - 0.045, sd * 0.3 + 0.045, -0.045, 0.045, -0.3, 0.05, 'hull', (0.6, 0.6))
+        m.engine(sd * 0.3, 0, -0.3, 0.035, 0.035, 0.08)
+    m.engine(0, 0, -0.35, 0.07, 0.06, 0.1)
+
+def scout_o(m):    # arrow: an arrowhead nose on a long boom, fletching fins at the tail
+    m.block(-0.18, 0.18, -0.03, 0.03, 0.15, 0.62, 'hull', (0.05, 0.4))                             # arrowhead
+    m.block(-0.06, 0.06, 0.03, 0.09, 0.15, 0.4, 'glass', (0.3, 0.4))
+    m.block(-0.03, 0.03, -0.03, 0.03, -0.5, 0.15, 'metal')                                         # the shaft
+    for sd in (-1, 1):
+        m.plate(sd, 0.03, -0.5, -0.25, 0.2, -0.56, -0.44, 0.0, 0.01, 'accent')
+        xb(m, sd * 0.16, sd * 0.19, -0.03, 0.03, 0.12, 0.2, 'accent')
+    m.fin(0, 0.03, 0.2, -0.5, -0.25, 0.01, 'accent', 0.4)
+    m.engine(0, 0, -0.5, 0.045, 0.045, 0.08)
+
+def scout_p(m):    # seed pod: a smooth pod with four tail vanes and a ring of sensor spines at the nose
+    m.egg(0.1, 0.1, -0.4, 0.5, 'hull', taper=0.3, mid=0.4)
+    m.egg(0.06, 0.04, -0.2, 0.3, 'accent', y=0.08, taper=0.5)
+    for a in (0, math.pi / 2, math.pi, 3 * math.pi / 2):
+        cx, cy = math.cos(a), math.sin(a)
+        hw, hh = (0.14, 0.012) if abs(cx) > 0.5 else (0.012, 0.14)
+        m.block(cx * 0.14 - hw, cx * 0.14 + hw, cy * 0.14 - hh, cy * 0.14 + hh, -0.5, -0.25, 'metal', (1, 1) if abs(cx) > 0.5 else (1, 1))
+    for k in range(6):
+        a = 2 * math.pi * k / 6
+        m.spike(0.06 * math.cos(a), 0.06 * math.sin(a), 0.35, 0.01, 0.22, 'metal', 0.08 * math.sin(a), 0.08 * math.cos(a))
+    m.engine(0, 0, -0.42, 0.05, 0.05, 0.08)
+
+def fighter_l(m):  # warbird delta: a big delta wing, wingtip fins and a long nose
+    m.block(-0.1, 0.1, -0.06, 0.06, -0.55, 0.35)
+    m.block(-0.1, 0.1, -0.06, 0.06, 0.35, 0.75, 'hull', (0.2, 0.3), (0, -0.02))
+    m.block(-0.07, 0.07, 0.06, 0.14, 0.05, 0.4, 'glass', (0.6, 0.4), (0, -0.03))
+    for sd in (-1, 1):
+        m.plate(sd, 0.08, -0.55, 0.3, 0.55, -0.6, -0.45, -0.01, 0.018)                              # the delta
+        m.fin(sd * 0.55, -0.01, 0.18, -0.62, -0.42, 0.014, 'accent', 0.4)
+        xb(m, sd * 0.12, sd * 0.4, -0.012, 0.0, -0.45, -0.2, 'accent', (1, 1))
+        m.gunpod(sd * 0.32, -0.05, -0.3, 0.0, 0.035, 0.25, twin=False)
+        m.engine(sd * 0.07, 0, -0.55, 0.06, 0.06, 0.1)
+
+def fighter_m(m):  # ring-wing: a cockpit pod inside a ring wing with guns at four points
+    m.egg(0.1, 0.1, -0.45, 0.65, 'hull', taper=0.3, mid=0.5)
+    m.block(-0.06, 0.06, 0.07, 0.14, 0.05, 0.35, 'glass', (0.6, 0.4))
+    m.ring(-0.2, 0.33, 0.04, 16, 'hull', 0.13)
+    m.ring(-0.2, 0.333, 0.042, 16, 'accent', 0.025)
+    for a in (math.pi / 4, 3 * math.pi / 4, 5 * math.pi / 4, 7 * math.pi / 4):
+        cx, cy = 0.33 * math.cos(a), 0.33 * math.sin(a)
+        m.block(cx - 0.02, cx + 0.02, cy - 0.02, cy + 0.02, -0.15, 0.2, 'metal')                     # gun barrels
+        rx, ry = 0.2 * math.cos(a), 0.2 * math.sin(a)
+        m.block(rx - 0.015, rx + 0.015, ry - 0.015, ry + 0.015, -0.3, -0.1, 'metal')
+    m.engine(0, 0, -0.45, 0.08, 0.08, 0.1)
+
+def fighter_n(m):  # gull-wing: wings that climb from the body then drop to gun-tipped ends
+    m.block(-0.12, 0.12, -0.07, 0.07, -0.5, 0.25)
+    m.block(-0.12, 0.12, -0.07, 0.07, 0.25, 0.6, 'hull', (0.4, 0.4), (0, -0.02))
+    m.block(-0.08, 0.08, 0.07, 0.15, -0.05, 0.3, 'glass', (0.65, 0.4), (0, -0.03))
+    for sd in (-1, 1):
+        m.plate(sd, 0.1, -0.35, 0.05, 0.32, -0.3, -0.05, 0.0, 0.018, 'hull', 0.14)                  # inner wing climbs
+        m.plate(sd, 0.32, -0.3, -0.05, 0.56, -0.38, -0.2, 0.14, 0.016, 'hull', -0.06)               # outer wing drops
+        m.gunpod(sd * 0.56, -0.07, -0.42, -0.15, 0.035, 0.3, twin=False)
+        xb(m, sd * 0.3, sd * 0.34, 0.15, 0.17, -0.3, -0.05, 'accent')
+        m.engine(sd * 0.08, 0, -0.5, 0.06, 0.06, 0.1)
+
+def fighter_o(m):  # hornet: a fat abdomen with a stinger, a narrow waist and four X wings
+    m.egg(0.14, 0.12, -0.7, -0.1, 'hull', taper=0.35, mid=0.5)                                    # abdomen
+    for z in (-0.55, -0.4, -0.25): m.block(-0.145, 0.145, 0.0, 0.122, z - 0.02, z + 0.02, 'accent')
+    m.spike(0, 0, -0.7, 0.03, -0.22, 'metal')
+    m.block(-0.05, 0.05, -0.05, 0.05, -0.12, 0.05, 'metal')                                        # waist
+    m.egg(0.1, 0.09, 0.0, 0.5, 'hull', taper=0.4, mid=0.4)
+    m.block(-0.07, 0.07, 0.04, 0.11, 0.2, 0.45, 'glass', (0.6, 0.4))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            m.plate(sx, 0.06, 0.0, 0.2, 0.38, -0.12, -0.02, 0.0, 0.01, 'glass', sy * 0.18)
+    for sd in (-1, 1): m.gunpod(sd * 0.09, -0.07, 0.25, 0.45, 0.025, 0.2, twin=False)
+
+def fighter_p(m):  # spearhead: a long nose cannon, stub wings with pods and two canted tails
+    m.block(-0.14, 0.14, -0.07, 0.07, -0.55, 0.2)
+    m.block(-0.14, 0.14, -0.07, 0.07, 0.2, 0.45, 'hull', (0.5, 0.5), (0, -0.02))
+    m.block(-0.025, 0.025, -0.04, 0.01, 0.4, 0.85, 'metal')                                        # nose cannon
+    m.block(-0.035, 0.035, -0.05, 0.02, 0.8, 0.86, 'accent')
+    m.block(-0.09, 0.09, 0.07, 0.16, -0.15, 0.25, 'glass', (0.7, 0.4), (0, -0.03))
+    for sd in (-1, 1):
+        m.plate(sd, 0.13, -0.3, 0.0, 0.34, -0.25, -0.1, -0.02, 0.018)
+        m.egg(0.045, 0.045, -0.35, 0.05, 'metal', x=sd * 0.36, y=-0.03, taper=0.5)
+        m.plate(sd, 0.08, -0.55, -0.3, 0.2, -0.6, -0.48, 0.06, 0.012, 'accent', 0.26)            # canted tails
+        m.engine(sd * 0.08, 0, -0.55, 0.06, 0.06, 0.1)
+
+def heavy_l(m):    # flying wing: a broad bomber wing, four buried engines and a bomb bay
+    m.block(-0.18, 0.18, -0.08, 0.08, -0.5, 0.5, 'hull', (0.3, 0.5))
+    m.block(-0.1, 0.1, 0.06, 0.13, 0.05, 0.4, 'glass', (0.5, 0.4))
+    m.block(-0.1, 0.1, -0.1, -0.08, -0.3, 0.1, 'void')                                             # bomb bay
+    for sd in (-1, 1):
+        m.plate(sd, 0.17, -0.5, 0.35, 0.72, -0.55, -0.35, 0.0, 0.045)
+        m.plate(sd, 0.5, -0.5, -0.38, 0.72, -0.56, -0.48, 0.046, 0.008, 'accent')
+        for x in (0.24, 0.38): m.engine(sd * x, 0.0, -0.44, 0.05, 0.035, 0.08)
+        m.gunpod(sd * 0.22, -0.06, -0.05, 0.2, 0.04, 0.2)
+
+def heavy_m(m):    # pod gunship: a fat egg body carrying four gun pods on short pylons
+    m.egg(0.2, 0.17, -0.6, 0.6, 'hull', taper=0.4, mid=0.5)
+    m.block(-0.1, 0.1, 0.1, 0.18, 0.15, 0.45, 'glass', (0.6, 0.4))
+    m.block(-0.205, 0.205, -0.02, 0.02, -0.5, 0.4, 'accent', (0.6, 1))
+    for sx in (-1, 1):
+        for y in (-0.08, 0.1):
+            xb(m, sx * 0.18, sx * 0.34, y - 0.015, y + 0.015, -0.15, 0.0, 'metal')
+            m.gunpod(sx * 0.38, y, -0.25, 0.15, 0.05, 0.25)
+    m.engine(0, 0, -0.6, 0.1, 0.09, 0.12)
+
+def heavy_n(m):    # hammerhead bomber: a wide gun-laden head on a narrow body
+    m.block(-0.1, 0.1, -0.08, 0.08, -0.6, 0.3)
+    m.block(-0.45, 0.45, -0.07, 0.07, 0.25, 0.45, 'hull', (0.9, 0.7))                              # the hammer
+    m.block(-0.08, 0.08, 0.07, 0.14, 0.25, 0.42, 'glass', (0.7, 0.5))
+    for sd in (-1, 1):
+        m.gunpod(sd * 0.38, 0.0, 0.3, 0.45, 0.05, 0.22)
+        xb(m, sd * 0.2, sd * 0.3, 0.07, 0.09, 0.27, 0.43, 'accent')
+        m.plate(sd, 0.1, -0.6, -0.3, 0.32, -0.65, -0.5, 0.0, 0.02)
+        m.engine(sd * 0.06, 0, -0.6, 0.05, 0.06, 0.1)
+
+def heavy_o(m):    # dropship: a stepped armoured box on landing legs, twin chin cannons
+    m.block(-0.22, 0.22, -0.1, 0.12, -0.55, 0.3)
+    m.block(-0.22, 0.22, -0.1, 0.12, 0.3, 0.5, 'hull', (0.7, 0.5), (0, -0.03))
+    m.block(-0.15, 0.15, 0.12, 0.22, -0.4, 0.1, 'hull', (0.85, 0.8))
+    m.block(-0.12, 0.12, 0.13, 0.2, 0.1, 0.16, 'glass')
+    m.block(-0.225, 0.225, 0.0, 0.04, -0.5, 0.3, 'accent', (1, 1))
+    for sd in (-1, 1):
+        for z in (-0.4, 0.2): m.block(sd * 0.2 - 0.02, sd * 0.2 + 0.02, -0.22, -0.1, z - 0.02, z + 0.02, 'metal', (1.6, 1))  # legs
+        m.gunpod(sd * 0.1, -0.13, 0.2, 0.45, 0.04, 0.2, twin=False)
+        m.engine(sd * 0.12, 0.0, -0.55, 0.07, 0.08, 0.1)
+
+def heavy_p(m):    # missile truck: a slab hull carrying two big missile racks
+    m.block(-0.2, 0.2, -0.08, 0.06, -0.6, 0.4)
+    m.block(-0.2, 0.2, -0.08, 0.06, 0.4, 0.6, 'hull', (0.5, 0.5), (0, -0.02))
+    m.block(-0.08, 0.08, 0.06, 0.13, 0.25, 0.45, 'glass', (0.7, 0.5))
+    for sd in (-1, 1):
+        xb(m, sd * 0.06, sd * 0.32, 0.06, 0.16, -0.45, 0.15, 'metal')                                # the rack
+        for k in range(3):
+            x = sd * (0.1 + k * 0.08)
+            m.block(x - 0.025, x + 0.025, 0.16, 0.2, -0.4, 0.15, 'hull', (0.4, 0.4))
+            m.block(x - 0.01, x + 0.01, 0.17, 0.19, 0.15, 0.2, 'accent')
+        m.plate(sd, 0.2, -0.55, -0.3, 0.42, -0.6, -0.45, -0.02, 0.018)
+        m.engine(sd * 0.1, -0.01, -0.6, 0.07, 0.06, 0.1)
+
+# Medium
+def corvette_l(m): # needle gunship: a slim hull, one big bow turret and forward-swept fins
+    m.block(-0.13, 0.13, -0.09, 0.07, -0.8, 0.5)
+    m.block(-0.13, 0.13, -0.09, 0.07, 0.5, 0.95, 'hull', (0.2, 0.4), (0, -0.03))
+    m.block(-0.08, 0.08, 0.07, 0.16, -0.5, -0.15, 'hull', (0.8, 1))
+    m.block(-0.06, 0.06, 0.12, 0.15, -0.16, -0.13, 'glass')
+    m.turret(0, 0.07, 0.3, 0.1, 0.4)
+    for sd in (-1, 1):
+        m.plate(sd, 0.12, -0.6, -0.35, 0.45, -0.35, -0.2, -0.02, 0.02)                              # forward-swept
+        xb(m, sd * 0.43, sd * 0.47, -0.04, 0.0, -0.36, -0.18, 'accent')
+        m.engine(sd * 0.07, -0.01, -0.8, 0.06, 0.07, 0.14)
+
+def corvette_m(m): # ring-drive: a compact hull pushing a big glowing drive ring
+    m.block(-0.18, 0.18, -0.1, 0.08, -0.4, 0.45)
+    m.block(-0.18, 0.18, -0.1, 0.08, 0.45, 0.85, 'hull', (0.35, 0.45), (0, -0.03))
+    m.block(-0.1, 0.1, 0.08, 0.17, -0.2, 0.2, 'hull', (0.8, 1))
+    m.block(-0.08, 0.08, 0.12, 0.16, 0.2, 0.23, 'glass')
+    m.turret(0, 0.08, 0.5, 0.08, 0.28)
+    m.ring(-0.65, 0.3, 0.06, 16, 'metal', 0.1)                                                     # the drive ring
+    m.ring(-0.65, 0.3, 0.035, 16, 'glow', 0.11)
+    for a in (0, math.pi / 2, math.pi, 3 * math.pi / 2):
+        cx, cy = 0.2 * math.cos(a), 0.2 * math.sin(a)
+        m.block(cx - 0.025, cx + 0.025, cy - 0.025, cy + 0.025, -0.65, -0.4, 'metal')
+    m.block(-0.185, 0.185, -0.04, 0.0, -0.35, 0.4, 'accent')
+
+def corvette_n(m): # manta: a flat ray hull with a turret on its hump and a whip tail
+    m.block(-0.15, 0.15, -0.06, 0.12, -0.5, 0.6, 'hull', (0.5, 0.6))
+    for sd in (-1, 1):
+        m.plate(sd, 0.14, -0.4, 0.5, 0.62, -0.25, 0.05, 0.0, 0.035)
+        m.plate(sd, 0.14, 0.45, 0.65, 0.22, 0.6, 0.8, 0.0, 0.03)                                     # head lobes
+        m.plate(sd, 0.4, -0.25, 0.05, 0.62, -0.25, -0.12, 0.036, 0.006, 'accent')
+        m.engine(sd * 0.25, 0, -0.35, 0.06, 0.03, 0.1)
+    m.turret(0, 0.12, 0.1, 0.09, 0.3)
+    m.block(-0.06, 0.06, 0.1, 0.15, 0.35, 0.5, 'glass', (0.6, 0.5))
+    m.block(-0.02, 0.02, -0.02, 0.02, -1.0, -0.5, 'metal', (2, 2))                                 # whip tail
+
+def corvette_o(m): # sawback: a long blade hull with serrated edges and a dorsal gun ridge
+    m.block(-0.16, 0.16, -0.08, 0.06, -0.75, 0.55)
+    m.block(-0.16, 0.16, -0.08, 0.06, 0.55, 0.95, 'hull', (0.1, 0.4), (0, -0.02))
+    for sd in (-1, 1):
+        for k in range(5):
+            z = -0.6 + k * 0.28
+            m.block(sd * 0.16 - 0.02 if sd > 0 else -0.18, sd * 0.16 + 0.02 if sd > 0 else -0.14, -0.04, 0.02, z, z + 0.2, 'metal', (0.1, 0.4), (sd * 0.12, 0))  # teeth
+        m.engine(sd * 0.08, -0.01, -0.75, 0.06, 0.06, 0.14)
+    m.block(-0.06, 0.06, 0.06, 0.14, -0.6, 0.4, 'accent', (0.4, 0.4))                                # ridge
+    m.turret(0, 0.12, -0.1, 0.07, 0.24)
+    m.turret(0, 0.06, 0.45, 0.07, 0.24)
+    m.block(-0.05, 0.05, 0.1, 0.15, 0.1, 0.25, 'glass', (0.7, 0.4))
+
+def corvette_p(m): # hunter: a hexagonal hull, a big sensor dish under the bow and gun sponsons
+    m.block(-0.22, 0.22, -0.1, 0.1, -0.65, 0.35, 'hull', (0.85, 0.85))
+    m.block(-0.19, 0.19, -0.085, 0.085, 0.35, 0.7, 'hull', (0.45, 0.45))
+    m.block(-0.1, 0.1, 0.1, 0.18, -0.35, 0.05, 'hull', (0.8, 1))
+    m.block(-0.08, 0.08, 0.14, 0.17, 0.05, 0.08, 'glass')
+    m.block(-0.14, 0.14, -0.22, -0.18, 0.25, 0.6, 'glass', (0.9, 0.9))                              # sensor dish
+    m.block(-0.02, 0.02, -0.18, -0.1, 0.4, 0.45, 'metal')
+    for sd in (-1, 1):
+        m.block(sd * 0.25 - 0.05, sd * 0.25 + 0.05, -0.05, 0.05, -0.3, 0.2, 'metal')
+        m.gunpod(sd * 0.25, 0.0, 0.2, 0.3, 0.04, 0.22)
+        xb(m, sd * 0.22, sd * 0.225, -0.02, 0.02, -0.6, 0.3, 'accent')
+        m.engine(sd * 0.11, 0, -0.65, 0.07, 0.07, 0.12)
+
+def frigate_l(m):  # escort carrier: a hull with two side hangar pods, open at the bow
+    m.block(-0.18, 0.18, -0.1, 0.1, -0.95, 0.5)
+    m.block(-0.18, 0.18, -0.1, 0.1, 0.5, 0.95, 'hull', (0.3, 0.5), (0, -0.03))
+    m.block(-0.1, 0.1, 0.1, 0.22, -0.55, -0.1, 'hull', (0.8, 1))
+    m.block(-0.08, 0.08, 0.16, 0.21, -0.1, -0.07, 'glass')
+    m.turret(0, 0.1, 0.35, 0.09, 0.3)
+    for sd in (-1, 1):
+        x = sd * 0.38
+        m.block(x - 0.14, x + 0.14, -0.12, 0.08, -0.7, 0.4, 'hull', over={1: 'void'})                  # hangar pods
+        m.block(x - 0.142, x + 0.142, 0.06, 0.09, -0.6, 0.3, 'accent')
+        xb(m, sd * 0.18, sd * 0.24, -0.04, 0.03, -0.4, 0.1, 'metal')
+        m.engine(x, -0.02, -0.7, 0.08, 0.07, 0.12)
+    m.engine(0, 0, -0.95, 0.09, 0.08, 0.14)
+
+def frigate_m(m):  # cruciform: four broad fins in a cross, a turret at every tip
+    m.block(-0.15, 0.15, -0.15, 0.15, -0.95, 0.55, 'hull', (0.9, 0.9))
+    m.block(-0.15, 0.15, -0.15, 0.15, 0.55, 1.0, 'hull', (0.25, 0.25))
+    m.block(-0.08, 0.08, 0.14, 0.2, 0.2, 0.5, 'glass', (0.7, 0.5))
+    for sd in (-1, 1):
+        m.plate(sd, 0.14, -0.9, -0.1, 0.5, -0.85, -0.45, 0.0, 0.025)
+        m.turret(sd * 0.47, 0.02, -0.65, 0.06, 0.2)
+        m.block(-0.025, 0.025, sd * 0.14 if sd > 0 else -0.5, 0.5 if sd > 0 else -0.14, -0.9, -0.1, 'hull', (1, 1), (0, 0))  # vertical fins
+        m.block(-0.027, 0.027, sd * 0.3 if sd > 0 else -0.36, 0.36 if sd > 0 else -0.3, -0.75, -0.3, 'accent')
+    m.turret(0, 0.5, -0.6, 0.06, 0.2)
+    m.ring(0.0, 0.17, 0.03, 12, 'accent', 0.03)
+    m.engine(0, 0, -0.95, 0.1, 0.1, 0.14)
+
+def frigate_n(m):  # tower frigate: a tall narrow hull, three tiers stacked like a lying skyscraper
+    m.block(-0.14, 0.14, -0.3, 0.3, -0.85, 0.5)
+    m.block(-0.14, 0.14, -0.3, 0.3, 0.5, 0.85, 'hull', (0.5, 0.5), (0, -0.04))
+    for y in (-0.15, 0.0, 0.15): m.block(-0.145, 0.145, y - 0.012, y + 0.012, -0.75, 0.45, 'accent')
+    for y in (-0.22, 0.08):
+        for sd in (-1, 1):
+            for z in (-0.5, -0.1, 0.3): xb(m, sd * 0.14, sd * 0.15, y, y + 0.05, z, z + 0.12, 'glass')  # windows
+    m.block(-0.08, 0.08, 0.3, 0.38, -0.5, 0.2, 'hull', (0.8, 1))
+    m.turret(0, 0.38, -0.25, 0.07, 0.24)
+    m.turret(0, 0.3, 0.45, 0.07, 0.24)
+    for sd in (-1, 1): m.turret(sd * 0.14, -0.1, 0.1, 0.05, 0.18, twin=False)
+    for y in (-0.15, 0.15): m.engine(0, y, -0.85, 0.09, 0.09, 0.12)
+
+def frigate_o(m):  # sickle: a curved hook of a prow on a gun-studded hull
+    m.block(-0.2, 0.2, -0.1, 0.08, -0.95, 0.2)
+    segs = ((0.2, 0.45, 0.0), (0.45, 0.7, 0.07), (0.7, 0.9, 0.18), (0.9, 1.05, 0.32))
+    for z0, z1, x in segs: m.block(x - 0.15, x + 0.15, -0.09, 0.07, z0, z1, 'hull', (0.85, 0.9), (0.06, 0))  # curving prow
+    m.block(0.3, 0.42, -0.06, 0.04, 1.05, 1.2, 'hull', (0.1, 0.4), (0.05, 0))
+    m.block(-0.12, 0.12, 0.08, 0.2, -0.6, -0.1, 'hull', (0.8, 1))
+    m.block(-0.09, 0.09, 0.14, 0.19, -0.1, -0.07, 'glass')
+    m.turret(0, 0.08, 0.05, 0.09, 0.3)
+    m.turret(0.2, 0.07, 0.6, 0.07, 0.24)
+    for sd in (-1, 1):
+        xb(m, sd * 0.2, sd * 0.23, -0.06, 0.04, -0.9, 0.1, 'accent')
+        m.plate(sd, 0.2, -0.95, -0.6, 0.45, -1.05, -0.85, -0.02, 0.02)
+    for x in (-0.1, 0.1): m.engine(x, -0.01, -0.95, 0.08, 0.08, 0.14)
+
+def frigate_p(m):  # lantern: a hull split around a caged, glowing reactor sphere
+    for z0, z1 in ((-0.95, -0.25), (0.25, 0.95)):
+        m.block(-0.18, 0.18, -0.12, 0.1, z0, z1, 'hull', (0.85, 0.9) if z0 < 0 else (0.3, 0.5))
+    m.egg(0.22, 0.22, -0.28, 0.28, 'glow', taper=0.5)                                               # the reactor
+    for a in (0, math.pi / 3, 2 * math.pi / 3, math.pi, 4 * math.pi / 3, 5 * math.pi / 3):          # the cage
+        cx, cy = 0.25 * math.cos(a), 0.25 * math.sin(a)
+        m.block(cx - 0.02, cx + 0.02, cy - 0.02, cy + 0.02, -0.3, 0.3, 'metal')
+    m.ring(0.0, 0.26, 0.03, 12, 'accent', 0.03)
+    m.block(-0.1, 0.1, 0.1, 0.2, -0.75, -0.4, 'hull', (0.8, 1))
+    m.block(-0.08, 0.08, 0.15, 0.19, -0.4, -0.37, 'glass')
+    m.turret(0, 0.1, 0.55, 0.09, 0.3)
+    for sd in (-1, 1): m.turret(sd * 0.17, 0.0, -0.6, 0.05, 0.18)
+    for x in (-0.1, 0.1): m.engine(x, -0.01, -0.95, 0.08, 0.08, 0.14)
+
+def gunboat_l(m):  # quad cannon: four great barrels in a square, braced by a heavy collar
+    m.block(-0.32, 0.32, -0.2, 0.14, -0.75, 0.05)
+    m.block(-0.36, 0.36, -0.24, 0.18, -0.05, 0.25, 'metal')                                         # collar
+    m.block(-0.37, 0.37, 0.12, 0.16, -0.03, 0.23, 'accent')
+    for x in (-0.17, 0.17):
+        for y in (-0.1, 0.05):
+            m.block(x - 0.07, x + 0.07, y - 0.06, y + 0.06, 0.25, 0.85, 'metal', (0.85, 0.85))
+            m.block(x - 0.035, x + 0.035, y - 0.03, y + 0.03, 0.85, 0.87, 'void')
+    m.block(-0.14, 0.14, 0.14, 0.26, -0.65, -0.3, 'hull', (0.85, 1))
+    m.block(-0.11, 0.11, 0.19, 0.24, -0.3, -0.27, 'glass')
+    for sd in (-1, 1): m.engine(sd * 0.18, -0.03, -0.75, 0.1, 0.1, 0.14)
+
+def gunboat_m(m):  # siege tower: turrets stacked on stepped decks, one above the other
+    m.block(-0.32, 0.32, -0.14, 0.06, -0.7, 0.55)
+    m.block(-0.32, 0.32, -0.14, 0.06, 0.55, 0.75, 'hull', (0.8, 0.6), (0, -0.03))
+    m.block(-0.24, 0.24, 0.06, 0.2, -0.55, 0.3, 'hull', (0.95, 1))
+    m.block(-0.16, 0.16, 0.2, 0.34, -0.45, 0.0, 'hull', (0.9, 1))
+    m.block(-0.1, 0.1, 0.34, 0.44, -0.4, -0.2, 'hull', (0.8, 1))
+    m.block(-0.08, 0.08, 0.38, 0.42, -0.2, -0.18, 'glass')
+    m.turret(0, 0.06, 0.5, 0.1, 0.3)
+    m.turret(0, 0.2, 0.2, 0.09, 0.28)
+    m.turret(0, 0.34, -0.05, 0.08, 0.24)
+    for sd in (-1, 1):
+        xb(m, sd * 0.32, sd * 0.36, -0.12, 0.04, -0.6, 0.5, 'accent')
+        m.engine(sd * 0.17, -0.04, -0.7, 0.1, 0.08, 0.14)
+
+def gunboat_n(m):  # shield wall: a huge armoured front plate with gun ports, a small body behind
+    m.block(-0.48, 0.48, -0.28, 0.24, 0.25, 0.45, 'hull', (0.9, 0.85))                              # the wall
+    m.block(-0.485, 0.485, -0.05, -0.01, 0.27, 0.43, 'accent')
+    for x in (-0.3, 0.0, 0.3):
+        for y in (-0.16, 0.1): m.block(x - 0.05, x + 0.05, y - 0.03, y + 0.03, 0.45, 0.47, 'void')       # gun ports
+    m.block(-0.2, 0.2, -0.12, 0.08, -0.75, 0.25)
+    m.block(-0.1, 0.1, 0.08, 0.2, -0.55, -0.2, 'hull', (0.85, 1))
+    m.block(-0.08, 0.08, 0.15, 0.19, -0.2, -0.17, 'glass')
+    m.turret(0, 0.24, 0.32, 0.08, 0.26)
+    for sd in (-1, 1):
+        xb(m, sd * 0.2, sd * 0.42, -0.05, 0.02, -0.1, 0.25, 'metal', (1, 1))
+        m.engine(sd * 0.1, -0.02, -0.75, 0.08, 0.08, 0.12)
+
+def gunboat_o(m):  # gatling: a huge rotary barrel cluster with an ammunition drum behind
+    m.block(-0.28, 0.28, -0.16, 0.1, -0.75, 0.0)
+    m.egg(0.24, 0.24, -0.1, 0.3, 'metal', taper=0.8)                                                # the drum
+    m.ring(0.1, 0.24, 0.03, 12, 'accent', 0.03)
+    for k in range(6):
+        a = 2 * math.pi * k / 6
+        cx, cy = 0.12 * math.cos(a), 0.12 * math.sin(a) - 0.02
+        m.block(cx - 0.03, cx + 0.03, cy - 0.03, cy + 0.03, 0.2, 0.95, 'metal')
+    m.ring(0.6, 0.15, 0.03, 10, 'metal', 0.03, y=-0.02)
+    m.ring(0.92, 0.15, 0.03, 10, 'hull', 0.03, y=-0.02)
+    m.block(-0.12, 0.12, 0.1, 0.22, -0.6, -0.25, 'hull', (0.85, 1))
+    m.block(-0.09, 0.09, 0.15, 0.2, -0.25, -0.22, 'glass')
+    for sd in (-1, 1):
+        m.block(sd * 0.3 - 0.06, sd * 0.3 + 0.06, -0.14, 0.04, -0.7, -0.1, 'metal')               # ammo feeds
+        m.engine(sd * 0.15, -0.03, -0.75, 0.09, 0.08, 0.14)
+
+def gunboat_p(m):  # lance battery: a wide flat hull carrying three long barrels side by side
+    m.block(-0.4, 0.4, -0.12, 0.05, -0.7, 0.3, 'hull', (0.9, 1))
+    m.block(-0.4, 0.4, -0.12, 0.05, 0.3, 0.5, 'hull', (0.85, 0.6), (0, -0.02))
+    for x in (-0.24, 0.0, 0.24):
+        m.block(x - 0.06, x + 0.06, 0.05, 0.15, -0.5, 0.1, 'metal')
+        m.block(x - 0.035, x + 0.035, 0.07, 0.13, 0.1, 0.95, 'metal')
+        m.ring(0.5, 0.06, 0.02, 8, 'accent', 0.02, x=x, y=0.1)
+    m.block(-0.1, 0.1, 0.15, 0.24, -0.65, -0.45, 'hull', (0.85, 1))
+    m.block(-0.08, 0.08, 0.18, 0.22, -0.45, -0.43, 'glass')
+    for sd in (-1, 1):
+        xb(m, sd * 0.4, sd * 0.44, -0.1, 0.03, -0.65, 0.4, 'accent')
+        for x in (0.12, 0.3): m.engine(sd * x, -0.03, -0.7, 0.07, 0.06, 0.12)
+
+# Large
+def destroyer_l(m):  # serpent: a long segmented body that weaves side to side, a fanged head
+    segs = [(-1.4, -1.0, -0.06), (-1.0, -0.6, 0.06), (-0.6, -0.2, 0.08), (-0.2, 0.2, -0.04), (0.2, 0.6, -0.08), (0.6, 0.95, 0.0)]
+    for k, (z0, z1, x) in enumerate(segs):
+        w = 0.17 + 0.03 * min(k, 3)
+        m.block(x - w, x + w, -0.12, 0.1, z0 + 0.02, z1, 'hull', (0.9, 0.9))
+        m.block(x - w * 0.5, x + w * 0.5, 0.1, 0.15, z0 + 0.06, z1 - 0.06, 'accent' if k % 2 else 'metal', (0.8, 1))
+        if 1 <= k <= 4: m.turret(x, 0.15, (z0 + z1) / 2, 0.07, 0.22)
+    m.block(-0.25, 0.25, -0.13, 0.12, 0.95, 1.4, 'hull', (0.3, 0.4), (0, -0.03))                     # head
+    m.block(-0.12, 0.12, 0.08, 0.16, 1.0, 1.25, 'glass', (0.6, 0.5))
+    for sd in (-1, 1): m.spike(sd * 0.16, -0.1, 1.1, 0.03, 0.4, 'metal', -0.04, sd * 0.02)           # fangs
+    m.engine(-0.06, 0, -1.4, 0.1, 0.09, 0.12)
+
+def destroyer_m(m):  # split blade: two diverging blades around a glowing core, an engine block behind
+    m.block(-0.32, 0.32, -0.14, 0.12, -1.4, -0.6, 'metal')
+    m.block(-0.2, 0.2, 0.12, 0.24, -1.3, -0.75, 'hull', (0.85, 1))
+    m.block(-0.15, 0.15, 0.18, 0.23, -0.75, -0.72, 'glass')
+    for sd in (-1, 1):
+        m.block(sd * 0.2 - 0.1, sd * 0.2 + 0.1, -0.1, 0.08, -0.6, 0.8, 'hull', (0.9, 1), (sd * 0.15, 0))   # blades
+        m.block(sd * 0.35 - 0.1, sd * 0.35 + 0.1, -0.1, 0.08, 0.8, 1.35, 'hull', (0.1, 0.4), (sd * 0.05, -0.02))
+        m.block(sd * 0.25 - 0.012, sd * 0.25 + 0.012, 0.08, 0.1, -0.5, 0.7, 'accent', (1, 1), (sd * 0.13, 0))
+        m.turret(sd * 0.25, 0.08, -0.2, 0.08, 0.26)
+        m.engine(sd * 0.17, -0.01, -1.4, 0.1, 0.1, 0.12)
+    m.egg(0.12, 0.12, -0.55, 0.55, 'glow', taper=0.4)                                               # core
+    m.ring(-0.3, 0.14, 0.025, 10, 'metal', 0.02)
+    m.ring(0.3, 0.14, 0.025, 10, 'metal', 0.02)
+
+def destroyer_n(m):  # cruiser: a classic naval hull, three turrets in line and a tall bridge
+    m.block(-0.24, 0.24, -0.16, 0.06, -1.35, 0.6)
+    m.block(-0.24, 0.24, -0.16, 0.06, 0.6, 1.4, 'hull', (0.15, 0.6), (0, 0.02))
+    m.block(-0.25, 0.25, -0.02, 0.01, -1.3, 0.9, 'accent', (0.5, 1))                               # waterline band
+    m.block(-0.14, 0.14, 0.06, 0.2, -0.55, 0.05, 'hull', (0.9, 1))
+    m.block(-0.1, 0.1, 0.2, 0.34, -0.45, -0.1, 'hull', (0.85, 1))
+    m.block(-0.08, 0.08, 0.34, 0.44, -0.38, -0.2, 'hull', (0.8, 1))
+    m.block(-0.07, 0.07, 0.38, 0.43, -0.2, -0.18, 'glass')
+    m.block(-0.012, 0.012, 0.44, 0.66, -0.35, -0.31, 'metal')
+    m.block(-0.05, 0.05, 0.2, 0.38, -0.9, -0.7, 'metal', (0.7, 1))                                 # funnel
+    m.turret(0, 0.06, 0.35, 0.11, 0.36)
+    m.turret(0, 0.12, 0.75, 0.1, 0.34)
+    m.turret(0, 0.06, -1.1, 0.1, 0.32)
+    for sd in (-1, 1): m.turret(sd * 0.17, 0.06, -0.3, 0.05, 0.16, twin=False)
+    for x in (-0.12, 0.12): m.engine(x, -0.05, -1.35, 0.09, 0.08, 0.14)
+
+def destroyer_o(m):  # coil lance: a long rod wrapped in coil rings, broad radiator vanes at the stern
+    m.block(-0.1, 0.1, -0.1, 0.1, -1.3, 1.1, 'metal')
+    m.block(-0.1, 0.1, -0.1, 0.1, 1.1, 1.45, 'metal', (0.4, 0.4))
+    m.block(-0.04, 0.04, -0.04, 0.04, 1.45, 1.5, 'glow')
+    for z in (-0.2, 0.15, 0.5, 0.85): m.ring(z, 0.2, 0.05, 12, 'accent', 0.05)                     # coils
+    m.block(-0.18, 0.18, -0.14, 0.16, -0.8, -0.4, 'hull', (0.9, 0.9))
+    m.block(-0.12, 0.12, 0.16, 0.26, -0.75, -0.45, 'hull', (0.8, 1))
+    m.block(-0.1, 0.1, 0.2, 0.25, -0.45, -0.42, 'glass')
+    for sd in (-1, 1):
+        m.plate(sd, 0.1, -1.3, -0.85, 0.65, -1.2, -1.0, 0.0, 0.02, 'metal')                          # radiators
+        for k in range(3): xb(m, sd * (0.2 + k * 0.14), sd * (0.25 + k * 0.14), 0.02, 0.03, -1.2 + k * 0.03, -0.95 - k * 0.02, 'glow')
+        m.turret(sd * 0.18, 0.0, -0.6, 0.06, 0.2)
+    m.engine(0, 0, -1.3, 0.1, 0.1, 0.12)
+
+def destroyer_p(m):  # reaver: a hull with a downward hooked ram, a dorsal sail and bristling spikes
+    m.block(-0.24, 0.24, -0.12, 0.1, -1.3, 0.6)
+    m.block(-0.24, 0.24, -0.12, 0.1, 0.6, 1.1, 'hull', (0.5, 0.6), (0, -0.05))
+    m.block(-0.12, 0.12, -0.2, 0.0, 1.0, 1.45, 'metal', (0.2, 0.4), (0, -0.15))                        # hooked ram
+    m.fin(0, 0.1, 0.4, -1.1, -0.2, 0.025, 'hull', 0.35)                                             # sail
+    m.fin(0, 0.12, 0.36, -1.0, -0.3, 0.027, 'accent', 0.3)
+    m.block(-0.08, 0.08, 0.1, 0.18, 0.45, 0.75, 'glass', (0.7, 0.5))
+    for sd in (-1, 1):
+        for z in (-0.9, -0.4, 0.1): m.spike(sd * 0.24, 0.0, z, 0.03, 0.25, 'metal', 0.02, sd * 0.12)
+        m.turret(sd * 0.15, 0.1, 0.35, 0.07, 0.24)
+    for x in (-0.15, 0, 0.15): m.engine(x, -0.01, -1.3, 0.07, 0.08, 0.12)
+
+def battleship_l(m):  # sponson dreadnought: a long hull with six great side sponsons
+    m.block(-0.36, 0.36, -0.18, 0.1, -1.4, 0.8)
+    m.block(-0.36, 0.36, -0.18, 0.1, 0.8, 1.45, 'hull', (0.25, 0.5), (0, -0.04))
+    m.block(-0.22, 0.22, 0.1, 0.26, -0.9, 0.2, 'hull', (0.9, 1))
+    m.block(-0.14, 0.14, 0.26, 0.42, -0.75, -0.15, 'hull', (0.85, 1))
+    m.block(-0.11, 0.11, 0.34, 0.4, -0.15, -0.12, 'glass')
+    m.block(-0.02, 0.02, 0.42, 0.7, -0.6, -0.55, 'metal')
+    for sd in (-1, 1):
+        for z in (-0.95, -0.35, 0.25):
+            m.block(sd * 0.45 - 0.11, sd * 0.45 + 0.11, -0.16, 0.04, z - 0.18, z + 0.18, 'metal', (0.85, 0.85))  # sponsons
+            m.turret(sd * 0.45, 0.04, z, 0.09, 0.3)
+        xb(m, sd * 0.36, sd * 0.37, -0.1, 0.06, -1.3, 1.0, 'accent')
+    m.turret(0, 0.1, 0.55, 0.13, 0.42)
+    m.turret(0, 0.1, 1.0, 0.1, 0.34)
+    m.block(-0.4, 0.4, -0.22, 0.14, -1.6, -1.4, 'metal')
+    for x in (-0.27, -0.09, 0.09, 0.27): m.engine(x, -0.04, -1.6, 0.08, 0.1, 0.12)
+
+def battleship_m(m):  # crown: a ring of tall spires around the bridge, set on a broad hull
+    m.egg(0.45, 0.2, -1.45, 1.4, 'hull', taper=0.3, mid=0.45)
+    m.block(-0.3, 0.3, 0.1, 0.22, -0.9, 0.2, 'hull', (0.85, 1))
+    m.block(-0.14, 0.14, 0.22, 0.4, -0.55, -0.15, 'hull', (0.8, 1))
+    m.block(-0.12, 0.12, 0.34, 0.39, -0.15, -0.12, 'glass')
+    for k in range(7):                                                                              # the crown
+        a = 2 * math.pi * k / 7
+        cx, cz = 0.32 * math.cos(a), -0.35 + 0.32 * math.sin(a)
+        h = 0.65 if k % 2 == 0 else 0.5
+        m.block(cx - 0.035, cx + 0.035, 0.22, h, cz - 0.035, cz + 0.035, 'metal', (0.2, 1))
+        m.block(cx - 0.04, cx + 0.04, 0.3, 0.34, cz - 0.04, cz + 0.04, 'accent')
+    m.turret(0, 0.18, 0.55, 0.13, 0.42)
+    m.turret(0, 0.14, 1.0, 0.1, 0.32)
+    for sd in (-1, 1):
+        for z in (-1.0, 0.4): m.turret(sd * 0.32, 0.08, z, 0.07, 0.22)
+    for x in (-0.25, 0, 0.25): m.engine(x, 0, -1.45, 0.1, 0.1, 0.12)
+
+def battleship_n(m):  # twin deck: two great hulls stacked, joined by armoured pylons, guns on both
+    for y0, y1, w, z0, z1 in ((-0.48, -0.24, 0.42, -1.35, 0.9), (0.06, 0.26, 0.3, -1.2, 0.7)):
+        m.block(-w, w, y0, y1, z0, z1)
+        m.block(-w, w, y0, y1, z1, z1 + 0.45, 'hull', (0.3, 0.6), (0, -0.02))
+        m.block(-w - 0.005, w + 0.005, y1 - 0.06, y1 - 0.03, z0 + 0.1, z1, 'accent')
+    for z in (-0.8, -0.1, 0.5): m.block(-0.1, 0.1, -0.24, 0.06, z - 0.1, z + 0.1, 'metal')        # pylons
+    m.block(-0.14, 0.14, 0.26, 0.4, -0.85, -0.35, 'hull', (0.8, 1))
+    m.block(-0.11, 0.11, 0.33, 0.38, -0.35, -0.32, 'glass')
+    m.turret(0, 0.26, 0.2, 0.12, 0.38)
+    m.turret(0, 0.26, 0.75, 0.1, 0.32)
+    for sd in (-1, 1):
+        for z in (-0.6, 0.3): m.turret(sd * 0.36, -0.24, z, 0.08, 0.26)                             # ventral guns hang below
+    for x, y in ((-0.2, -0.36), (0.2, -0.36), (0, 0.16)): m.engine(x, y, -1.35 if y < 0 else -1.2, 0.1, 0.09, 0.12)
+
+def battleship_o(m):  # anvil: a vast flat forward deck over a narrow stern, a gun line along the face
+    m.block(-0.62, 0.62, -0.14, 0.12, -0.2, 1.1, 'hull', (0.85, 0.8))                               # the anvil
+    m.block(-0.62, 0.62, -0.14, 0.12, 1.1, 1.3, 'hull', (0.7, 0.5), (0, -0.03))
+    m.block(-0.25, 0.25, -0.2, 0.08, -1.5, -0.2, 'hull', (1.5, 1))
+    m.block(-0.63, 0.63, 0.0, 0.04, 0.0, 1.0, 'accent', (0.95, 1))
+    for x in (-0.42, -0.14, 0.14, 0.42): m.turret(x, 0.12, 0.8, 0.1, 0.34)
+    for x in (-0.3, 0.3): m.turret(x, 0.12, 0.2, 0.1, 0.3)
+    m.block(-0.15, 0.15, 0.08, 0.3, -1.0, -0.3, 'hull', (0.85, 1))
+    m.block(-0.1, 0.1, 0.3, 0.44, -0.9, -0.55, 'hull', (0.8, 1))
+    m.block(-0.08, 0.08, 0.37, 0.42, -0.55, -0.52, 'glass')
+    m.block(-0.015, 0.015, 0.44, 0.7, -0.8, -0.76, 'metal')
+    for x in (-0.15, 0.15): m.engine(x, -0.06, -1.5, 0.1, 0.1, 0.14)
+
+def battleship_p(m):  # star fortress: a cruciform hull, four armoured arms each ending in a turret block
+    m.block(-0.3, 0.3, -0.2, 0.16, -1.2, 1.2, 'hull', (0.4, 0.6))
+    m.block(-0.62, 0.62, -0.14, 0.1, -0.3, 0.2, 'hull', (0.85, 1))                                  # cross arms
+    for x, z in ((-0.62, -0.05), (0.62, -0.05), (0, 1.2), (0, -1.2)):
+        m.block(x - 0.13, x + 0.13, -0.18, 0.14, z - 0.15, z + 0.15, 'metal')
+        m.turret(x, 0.14, z, 0.09, 0.3)
+    m.block(-0.18, 0.18, 0.16, 0.32, -0.45, 0.2, 'hull', (0.85, 1))
+    m.block(-0.12, 0.12, 0.32, 0.46, -0.35, 0.05, 'hull', (0.8, 1))
+    m.block(-0.1, 0.1, 0.4, 0.45, 0.05, 0.08, 'glass')
+    m.ring(-0.1, 0.35, 0.04, 16, 'accent', 0.03, y=0.1)
+    for sd in (-1, 1): m.turret(sd * 0.32, 0.1, 0.6, 0.08, 0.26)
+    m.block(-0.32, 0.32, -0.22, 0.16, -1.55, -1.35, 'metal')
+    for x in (-0.2, 0, 0.2): m.engine(x, -0.03, -1.55, 0.09, 0.1, 0.12)
+
+def carrier_l(m):  # silo carrier: a long cylinder of hangar drums, launch tubes open at the bow
+    for z in (-1.1, -0.55, 0.0, 0.55):
+        m.egg(0.42, 0.42, z - 0.28, z + 0.28, 'hull', taper=0.75)
+        m.ring(z, 0.42, 0.04, 16, 'accent', 0.03)
+    m.block(-0.2, 0.2, -0.2, 0.2, -1.3, 1.0, 'metal')
+    for a in (0, math.pi / 2, math.pi, 3 * math.pi / 2):
+        cx, cy = 0.22 * math.cos(a), 0.22 * math.sin(a)
+        m.block(cx - 0.1, cx + 0.1, cy - 0.1, cy + 0.1, 0.8, 1.25, 'metal', over={1: 'void'})        # launch tubes
+    m.block(-0.14, 0.14, 0.38, 0.52, -0.2, 0.25, 'hull', (0.8, 1))
+    m.block(-0.11, 0.11, 0.45, 0.5, 0.25, 0.28, 'glass')
+    m.turret(0, 0.42, -0.85, 0.07, 0.22)
+    m.block(-0.3, 0.3, -0.3, 0.3, -1.55, -1.35, 'metal')
+    for x, y in ((-0.15, -0.15), (0.15, -0.15), (-0.15, 0.15), (0.15, 0.15)): m.engine(x, y, -1.55, 0.09, 0.09, 0.1)
+
+def carrier_m(m):  # swept-wing carrier: a spine with broad wings, racks of fighters slung under them
+    m.block(-0.22, 0.22, -0.14, 0.14, -1.3, 0.9)
+    m.block(-0.22, 0.22, -0.14, 0.14, 0.9, 1.35, 'hull', (0.3, 0.5), (0, -0.03))
+    m.block(-0.12, 0.12, 0.14, 0.26, 0.2, 0.7, 'hull', (0.8, 1))
+    m.block(-0.1, 0.1, 0.2, 0.25, 0.7, 0.73, 'glass')
+    for sd in (-1, 1):
+        m.plate(sd, 0.2, -1.1, 0.4, 1.0, -1.2, -0.65, 0.0, 0.035)
+        m.plate(sd, 0.7, -1.15, -0.7, 1.0, -1.22, -1.0, 0.036, 0.006, 'accent')
+        for k in range(4):                                                                          # slung fighters
+            x, z = sd * (0.32 + k * 0.17), -0.4 - k * 0.17
+            m.block(x - 0.04, x + 0.04, -0.12, -0.04, z - 0.15, z + 0.1, 'metal', (0.3, 0.5))
+            m.block(x - 0.06, x + 0.06, -0.09, -0.07, z - 0.15, z - 0.05, 'metal')
+        m.turret(sd * 0.22, 0.1, 0.9, 0.07, 0.22)
+    for x in (-0.12, 0.12): m.engine(x, 0, -1.3, 0.1, 0.1, 0.12)
+
+def carrier_n(m):  # honeycomb: a broad hull faced with a honeycomb of hangar cells
+    m.block(-0.55, 0.55, -0.3, 0.2, -1.2, 0.6, 'hull', (0.95, 0.95))
+    m.block(-0.55, 0.55, -0.3, 0.2, 0.6, 0.9, 'hull', (0.8, 0.8))
+    for row, y in enumerate((-0.18, -0.02, 0.14)):                                                   # the cells
+        for k in range(5 - row % 2):
+            x = -0.36 + k * 0.18 + (0.09 if row % 2 else 0)
+            m.block(x - 0.075, x + 0.075, y * 0.8 - 0.06, y * 0.8 + 0.06, 0.88, 0.92, 'metal', over={1: 'void'})
+    for z in (-0.9, -0.5, -0.1, 0.3):
+        for x in (-0.3, 0.0, 0.3): m.block(x - 0.08, x + 0.08, 0.2, 0.24, z - 0.12, z + 0.12, 'accent', (0.8, 0.8))   # roof hatches
+    m.block(-0.12, 0.12, 0.24, 0.42, -0.95, -0.55, 'hull', (0.8, 1))
+    m.block(-0.1, 0.1, 0.33, 0.39, -0.55, -0.52, 'glass')
+    for sd in (-1, 1): m.turret(sd * 0.45, 0.2, -0.95, 0.07, 0.22)
+    m.block(-0.45, 0.45, -0.26, 0.16, -1.45, -1.2, 'metal')
+    for x in (-0.3, -0.1, 0.1, 0.3): m.engine(x, -0.05, -1.45, 0.08, 0.09, 0.1)
+
+def carrier_o(m):  # trident carrier: three flight decks reaching forward from one broad stern
+    m.block(-0.55, 0.55, -0.18, 0.1, -1.3, -0.5)
+    for x, l in ((-0.38, 0.8), (0.0, 1.2), (0.38, 0.8)):
+        m.block(x - 0.14, x + 0.14, -0.14, 0.06, -0.5, l)                                            # decks
+        m.block(x - 0.1, x + 0.1, -0.1, 0.02, l, l + 0.02, 'void')
+        for z in (-0.3, 0.1, 0.5):
+            if z + 0.2 < l: m.block(x - 0.02, x + 0.02, 0.06, 0.07, z, z + 0.2, 'accent')
+    m.block(-0.2, 0.2, 0.1, 0.3, -1.15, -0.65, 'hull', (0.85, 1))
+    m.block(-0.13, 0.13, 0.3, 0.44, -1.05, -0.75, 'hull', (0.8, 1))
+    m.block(-0.1, 0.1, 0.37, 0.42, -0.75, -0.72, 'glass')
+    m.block(-0.012, 0.012, 0.44, 0.68, -1.0, -0.96, 'metal')
+    for sd in (-1, 1): m.turret(sd * 0.45, 0.1, -0.9, 0.07, 0.22)
+    m.block(-0.5, 0.5, -0.22, 0.12, -1.5, -1.3, 'metal')
+    for x in (-0.33, -0.11, 0.11, 0.33): m.engine(x, -0.05, -1.5, 0.08, 0.09, 0.1)
+
+def carrier_p(m):  # dome: a great armoured dome with launch rails radiating from its rim
+    m.block(-0.6, 0.6, -0.25, -0.05, -1.0, 0.8, 'hull', (0.8, 0.8))                                  # base disc
+    m.egg(0.5, 0.35, -0.85, 0.65, 'hull', y=0.0, taper=0.45)                                         # the dome
+    m.egg(0.3, 0.2, -0.6, 0.4, 'glass', y=0.22, taper=0.45)
+    for k in range(8):                                                                               # launch rails
+        a = 2 * math.pi * k / 8 + math.pi / 8
+        cx, cz = 0.62 * math.cos(a), -0.1 + 0.8 * math.sin(a)
+        m.block(cx - 0.06, cx + 0.06, -0.2, -0.08, cz - 0.1, cz + 0.1, 'metal', over={1: 'void'})
+        m.block(cx - 0.02, cx + 0.02, -0.08, -0.06, cz - 0.08, cz + 0.08, 'accent')
+    m.block(-0.03, 0.03, 0.3, 0.65, -0.15, -0.05, 'metal', (0.3, 1))
+    m.turret(0, -0.05, 0.75, 0.08, 0.26)
+    m.block(-0.3, 0.3, -0.25, 0.05, -1.3, -1.0, 'metal')
+    for x in (-0.2, 0, 0.2): m.engine(x, -0.1, -1.3, 0.09, 0.09, 0.1)
+
+VARIANTS = {t: [globals()[f'{t}_{c}'] for c in 'bcdefghijklmnop'] for t in
             ('scout', 'fighter', 'heavy', 'corvette', 'frigate', 'gunboat', 'destroyer', 'battleship', 'carrier')}
 
 MODELS = {'scout': scout, 'fighter': fighter, 'heavy': heavy, 'corvette': corvette, 'frigate': frigate,
@@ -1659,7 +2242,7 @@ def main():
         designs = [fn] + VARIANTS.get(name, [])
         counts[name] = len(designs)
         for v, f in enumerate(designs):
-            key = name if v == 0 else f'{name}_{v + 1}'          # scout, scout_2 … scout_11
+            key = name if v == 0 else f'{name}_{v + 1}'          # scout, scout_2 … scout_16
             img = render(f, TEMPLATE, VIEW)
             img.save(os.path.join(outdir, f'{key}.png'), optimize=True)
             buf = io.BytesIO(); img.save(buf, 'PNG', optimize=True)

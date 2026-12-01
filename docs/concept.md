@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.82.2**.
+Version at the time of writing: **v0.83.0**.
 
 ---
 
@@ -18,7 +18,7 @@ Version at the time of writing: **v0.82.2**.
 
 **Decided.** A grimdark, pixel-art 4X space game for the browser. You lead the Last Covenant, the frozen faithful
 of a colony Ark, through a dying galaxy full of hostile aliens. You explore, expand, exploit and exterminate one
-turn (a *Cycle*) at a time, while the empire keeps producing while you are away. Ships are cards rolled from a
+turn (a *Cycle*) at a time. Ships are cards rolled from a
 gacha-like shipyard, and fleets fight turn-based card battles.
 
 ## 2. Pillars
@@ -28,7 +28,7 @@ gacha-like shipyard, and fleets fight turn-based card battles.
 | | |
 |---|---|
 | Players | Single player against AI empires |
-| Pace | Turn-based, with incremental/idle production and a gacha-style shipyard |
+| Pace | Turn-based, with incremental production and a gacha-style shipyard; nothing happens while the game is closed |
 | Scope | All four X's: explore, expand, exploit, exterminate |
 | Interface | Mostly menu-driven, plus a Star Map and a Solar System map |
 | Technology | Plain HTML, JavaScript and CSS, no build step; images and generated pixel art |
@@ -42,10 +42,8 @@ gacha-like shipyard, and fleets fight turn-based card battles.
 1. **Cycle.** You give orders (build, research, send probes, colonists and fleets, trade, refit), then press
    **End Cycle** (or Space/Enter). Production, construction, missions, research, the xenos and raids then advance
    one step. Cycles only advance when you end them; there is no auto-cycle.
-2. **Away progress.** While the game is closed the empire produces at 50 % efficiency, one Cycle per 60 seconds, at
-   most 120 Cycles (`DATA.config.offline*`). The gains go into the stores and are written to the Chronicle; there is
-   no popup. Construction finishes and maintenance timers run down while away. Away Cycles are not recorded in the
-   Statistics.
+2. **No away progress** (removed v0.82.5): nothing is produced while the game is closed; a game only moves when you
+   end a Cycle.
 3. **Incremental growth.** Production grows wide (more colonies) rather than tall: building levels get steeply more
    expensive after level 5 (§6.3), research adds small stacking percentages (§6.6).
 4. **Gacha.** Building a ship rolls its type, rarity, stats and weapons; the Weapon Forge rolls weapons. Trading posts
@@ -149,7 +147,7 @@ buildable surface.
   surface habitability rate, the orbit rate for gas giants).
 - **The capital** is a Large Terran World with Natural Life Support. It starts with the whole chain running: mining
   rig (level 2), Bio-Harvester, Fabrication Center, Habitat, Power Plant (level 3), Shipyard, Research Lab,
-  Datacenter and Chemical Plant.
+  Datacenter and Chemical Plant (level 2).
 - **Fixed deposits** (`DATA.deposits`): every new game places one **Rare deposit** (+2 Rare rating) on a stable
   Scorched Rock (habitability 3) in a system next to home, so a poor start can still afford Electronics.
 
@@ -205,7 +203,7 @@ planet layer has slots; a slot holds one building type, levelled without limit (
 - **Costs:** base × layer habitability × level multiplier × difficulty prices. Up to level 5 each level costs 15 % of
   the base more; from level 6 every level doubles (`DATA.levelCost`). This rewards expanding wide.
 - **Construction:** every build or upgrade takes **3 Cycles**, paid up front; the site draws 3 Power and
-  3 Infrastructure meanwhile; an upgrade keeps working at its old level. Sites finish while away and are lost if the
+  3 Infrastructure meanwhile; an upgrade keeps working at its old level. Sites are lost if the
   system falls (`DATA.construction`).
 - **Demolishing** frees the slot and returns 25 % of everything invested (`DATA.demolishRefund`).
 
@@ -284,8 +282,8 @@ as they leave the slipway.
   battle. Destroyed ships are gone for good.
 - **Starting fleet** (the Home Guard): two small, one medium and one large ship of random types; one of the four, at
   random, is Epic. For the first 25 Cycles the starting ships don't count toward raid strength
-  (`DATA.raidScale.starterGrace`). Starting stores: 500 Metals, 20 Rare, 150 Organics, 30 Electronics,
-  200 Chemicals.
+  (`DATA.raidScale.starterGrace`). Starting stores: 500 Metals, 100 Rare, 150 Organics, 30 Electronics,
+  200 Chemicals, 1 Crypto Shard.
 
 ### 7.4 In maintenance — **Decided**
 To stop the strongest fleet from answering every fight, **every surviving ship** is *in maintenance* after a battle
@@ -502,8 +500,9 @@ follows. It can be skipped and replayed from Settings.
 - Inspired by *Graveyard Keeper* and *Quasimorph*: a limited, desaturated palette (deep blacks, rust, sickly greens,
   bone white) with sharp accents for danger and rarity; low-resolution art scaled up with `image-rendering: pixelated`.
 - **Ship sprites:** a 3/4 view rendered from small low-poly models (`tools/shipart/render.py`): flat shading, panel
-  lines, dark outline, rim light, dithered engine glow; one shared scale. Each type has **eleven designs**; a ship
-  rolls one and keeps it. Sprites are grey templates painted on the fly from `DATA.shipPalettes`: the Covenant
+  lines, dark outline, rim light, dithered engine glow; one shared scale. Each type has **sixteen designs**; a ship
+  rolls one and keeps it. The templates are embedded in `js/shipsprites.js` as data URIs (one file, works from
+  `file://`, and the pixels can be read for recolouring without a tainted canvas). Sprites are grey templates painted on the fly from `DATA.shipPalettes`: the Covenant
   (bone/rust/cyan, or your own colours from Settings), the Chorus, the Iron Remnant, pirates (rust/red).
 - **Planets, stars, icons** are generated in code; **portraits** see §8.3.
 
@@ -513,11 +512,10 @@ follows. It can be skipped and replayed from Settings.
    victories (a Dyson Sphere, survival), an endless mode, a prestige reset with permanent bonuses.
 2. Who exactly is the Covenant, and what happened to the galaxy? (Current setting: the Last Covenant's Ark, the
    Chorus and the Iron Remnant.)
-3. How strong should away progress be compared with active play?
-4. Officer growth, enemy officers (§8). Ship-type abilities, boarding, formations (§9).
-5. More system projects (§6.4). Pirate raids (§10.3).
-6. The Learning/Commander card promises (§12). Tutorial steps for Trade and Achievements (§14.3).
-7. A diplomacy screen with the xenos.
+3. Officer growth, enemy officers (§8). Ship-type abilities, boarding, formations (§9).
+4. More system projects (§6.4). Pirate raids (§10.3).
+5. The Learning/Commander card promises (§12). Tutorial steps for Trade and Achievements (§14.3).
+6. A diplomacy screen with the xenos.
 
 ## 18. Technical
 

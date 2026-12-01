@@ -411,7 +411,6 @@ window.addEventListener('DOMContentLoaded', () => {
     if (location.hash === '#admin') history.replaceState(null, '', '#tester');
   }
   if (State.load()) {
-    State.applyOffline(); // the empire keeps producing while the game was closed; the result is in the Chronicle, no popup
     UI.selSys = G.homeId;
     UI.render();
     if (G.over) Game.overShown = true;

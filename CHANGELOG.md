@@ -2,6 +2,11 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.83.0 — 2026-12-01
+- **Five new ship designs per type** (sixteen each, 45 new sprites). Scout: halo probe, dragonfly, pathfinder, arrow, seed pod. Fighter: warbird delta, ring-wing, gull-wing, hornet, spearhead. Heavy: flying wing, pod gunship, hammerhead bomber, dropship, missile truck. Corvette: needle gunship, ring-drive, manta, sawback, hunter. Frigate: escort carrier, cruciform, tower frigate, sickle, lantern. Gunboat: quad cannon, siege tower, shield wall, gatling, lance battery. Destroyer: serpent, split blade, cruiser, coil lance, reaver. Battleship: sponson dreadnought, crown, twin deck, anvil, star fortress. Carrier: silo carrier, swept-wing carrier, honeycomb, trident carrier, dome. New ships roll from all sixteen; existing ships keep their look.
+- **Fix: loading a save crashed** after away progress was removed (v0.82.5 left a call to the deleted `State.applyOffline` in `js/main.js`, and the Overview's Capacities panel still described offline production as "undefined%"). Both are gone.
+- Concept updated for the recent balance commits: no away progress, starting stores 100 Rare Minerals and 1 Crypto Shard, Chemical Plant level 2 at the capital.
+
 ## 0.82.2 — 2026-12-01
 - **Colony expeditions cost by planet** (they were a flat fee for every planet): 60 Metals, 25 Electronics, 15 Chemicals for a Barren world, ×0.8 for Natural Life Support, ×0.9 Habitable, ×1.25 Hazardous, ×1.5 Extremely Hazardous. Each Send colonists button shows its own price; a turned-back expedition refunds half of what it actually cost.
 - **Starting Metals 500** (was 300).
