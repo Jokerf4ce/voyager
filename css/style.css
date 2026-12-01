@@ -937,3 +937,6 @@ body.touring [data-dragship] { cursor: not-allowed; }
 .brep-res small { font-size: 11px; opacity: .75; }
 .brep-rows { width: 100%; text-align: left; margin-top: 8px; border-top: 1px solid rgba(255,255,255,.08); padding-top: 6px; }
 .brep-rows .muted { margin: 0 0 4px; }
+
+/* an officer's type (Officers.types) */
+.otype { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }

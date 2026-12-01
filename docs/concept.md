@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.84.2**.
+Version at the time of writing: **v0.85.0**.
 
 ---
 
@@ -299,18 +299,38 @@ Adaptive moves between them, always within 4–7 (`DATA.maintenance`).
 
 ### 8.1 Rules — **Decided**
 - An officer leads one fleet (`fleet.officer`; one fleet per officer; not while the fleet is away).
+- **Officer types** (v0.85, `Officers.types`): every officer has a type, which sets its ability and one of its two
+  passives (the other is random). Thirteen types:
+
+  | Type | ★ Ability (once per battle) | Signature passive |
+  |---|---|---|
+  | Line Admiral | **Hold the Line**: every ship regains 30 % of max shields | +1–2 speed, every ship |
+  | Trickster | **Smoke and Mirrors**: enemy shots have half their hit chance until the round ends | +4–8 evasion |
+  | Augur | **Prophecy of Ruin**: the active ship's target loses all its shields | +10–15 % energy damage |
+  | Gunnery Master | **Full Broadside**: the active ship's weapons recharge at once; its next shot does +50 % | +10–15 % physical damage |
+  | Chief Engineer | **Emergency Repairs**: every ship regains 20 % of max hull | +8–14 % hull |
+  | Strike Leader | **Coordinated Strike**: your ships do +40 % damage until the round ends | +10–16 % damage, Medium ships |
+  | Ace Pilot | **Evasive Pattern**: +12 evasion for your ships for the rest of the battle (max 75) | +1–3 speed, Small ships |
+  | Spymaster | **Jam Fire Control**: every enemy weapon gets 2 turns of recharge, so each enemy loses its next shot | +4–7 % hit chance |
+  | Huntmaster | **Mark the Prey**: the active ship's target takes +35 % damage for the rest of the battle | +10–16 % damage, Large ships |
+  | Iron Warden | **Brace for Impact**: your ships take half damage until the round ends | +10–18 % shields |
+  | War Chaplain | **Sermon of Fire**: +15 % damage for the rest of the battle; ships in maintenance lose the damage fatigue | +12–18 % damage, Small ships |
+  | Marine Commander | **Boarding Party**: the active ship's target loses 25 % of its max hull, shields or not (can destroy it) | +8–14 % hull |
+  | Void Warden | **Gravity Snare**: the active ship's target loses all evasion and 3 speed for the rest of the battle | +4–7 % hit chance |
+
 - **Passives** (two per officer) apply to the fleet's ships for the whole battle, not to Planetary Defenses: hull,
-  evasion or hit chance for all ships, damage for Large ships, speed for Small ships, energy-weapon damage.
-- **One ability**, usable once per battle on your turn without using the ship's turn: **Hold the Line** (every ship
-  regains 30 % of max shields), **Smoke and Mirrors** (enemy shots have half their hit chance until the round ends),
-  **Prophecy of Ruin** (the active ship's target loses all its shields). Auto and Resolve instantly use it when it
-  fits. Ships in maintenance don't block it.
+  shields, evasion, hit chance or speed for all ships; damage for Small, Medium or Large ships; energy- or
+  physical-weapon damage.
+- **The ability** is used once per battle on your turn without using the ship's turn. Auto and Resolve instantly use
+  it when it fits. Ships in maintenance don't block it.
 - In battle the officer is a card the size of a ship card, standing **beside** your lanes (not in them), with the
   portrait, passives and the ★ ability button.
 
 ### 8.2 Getting officers — **Decided**
-- Officers are **rolled per game** (`js/officers.js`, stored in `G.officerDefs`): name, rank, title, story, portrait,
-  two passives with rolled values, one ability. No two officers of a game share a name, rank or title.
+- Officers are **rolled per game** (`js/officers.js`, stored in `G.officerDefs`): name, rank, title, type, story,
+  portrait, two passives with rolled values (the type's and a random one), the type's ability. No two officers of a
+  game share a name, rank or title; the first officers of a game have different types. Officers from before v0.85
+  have no type field; their type is read from their ability.
 - A new game starts with **one officer**, who leads the Home Guard.
 - More are **hired at trading posts** (§11) for Crypto Shards.
 - Saves from before v0.73 keep the three hand-made officers (`DATA.officerPresets`: Kroll, Sable, Iszra), which the

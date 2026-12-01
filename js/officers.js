@@ -1,4 +1,5 @@
-// Voyager — officers rolled for each new game: name, rank, title, story, portrait (js/faces.js), two passives and an ability.
+// Voyager — officers rolled for each new game: name, rank, title, type, story, portrait (js/faces.js), two passives
+// (the type's signature one and a random one) and the type's ability.
 // The rolled officers live in G.officerDefs; DATA.officers reads them (see js/data.js). Saves from before v0.73 keep
 // the three hand-made officers (DATA.officerPresets).
 
@@ -40,12 +41,45 @@ const Officers = {
     ['speedS', 1, 3, (v) => `+${v} speed for Small ships`],
     ['acc', 0.04, 0.07, (v) => `+${Math.round(v * 100)} % hit chance`],
     ['energy', 0.10, 0.15, (v) => `+${Math.round(v * 100)} % damage with energy weapons`],
+    ['physical', 0.10, 0.15, (v) => `+${Math.round(v * 100)} % damage with physical weapons`],
+    ['shield', 0.10, 0.18, (v) => `+${Math.round(v * 100)} % shields for every ship`],
+    ['dmgS', 0.12, 0.18, (v) => `+${Math.round(v * 100)} % damage for Small ships`],
+    ['dmgM', 0.10, 0.16, (v) => `+${Math.round(v * 100)} % damage for Medium ships`],
+    ['speed', 1, 2, (v) => `+${v} speed for every ship`],
   ],
+  // Officer types (v0.85): each has one ability and a signature passive; the second passive is random.
+  types: {
+    holdline:  { name: 'Line Admiral',     passive: 'speed' },
+    smoke:     { name: 'Trickster',        passive: 'evade' },
+    ruin:      { name: 'Augur',            passive: 'energy' },
+    broadside: { name: 'Gunnery Master',   passive: 'physical' },
+    repairs:   { name: 'Chief Engineer',   passive: 'hull' },
+    strike:    { name: 'Strike Leader',    passive: 'dmgM' },
+    evasive:   { name: 'Ace Pilot',        passive: 'speedS' },
+    jam:       { name: 'Spymaster',        passive: 'acc' },
+    mark:      { name: 'Huntmaster',       passive: 'dmgL' },
+    brace:     { name: 'Iron Warden',      passive: 'shield' },
+    fervor:    { name: 'War Chaplain',     passive: 'dmgS' },
+    boarding:  { name: 'Marine Commander', passive: 'hull' },
+    snare:     { name: 'Void Warden',      passive: 'acc' },
+  },
+  // An officer's type name (from its ability; officers from before v0.85 have no type field).
+  typeOf(o) { return (o && (o.type || (this.types[o.ability && o.ability.key] || {}).name)) || ''; },
   // one ability each (Battle.abilities)
   abilities: {
     holdline: { name: 'Hold the Line', text: 'Every ship of yours regains 30 % of its max shields.' },
     smoke: { name: 'Smoke and Mirrors', text: 'Until the end of the round, enemy shots have half their hit chance.' },
     ruin: { name: 'Prophecy of Ruin', text: 'The ship your active ship targets loses all its shields.' },
+    broadside: { name: 'Full Broadside', text: 'Your active ship\'s weapons recharge at once, and its next shot does +50 % damage.' },
+    repairs: { name: 'Emergency Repairs', text: 'Every ship of yours regains 20 % of its max hull.' },
+    strike: { name: 'Coordinated Strike', text: 'Until the end of the round, your ships do +40 % damage.' },
+    evasive: { name: 'Evasive Pattern', text: 'For the rest of the battle, your ships get +12 evasion.' },
+    jam: { name: 'Jam Fire Control', text: 'Every enemy ship loses its next shot while its weapons reset.' },
+    mark: { name: 'Mark the Prey', text: 'The ship your active ship targets takes +35 % damage for the rest of the battle.' },
+    brace: { name: 'Brace for Impact', text: 'Until the end of the round, your ships take half damage.' },
+    fervor: { name: 'Sermon of Fire', text: 'For the rest of the battle, your ships do +15 % damage; ships in maintenance shake off their fatigue.' },
+    boarding: { name: 'Boarding Party', text: 'Marines storm the ship your active ship targets: it loses 25 % of its max hull, shields or not.' },
+    snare: { name: 'Gravity Snare', text: 'The ship your active ship targets loses all its evasion and 3 speed for the rest of the battle.' },
   },
   palette: {
     skin: ['#f0d0b4', '#ecc8a8', '#e0b090', '#d0a080', '#c89a78', '#b08870', '#a87858', '#8a5a3c', '#6e4630', '#5e3c28', '#d8c0a8', '#b0a090', '#a0b0a0', '#9890b0'],
@@ -69,16 +103,16 @@ const Officers = {
 
   // n officers with different names and one ability each (the first leads the Home Guard). A new game rolls one (State.newGame).
   generate(n = 3) {
-    const out = {}, abil = U.shuffle(Object.keys(this.abilities));
+    const out = {}, abil = U.shuffle(Object.keys(this.types));
     // no two officers of a game share a first name, surname, rank, title word or story
     const [first, last, ranks, tA, tB, pasts, quirks] = [this.first, this.last, this.ranks, this.titleA, this.titleB, this.pasts, this.quirks].map((a) => U.shuffle([...a]));
     for (let i = 0; i < n; i++) {
       const name = `${first[i % first.length]} ${last[i % last.length]}`;
       const roll = (lo, hi) => (Number.isInteger(lo) && Number.isInteger(hi) ? lo + Math.floor(Math.random() * (hi - lo + 1)) : Math.round((lo + Math.random() * (hi - lo)) * 100) / 100);
-      const passives = U.shuffle([...this.passives]).slice(0, 2).map(([stat, lo, hi, text]) => { const value = roll(lo, hi); return { stat, value, text: text(value) }; });
-      const ak = abil[i % abil.length];
+      const ak = abil[i % abil.length], sig = this.passives.find((p) => p[0] === this.types[ak].passive);
+      const passives = [sig, U.shuffle(this.passives.filter((p) => p !== sig))[0]].map(([stat, lo, hi, text]) => { const value = roll(lo, hi); return { stat, value, text: text(value) }; });
       out['o' + (i + 1)] = {
-        name, rank: ranks[i % ranks.length], title: `${tA[i % tA.length]} ${tB[i % tB.length]}`,
+        name, rank: ranks[i % ranks.length], title: `${tA[i % tA.length]} ${tB[i % tB.length]}`, type: this.types[ak].name,
         flavor: `${pasts[i % pasts.length]} ${quirks[i % quirks.length]}`,
         passives, ability: { key: ak, ...this.abilities[ak] }, face: this.face(),
       };

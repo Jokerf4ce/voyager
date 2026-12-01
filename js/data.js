@@ -305,8 +305,10 @@ DATA.systemProjects = {
 // Officers (v0.66): a card that leads a fleet. One officer per fleet (fleet.officer), owned officers in G.officers.
 // In battle the officer's passives apply to the fleet's ships (not to Planetary Defenses), and its ability can be
 // used once per battle on your turn, without using the ship's turn (Battle.useOfficer).
-//   passives  stat: hull / evade / acc (all ships), dmgL (Large ships), speedS (Small ships), energy (energy weapons)
-//   ability   key: holdline / smoke / ruin (see Battle.abilities)
+//   passives  stat: hull / shield / evade / acc / speed (all ships), dmgS / dmgM / dmgL / speedS (by size),
+//             energy / physical (by weapon kind)
+//   ability   key: one of Officers.types (holdline, smoke, ruin, broadside, repairs, strike, evasive, jam, mark,
+//             brace, fervor, boarding, snare; see Battle.abilities)
 //   face      the portrait, drawn by js/faces.js from parts and colours (try them in tools/faces/index.html)
 DATA.officerPresets = {
   kroll: {
@@ -533,7 +535,7 @@ DATA.tutorial = [
   },
   {
     screen: 'fleets', target: '#main .fleetrow, #main .panel', title: 'Hangar: fleets',
-    text: 'Ships fight in fleets of up to five, and every ship costs upkeep each Cycle (Metals and a quarter as much Chemicals), the more the rarer and better-rolled it is; drag a ship onto a fleet slot to set its lane, or into the hangar. The hangar holds the ships in no fleet: {hangar} per Orbital Shipyard, +2 per shipyard level, and you can sort it. <b>Auto scrap</b> breaks up the ships you don\'t want, by rarity, hull and roll quality. From the Star Map you send a fleet to clear a guarded system or to strike a xeno world. Keep a fleet at home: when <b style="color:#ff5a4a">! RAID</b> appears on the map, something is coming for one of your colonies.<br><br>Each fleet can be led by an <b>officer</b> (the ＋ Officer slot after the fleet\'s ships). Officers give the fleet\'s ships passive bonuses in battle and have one ★ ability.'
+    text: 'Ships fight in fleets of up to five, and every ship costs upkeep each Cycle (Metals and a quarter as much Chemicals), the more the rarer and better-rolled it is; drag a ship onto a fleet slot to set its lane, or into the hangar. The hangar holds the ships in no fleet: {hangar} per Orbital Shipyard, +2 per shipyard level, and you can sort it. <b>Auto scrap</b> breaks up the ships you don\'t want, by rarity, hull and roll quality. From the Star Map you send a fleet to clear a guarded system or to strike a xeno world. Keep a fleet at home: when <b style="color:#ff5a4a">! RAID</b> appears on the map, something is coming for one of your colonies.<br><br>Each fleet can be led by an <b>officer</b> (the ＋ Officer slot after the fleet\'s ships). Officers give the fleet\'s ships passive bonuses in battle and have one ★ ability, set by their type (Gunnery Master, Spymaster, War Chaplain and ten more).'
   },
   {
     screen: 'stats', target: '#main .panel', title: 'Statistics',

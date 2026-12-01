@@ -2,6 +2,21 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.85.0 — 2026-12-01
+- **Officer types:** every officer now has a type, shown on its card, which sets its ★ ability and one of its two passives. **Ten new types and abilities**, on top of the three existing ones (Line Admiral · Hold the Line, Trickster · Smoke and Mirrors, Augur · Prophecy of Ruin):
+  - Gunnery Master · **Full Broadside**: the active ship's weapons recharge at once, next shot +50 % damage.
+  - Chief Engineer · **Emergency Repairs**: every ship regains 20 % of max hull.
+  - Strike Leader · **Coordinated Strike**: +40 % damage for your ships until the round ends.
+  - Ace Pilot · **Evasive Pattern**: +12 evasion for the rest of the battle.
+  - Spymaster · **Jam Fire Control**: every enemy ship loses its next shot.
+  - Huntmaster · **Mark the Prey**: the target takes +35 % damage for the rest of the battle.
+  - Iron Warden · **Brace for Impact**: your ships take half damage until the round ends.
+  - War Chaplain · **Sermon of Fire**: +15 % damage for the rest of the battle; fatigued ships shake it off.
+  - Marine Commander · **Boarding Party**: the target loses 25 % of its max hull, through its shields.
+  - Void Warden · **Gravity Snare**: the target loses all evasion and 3 speed.
+- New passives: shields, speed for every ship, damage for Small or Medium ships, physical-weapon damage.
+- Auto and Resolve instantly use each new ability when it fits. New games and trading posts roll from all thirteen types; existing officers keep theirs.
+
 ## 0.84.2 — 2026-12-01
 - **Playtest bot spends better.** It had spent its 500 starting Metals in the first five Cycles and then never had the 60 Metals for a colony expedition (two of three Learning games stuck at 3 colonies). Now it keeps the next expedition's Metals plus a small float in store (a float of 40 Metals otherwise, so the refineries don't stall), builds an extra Fabrication Center and prefers Large hulls when Rare Minerals pile up, and trades surpluses for the scarcest resource at open trading posts (up to three lots per Cycle).
 - Playtest output shows trades and final stores per game.

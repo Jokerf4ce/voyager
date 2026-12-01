@@ -264,7 +264,7 @@ The base is then applied to the target's shield first, then its hull:
 - 6 of those 10 were needed, so 40 % of the base (8) carries over.
 - The hull takes 8 × 1.5 = **12**.
 
-**Officers** (concept §8): the officer leading a fleet adds its two passives to that fleet's ships at the start of a battle (hull, evasion, hit chance, damage for Large ships or energy weapons, speed for Small ships), and its ability can be used once per battle on your turn without using the ship's turn (Hold the Line, Smoke and Mirrors, Prophecy of Ruin). Planetary Defenses get no officer bonuses. Officers are rolled per game; see the concept.
+**Officers** (concept §8): the officer leading a fleet adds its two passives to that fleet's ships at the start of a battle (hull, shields, evasion, hit chance, speed; damage for Small, Medium or Large ships or for energy or physical weapons), and its ability can be used once per battle on your turn without using the ship's turn. Thirteen officer types each have their own ability (concept §8.1): Hold the Line, Smoke and Mirrors, Prophecy of Ruin, Full Broadside, Emergency Repairs, Coordinated Strike, Evasive Pattern, Jam Fire Control, Mark the Prey, Brace for Impact, Sermon of Fire, Boarding Party, Gravity Snare. The damage effects multiply: Full Broadside ×1.5 on one shot, Coordinated Strike ×1.4 for your shots this round, Mark the Prey ×1.35 on the marked ship, Brace for Impact ×0.5 on your ships this round. Planetary Defenses get no officer bonuses. Officers are rolled per game; see the concept.
 
 **In maintenance** (concept §7.4): a ship that fought in the last few Cycles is fatigued: its damage is ×0.75 and its shields start at 50 %.
 

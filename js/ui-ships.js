@@ -60,7 +60,7 @@ Object.assign(UI, {
     const o = opts.def || DATA.officers[key];
     const pic = opts.def ? `<img class="px portrait" src="${Faces.render(o.face)}" width="${Faces.W}" height="${Faces.H}" alt="">` : this.portrait(key, 80);
     return `<div class="ocard ${opts.cls || ''}">
-      <div class="ohead">${pic}<div><small class="muted">${U.esc(o.rank)}</small><br><b>${U.esc(o.name)}</b><br><i>${U.esc(o.title)}</i></div></div>
+      <div class="ohead">${pic}<div><small class="muted">${U.esc(o.rank)}</small><br><b>${U.esc(o.name)}</b><br><i>${U.esc(o.title)}</i>${Officers.typeOf(o) ? `<br><span class="otype">${U.esc(Officers.typeOf(o))}</span>` : ''}</div></div>
       <ul class="opass">${o.passives.map((p) => `<li>${U.esc(p.text)}</li>`).join('')}</ul>
       <div class="oabil"><b>★ ${U.esc(o.ability.name)}</b> <small class="muted">once per battle · free action</small><br><small>${U.esc(o.ability.text)}</small></div>
       ${opts.flavor ? `<p class="flavor small">${U.esc(o.flavor)}</p>` : ''}${opts.foot || ''}</div>`;
@@ -90,7 +90,7 @@ Object.assign(UI, {
       if (f.mission || !Ships.officers().length) return this.emptySlot(null, null, '');
       return `<div class="scard empty oempty" data-act="officerpick" data-a="${f.id}"><span>＋ Officer</span></div>`;
     }
-    const tip = `${o.passives.map((p) => p.text).join(' · ')} · ★ ${o.ability.name}: ${o.ability.text}`;
+    const tip = `${Officers.typeOf(o) ? Officers.typeOf(o) + ' · ' : ''}${o.passives.map((p) => p.text).join(' · ')} · ★ ${o.ability.name}: ${o.ability.text}`;
     return `<div class="scard ocslot" data-act="${f.mission ? 'officerinfo' : 'officerpick'}" data-a="${f.mission ? f.officer : f.id}" title="${U.esc(tip)}">
       ${f.mission ? '' : `<button class="icon-btn small oremove" data-act="officeroff" data-a="${f.id}" title="Relieve of command">✕</button>`}
       ${this.portrait(f.officer, 80)}

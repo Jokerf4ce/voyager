@@ -54,6 +54,11 @@ const Battle = {
       else if (p.stat === 'dmgL' && u.size === 'L') u.dmgMult *= 1 + p.value;
       else if (p.stat === 'speedS' && u.size === 'S') u.speed += p.value;
       else if (p.stat === 'energy') u.energyMult = (u.energyMult || 1) * (1 + p.value);
+      else if (p.stat === 'physical') u.physMult = (u.physMult || 1) * (1 + p.value);
+      else if (p.stat === 'shield') { u.shieldMax = Math.round(u.shieldMax * (1 + p.value)); u.shield = Math.round(u.shield * (1 + p.value)); }
+      else if (p.stat === 'dmgS' && u.size === 'S') u.dmgMult *= 1 + p.value;
+      else if (p.stat === 'dmgM' && u.size === 'M') u.dmgMult *= 1 + p.value;
+      else if (p.stat === 'speed') u.speed += p.value;
     }
     return u;
   },
@@ -79,6 +84,65 @@ const Battle = {
         return `${t.name}'s shields collapse (−${was})`;
       },
       wise(b) { const t = Battle.targetFor(Battle.current()); return !!t && t.shield >= Math.max(12, t.shieldMax * 0.5); },
+    },
+    // ---- v0.85: ten more (one per new officer type, Officers.types) ----
+    broadside: {
+      use(b) { const a = Battle.current(); for (const w of a.weapons) w.cdLeft = 0; a.broadside = true; Battle.fx(b.units.indexOf(a), 'restore'); return `${a.name} runs out every gun`; },
+      wise(b) { const a = Battle.current(), t = Battle.targetFor(a); return !!t && b.round >= 2 && a.weapons.some((w) => w.cdLeft > 0 && w.dmg >= Math.max(...a.weapons.filter((x) => x.cdLeft === 0).map((x) => x.dmg), 0)); },
+    },
+    repairs: {
+      use(b) {
+        for (const u of Battle.alive('player')) { u.hull = Math.min(u.hullMax, Math.round((u.hull + u.hullMax * 0.2) * 10) / 10); Battle.fx(b.units.indexOf(u), 'restore'); }
+        return 'damage crews patch every hull';
+      },
+      wise(b) { const ps = Battle.alive('player'); return ps.reduce((a, u) => a + u.hull, 0) < ps.reduce((a, u) => a + u.hullMax, 0) * 0.65; },
+    },
+    strike: {
+      use(b) { b.strike = b.round; return 'every gun fires on the same count until the round ends'; },
+      wise(b) { return Battle.alive('player').length >= 2 && b.turn <= b.order.length / 3; },
+    },
+    evasive: {
+      use(b) { for (const u of Battle.alive('player')) u.maneuver = Math.min(75, u.maneuver + 12); return 'the fleet breaks into evasive patterns'; },
+      wise(b) { return b.round === 1; },
+    },
+    jam: {
+      use(b) { for (const u of Battle.alive('enemy')) for (const w of u.weapons) w.cdLeft = Math.max(w.cdLeft, 0) + 2; return 'enemy fire control goes dark; their next shots are lost'; },
+      wise(b) { return b.order.slice(b.turn + 1).filter((i) => b.units[i].side === 'enemy' && !b.units[i].dead).length >= 2; },
+    },
+    mark: {
+      use(b) { const t = Battle.targetFor(Battle.current()); if (!t) return 'there is no prey'; t.marked = 1.35; return `${t.name} is marked for the kill`; },
+      wise(b) { const t = Battle.targetFor(Battle.current()); return !!t && !t.marked && t.hull >= Math.max(...Battle.alive('enemy').map((x) => x.hull)) * 0.9; },
+    },
+    brace: {
+      use(b) { b.brace = b.round; return 'all hands brace; incoming fire is halved until the round ends'; },
+      wise(b) { return Battle.sidePower('enemy') > Battle.sidePower('player') * 0.7 && b.order.slice(b.turn + 1).filter((i) => b.units[i].side === 'enemy' && !b.units[i].dead).length >= 2; },
+    },
+    fervor: {
+      use(b) {
+        for (const u of Battle.alive('player')) { u.dmgMult *= 1.15; if (u.maint) { u.dmgMult /= DATA.maintenance.dmg; u.maint = 0; } }
+        return 'the crews take up the hymn; fatigue burns away';
+      },
+      wise(b) { return b.round === 1 || Battle.alive('player').some((u) => u.maint); },
+    },
+    boarding: {
+      use(b) {
+        const t = Battle.targetFor(Battle.current());
+        if (!t) return 'there is nothing to board';
+        const d = Math.min(t.hull, Math.round(t.hullMax * 0.25 * 10) / 10);
+        t.hull = Math.max(0, Math.round((t.hull - d) * 10) / 10);
+        Battle.fx(b.units.indexOf(t), 'hit', { sh: 0, hu: Math.round(d) });
+        if (t.hull <= 0) {
+          t.dead = true;
+          if (!Battle.alive('enemy').length) { Battle.say(`Marines take ${t.name}; it is destroyed!`, 'player'); Battle.finish('win'); return `${t.name} is taken`; }
+          return `marines gut ${t.name}; it is destroyed`;
+        }
+        return `marines storm ${t.name} (−${Math.round(d)} hull)`;
+      },
+      wise(b) { const t = Battle.targetFor(Battle.current()); return !!t && (t.hull <= t.hullMax * 0.25 + 1 || (t.size === 'L' && t.hull >= t.hullMax * 0.6)); },
+    },
+    snare: {
+      use(b) { const t = Battle.targetFor(Battle.current()); if (!t) return 'there is nothing to snare'; t.maneuver = 0; t.speed = Math.max(1, t.speed - 3); return `${t.name} is caught in a gravity snare`; },
+      wise(b) { const t = Battle.targetFor(Battle.current()); return !!t && t.maneuver >= 20; },
     },
   },
   canUseOfficer() { const b = G.battle; return !!b && b.phase === 'fight' && !!b.officer && !b.officer.used && !!this.current() && this.current().side === 'player'; },
@@ -199,7 +263,7 @@ const Battle = {
     const u = this.current();
     if (!u) return false;
     if (u.side === 'player' && !b.auto) return false;
-    if (u.side === 'player' && this.canUseOfficer() && this.abilities[DATA.officers[b.officer.key].ability.key].wise(b)) this.useOfficer();
+    if (u.side === 'player' && this.canUseOfficer() && this.abilities[DATA.officers[b.officer.key].ability.key].wise(b)) { this.useOfficer(); if (b.phase !== 'fight') return true; }
     const sw = this.swapWorth(u);
     if (sw >= 0) { this.swap(u, sw); return true; }
     if (this.restoreWorth(u)) { this.restore(u); return true; }
@@ -378,7 +442,10 @@ const Battle = {
   // Damage a weapon would do right now: { shield, hull } taken off the target (before randomness).
   preview(a, w, t, roll = 1) {
     const dt = DATA.damageTypes[w.kind];
-    const base = w.dmg * a.dmgMult * (w.kind === 'energy' ? a.energyMult || 1 : 1) * this.sizeMult(a, t) * roll;
+    const b = G.battle, round = b && b.round;
+    const officer = (a.broadside ? 1.5 : 1) * (a.side === 'player' && b && b.strike === round ? 1.4 : 1) * (t.marked || 1)
+      * (t.side === 'player' && b && b.brace === round ? 0.5 : 1); // officer abilities (Battle.abilities)
+    const base = w.dmg * a.dmgMult * (w.kind === 'energy' ? a.energyMult || 1 : w.kind === 'physical' ? a.physMult || 1 : 1) * this.sizeMult(a, t) * roll * officer;
     let toShield = 0, toHull = 0;
     if (t.shield > 0) {
       const eff = base * dt.shield;
@@ -391,6 +458,7 @@ const Battle = {
   fire(a, w, t) {
     const b = G.battle;
     w.cdLeft = w.cd + 1;
+    const broadside = a.broadside; a.broadside = false; // Full Broadside lasts one shot, hit or miss
     const across = a.lane !== t.lane ? ' (across lanes)' : '';
     if (Math.random() > this.hitChance(w, t, a)) {
       this.say(`${a.name} fires ${w.name} at ${t.name}${across}: missed.`, a.side);
@@ -398,7 +466,9 @@ const Battle = {
       this.fx(b.units.indexOf(t), 'miss');
       return this.endTurn();
     }
+    a.broadside = broadside;
     const d = this.preview(a, w, t, U.rand(0.9, 1.1));
+    a.broadside = false;
     t.shield = Math.max(0, Math.round((t.shield - d.shield) * 10) / 10);
     t.hull = Math.max(0, Math.round((t.hull - d.hull) * 10) / 10);
     const sm = this.sizeMult(a, t);
