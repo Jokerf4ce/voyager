@@ -88,6 +88,7 @@ const Game = {
     UI.modalOpen = false; UI.$('modal').classList.remove('show'); UI.$('modal').innerHTML = '';
     State.save();
     UI.render();
+    if (!G.commander) UI.commanderEditor(true); // then you make your commander: a name and a portrait (js/commander.js)
   },
 
   // While the tutorial runs the game is locked: you can look around, change audio settings and use the tutorial,
@@ -244,6 +245,18 @@ const Game = {
     botgames: (a) => { UI.botOpts.games = +a; },
     botcycles: (a) => { UI.botOpts.cycles = +a; },
     botclear: () => { Bot.clearHistory(); },
+    // the commander editor (js/commander.js)
+    cmdedit: () => { UI.cmdDraft = null; UI.commanderEditor(false); },
+    cmdtab: (a) => { UI.commanderSet((d) => { d.tab = a; }); },
+    cmdopt: (a) => { UI.commanderSet((d) => {
+      if (d.tab === 'marks') { const m = d.face.marks || []; d.face.marks = m.includes(a) ? m.filter((x) => x !== a) : [...m, a]; }
+      else d.face[d.tab] = a;
+    }); },
+    cmdcolor: (a) => { const [k, v] = a.split('|'); UI.commanderSet((d) => { d.face.colors = Object.assign({}, d.face.colors, { [k]: v }); }); },
+    cmdrandom: () => { UI.commanderSet((d) => { d.face = Officers.face(); }); },
+    cmdrandname: () => { UI.commanderSet((d) => { d.name = Commander.randomName(); }); },
+    cmdsave: () => { UI.commanderSave(); },
+    cmdcancel: () => { UI.cmdDraft = null; UI.closeModal(); },
     revive: (a) => { Ships.revive(+a); },
     gravedismiss: (a) => { Ships.dismissGrave(+a); },
     botrun: () => { Game.botRun(); },
@@ -302,6 +315,7 @@ document.addEventListener('input', (ev) => {
   if (el && el.dataset.input === 'volume') Music.setVolume(el.value / 100);
   if (el && el.dataset.input === 'voicevol') Voice.setVolume(el.value / 100);
   if (el && el.dataset.input === 'sfxvol') Sfx.setVolume(el.value / 100);
+  if (el && el.dataset.input === 'cmdname' && UI.cmdDraft) UI.cmdDraft.name = el.value.slice(0, Commander.maxName);
   if (el && el.dataset.input === 'shipcolor') {
     Sprites.setPlayerColor(el.dataset.mat, el.value);
     const prev = document.getElementById('color-preview');
@@ -380,7 +394,7 @@ window.addEventListener('resize', () => {
 });
 
 document.addEventListener('keydown', (ev) => {
-  if (ev.target.tagName === 'TEXTAREA') return;
+  if (ev.target.tagName === 'TEXTAREA' || (ev.target.tagName === 'INPUT' && ev.target.type === 'text')) return; // typing (the commander's name)
   if (UI.splash && ['Space', 'Enter', 'Escape'].includes(ev.code)) { ev.preventDefault(); if (Date.now() - UI.splashAt > 400) UI.closeSplash(); return; }
   if (ev.code === 'Space' || ev.code === 'Enter') { ev.preventDefault(); if (!UI.modalOpen) Game.endCycle(); }
   if (ev.code === 'Escape' && UI.modalOpen && !UI.pickingDifficulty && UI.$('modal').querySelector('.rules')) { UI.closeModal(); return; }
@@ -442,3 +456,8 @@ window.addEventListener('DOMContentLoaded', () => {
 
 // Letting go of the effects slider plays a blip at the new volume.
 document.addEventListener('change', (ev) => { const el = ev.target.closest && ev.target.closest('[data-input="sfxvol"]'); if (el) Sfx.play('blip'); });
+// the commander editor's colour pickers (redraw once a colour is chosen, not while dragging)
+document.addEventListener('change', (ev) => {
+  const el = ev.target.closest && ev.target.closest('[data-input="cmdcolor"]');
+  if (el && UI.cmdDraft) UI.commanderSet((d) => { d.face.colors = Object.assign({}, d.face.colors, { [el.dataset.key]: el.value }); });
+});

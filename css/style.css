@@ -1061,3 +1061,32 @@ body.touring [data-dragship] { cursor: not-allowed; }
 /* legendary officers (Officers.legends) */
 .ocard.legend { border-color: var(--gold); box-shadow: 3px 3px 0 #000, 0 0 14px rgba(224,176,64,.25); position: relative; }
 .olegend { align-self: flex-start; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: #1a1408; background: var(--gold); padding: 1px 6px; }
+
+/* the commander (js/commander.js): Overview card and the editor */
+.cmdcard { display: flex; gap: 14px; align-items: center; margin-bottom: 8px; }
+.cmdcard.none { justify-content: space-between; }
+.cmd-portrait { border: 2px solid var(--gold); box-shadow: 3px 3px 0 #000; image-rendering: pixelated; }
+.cmd-info { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.cmd-k { letter-spacing: .2em; text-transform: uppercase; color: var(--gold); font-size: 11px; }
+.cmd-n { font-size: 22px; }
+.modal-box.cmdbox { max-width: min(1100px, 96vw); }
+.cmdedit { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 18px; }
+.cmd-left { display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center; }
+.cmd-left h2 { margin: 0; font-size: 18px; }
+.cmd-big { border: 2px solid var(--gold); box-shadow: 3px 3px 0 #000; image-rendering: pixelated; }
+.cmd-name { display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; }
+.cmd-name input { font: inherit; font-size: 18px; padding: 5px 8px; background: #0e0c0a; color: var(--bone); border: 1px solid var(--edge-hi); width: 100%; box-sizing: border-box; }
+.cmd-go { margin-top: auto; }
+.cmd-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+.ctiles { display: flex; flex-wrap: wrap; gap: 6px; max-height: 52vh; overflow: auto; }
+.ctile { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px; background: #12100e; border: 1px solid var(--edge); cursor: pointer; color: var(--ash); font: inherit; }
+.ctile.on { border-color: var(--gold); color: var(--gold); background: #1c170e; }
+.ctile:hover { border-color: var(--edge-hi); }
+.cthumb { display: block; image-rendering: pixelated; background-repeat: no-repeat; }
+.ccolors { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; max-height: 52vh; overflow: auto; }
+.ccolor { display: grid; grid-template-columns: 74px 40px 1fr; gap: 6px; align-items: center; }
+.ccolor input[type=color] { width: 40px; height: 26px; padding: 0; border: 1px solid var(--edge); background: none; }
+.cswatches { display: flex; flex-wrap: wrap; gap: 3px; }
+.csw { width: 16px; height: 16px; border: 1px solid #000; padding: 0; cursor: pointer; }
+.csw.on { outline: 2px solid var(--gold); }
+@media (max-width: 760px) { .cmdedit { grid-template-columns: 1fr; } .cmd-go { margin-top: 0; } }

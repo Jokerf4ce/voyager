@@ -239,6 +239,9 @@ const UI = {
     const away = G.fleets.filter((f) => f.mission).map((f) => `<div class="small"><b>${U.esc(f.name)}</b> <span class="muted">${U.esc(Missions.label(f.mission))}</span></div>`).join('');
     return `<div class="grid2">
       ${this.panel('The Last Covenant', `
+        ${G.commander ? `<div class="cmdcard">${Commander.portrait(160)}<div class="cmd-info"><small class="cmd-k">Commander</small><b class="cmd-n">${U.esc(G.commander.name)}</b>
+            <small class="muted">${State.diff().name} · Cycle ${G.cycle}</small>${this.btn('✎ Edit', 'cmdedit', '', false, 'small')}</div></div>`
+          : `<div class="cmdcard none"><p class="small muted">The Covenant has no face yet.</p>${this.btn('Create your commander', 'cmdedit', '', false, 'small gold')}</div>`}
         <p class="flavor">The homeworld burned. The Covenant fled into the Shroud carrying ten thousand frozen souls, and now it has to find somewhere to survive.</p>
         <div class="stats">
           <div><small>Systems held</small><b>${Colonies.playerSystems().length}</b></div>

@@ -510,7 +510,7 @@ DATA.config = {
 DATA.tutorial = [
   {
     screen: 'map', title: 'Wake up, Commander',
-    text: 'The Ark has crossed the dark and found a new galaxy. The frozen faithful sleep in its holds, and all you hold is a single star system.<br><br>Out there are two xeno empires: <b style="color:#7fbf3f">The Chorus</b> and the <b style="color:#d06030">Iron Remnant</b>. Take every world they hold to win. Lose all of yours and the Covenant ends.<br><br>This short tour shows you around; the game waits until it is over. You can skip it at any time, and then choose your difficulty.'
+    text: 'The Ark has crossed the dark and found a new galaxy. The frozen faithful sleep in its holds, and all you hold is a single star system.<br><br>Out there are two xeno empires: <b style="color:#7fbf3f">The Chorus</b> and the <b style="color:#d06030">Iron Remnant</b>. Take every world they hold to win. Lose all of yours and the Covenant ends.<br><br>This short tour shows you around; the game waits until it is over. You can skip it at any time, and then choose your difficulty and make your commander.'
   },
   {
     target: '#top-res', title: 'Resources',
@@ -578,7 +578,7 @@ DATA.tutorial = [
   },
   {
     target: '.nav-btn[data-a="settings"]', nav: true, title: 'The void is listening',
-    text: 'That is all you need to begin. Survey the systems around you, found a second colony and build up your empire. Everything that happens is written in the <b>Chronicle</b>, in the menu.<br><br>You can replay this tour in <b>Settings</b>. Next, choose your difficulty. Good luck, Commander.'
+    text: 'That is all you need to begin. Survey the systems around you, found a second colony and build up your empire. Everything that happens is written in the <b>Chronicle</b>, in the menu.<br><br>You can replay this tour in <b>Settings</b>. Next, choose your difficulty, then give your commander a name and a face; your portrait stands on the <b>Overview</b>. Good luck, Commander.'
   },
 ];
 

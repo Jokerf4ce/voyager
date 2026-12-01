@@ -49,6 +49,7 @@ js/explore.js     exploration, fog of war, trading-post discovery (the event dia
 js/battle.js      turn-based card battles
 js/ai.js          alien empire AI: garrisons, expansion, raids
 js/trade.js       trading posts: ship contracts, material exchange, officers for hire
+js/commander.js    your commander's name and portrait (editor, Overview card)
 js/officers.js    officers rolled per game (name, portrait, passives, ability)
 js/achievements.js achievements (Commander only), unlock popovers
 js/tester.js      tester mode (separate save slot, 50 simulated Cycles)

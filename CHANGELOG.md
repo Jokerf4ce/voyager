@@ -2,6 +2,12 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.90.0 — 2026-12-01
+- **Make your commander.** Right after choosing the difficulty of a new game you give your commander a name and build a portrait from the face parts: tabs for head, eyes, brows, nose, mouth, hair, beard, headgear, outfit, marks, background and colours (every tile shows your face with that choice), with random name and random face. *Begin the voyage* starts the game.
+- The **Overview** shows your commander's portrait and name at the top of *The Last Covenant*, with an *Edit* button. Older saves show *Create your commander* there. Tester games get a random commander.
+- Typing in a text field no longer triggers End Cycle on Space/Enter.
+- Tutorial: the first and last steps mention the commander.
+
 ## 0.89.2 — 2026-12-01
 - **Colony prices depend only on habitability and distance.** Settling another planet no longer gets 20 % dearer for every planet you hold (it reached hundreds of resources). Settling (60 Metals, 20 Electronics, 10 Chemicals) and colony expeditions (60 / 25 / 15) now both cost their base × the planet's habitability factor (×0.8 … ×1.5) × +10 % per hyperlane hop from the capital's system (at most ×2), plus the difficulty's prices for settling (`DATA.colonyDistance`).
 - Playtest bot (3 games each, 150 Cycles): Learning 3/3, colonies at C50 6–8, C100 13–25; Commander 3/3, C50 2–7, C100 7–12, defences won 11/31.

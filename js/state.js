@@ -14,6 +14,7 @@ const State = {
       graveyard: [],      // fallen ships that can be revived (Learning only; Ships.bury)
       pity: { normals: 0, reliefUsed: false }, // pity systems (DATA.pity): Normal hulls in a row, relief fleet sent
       difficulty: null,   // chosen right after the galaxy is made (State.setDifficulty); null = not picked yet
+      commander: null,    // you: { name, face } (js/commander.js), made right after the difficulty; null = not made yet
       res: { metal: 500, rare: 100, organics: 150, electronics: 30, chemicals: 200, research: 0, crypto: 1 },
       systems: [],
       ships: {},          // every Covenant ship card, by id (js/ships.js)

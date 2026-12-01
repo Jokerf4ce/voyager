@@ -10,6 +10,7 @@ const Tester = {
   newTestGame() {
     State.newGame();
     G.difficulty = 'learning';
+    G.commander = Commander.random();
     const home = G.systems[G.homeId];
     const dH = U.distances(home.id);
     const aiHomes = Object.values(G.ai).map((a) => a.homeId);

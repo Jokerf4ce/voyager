@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.89.2**.
+Version at the time of writing: **v0.90.0**.
 
 ---
 
@@ -388,6 +388,15 @@ Faces are built by `js/faces.js` at 80×72 from parts (background, outfit, head,
 beard, headgear, any number of marks) and colours, shaded with four dithered tones per colour and a dark outline.
 The **Face Workshop** (`tools/faces/index.html`) builds faces from picture tiles and copies the spec.
 
+### 8.4 Your commander — **Decided** (v0.90)
+- Right after a new game's difficulty is picked, you **make your commander**: a **name** (up to 24 characters, or a
+  random one) and a **portrait** from the same face parts, in an editor like the Face Workshop: tabs for every part
+  slot (each tile shows your face with that choice; marks stack) and Colours (swatches or any colour), plus random
+  name and random face. *Begin the voyage* starts the game; an empty name becomes "The Commander".
+- The portrait and name stand at the top of the **Overview** (*The Last Covenant*), with the difficulty and Cycle and
+  an *Edit* button that reopens the editor. Stored as `G.commander = { name, face }` (`js/commander.js`); saves from
+  before v0.90 show *Create your commander* there instead. Tester games get a random commander.
+
 ## 9. Combat (summary)
 
 **Decided.** The full rules are in [combat.md](combat.md).
@@ -524,7 +533,8 @@ game uses at most **95 % of the screen height**; new screens must fit. The versi
 Statistics, Achievements, Chronicle, Settings; in tester mode also Bot Lab.
 
 ### 14.2 Screens — **Decided**
-- **Overview:** empire summary, construction sites, raids and battle reports.
+- **Overview:** your commander (portrait, name, *Edit*; §8.4), empire summary, construction sites, raids and battle
+  reports.
 - **Battle:** the board (enemy lanes, your lanes, the officer beside them), fleet power inside the bar at the top,
   actions aligned left, the log and rules beside the board; *Rules of engagement* opens as a popover. The board
   never scrolls on a desktop screen: after every render it shrinks in steps (`UI.fitBattle`: smaller ship pictures,
