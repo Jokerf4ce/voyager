@@ -139,7 +139,7 @@ Only Planetary Defenses carry these (the old monster weapons, Rending Claws and 
 How a weapon's damage is set when it is rolled:
 
 ```
-mean damage = size base damage (5 / 10 / 18) × damage factor × rarity multiplier
+mean damage = size base damage (10 / 12 / 14, `DATA.sizes[].weaponDmg`; was 5 / 10 / 18 before v0.84.1) × damage factor × rarity multiplier
 damage      = a normal-distribution roll around that mean, spread 15 %, rounded, at least 1
 ```
 

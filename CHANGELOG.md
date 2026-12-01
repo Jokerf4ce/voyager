@@ -2,6 +2,15 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.84.2 — 2026-12-01
+- **Playtest bot spends better.** It had spent its 500 starting Metals in the first five Cycles and then never had the 60 Metals for a colony expedition (two of three Learning games stuck at 3 colonies). Now it keeps the next expedition's Metals plus a small float in store (a float of 40 Metals otherwise, so the refineries don't stall), builds an extra Fabrication Center and prefers Large hulls when Rare Minerals pile up, and trades surpluses for the scarcest resource at open trading posts (up to three lots per Cycle).
+- Playtest output shows trades and final stores per game.
+- Playtest bot (4 games each, current balance): Learning 4/4, colonies at Cycle 50: 6–10, Cycle 100: 10–26, raid defences won 16/20; Commander 4/4, Cycle 50: 6–11, Cycle 100: 14–27, defences won 28/51 (old bot, before: 8/37).
+- docs/combat.md: weapon base damage per size is now 10 / 12 / 14 (v0.84.1).
+
+## 0.84.1 — 2026-12-01
+- Balancing: weapon base damage by hull size Small 10, Medium 12, Large 14 (was 5 / 10 / 18): small ships hit much harder.
+
 ## 0.84.0 — 2026-12-01
 - **Battle salvage:** a victory now also yields half the hull cost of every enemy ship destroyed (`DATA.battleSalvage` = 0.5 × the build cost of its size at this game's prices). A Small wreck gives 15 Metals and 3 Electronics, a Medium 35/10/5 Chemicals, a Large 80 Metals, 20 Rare, 25 Electronics, 15 Chemicals. Retreats, stalemates and defeats salvage nothing.
 - **Battle report:** when a battle ends, a popover sums up the resources gained (salvage, Crypto Shards, weapons), enemy ships destroyed, your losses and who is in maintenance. Achievement popovers wait until it is closed; the next queued battle waits too.
