@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.91.0**.
+Version at the time of writing: **v0.92.0**.
 
 ---
 
@@ -548,7 +548,8 @@ Statistics, Achievements, Chronicle, Settings; in tester mode also Bot Lab.
   never scrolls on a desktop screen: after every render it shrinks in steps (`UI.fitBattle`: smaller ship pictures,
   tighter cards, then the ship type, stats and weapon list hidden) until it fits; a 1920×1080 browser keeps the
   weapon lists.
-- **Buildings:** one row per building type, its Auto button the same size at the right edge; opened rows list
+- **Buildings:** at the top, **In construction**: every construction site and system project, soonest first, with
+  its progress bar, Cycles left and *Open* (a colony's own view lists only its sites). Then one row per building type, its Auto button the same size at the right edge; opened rows list
   where it stands and where it can go, buttons one size and right-aligned (§6.3).
 - **Colonies:** per system (star, system projects), one card per colony: planet, name and class, Surface/Orbit slot
   meters; labelled lines for habitability, output, refinery inputs and buildings. **Clicking a colony opens its
@@ -618,6 +619,10 @@ follows. It can be skipped and replayed from Settings.
 ## 18. Technical
 
 **Decided.**
+- **Hover text** (v0.92): every hover text is a hover card in the style of the top bar's resource cards (`#hint`,
+  `UI.showHint`), never the browser's own tooltip. New code writes `${UI.hint('text', 'Heading')}` into a tag; plain
+  `title="…"` attributes are converted on the first hover. A short first sentence ("Name: …") becomes the heading,
+  text with three or more " · " parts becomes a list.
 - `index.html` loads the scripts in order; one file per system in `js/`; all game content as data in `js/data.js`;
   `css/style.css`; `assets/` for recorded audio and ship sprites. No server or build step; published with GitHub
   Pages from `main` (https://voyager.playle.io/), so all paths stay relative.

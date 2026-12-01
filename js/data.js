@@ -534,7 +534,7 @@ DATA.tutorial = [
   },
   {
     screen: 'buildings', target: '#main .brow', title: 'Buildings',
-    text: 'Every building type in one list. <b>Auto</b> builds where it gives the most for the price; click a row to choose the colony yourself.<br><br>Each level costs more, and from level 6 the price doubles every level. Every build or upgrade takes <b>{build} Cycles</b>, and the construction site draws 3 Power and 3 Infrastructure until it is done. The red <b>✕</b> demolishes a building and gives back a quarter of what it cost.'
+    text: 'Every building type in one list, with everything <b>in construction</b> at the top. <b>Auto</b> builds where it gives the most for the price; click a row to choose the colony yourself.<br><br>Each level costs more, and from level 6 the price doubles every level. Every build or upgrade takes <b>{build} Cycles</b>, and the construction site draws 3 Power and 3 Infrastructure until it is done. The red <b>✕</b> demolishes a building and gives back a quarter of what it cost.'
   },
   {
     screen: 'research', target: '#main .panel', title: 'Research',

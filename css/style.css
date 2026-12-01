@@ -1090,3 +1090,20 @@ body.touring [data-dragship] { cursor: not-allowed; }
 .csw { width: 16px; height: 16px; border: 1px solid #000; padding: 0; cursor: pointer; }
 .csw.on { outline: 2px solid var(--gold); }
 @media (max-width: 760px) { .cmdedit { grid-template-columns: 1fr; } .cmd-go { margin-top: 0; } }
+
+/* hover cards for all hover text (UI.hint / UI.showHint), in the style of the resource cards (#tip) */
+#hint { position: fixed; z-index: 31; display: none; max-width: 320px; min-width: 140px; pointer-events: none; background: rgba(20, 18, 16, .98); border: 2px solid var(--edge-hi);
+  box-shadow: 0 0 0 2px #000, 5px 5px 0 #000; padding: 8px 11px; font-size: 16px; line-height: 1.2; color: #c8b890; }
+#hint.show { display: block; }
+#hint .hint-head { font-family: var(--font-head); font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--bone); padding-bottom: 5px; margin-bottom: 5px; border-bottom: 1px solid var(--edge); }
+#hint p { margin: 0 0 4px; } #hint p:last-child { margin: 0; }
+#hint .hint-list { margin: 0; padding-left: 16px; } #hint .hint-list li { margin: 1px 0; }
+
+/* "In construction" on the Buildings screen (UI.constructionPanel) */
+.cline { display: grid; grid-template-columns: minmax(0, 1fr) 190px 70px; gap: 6px 14px; align-items: center; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,.05); }
+.cl-what { display: flex; gap: 8px; align-items: center; min-width: 0; line-height: 1.25; }
+.cl-what .bicon { flex-shrink: 0; }
+.cl-bar { display: flex; flex-direction: column; gap: 2px; text-align: right; }
+.cl-bar .bar { width: 100%; }
+.cl-btn { text-align: right; } .cl-btn .btn { width: 64px; margin: 0; }
+@media (max-width: 700px) { .cline { grid-template-columns: minmax(0, 1fr) auto; } .cl-bar { grid-column: 1 / -1; } }

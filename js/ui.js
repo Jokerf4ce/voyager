@@ -33,6 +33,7 @@ const UI = {
 
   render() {
     if (!G) return;
+    if (this.hintEl && !this.hintEl.isConnected) this.hideHint(); // its element is about to be (or was) replaced
     if (this.screen === 'map' && StarMap.dragging) { this.renderPending = true; return; } // don't rebuild the map mid-drag
     this.renderTop();
     this.renderNav();
@@ -139,6 +140,39 @@ const UI = {
     tip.style.top = (r.bottom + 8) + 'px';
   },
   hideTip() { this.tipKey = null; const tip = this.$('tip'); if (tip) tip.classList.remove('show'); },
+
+  // ---------- hover cards (v0.92) ----------
+  // Every hover text in the game is shown as a hover card in the style of the resource cards (#hint, styled like
+  // #tip). For new code: put ${UI.hint('text', 'Optional heading')} into an element's tag. Plain title="…"
+  // attributes are picked up as well: on the first hover the title moves to data-hint (so the browser's own
+  // tooltip never shows) and the card appears. Text with " · " between three or more parts is shown as a list; a
+  // short first sentence ("Name: …" or "Short. More text") becomes the heading.
+  hint(text, head) { return `data-hint="${U.esc(text)}"${head ? ` data-hint-head="${U.esc(head)}"` : ''}`; },
+  hintHtml(text, head) {
+    let body = String(text || '').trim();
+    if (!head) {
+      const m = /^([^.:·]{2,40})(?::\s+|\.\s+)(.+)$/s.exec(body);
+      if (m) { head = m[1]; body = m[2]; }
+    }
+    const parts = body.split(' · ').map((s) => s.trim()).filter(Boolean);
+    const main = parts.length >= 3 ? `<ul class="hint-list">${parts.map((s) => `<li>${U.esc(s)}</li>`).join('')}</ul>`
+      : body.split('\n').map((s) => `<p>${U.esc(s)}</p>`).join('');
+    return (head ? `<div class="hint-head">${U.esc(head)}</div>` : '') + main;
+  },
+  showHint(el) {
+    const card = this.$('hint');
+    if (!card || !el) return;
+    if (el.hasAttribute('title')) { el.dataset.hint = el.getAttribute('title'); el.removeAttribute('title'); }
+    const text = el.dataset.hint;
+    if (!text) return;
+    this.hintEl = el;
+    card.innerHTML = this.hintHtml(text, el.dataset.hintHead);
+    card.classList.add('show');
+    const r = el.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
+    card.style.left = Math.max(6, Math.min(window.innerWidth - w - 6, r.left + r.width / 2 - w / 2)) + 'px';
+    card.style.top = (r.bottom + 8 + h > window.innerHeight - 6 ? Math.max(6, r.top - h - 8) : r.bottom + 8) + 'px';   // below, or above if there's no room
+  },
+  hideHint() { this.hintEl = null; const card = this.$('hint'); if (card) card.classList.remove('show'); },
 
   renderNav() {
     const alert = { battle: G.battle ? 'alert' : '', fleets: '', gameover: 'alert' };
@@ -557,7 +591,7 @@ const UI = {
       return this.panel(title, (built.length ? built.map(row).join('') : '<p class="muted small">Nothing built here yet.</p>')
         + (used < max ? `<details class="cvnew" data-key="${ref}:${L}" ${built.length ? '' : 'open'}><summary>Construct new (${avail.length})</summary>${avail.map(row).join('')}</details>` : ''));
     };
-    return nav + this.panel('Colony', head) + `<div class="cvlayers">${layer('surface')}${layer('orbit')}</div>`;
+    return nav + this.panel('Colony', head) + this.constructionPanel(ref) + `<div class="cvlayers">${layer('surface')}${layer('orbit')}</div>`;
   },
 
   // Small button that asks before tearing a building down (a = "sysId:planetIdx:layer:key").
@@ -576,6 +610,32 @@ const UI = {
     if (!sites.length) return `<p class="muted small">Nothing under construction. Every build or upgrade takes ${DATA.construction.cycles} Cycles, and each site draws ${this.capText(DATA.construction.cap, false)} meanwhile.</p>`;
     return projHtml + sites.sort((a, b) => a.c.eta - b.c.eta).map(({ s, p, c }) => `<div class="kv"><span>${this.bIcon(c.key, 20)} ${U.esc(DATA.buildings[c.key].name)} <small class="muted">${U.esc(Colonies.planetName(s, p))} · ${DATA.layers[c.layer].toLowerCase()}</small></span><b class="res-power">⚒ ${c.eta}</b></div>`).join('')
       + `<p class="muted small">Each site draws ${this.capText(DATA.construction.cap, false)} until it is done.</p>`;
+  },
+
+  // "In construction" on the Buildings screen: every site (or one colony's), soonest first, with its progress.
+  // only: "sysId:planetIdx" to show one colony's sites.
+  constructionPanel(only) {
+    const rows = [];
+    for (const { s, p } of Colonies.playerPlanets()) {
+      const ref = Colonies.ref(s, p);
+      if (only && ref !== only) continue;
+      for (const c of p.colony.build || []) {
+        const lvl = p.colony[c.layer][c.key] || 0;
+        rows.push({ eta: c.eta, html: `<div class="cline"><span class="cl-what">${this.bIcon(c.key, 24)}<span><b>${U.esc(DATA.buildings[c.key].name)}</b> <span class="res-power">${lvl ? `Lv ${lvl} → ${lvl + 1}` : 'new'}</span><br>
+          <small class="muted">${U.esc(Colonies.planetName(s, p))} · ${DATA.layers[c.layer].toLowerCase()}</small></span></span>
+          <span class="cl-bar"><span class="bar build-bar"><i style="width:${(c.total - c.eta) / c.total * 100}%"></i></span><small>${c.eta} Cycle${c.eta > 1 ? 's' : ''} left</small></span>
+          <span class="cl-btn">${only ? '' : this.btn('Open', 'colopen', ref, false, 'small')}</span></div>` });
+      }
+    }
+    if (!only) for (const s of Colonies.playerSystems()) for (const c of s.projectBuild || []) {
+      rows.push({ eta: c.eta, html: `<div class="cline"><span class="cl-what">${this.bIcon(c.key, 24)}<span><b>${U.esc(DATA.systemProjects[c.key].name)}</b> <span class="res-power">system project</span><br><small class="muted">${U.esc(s.name)}</small></span></span>
+        <span class="cl-bar"><span class="bar build-bar"><i style="width:${(c.total - c.eta) / c.total * 100}%"></i></span><small>${c.eta} Cycle${c.eta > 1 ? 's' : ''} left</small></span>
+        <span class="cl-btn">${this.btn('Open', 'gocolony', s.id, false, 'small')}</span></div>` });
+    }
+    if (only && !rows.length) return '';
+    const body = rows.length ? rows.sort((a, b) => a.eta - b.eta).map((r) => r.html).join('') + `<p class="muted small">Each site draws ${this.capText(DATA.construction.cap, false)} until it is done.</p>`
+      : `<p class="muted small">Nothing under construction. Every build or upgrade takes ${DATA.construction.cycles} Cycles, and each site draws ${this.capText(DATA.construction.cap, false)} meanwhile.</p>`;
+    return this.panel(`⚒ In construction <span class="muted">${rows.length}</span>`, body, 'cpanel');
   },
 
   // Overview: every building type you own, with its total level; click to see where they are.
@@ -632,7 +692,7 @@ const UI = {
         ${detail}
       </div>`;
     };
-    return `<p class="muted small">Every building in your empire. <b>Auto</b> builds where it produces the most for its cost (hover it to see where). Click a row to see where it stands or to pick the colony yourself. Costs depend on the colony's habitability and rise with level: +15 % per level up to level 5, then doubling every level (the ×-number after a price), so new colonies beat tall towers.</p>` +
+    return this.constructionPanel() + `<p class="muted small">Every building in your empire. <b>Auto</b> builds where it produces the most for its cost (hover it to see where). Click a row to see where it stands or to pick the colony yourself. Costs depend on the colony's habitability and rise with level: +15 % per level up to level 5, then doubling every level (the ×-number after a price), so new colonies beat tall towers.</p>` +
       groups.map((g) => this.panel(g, keys.filter((k) => Colonies.group(k) === g).map(row).join(''))).join('');
   },
 

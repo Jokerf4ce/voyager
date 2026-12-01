@@ -2,6 +2,11 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.92.0 — 2026-12-01
+- **In construction** list at the top of the Buildings screen: every construction site and system project, soonest first, with the level it is going to, where it is, a progress bar, the Cycles left and *Open*. A colony's own view shows just its sites.
+- **Hover cards everywhere.** Every hover text in the game is now shown as a hover card in the style of the resource cards on the top bar, instead of the browser's plain tooltip: a heading (taken from a short first sentence such as "Small: beats Large"), the text, and a list when the text has several " · " parts. It sits below the element, or above when there's no room, and disappears on leaving, clicking or scrolling. Reusable for new code: `UI.hint(text, heading)` gives the attributes; plain `title="…"` attributes are converted automatically.
+- Tutorial: the Buildings step mentions the list.
+
 ## 0.91.0 — 2026-12-01
 - **Far more face options** (63 → 139), in the commander editor, the Face Workshop and random officers. New backgrounds: grid, planet, bridge, embers, rays, stripes. Outfits: jumpsuit, pilot harness, noble ruff, cloak, vest, labcoat, fur mantle. Heads: round, heart, wide, slim, heavy. Eyes: small, sleepy, sideways, tired, glowing, mismatched. Brows: arched, angry, thin, bushy, split. Noses: small, upturned, beak, broken. Mouths: smile, grin, thin, pout, wide, sneer, shout. Hair: buzz, receding, fringe, shaggy, spiky, curly, sidecut, topknot, ponytail, dreads, wavy, afro. Beards: chinstrap, mutton chops, long, braided, soul patch, handlebar. Headgear: beret, crown, bandana, headset, goggles, tricorn, wide brim, skull implant, horns. Marks: mole, war paint, burn, nose ring, piercings, glowing veins, tear lines, blush, sigil.
 - **Random officers:** rare, eye-catching parts (crown, horns, glowing or mismatched eyes, …) are re-rolled most of the time, and marks are rarer (6 % each, rare ones 2 %, at most three), so faces don't get cluttered with 139 options.

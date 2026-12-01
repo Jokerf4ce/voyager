@@ -309,6 +309,25 @@ document.addEventListener('pointerdown', (ev) => {
 document.addEventListener('focusin', (ev) => { const el = ev.target.closest && ev.target.closest('#top-res [data-tip]'); if (el) UI.showTip(el); });
 document.addEventListener('focusout', (ev) => { if (ev.target.closest && ev.target.closest('#top-res [data-tip]')) UI.hideTip(); });
 
+// Hover cards for every other hover text: title="…" and data-hint (UI.hint / UI.showHint). Mouse only; touch
+// devices keep the browser's own long-press behaviour.
+document.addEventListener('pointerover', (ev) => {
+  if (ev.pointerType && ev.pointerType !== 'mouse') return;
+  const el = ev.target.closest && ev.target.closest('[title], [data-hint]');
+  if (!el || el.closest('#top-res [data-tip]') || el.tagName === 'IFRAME') return;
+  if (el !== UI.hintEl) UI.showHint(el);
+});
+document.addEventListener('pointerout', (ev) => {
+  const el = UI.hintEl;
+  if (el && !(ev.relatedTarget && el.contains(ev.relatedTarget)) && (ev.target === el || el.contains(ev.target))) UI.hideHint();
+});
+document.addEventListener('pointerdown', () => UI.hideHint(), true);
+document.addEventListener('scroll', () => UI.hideHint(), true);
+document.addEventListener('focusin', (ev) => { const el = ev.target.closest && ev.target.closest('[data-hint], [title]'); if (el && !el.closest('#top-res')) UI.showHint(el); });
+document.addEventListener('focusout', () => UI.hideHint());
+// a card whose element vanished in a re-render (battles update the board while you hover)
+setInterval(() => { if (UI.hintEl && !UI.hintEl.isConnected) UI.hideHint(); }, 300);
+
 // Sliders and other inputs use data-input instead of data-act.
 document.addEventListener('input', (ev) => {
   const el = ev.target.closest('[data-input]');
