@@ -16,6 +16,7 @@ python -m playwright install chromium
 ```
 python3 tools/playtest/playtest.py                         # 5 games each on Learning and Commander, up to 200 Cycles
 python3 tools/playtest/playtest.py -g 3 -c 120 commander   # 3 games of Commander, 120 Cycles
+python3 tools/playtest/playtest.py adaptive                # 5 games of Adaptive
 python3 tools/playtest/playtest.py --json results.json     # also save every game's details (timeline, raids, defences)
 python3 tools/playtest/playtest.py --chrome /usr/bin/google-chrome   # use an installed Chrome
 ```
@@ -24,7 +25,8 @@ A run of 10 games × 200 Cycles takes about two minutes.
 
 ## What the bot does each Cycle
 
-- Closes pop-ups and the new-ship splash; fights every battle on auto, defending with its strongest fleet at home.
+- Closes pop-ups and the new-ship splash; fights every battle on auto, defending with the fleet that has the fewest
+  ships in maintenance, then the strongest.
 - Scraps the starting scout (it only costs upkeep).
 - Sends one survey probe at a time, sends colonists to the nearest free charted system, and settles more planets in
   its systems when Metal is plentiful. While expanding it keeps the Electronics and Chemicals for the next expedition.
@@ -34,8 +36,8 @@ A run of 10 games × 200 Cycles takes about two minutes.
   upkeep; fills fleets from the hangar.
 - Once raids are possible it keeps its strongest fleet at home and sends the others after weak targets.
 
-It is a decent player, not a good one: it fights on auto and under-builds its fleet, so it loses more raid defences
-than a human would. Compare results between difficulties or versions with the same bot rather than reading them as
+It is a decent player, not a good one: it fights on auto, under-builds its fleet, doesn't swap rested ships into
+fleets, and ignores trading posts and achievements, so it loses more raid defences than a human would. Compare results between difficulties or versions with the same bot rather than reading them as
 absolute.
 
 ## Output

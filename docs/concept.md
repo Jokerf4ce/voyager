@@ -1,373 +1,529 @@
 # Voyager — Concept
 
-> Status: early concept. Sections are marked **Decided** (your call), **Proposed** (a suggestion to react to) or **Open** (still to decide).
+> **This document is the source of truth for Voyager's design** (since v0.80.5). It describes the game as it is meant
+> to be. When the code and this document disagree, one of them is wrong: either fix the code, or change this document
+> on purpose, in the same change. Every change that alters a rule, a number the player sees, or a system updates the
+> matching section here.
+>
+> Status marks: **Decided** (built, or agreed and to be built as written), **Open** (still to decide).
+> Exact numbers live in `js/data.js`; this document names the data object so the two can be checked against each
+> other. The full combat rules are in [combat.md](combat.md), which follows this document.
+> The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
+
+Version at the time of writing: **v0.80.5**.
+
+---
 
 ## 1. Pitch
 
-A grimdark, pixel-art 4X space game for the browser. You lead a desperate faction through a dying galaxy full of hostile aliens. You explore, expand, exploit and exterminate one turn at a time, while your empire also keeps grinding forward on its own between sessions. Rare leaders, ships and relics come from gacha-style "signals" pulled from the void.
+**Decided.** A grimdark, pixel-art 4X space game for the browser. You lead the Last Covenant, the frozen faithful
+of a colony Ark, through a dying galaxy full of hostile aliens. You explore, expand, exploit and exterminate one
+turn (a *Cycle*) at a time, while the empire keeps producing while you are away. Ships are cards rolled from a
+gacha-like shipyard, and fleets fight turn-based card battles.
 
 ## 2. Pillars
 
+**Decided.**
+
 | | |
 |---|---|
-| **Decided** | Single player against AI empires |
-| **Decided** | Turn-based, mixed with incremental/idle and gacha systems |
-| **Decided** | All four X's: explore, expand, exploit, exterminate |
-| **Decided** | Mostly menu-driven UI, plus a star system map |
-| **Decided** | Plain HTML, JavaScript and CSS, with images for graphics |
-| **Decided** | Grimdark tone, with aliens |
-| **Decided** | Pixel art inspired by *Graveyard Keeper* and *Quasimorph* |
+| Players | Single player against AI empires |
+| Pace | Turn-based, with incremental/idle production and a gacha-style shipyard |
+| Scope | All four X's: explore, expand, exploit, exterminate |
+| Interface | Mostly menu-driven, plus a Star Map and a Solar System map |
+| Technology | Plain HTML, JavaScript and CSS, no build step; images and generated pixel art |
+| Tone | Grimdark, with aliens |
+| Look | Pixel art inspired by *Graveyard Keeper* and *Quasimorph* |
 
 ## 3. Core loop
 
-**Proposed.** How turn-based, idle and gacha can fit together:
+**Decided.**
 
-1. **Turn (a "Cycle").** You give orders: build, research, move fleets, colonise, negotiate, fight. Then you end the turn and the AI empires act.
-2. **Idle layer.** Every Cycle, the empire's resources build up. There is no auto-cycle mode (removed v0.38): Cycles only advance when you end them. When you come back after closing the game, it can simulate the missed Cycles up to a cap and show a report ("While you were gone…").
-3. **Incremental layer.** Production grows on multipliers: upgrades, research and leaders stack. Later tiers unlock new resources and systems. A **prestige/reset** loop (see §8) lets you restart the galaxy with permanent bonuses.
-4. **Gacha layer.** You pull from **Void Signals** using an in-game currency earned by playing, never real money. Pulls give leaders, ship blueprints and relics, which feed back into the 4X game.
+1. **Cycle.** You give orders (build, research, send probes, colonists and fleets, trade, refit), then press
+   **End Cycle** (or Space/Enter). Production, construction, missions, research, the xenos and raids then advance
+   one step. Cycles only advance when you end them; there is no auto-cycle.
+2. **Away progress.** While the game is closed the empire produces at 50 % efficiency, one Cycle per 60 seconds, at
+   most 120 Cycles (`DATA.config.offline*`). The gains go into the stores and are written to the Chronicle; there is
+   no popup. Construction finishes and maintenance timers run down while away. Away Cycles are not recorded in the
+   Statistics.
+3. **Incremental growth.** Production grows wide (more colonies) rather than tall: building levels get steeply more
+   expensive after level 5 (§6.3), research adds small stacking percentages (§6.6).
+4. **Gacha.** Building a ship rolls its type, rarity, stats and weapons; the Weapon Forge rolls weapons. Trading posts
+   sell ship contracts and officers for Crypto Shards. No real money, ever.
 
-## 4. The four X's
+**Open:** how a run ends (§17).
 
-**Proposed.**
+## 4. The galaxy and exploration
 
-- **Explore.** Survey probes reveal systems, their stars, planets and guards. (Until v0.48, charting a system could trigger a text event with choices; those discovery events were removed. The event texts and dialog remain in the code, unused.)
-- **Expand.** Colonise planets and build outposts. Each colony has a menu screen with buildings, population and unrest.
-- **Exploit.** Resources and production chains, research, and colony upgrades. This is where the incremental growth happens.
-- **Exterminate.** Fleets of ship cards and turn-based card battles (see 4c). Planets can be invaded, purged or razed.
+### 4.1 Endless galaxy — **Decided**
+- The galaxy has no edge. It is generated in square chunks (`DATA.galaxy`: 160 units, 4–6 systems each). Whenever a
+  system is charted or owned, the chunks around it are generated. Every new system links to its nearest older one;
+  extra hyperlanes are added where they don't cross.
+- **Start:** only the home system is charted and only the capital is settled; neighbours show as "?".
+- The two alien empires start 520–680 units away in different directions, with a corridor of chunks to each.
+- **Danger** = distance from home ÷ the nearer alien distance. It scales pirate dens (§10.3).
+- A **Red Hypergiant** is placed 2–3 jumps from home at the start, for show; it never appears at random.
 
-## 4a. Systems and planets
+### 4.2 Stars — **Decided**
+Morgan–Keenan classes. The home system is always a G star.
 
-**Star classes** (decided: based on the Morgan–Keenan stellar classification). The effects are proposed:
-
-| Class | Star | Planets | Planet temperatures lean | Infrastructure (starlight) | Habitability |
+| Class | Star | Planets | Temperatures lean | Starlight (Power) | Habitability |
 |---|---|---|---|---|---|
-| O | Blue giant | 1–3 | strongly hot | ×1.6 | −1 (radiation) |
+| O | Blue giant | 1–3 | strongly hot | ×1.6 | −1 |
 | B | Blue-white | 2–4 | hot | ×1.4 | −1 |
 | A | White | 2–5 | hot | ×1.25 | — |
 | F | Yellow-white | 2–5 | hot/temperate | ×1.1 | — |
-| G | Yellow dwarf (like the Sun) | 2–5 | temperate | ×1.0 | — |
+| G | Yellow dwarf | 2–5 | temperate | ×1.0 | — |
 | K | Orange dwarf | 2–5 | cool/temperate | ×0.9 | — |
-| M | Red dwarf (most common) | 1–4 | strongly frozen | ×0.75 | — |
+| M | Red dwarf | 1–4 | strongly frozen | ×0.75 | — |
 
-The home system is always a G star.
+Starlight multiplies Power in the system (colony base Power, Solar Arrays, a Dyson Sphere).
 
-Rare special systems (decided to add, effects proposed). These are stellar remnants, about one per galaxy:
+Rare stellar remnants: **White Dwarf** (1–3 mostly frozen planets, starlight ×0.4, habitability −1, Rare Minerals
+×1.5), **Pulsar** (1–2, ×0.3, −2, Rare ×1.5, Compute ×2), **Black Hole** (1–2, ×0.2, −2, Rare ×1.5, Compute ×2.5).
+The **Red Hypergiant** has starlight ×2 and habitability −2. Exact values: `DATA.starClasses`.
 
-| Star | Planets | Infrastructure | Habitability | Bonus |
+### 4.3 Maps — **Decided**
+- **Star Map:** a pan/zoom view (drag, wheel, pinch; zoom, home and selected-system buttons; a minimap). Pixel art is
+  drawn into a low-resolution buffer and scaled up (3 screen px per art pixel, 2 on phones); names and markers are
+  drawn on top at full resolution without overlapping. It shows systems, hyperlanes, guards, your missions (gold),
+  incoming raids (red "! RAID") and trading posts (⚖). Hovering shows a summary card; clicking selects; double-click
+  or *Open solar system* opens the Solar System screen.
+- **Solar System:** one system, sizes to real radius ratios (only the edge of a big star fits; small worlds at least
+  8 px; pulsars and black holes enlarged; distances compressed). Planets are numbered outward; hot worlds orbit
+  closest. It shows colonies, orbital stations, any guard at the jump point, and ⚖ on a trading post's planet.
+- Both maps have the selected system's panel on the right (missions, trading post, planets, settling); on phones it
+  moves below the map.
+
+### 4.4 Exploring — **Decided**
+- A **survey probe** (20 Metals, 5 Electronics) charts an uncharted system next to known space. It travels one Cycle
+  per hyperlane hop from your nearest system.
+- Charting a system triggers no random event (removed in v0.48; the event texts and dialog remain unused in the code).
+- Charting may reveal a **pirate den** (§10.3) or a **trading post** (§11).
+
+## 5. Planets and colonies
+
+### 5.1 Planet classes — **Decided**
+Every planet is defined by three factors (`DATA.planetSizes`, `DATA.compositions`, `DATA.temperatures`):
+- **Size:** Giant (gas only), Large, Average, Dwarf. Slots (surface/orbit): Giant 0/5, Large 5/4, Average 4/3,
+  Dwarf 2/2. Yields ×1.5 for giant and large, ×1 average, ×0.6 dwarf. Dwarfs are one habitability step worse and get
+  +1 Rare (exposed cores).
+- **Composition:** Gas (giants only), Ice/Water (×1.3 Infrastructure), Silicate (rocky).
+- **Temperature:** Frozen (×1.5 Compute), Temperate (Silicate and Ice/Water only, ×1.2 Infrastructure), Hot
+  (×1.3 Power).
+
+That gives eight classes with these gathered-resource ratings (0–3):
+
+| Planet class | Metals | Rare | Organics | Habitability |
 |---|---|---|---|---|
-| White Dwarf (Earth-sized dead star) | 1–3, mostly frozen | ×0.4 | −1 | Rare Minerals ×1.5 |
-| Pulsar (spinning neutron star with radiation beams) | 1–2 | ×0.3 | −2 | Compute ×2 |
-| Black Hole (with accretion disc) | 1–2 | ×0.2 | −2 | Compute ×2.5 |
+| Terran World | 2 | 1 | 3 | 4–5 (rare) |
+| Ocean World | 1 | 0 | 3 | 3–4 |
+| Ice World | 0 | 1 | 2 | 2–3 |
+| Steam World | 0 | 2 | 1 | 1–2 |
+| Frozen Rock | 3 | 1 | 0 | 2–3 |
+| Scorched Rock | 2 | 3 | 0 | 1–2 |
+| Cold Gas Giant | 0 | 0 | 2 | 1 |
+| Hot Gas Giant | 0 | 1 | 1 | 1 |
 
-Rare special stars (proposed): a **Red Hypergiant** (luminosity class 0, about 1,400 solar radii), with 1–3 scorched planets, Infrastructure ×2 and habitability −2. It never appears at random. One is placed 2–3 jumps from home at the start, for show (to be found by exploring).
+A building can't be built where its resource is rated 0.
 
-**Start** (decided, changed in v0.19): the game begins with only the home system charted and only the capital settled. Neighbours show as "?".
+### 5.2 Habitability — **Decided**
+Habitability 1–5 multiplies building costs per layer (`DATA.habitability`). Extremely Hazardous planets (1) have no
+buildable surface.
 
-**Tester mode** (decided; called the admin test game before v0.30.1): a separate save slot (`voyager_save_v13_tester`) generated with 3 extra colonies holding random buildings, 10 systems charted, fleets of every rarity and full stores, for testing. Opened from Settings or `#tester` (the old `#admin` still works); it never touches the real save.
+| Habitability | Surface | Orbit |
+|---|---|---|
+| 1 Extremely Hazardous | — (no surface) | ×2.5 |
+| 2 Hazardous | ×5 | ×2 |
+| 3 Barren | ×4 | ×1 |
+| 4 Habitable | ×2.5 | ×1 |
+| 5 Natural Life Support | ×1 | ×1 |
 
-**Maps** (decided: a star map plus a solar system map). The **Star Map** shows the galaxy: systems, hyperlanes, guards (pips), your missions (gold) and incoming raids (red). The **Solar System** map shows one system: the star in its class colour, planets on their orbits with their habitability, colony markers and orbital stations, and any hostile guard at the jump point. The Solar System map draws sizes to scale, using real radius ratios between stars and planets, from a 109-Earth-radii Sun down to Mars-sized dwarfs. Only the edge of a big star fits on screen. Two exceptions keep things visible: small worlds are drawn at least 8 px across, and pulsars and black holes are enlarged. Distances are compressed. Planets are numbered outward from the star. Hot worlds orbit closest and frozen ones farthest out.
+### 5.3 Colonies — **Decided**
+- A system is owned as a whole. The first colony in a system needs a **colony expedition** (60 Metals,
+  25 Electronics, 15 Chemicals) to a planet you choose in a charted, unclaimed, unguarded system. If the target was
+  taken or guarded meanwhile, the colonists turn back and half the fee is refunded.
+- Further planets in a system you hold are **settled** directly (`DATA.settleCost`, ×1.2 per planet owned, at the
+  surface habitability rate, the orbit rate for gas giants).
+- **The capital** is a Large Terran World with Natural Life Support. It starts with the whole chain running: mining
+  rig (level 2), Bio-Harvester, Fabrication Center, Habitat, Power Plant (level 3), Shipyard, Research Lab,
+  Datacenter and Chemical Plant.
+- **Fixed deposits** (`DATA.deposits`): every new game places one **Rare deposit** (+2 Rare rating) on a stable
+  Scorched Rock (habitability 3) in a system next to home, so a poor start can still afford Electronics.
 
-**Endless galaxy** (decided, v0.34): the galaxy is generated in square chunks (`DATA.galaxy.chunk` world units, 4–6 systems each). Whenever a system is charted or owned, every chunk around it (`growRadius`) is generated, so the map grows in every direction as you explore and there is no edge. Each new system is linked to its nearest older one, so everything stays connected; extra lanes are added where they don't cross. Monster lairs get more common with distance from home. The two alien homes start 520–680 units away in different directions, with a corridor of chunks generated to each.
+## 6. Economy
 
-**Star Map camera** (decided, v0.34): the Star Map is a pan/zoom view of the world (drag, wheel, pinch; buttons for zoom, home and the selected system; a minimap). The pixel art is drawn into a low-resolution buffer and scaled up (3 screen px per art pixel, 2 on phones), keeping the chunky look; names and markers are drawn on top at full resolution for readability, without overlapping.
+### 6.1 Resources — **Decided**
 
-**Map screens** (decided, v0.37; replaces the v0.21 layout with both maps on one page): **Star Map** and **Solar System** are two separate screens in the menu. Each fills the screen height, with the selected system's panel (missions, planets, settle) on the right. Hovering a system on the Star Map shows a summary card. Double-clicking a charted system, or *Open solar system* in its panel, opens the Solar System screen, and *✦ Star Map* goes back. On phones the panel moves below the map and the page scrolls.
+| Resource | Kind | Made by | Used for |
+|---|---|---|---|
+| **Metals** ⬡ | gathered | Planetary mining rigs on rocky worlds | almost everything; Electronics input; ship upkeep |
+| **Rare Minerals** ◇ | gathered | Core Drills, Atmosphere Skimmers | advanced buildings and ships; refining input |
+| **Organics** ❦ | gathered | Bio-Harvesters, Atmosphere Skimmers | Chemicals input |
+| **Electronics** ⍯ | refined | Fabrication Center: 2 Metals + 0.5 Rare → 2 | advanced buildings, ships, probes, settling |
+| **Chemicals** ⚗ | refined | Chemical Plant: 2 Organics + 0.5 Rare → 2 | reactors, labs, defenses, ships, settling; ¼ of ship upkeep |
+| **Crypto Shards** ♃ | currency | Finance Districts (+0.05 per level per Cycle), won battles, achievements, selling materials | ship contracts, officers, the Dyson Sphere |
+| **Research** ✎ | points | Research Labs (+2 each), capital +1 | research projects |
 
+A colony gathers rating × size per Cycle; each gathering building level adds 2 × that.
 
-**Decided:** each star system has several planets (1–5 depending on the star), and each planet has two building layers, **surface** and **orbit**.
+### 6.2 Capacities and rationing — **Decided**
+- **Power** ⏻ (colony base 2 × starlight, Power Plants +6, Solar Arrays +4 × starlight; hot worlds ×1.3), **Infrastructure** ⇄
+  (colony base 5, Habitats +5, Habitat Rings +6) and **Compute** ⋇ (Datacenters +4) are not stockpiled: buildings
+  provide and draw them.
+- **Capacities never block building** (decided v0.71.2; a full cap used to block every build, a soft-lock). Usage may
+  go over a cap; then **all production is rationed** to the worst cap ÷ usage, never below 25 % (`DATA.minEfficiency`).
+- A Build or Upgrade button that would ration (or ration more) says so: "⚠ rations to 92 % while building" or
+  "⚠ rations production to 80 %".
 
-**Proposed** (as built in the POC):
-- A system is owned as a whole. The first colony in a system needs a colony expedition (a flat fee since v0.24; a Colony Ark ship before), sent to a planet you choose (since v0.44; before, it took the best planet). Further planets in a system you hold can be settled for Metal and Electronics, with the cost rising as you grow.
-- Each layer has a number of **slots**. A slot holds one kind of building, and levels are unlimited.
-- **Planet classes** (decided): every planet is defined by three factors.
-  - **Size:** Giant (gas only), Large, Average, Dwarf. Size sets the slots: Giant 0 surface / 5 orbit, Large 5/4, Average 4/3, Dwarf 2/2. Dwarfs are one habitability step worse.
-  - **Composition:** Gas, Ice/Water, Silicate (earth-like). Gas ×2 Electronics, Ice/Water ×1.3 Infrastructure, Silicate ×1.5 Metal and ×1.2 Rare Minerals.
-  - **Temperature:** Frozen, Temperate (Silicate and Ice/Water only), Hot. Frozen ×1.5 Compute (free cooling), Temperate ×1.2 Infrastructure, Hot ×1.5 Rare Minerals.
-  - That gives eight classes: Cold/Hot Gas Giant (habitability 1), Ice World (2–3), Ocean World (3–4), Steam World (1–2), Frozen Rock (2–3), Terran World (4–5, rare), Scorched Rock (1–2).
-- **Extremely Hazardous planets (habitability 1) have no buildable surface** (decided). Only orbit can be built.
-- The capital is a Large Terran World with Natural Life Support (decided).
-- **Surface only:** Deep Mine, Core Drill, Electronics Foundry, Hab Dome, Bastion.
-- **Orbit only:** Orbital Shipyard, Habitat Ring, Gas Skimmer, Defense Platform.
-- **Both layers** (built separately in each): Fusion Core, Cogitator Array.
-- System defense adds up every planet's Bastions and Defense Platforms.
-- **Habitability 1–5** (decided). It multiplies building costs on each layer:
+### 6.3 Buildings — **Decided**
+Managed in one empire-wide list (Buildings screen), not colony by colony. Each building type shows its total level
+and its colonies; you build at a colony you pick, or with **Auto**, which picks the best output per cost. Each
+planet layer has slots; a slot holds one building type, levelled without limit (`DATA.buildings`).
 
-  | Habitability | Surface | Orbit |
-  |---|---|---|
-  | 1 Extremely Hazardous (Venus, Jupiter) | ×7.5 | ×2.5 |
-  | 2 Hazardous | ×5 | ×2 |
-  | 3 Barren | ×4 | ×1 |
-  | 4 Habitable | ×2.5 | ×1 |
-  | 5 Natural Life Support (Earth) | ×1 | ×1 |
+| Building | Layer | Effect |
+|---|---|---|
+| Planetary mining rig | surface | Metals (+2 × rating) |
+| Core Drill | surface | Rare Minerals (+2 × rating) |
+| Bio-Harvester | surface | Organics (+2 × rating) |
+| Atmosphere Skimmer | orbit | Organics and Rare Minerals |
+| Fabrication Center | both | 2 Metals + 0.5 Rare → 2 Electronics |
+| Chemical Plant | both | 2 Organics + 0.5 Rare → 2 Chemicals |
+| Power Plant | both | +6 Power |
+| Solar Array | orbit | +4 Power × starlight |
+| Habitat | surface | +5 Infrastructure |
+| Habitat Ring | orbit | +6 Infrastructure |
+| Datacenter | both | +4 Compute |
+| Research Lab | both | +2 Research |
+| Orbital Shipyard | orbit | builds ships; hangar space |
+| Finance District | surface | +0.05 Crypto Shards |
+| Bastion | surface | Planetary Defenses (hull, battery) |
+| Defense Platform | orbit | Planetary Defenses (shields, lance) |
 
-  Settling uses the surface rate (the orbit rate for gas giants).
+- **Costs:** base × layer habitability × level multiplier × difficulty prices. Up to level 5 each level costs 15 % of
+  the base more; from level 6 every level doubles (`DATA.levelCost`). This rewards expanding wide.
+- **Construction:** every build or upgrade takes **3 Cycles**, paid up front; the site draws 3 Power and
+  3 Infrastructure meanwhile; an upgrade keeps working at its old level. Sites finish while away and are lost if the
+  system falls (`DATA.construction`).
+- **Demolishing** frees the slot and returns 25 % of everything invested (`DATA.demolishRefund`).
 
-## 4a-2. Managing buildings
+### 6.4 System projects — **Decided**
+Every system you hold has one **system project** slot (`DATA.systemSlots`, `DATA.systemProjects`), found on the
+Colonies screen under the system's star.
+- **Dyson Sphere:** +80 Power × the star's starlight for the whole empire. Costs 2,500 Metals, 600 Rare Minerals,
+  900 Electronics, 400 Chemicals and 2 Crypto Shards (× difficulty prices), takes 12 Cycles. If xenos take the
+  system, a half-built project is lost; a finished one goes dark until you retake it.
 
-**Decided:** buildings are managed in one empire-wide list, not colony by colony, because a big empire gets cumbersome otherwise.
-- **Colonies provide the slots:** each planet layer has its slots. A slot holds one building type, which is levelled up.
-- **Building screen:** each building type shows its total level and its colonies. You build either at a colony you pick, or with **Auto**, which picks the spot with the best output per cost.
-- **Overview:** lists the building types you own. Clicking one shows which colonies it is on.
-- **Costs** (decided v0.33): base cost × the colony layer's habitability multiplier × a **level multiplier**. Up to level 5 each level costs 15 % of the base more (1×, 1.15×, 1.3×, 1.45×, 1.6×); from level 6 every level doubles (3.2×, 6.4×, 12.8×, …). This rewards expanding wide (more colonies) over building tall. Tuned in `DATA.levelCost`.
-- **Construction time** (decided v0.51): every build or upgrade takes **3 Cycles** (paid up front). Meanwhile the construction site draws **3 Power and 3 Infrastructure**, and the building can't be upgraded again or demolished; an upgrade keeps working at its old level until it's done. Sites are listed on the Overview, finish while you are away, and are lost if the system falls (`DATA.construction`).
-- **Demolishing** (decided v0.35): any building can be torn down, all levels at once. It frees the slot and returns 25 % of everything invested in it (the price of every level, at the colony's habitability), rounded down (`DATA.demolishRefund`). Power plants and habitats may be demolished even if that leaves a capacity short; the confirm dialog warns how far production would drop.
+**Open:** more projects (a stellar forge, a listening array, a shipyard ring), drawing the sphere on the map.
 
-**Balance (v0.33):** flat costs let the economy run away (in bot tests, buildings reached level 27 and 266 Metals per Cycle by Cycle 150). With the level curve the same bot stays around level 3–6 and 90 Metals per Cycle, and grows by founding colonies instead.
+### 6.5 Settling and probes
+See §4.4 and §5.3. Survey probes and colony expeditions cost a flat fee; colony expeditions are exempt from the
+difficulty price multiplier.
 
-## 4a-3. Difficulty
+### 6.6 Research — **Decided**
+15 small stacking projects (`DATA.techs`), each up to 10 levels (`DATA.techMax`); level n costs base × 1.35^(n−1).
+A project continues level after level; when complete, the cheapest unfinished one is picked.
+- Economy (10): +5 % Metals, Rare Minerals, Organics, Electronics, Chemicals and Research; +4 % Power,
+  Infrastructure and Compute; −3 % ship upkeep.
+- Military (5): +3 % weapon damage, +3 % shields and hull, +2 % hit chance, +6 % Planetary Defenses, +10 % repair
+  speed.
 
-**Decided (v0.56, order changed v0.59):** a difficulty is picked when a new game starts and can't be changed later (`DATA.difficulty`, stored as `G.difficulty`). A new game opens with the tutorial (the game is locked while it runs); the picker follows when the tour ends or is skipped.
+## 7. Ships and fleets
 
-| Difficulty | Raids | Xenos | Prices | Achievements |
+### 7.1 Ships are cards — **Decided**
+You choose and pay for a **hull size**; the type, rarity, stats, design and weapons are rolled. Full numbers:
+[combat.md §1–2](combat.md).
+- **Sizes** beat each other like rock-paper-scissors: **Small beats Large, Large beats Medium, Medium beats Small**
+  (×1.5 damage; ×0.7 the other way). Large ships hit Small ones at ×0.6 (big guns can't track them).
+- **Types:** Small: Scout, Fighter, Heavy Fighter. Medium: Corvette, Frigate, Gunboat. Large: Destroyer, Battleship,
+  Carrier. Types differ only in average stats.
+- **Stats:** shield, hull, speed (turn order), evasion, weapon slots (1–3) and upkeep. Every stat is rolled from a
+  normal distribution around the type's average, so every ship differs.
+- **Rarity:** Normal 76.9 % (×1), Strong 20 % (×1.2), Epic 2 % (×1.45, +1 slot), Legendary 1 % (×1.75, +1 slot),
+  Omega 0.1 % (×2.2, +1 slot) (`DATA.shipRarities`).
+- **Upkeep** (Metals per Cycle, plus a quarter as much in Chemicals) grows steeply with rarity and roll quality
+  (`DATA.upkeep`). If you can't pay, stores bottom out at 0 and no ship repairs. Upkeep is always called *Upkeep*;
+  *maintenance* only means the post-battle state (§7.4).
+- Every build is revealed on a full-screen **new-ship splash** (sprite, rarity, rolls, weapons, where it went).
+
+### 7.2 Weapons — **Decided**
+Rolled with the ship (one per slot, at the ship's rarity) and swappable in the Hangar. **Physical** weapons do ×1.5 to
+hull and ×0.5 to shields; **energy** the reverse. Heavier models hit harder, recharge longer and are rarer
+(`DATA.weaponModels`):
+
+| Physical | Energy | Damage | Recharge | Accuracy |
 |---|---|---|---|---|
-| Learning | grace period until 3 colonies besides the capital, then rare (2.5 % × aggression, 12-Cycle cooldown) | normal | ×1 | no |
-| Adaptive | starts like Learning and hardens toward Commander as the empire grows (v0.80) | | | |
-| Commander | from Cycle 25, no grace period, 6 % × aggression, 6-Cycle cooldown, raids at ×1.15 of your strength (Learning ×0.9) | ore income ×1.4, +1 to ship rolls, 100 starting ore | ×1.25 (colony expeditions excepted) | yes |
+| Autocannon | Pulse Laser | ×1.0 | 0 | 95 / 100 % |
+| Heavy Autocannon | Heavy Pulse Laser | ×1.6 | 1 | 85 / 90 % |
+| Torpedo | Plasma Cannon | ×2.4 | 2 | 80 / 80 % |
+| Missle Rack | Phase Gun | ×3.4 | 3 | 70 / 75 % |
+| MAC Battery | Glassing Lance | ×5.0 | 8 | 95 / 95 % |
 
-Commander is "the way the game is meant to be played"; achievements (v0.79, `js/achievements.js`) can only be earned there, never in tester mode; unlocks are kept per browser across games and each pays a small Crypto Shard reward into the game where it's earned.
+Weapons come from: the ship roll; **scrapping** a ship (weapons to the armory, 30 % of its hull cost back);
+**wrecks** (30 % chance per destroyed enemy ship, pirates included); the **Weapon Forge** (25 Rare Minerals +
+15 Electronics, rarity rolled like a ship's). **Auto scrap** in the Hangar scraps ships matching a filter, optionally
+as they leave the slipway.
 
-Raids go for outlying colonies first; the capital system is only targeted when it is the only one a raid can reach (v0.57, all difficulties).
+### 7.3 Fleets and the Hangar — **Decided**
+- **Fleets are global.** One screen, the **Hangar**, lists every fleet (up to **5 ships**, one side of a battle), the
+  hangar (ships in no fleet: 10 per Orbital Shipyard, +2 per level above 1, all shipyards added) and the armory.
+  Ships move by drag and drop; the hangar sorts by newest, hull, rarity, power, type or name.
+- **No map positions.** Fleets aren't stationed anywhere (deliberately: stationing gets tedious as the empire grows).
+  They defend any system against a raid, and are sent to **attack** a pirate den or alien system from the Star Map;
+  a mission takes one Cycle per hyperlane hop each way, can be recalled on the way out, and the fleet can't be
+  changed while away.
+- **Repairs:** fleets at home repair 20 % of max hull per Cycle while upkeep is paid. Shields recharge after every
+  battle. Destroyed ships are gone for good.
+- **Starting fleet** (the Home Guard): two small, one medium and one large ship of random types; one of the four, at
+  random, is Epic. For the first 25 Cycles the starting ships don't count toward raid strength
+  (`DATA.raidScale.starterGrace`). Starting stores: 300 Metals, 20 Rare, 150 Organics, 30 Electronics,
+  200 Chemicals.
 
-**Playtests** (`tools/playtest/playtest.py`, 5 games each, 200 Cycles, the same scripted player):
-- v0.56: Commander at ×1.5 prices and raids from Cycle 12 was lost in all 5 games by Cycle 50–78; the bot never founded a second colony.
-- v0.57: Learning 5/5 survived, 12–22 colonies at Cycle 100, about 7 raids per game. Commander 5/5 survived, 4–14 colonies at Cycle 100, about 15 raids per game, losing a colony to almost every raid. The bot fights on auto and under-builds its fleet, so a human should hold more raids off.
+### 7.4 In maintenance — **Decided**
+To stop the strongest fleet from answering every fight, **every surviving ship** is *in maintenance* after a battle
+for **4 Cycles, +1 for every 25 % of its own hull it lost, up to 7**. Learning takes one off, Commander adds one,
+Adaptive moves between them, always within 4–7 (`DATA.maintenance`).
+- A ship in maintenance can still fight, **fatigued**: −25 % damage, shields start at 50 %.
+- Its card carries an amber "⚙ MAINTENANCE · n" stamp everywhere (Hangar, fleets, battle). Fleet rows say
+  "⚙ 2 of 4 in maintenance"; Defend buttons list the most rested fleets first and count fatigued ships; Attack buttons
+  count ships still in maintenance on arrival. Swap rested ships in from the hangar to field a fresh fleet.
+- It counts down every Cycle, also while the game is closed.
 
-**Decided (v0.80):** Adaptive measures growth by colonies founded besides the capital; it moves linearly from Learning to Commander values (raid chance, cooldown, strength; xeno income and bias; maintenance) and arrives at 15 colonies. Grace period as Learning, standard prices, no achievements.
+## 8. Officers
 
-**Tutorial practice battle** (decided v0.58): the tutorial explains raids and battles with a staged raid and a live practice fight. Those steps (`demo:` in `DATA.tutorial`) run in a sandbox copy of `G` that is never saved; the real game is restored when a step without `demo` is shown or the tutorial ends.
+### 8.1 Rules — **Decided**
+- An officer leads one fleet (`fleet.officer`; one fleet per officer; not while the fleet is away).
+- **Passives** (two per officer) apply to the fleet's ships for the whole battle, not to Planetary Defenses: hull,
+  evasion or hit chance for all ships, damage for Large ships, speed for Small ships, energy-weapon damage.
+- **One ability**, usable once per battle on your turn without using the ship's turn: **Hold the Line** (every ship
+  regains 30 % of max shields), **Smoke and Mirrors** (enemy shots have half their hit chance until the round ends),
+  **Prophecy of Ruin** (the active ship's target loses all its shields). Auto and Resolve instantly use it when it
+  fits. Ships in maintenance don't block it.
+- In battle the officer is a card the size of a ship card, standing **beside** your lanes (not in them), with the
+  portrait, passives and the ★ ability button.
 
-## 4a-7. Officers
+### 8.2 Getting officers — **Decided**
+- Officers are **rolled per game** (`js/officers.js`, stored in `G.officerDefs`): name, rank, title, story, portrait,
+  two passives with rolled values, one ability. No two officers of a game share a name, rank or title.
+- A new game starts with **one officer**, who leads the Home Guard.
+- More are **hired at trading posts** (§11) for Crypto Shards.
+- Saves from before v0.73 keep the three hand-made officers (`DATA.officerPresets`: Kroll, Sable, Iszra), which the
+  Face Workshop also uses.
 
-**Decided (v0.66):** officers are a new kind of card that leads a fleet (`DATA.officers`, owned in `G.officers`, assigned as `fleet.officer`; one officer per fleet, one fleet per officer, not while the fleet is away). Each has one or more **passives** that apply to the fleet's ships for the whole battle (not to Planetary Defenses) and exactly one **ability**, usable once per battle on your turn without using the ship's turn; Auto and "Resolve instantly" use it when it fits (`Battle.abilities[key].wise`). Managed in the Hangar (＋ Officer on a fleet, the Officers panel); shown in battle next to your fleet's name with a ★ button.
+**Open:** officer levels or traits earned in battle, enemy officers, losing an officer.
 
-| Officer | Passives | Ability |
-|---|---|---|
-| Admiral Vashti Kroll, *The Iron Matron* | +10 % hull (all ships), +12 % damage (Large ships) | **Hold the Line:** every ship regains 30 % of max shields |
-| Commander Oren Sable, *Ghost of Tharsis* | +6 evasion (all ships), +2 speed (Small ships) | **Smoke and Mirrors:** until the round ends, enemy shots have half their hit chance |
-| Fleet Augur Iszra, *The Blind Seer* | +5 % hit chance, +12 % energy weapon damage | **Prophecy of Ruin:** the active ship's target loses all its shields |
+### 8.3 Portraits — **Decided**
+Faces are built by `js/faces.js` at 80×72 from parts (background, outfit, head, eyes, brows, nose, mouth, hair,
+beard, headgear, any number of marks) and colours, shaded with four dithered tones per colour and a dark outline.
+The **Face Workshop** (`tools/faces/index.html`) builds faces from picture tiles and copies the spec.
 
-Every game starts with all three; the Home Guard starts under Kroll.
+## 9. Combat (summary)
 
-**Starting fleet** (v0.71.0, random since v0.73.0): the Home Guard is two small, one medium and one large ship of random types, one of them (at random) an Epic card. **Officers** are rolled per game since v0.73.0 (G.officerDefs: name, rank, title, story, portrait, two rolled passives, one ability each); since v0.73.1 a game starts with one; the three hand-made officers remain as presets for old saves. Its maintenance is carried by larger starting stores (300 Metals, 150 Organics, 200 Chemicals; v0.71.2). For the first 25 Cycles the starting ships don't count toward the strength raids are built to (v0.71.1), and the capital starts with a level 2 mining rig and a level 3 Power Plant (v0.71.2).
+**Decided.** The full rules are in [combat.md](combat.md).
+- Turn-based card battles: both sides' cards face each other in **five lanes**; each round every ship acts once,
+  fastest first. Targeting is automatic (opposite, then right, left, two right…); across lanes the hit chance halves.
+- On its turn a ship **fires** one ready weapon, **moves** to another lane (ships in between slide over), or
+  **Restores** (regains 25 % of max shields and 10 % of max hull; then **3 of its turns to recharge**).
+- **Auto**, **Resolve instantly** and **Retreat** are always available. A battle ends when one side is gone, or after
+  25 rounds (an attack withdraws, a defense holds).
+- A battle waits 2 seconds before the first shot, so the warning and music go first. Several battles in one Cycle
+  queue up.
+- **A win pays Crypto Shards:** 0.02 + 0.01 per enemy ship destroyed (`DATA.battleShards`), plus salvage.
+- **A defense lost** means the system falls to the raiders.
 
-**Capacities never block building** (v0.71.2): you can always build; usage over a cap rations all production (cap / used) until capacity is added. A full cap used to block every build, a soft-lock.
+**Open:** abilities per ship type (Carriers launching fighters, Scouts spotting), boarding or capturing ships, fleet
+formations.
 
-**Portraits** (decided v0.67, 80×72 since v0.69): faces are built by `js/faces.js` from parts at 80×72 (shown 1:1 in the Hangar and on officer cards): background, outfit, head shape, eyes, brows, nose, mouth, hair, beard, headgear and any number of marks (scars, eyepatch, bandage, third eye, tattoos, cybernetics, monocle, earring, freckles, visor), plus colours for skin, hair, eyes, cloth, trim, metal, glow and background. Each part paints materials into a grid; shapes shade themselves (light from the upper left, four tones per colour dithered into each other, warm skin shadows) and the figure gets a dark outline. An officer's look is its `face:` spec in `DATA.officers`. **Face Workshop** (`tools/faces/index.html`): pick parts from picture tiles (zoomed on the part), toggle marks, pick colours from swatches, see the face at its in-game sizes, undo, browse random faces, copy the spec. **Open:** how new officers are found (recruitment, rewards, a gacha banner), officer levels or traits, enemy officers.
+## 10. Enemies
 
-## 4a-6. Fixed deposits
+### 10.1 Alien empires — **Decided**
+**The Chorus** (a hive that sings across the void; energy weapons, aggression 1.0) and the **Iron Remnant** (ancient
+war-machines of a dead empire; physical weapons, aggression 0.8) expand, build and attack (`js/ai.js`). Their worlds
+are guarded by garrisons plus Planetary Defenses; their ships get bigger hulls and better rarities as the Cycles pass.
+Taking a system captures it (each building there loses one level). An empire with no systems left is extinguished.
+**Winning and losing:** when both empires are extinguished the game is won (a victory message; End Cycle locks).
+When your last system falls the game is lost (§14.2, Game over).
 
-**Decided (v0.65):** a planet can carry a fixed deposit (`p.deposit`, `DATA.deposits`) that adds to one resource's rating. Every new game places one **Rare deposit** in a system next to home: an average Scorched Rock (Rare rating 3, +2 from the deposit = 5) with a stable crust (habitability 3, Barren) so Core Drills can go on its surface. Reason: a playtest game whose start had poor Rare Minerals could never afford Electronics to rebuild its fleet. Playtest after (5 games each, 200 Cycles): no game stuck, the weakest Commander game at 12 colonies by Cycle 200 (before: 1).
+### 10.2 Raids — **Decided**
+- Raids appear as threats with a countdown (at least 2 Cycles), shown on the Star Map and the Overview. When one
+  arrives you pick a fleet to defend (or none); the system's Bastions and Defense Platforms always fight as one
+  **Planetary Defenses** card (the capital always has one). Raids go for outlying colonies first; the capital is only
+  targeted when it's the only system a raid can reach.
+- **When:** each empire rolls its chance × aggression every Cycle, at most one raid underway per empire, then waits a
+  cooldown (per difficulty, §12).
+- **How strong:** raids follow you. A **threat level** tracks the power of your five strongest ships, catching up 15 %
+  of the gap per Cycle when you grow and easing back 2 % when you lose ships, plus a 0.2 % creep per Cycle. Each raid
+  is built to threat × the difficulty's strength ±15 %, never below 55 (`DATA.raidScale`).
 
-## 4a-5. System projects
+### 10.3 Pirates — **Decided**
+Pirate dens guard some unclaimed systems from danger 0.3 outward (22 % chance, up to 40 %, `DATA.galaxy.lair*`).
+Pirates are **regular ships** (any hull type, normal weapons, rust-and-red livery) and scale with the distance from
+home (`DATA.pirates`):
 
-**Decided (v0.62):** besides the surface and orbit slots of each planet, every system you hold has **one system project slot** (`DATA.systemSlots`) for a megastructure built at star-system level (`DATA.systemProjects`, stored as `s.projects` and `s.projectBuild`). Projects are found on the Colonies screen under each system's star.
-
-- **Dyson Sphere:** +80 Power × the star's starlight (G-type 80, blue giant 128, hypergiant 160, white dwarf 32, black hole 16), for the whole empire. Costs 2,500 Metals, 600 Rare Minerals, 900 Electronics, 400 Chemicals and 2 Crypto Shards (× difficulty prices) and takes 12 Cycles; the site draws the usual 3 Power and 3 Infrastructure meanwhile.
-- If xenos take the system, a half-built project is lost; a finished one goes dark and comes back when you retake the system.
-
-**Open:** more projects (for example a stellar forge, a listening array, a shipyard ring), more slots for special stars, and drawing the sphere on the Solar System screen.
-
-## 4a-4. Research
-
-**Decided (v0.61):** research is a set of small, stackable bonuses. Each project gives a few percent (for example *Advanced Mineral Scanning*: +5 % Metals) and can be researched up to 10 times; level n costs base × 1.35^(n−1), so the tenth level costs about 15× the first. A project keeps going level after level until it is complete; then the cheapest unfinished one is picked. 15 projects: 10 economy (each gathered and refined resource, Power, Infrastructure, Compute, Research, −3 % ship maintenance) and 5 war (+3 % weapon damage, +3 % shields and hull, +2 % hit chance, +6 % Planetary Defenses, +10 % repair speed). Tuned in `DATA.techs` / `DATA.techMax`. The old tree (big one-off bonuses plus endless Doctrines) was removed; saves from before v0.61 start the new tree from nothing.
-
-## 4b. Resources
-
-**Decided:** three gathered resources, two refined goods and three capacities, plus Research and Crypto Shards (v0.47, an interstellar currency for trade, deliberately scarce). (Void Shards were removed in v0.43.)
-- Gathered: Metals, Rare Minerals, Organics.
-- Refined: Electronics and Chemicals. These are only spent on building.
-- Capacities: Power, Compute and Infrastructure.
-- Research is its own points, made by Research Labs. Compute only limits advanced buildings and ships.
-
-| Resource | Type | Source | Used for |
+| Danger | Band | Ships | Average power |
 |---|---|---|---|
-| **Metals** | gathered | Deep Mines on rocky worlds | almost everything; Electronics input |
-| **Rare Minerals** | gathered | Core Drills, Atmosphere Skimmers; hot worlds, dwarfs, stellar remnants | advanced buildings and ships; Electronics and Chemical input |
-| **Organics** | gathered | Bio-Harvesters on living and icy worlds; Atmosphere Skimmers on gas giants | Chemical input; feeding survivors |
-| **Electronics** | refined | Electronics Foundry: 2 Metals + 0.5 Rare → 2 | advanced buildings, habitats, warships, surveys, settling |
-| **Chemicals** | refined | Chemical Plant: 2 Organics + 0.5 Rare → 2 | reactors, labs, defenses, warships, settling |
-| **Research** | points | Research Labs (+2 each), capital +1 | research projects (see below) |
-| **Crypto Shards** ♃ | currency (v0.47) | Finance Districts: +0.05 per level per Cycle; shown with two decimals | trade (planned) |
-| **Power** ⏻ | capacity | colony base 2 × starlight, Fusion Reactors (+6), Solar Arrays in orbit (+4 × starlight); hot worlds ×1.3 | almost every building |
-| **Infrastructure** ⇄ | capacity | colony base 5, Hab Domes (+5), Habitat Rings (+6); ice/water ×1.3, temperate ×1.2 | workers in production buildings and labs; ship crews |
-| **Compute** ⋇ | capacity | Cogitator Arrays (+4); frozen ×1.5, pulsar ×2, black hole ×2.5 | Research Labs, Defense Platforms, Frigates and bigger warships |
+| near | Pirate Raiders | 2–3 small | ~75 |
+| 0.6 | Pirate Raiders | ~2.5, mediums appear | ~150 |
+| 1.0 | Corsair Band | ~3.5 | ~220 |
+| 1.5 | Reaver Fleet | ~4.5, larges from 1.25 | ~410 |
+| 2.0 | Pirate Warlord | 5 | ~450 |
 
-**Planet yields** (decided). Each planet class rates the three gathered resources from 0 to 3:
+Pirates don't move; they fight only when attacked. Beating a den clears the system for settling.
 
-| Planet class | Metals | Rare | Organics |
-|---|---|---|---|
-| Terran World | 2 | 1 | 3 |
-| Ocean World | 1 | 0 | 3 |
-| Ice World | 0 | 1 | 2 |
-| Steam World | 0 | 2 | 1 |
-| Frozen Rock | 3 | 1 | 0 |
-| Scorched Rock | 2 | 3 | 0 |
-| Cold Gas Giant | 0 | 0 | 2 (methane, ammonia) |
-| Hot Gas Giant | 0 | 1 | 1 (hydrocarbons) |
+**Open:** pirates raiding outer colonies; pirates near trading posts.
 
-A colony gathers rating × size per turn, and each gathering building level adds 2 × that. Size multiplies yields: giant and large ×1.5, average ×1, dwarf ×0.6. Dwarfs get +1 Rare (exposed cores). White dwarfs, pulsars and black holes give ×1.5 Rare Minerals. A building can't be built where its resource is rated 0.
+## 11. Trade
 
-**Capacity rules:**
-- You cannot build a building or ship that would push any capacity past its cap.
-- If usage ends up over a cap (for example after losing a colony), all production is rationed to the worst cap ÷ usage, down to a minimum of 25%.
+**Decided.** `js/trade.js`, `DATA.trade`, posts in `G.trade`.
+- **Where:** charting a new system has an 18 % chance to reveal a **trading post** on one of its planets (never the
+  home system, never a xeno-held system). Kinds: **Black Market**, **Exchange Hub**, **Independent Station**, each with
+  a name ("Black Market – Rustgate"). Trade is remote (no fleet travel) while the xenos don't hold the system.
+- **Services:** 1–3 per post, always including the kind's speciality:
 
-The capital starts with the whole chain running: Mine, Bio-Harvester, Electronics Foundry, Hab Dome, Fusion Reactor ×2, Shipyard, Research Lab, Cogitator and Chemical Plant.
-
-## 4c. Fleets and combat
-
-**Decided (v0.23).** The full rules and numbers are in `docs/combat.md`.
-- **Fleets are global**, like the colonies: one screen, **Hangar** (called Fleets before v0.45), lists every fleet, the hangar (ships in no fleet; limited space: 10 per Orbital Shipyard, +2 per level above 1) and the armory (spare weapons). Ships are moved by drag and drop, and the hangar can be sorted by newest, hull, rarity, power, type or name. A fleet holds up to **five ships**, the size of one side in battle.
-- **No map positions.** Fleets are sent to **attack** (pirate dens and alien systems) from a system on the Star Map. A mission takes as many Cycles as hyperlane hops from the nearest Covenant system; the fleet then returns. Fleets out on a mission can't be changed.
-- **Exploring and settling cost a flat fee** (changed in v0.24; before, they needed a Scout in the fleet and a Colony Ark): a **survey probe** charts a system, a **colony expedition** settles one. Both travel like a fleet.
-- **Ship sizes** beat each other like rock-paper-scissors: **Small beats Large, Large beats Medium, Medium beats Small** (×1.5 damage; ×0.7 the other way). Also, big guns can't track small ships: Large ships hit Small ones at ×0.6 (v0.30).
-  - Small: Scout, Fighter, Heavy Fighter. Medium: Corvette, Frigate, Gunboat. Large: Destroyer, Battleship, Carrier.
-  - The types differ only in their average stats so far; type-specific abilities are open.
-- **Ship stats:** shield (first life points), hull (second life points), speed (turn order), maneuverability (evasion chance), weapon slots (1–3) and maintenance (upkeep per Cycle).
-- **Weapons** are rolled with the ship and can be swapped. **Physical** weapons do ×1.5 to hull and ×0.5 to shields; **energy** weapons the reverse. Heavier models hit harder but need turns to recharge (cooldown) and are less accurate.
-- **Building is a gacha:** you choose and pay for a size; the type, rarity, stats and weapons are rolled.
-- **No fixed stats** (v0.24): every stat (and weapon damage) is drawn from a **normal distribution** around the type's average, so every ship differs, Normal ones included. Rarity shifts the average up: **Normal 76.9 % (×1), Strong 20 % (×1.2), Epic 2 % (×1.45, +1 slot), Legendary 1 % (×1.75, +1 slot), Omega 0.1 % (×2.2, +1 slot).**
-- **Battles** are turn-based, like a card game or a Pokémon battle: both sides' cards face each other in **lanes** (fleet order); every round each ship acts once, fastest first, firing one ready weapon. **Targeting is automatic** (v0.26): the ship opposite, else right, left, two right, two left; shots across lanes have half the hit chance. Instead of firing, a ship can **swap formation** with any ship on its side (v0.29; any lane since v0.31), by drag and drop or arrows and a confirm button. You pick the weapon (or the swap) for your ships, or switch on **Auto**; **Resolve instantly** and **Retreat** are always available. A battle ends when one side is destroyed (or after 25 rounds).
-- **Losses are permanent.** Damage to hull carries over and is repaired at home (20 % of max hull per Cycle, only while maintenance is paid). Shields recharge after every battle.
-- **The Void Signals gacha is removed** (no leaders, relics or blueprints). Random weapons come from the **Weapon Forge** (paid in Shards until v0.43, now in Rare Minerals and Electronics).
-
-**Decided for now, easy to change:**
-- Maintenance is paid each Cycle in Metals, plus a quarter as much in Chemicals (half until v0.65, which squeezed Chemicals at the start).
-- All hull sizes are available from the start (v0.45; before, research unlocked Medium and Large hulls).
-- Weapons come from scrapping ships (which also refunds 30 % of a hull's cost), from wrecks after a victory (30 % chance per destroyed alien ship) and from the Weapon Forge (25 Rare Minerals + 15 Electronics, rarity rolled like a ship's).
-- Alien raids (decided v0.40: only after a grace period of 3 colonies founded besides the capital, and rarer, see `docs/combat.md`) appear as threats with a countdown. When one arrives you choose a fleet to defend; the system's Bastions and Defense Platforms fight as one **Planetary Defenses** card (the capital always has one). If the defense loses, the system falls.
-- Pirate dens (v0.77, replacing the monster lairs; regular ships scaled by distance from home) and alien worlds are guarded by ship cards. The Chorus leans on energy weapons, the Iron Remnant on physical ones. Alien ships get better rarities and bigger hulls as the Cycles pass.
-
-**Open:** abilities per ship type (for example Carriers launching fighters, Scouts spotting), boarding or capturing ships, fleet formations.
-
-## 5. Setting and tone
-
-**Open, with suggestions.** These are placeholders to react to.
-
-- **Grimdark:** scarcity, attrition, impossible choices, no clean victories. Population is a resource you spend.
-- **The player faction:** for example the last human fleet, or a fanatical splinter state, cut off from a fallen homeworld.
-- **Aliens:** several AI empires, each with its own look and behaviour. For example a hive swarm, an ancient machine remnant, a parasitic cult, or something unknowable in the dark between stars.
-- **Void Signals:** the gacha pulls come from listening to transmissions from the deep void. Most pulls are useful. Some are cursed and come with a cost. That makes the gacha part of the setting.
-
-## 6. Gacha
-
-**Changed in v0.23:** the Void Signals gacha (leaders, relics, blueprints) was removed. The gacha is now the ship build itself (see 4c) and the Weapon Forge. The original proposal, kept for reference:
-
-- **Pool:** leaders (admirals, governors, scientists), ship blueprints, relics (empire-wide passive bonuses).
-- **Rarity tiers** with a pity counter, so a guaranteed rare after X pulls.
-- **Duplicates** upgrade the existing item's rank.
-- **Currency:** earned from exploring, winning battles, Cycle milestones and achievements.
-- **Single-player only:** no real-money purchases.
-
-## 7. UI and screens
-
-**Decided:** mostly menus, plus a star system map.
-
-**Tutorial** (decided, v0.36): the first game in a browser opens a guided tour, now 17 steps (`DATA.tutorial`). A panel in a corner explains one thing at a time, opens the screen it talks about and outlines the element with a pulsing gold border. Since v0.58 it also covers raids and a playable practice battle (in a sandbox, never saved); since v0.59 the game is locked while it runs (you can look around but not build, buy or end the Cycle), and the difficulty is picked when it ends. It can be skipped, and Settings → *Replay tutorial* shows it again. Since v0.41 it opens with every new real game (a fresh browser, *Abandon and start a new galaxy*, or *Begin anew* after a loss); tester mode never starts it.
-
-**Game over** (decided, v0.41): when the last colony falls, a full **game over screen** replaces the game. It shows the stats of the run and offers *Begin anew* (a new galaxy, with the tutorial). *Look at the ruins* lets you browse the other screens; a ☠ *Fallen* entry in the menu leads back, and End Cycle stays locked.
-
-**Top-bar hover cards** (decided, v0.41): pointing at (or tapping) a resource or capacity opens a card with its icon, name, kind, description, stock and change per Cycle (capacities: used / available with a bar). Since v0.51 it also lists the **producers and consumers**: per colony for resources (with refining, fleet maintenance and the research project as consumers), and per colony / per building type (plus construction sites) for capacities.
-
-**Chronicle** (decided, v0.38): the event log appears only on its own *Chronicle* screen, not as a strip at the bottom of every screen.
-
-**Tutorial upkeep** (decided, v0.38): whenever a game system changes, update the tutorial (`DATA.tutorial`) in the same change.
-
-**Screen height** (decided, v0.37): the whole game uses at most **95 % of the screen height** (`body` is 95vh). Anything pinned to the bottom (version label, tutorial panel, Assistant subtitles) sits above the unused 5 %. New screens must fit within that.
-
-**Proposed layout:** a top bar with resources and the Cycle counter, a left menu for screens, the main content in the centre, and a "End Cycle" button that is always visible.
-
-**Proposed screens:**
-- Empire overview / dashboard
-- Star system map (systems, lanes, fleets, fog of war)
-- Colony screen
-- Research
-- Fleets and shipyard
-- Diplomacy
-- Battle (shown when a battle is waiting)
-- Event / report log
-- Settings, save and load
-
-## 8. Progression and prestige
-
-**Open.**
-- Does a run end in victory or defeat?
-- After a run, does the galaxy reset with permanent "legacy" bonuses (prestige)?
-- Or is it one long endless campaign?
-
-## 9. Art direction
-
-**Decided:** inspired by *Graveyard Keeper* (muted, detailed, moody pixel art with warm light in dark scenes) and *Quasimorph* (gritty, dark sci-fi horror with grime and harsh contrast).
-
-**Proposed:**
-- A limited, desaturated palette: deep blacks, rust, sickly greens, bone white, with sharp accent colours for danger and rarity.
-- Low base resolution for art, for example 32×32 icons, 80×72 portraits and 16×16 UI glyphs, scaled up with `image-rendering: pixelated`.
-- A pixel font for headings, and a readable font for body text.
-- Emojis or simple placeholders until the art exists.
-
-**Ship sprites** (decided v0.27): a 3/4 view like a model kit seen from above, made from small low-poly models in `tools/shipart/render.py` and rendered to pixel art (flat shading, 1 px panel lines, dark outline, rim light, dithered engine glow). All ships share one scale (50 px per model unit), so a Battleship is about twice a Fighter. One view only (nose toward the viewer, lower left), everywhere. **Colourless templates** (v0.28): each type is a single grey sprite whose grey levels name a material and shade (hull, metal, accent, glass, glow, halo, void, outline); the game paints it on the fly from `DATA.shipPalettes`: one base colour per material, shades derived in `js/sprites.js`. Palettes: the Covenant bone/rust/cyan, the Chorus pale green chitin/toxic green/amber, the Iron Remnant iron grey/blood orange/red, monsters flesh/bone/sinew/yellow eyes. The player can choose their own fleet colours in Settings. **Designs** (v0.32): every ship type has three designs (`<type>`, `<type>_2`, `<type>_3`); a ship rolls one when it is built and keeps it. They are spacecraft first: engine clusters, radiator fins, sensor dishes, habitat rings, spinal guns. Regenerate with `python3 tools/shipart/render.py` after changing a model. **Designs** (v0.32, v0.49): every ship type has **six** designs (`<type>.png`, `<type>_2.png` … `<type>_6.png`); a ship rolls one when it is built and keeps it. **Designs per type** (v0.63): eleven per ship type (the original, five from v0.37–v0.49 and five more in v0.63); a new ship rolls one, existing ships keep theirs.
-
-## 9b. Audio
-
-**Decided:** add music; inspired by Halo's choral scores ("One Final Effort").
-
-**In the POC:** original generative music synthesised with the Web Audio API in `js/music.js`, so there are no audio files. A choir chants in D minor over a drone, in plainchant phrases generated as random walks, so it never repeats exactly. Slow strings and war drums come in during "rise" sections, and swell whenever a battle happens. Players can mute it with the ♪ button and set the volume in Settings.
-
-**Tracks** (decided: multiple tracks). Each track is a small composition in `js/tracks.js`, played by the engine in `js/music.js`. They play as a playlist: in order, on shuffle, or one track on repeat.
-
-| Track | Mood | Key / tempo |
+| Kind | Speciality | Character |
 |---|---|---|
-| Cathedral of Ash | monk choir over a drone; strings and war drums rise and fall | D minor, 54 bpm |
-| Cold Drift | exploring: slow pads, distant bells, a faint choir | E Dorian, 46 bpm |
-| Iron Tide | war: drum ostinato, low brass, pulsing strings, choir | C harmonic minor, 72 bpm |
-| The Hollow Choir | dread: grinding drone, semitone choir, wind, distant metal | B Locrian, 40 bpm |
-| Signal from Below | crackling dead channel, out-of-tune music-box motif, skipping heartbeat | F Phrygian, 58 bpm |
-| Groaning Hull | hull under strain: metal groans and hits, brass in minor seconds, a thin whistle | C# Phrygian dominant, 50 bpm |
+| Black Market | ship contracts | better rarities, prices ×1.15, exchange loss 25–45 % |
+| Exchange Hub | material exchange | exchange loss 10–25 % |
+| Independent Station | officers | prices ×0.9, exchange loss 20–40 % |
 
-Recorded audio files can be added as tracks alongside the generated ones.
+- **Ship contracts:** 2–3 contracts per post, each a rarity and hull size with a small stock ("Epic · Medium hull,
+  1 in stock", fewer for better rarities). The ship is built when bought (random type of that size). Price in Crypto
+  Shards: Normal 0.2, Strong 0.5, Epic 1.2, Legendary 3, Omega 8, × size (S ×1, M ×1.5, L ×2.2), ±10 %.
+- **Material exchange:** every gathered material for every other gathered one (Metals, Rare Minerals, Organics),
+  Electronics for Chemicals and back, and **every material for Crypto Shards** (fair value 400 Metals per shard). Each
+  deal is 50 units and always takes a cut; **each offer can be taken 5 times** per stock.
+- **Officers:** one rolled officer for hire at 0.8–2 shards.
+- **Stock** (contracts, rates, the officer) renews every **12 Cycles**.
+- Prices are sized to the shard economy: one Finance District mines 0.05 per Cycle.
+- Shown on the **Trade** screen, as ⚖ on the Star Map and on the post's planet, and in the system panel.
 
-**Away progress** (v0.69.4): while the game is closed the empire produces at reduced efficiency; the gains go straight into the stores and the Chronicle records them. There is no "While You Were Gone" popup.
+## 12. Difficulty
 
-**Statistics** (v0.70.0): the empire's economy is recorded once per Cycle (`G.history`, `Economy.record()`, capped at `DATA.config.historyMax`) and shown on a Statistics screen as an inline SVG line chart, per resource, per Cycle or as the stockpile. Away cycles are not recorded, so the chart shows only the time you were playing. Since v0.72 up to five metrics can be compared at once (shared axis or each on its own scale), including empire metrics (fleet power, raid strength, colonies, fleet upkeep), and Build buttons warn when they would ration production.
+**Decided.** Picked when a new game starts, after the tutorial; it can't be changed (`DATA.difficulty`, `G.difficulty`).
 
-**Sound effects** (decided v0.54): synthesised with Web Audio in `js/sfx.js`, rendered once per effect into a buffer and then replayed. End Cycle plays one heavy industrial lever thrown home, a single "ka-CHUNK" (v0.54.1); picking a star on the Star Map plays a short digital chirp. Recorded files can replace any effect (decided v0.68): they are listed in `Sfx.files` with a synthesised fallback; End Cycle uses `assets/sfx/cycle.mp3`; hull and shield hits and misses use `hull.mp3`, `shield.mp3` and `evade.mp3` (v0.68.1). On/Off and volume are in Settings. A new ship plays a fabricator reveal (whine, clamp, confirm tones), plus a dark chord for Epic and better.
+| | Learning | Adaptive | Commander |
+|---|---|---|---|
+| Raids begin | after 3 colonies besides the capital | after 3 colonies | from Cycle 25 |
+| Raid chance × aggression | 2.5 % | 2.5 % → 6 % | 6 % |
+| Raid cooldown | 12 Cycles | 12 → 8 | 8 Cycles |
+| Raid strength | ×0.9 of your threat | ×0.9 → ×1.10 | ×1.10 |
+| Xeno income / ship rolls | ×1 / +0 | ×1 → ×1.4 / +0 → +1 | ×1.4 / +1 |
+| Xeno starting ore | 40 | 40 | 100 |
+| Maintenance time | −1 Cycle | −1 → +1 | +1 Cycle |
+| Prices | ×1 | ×1 | ×1.25 (colony expeditions excepted) |
+| Achievements | no | no | **yes** |
 
-**New-ship splash** (decided v0.55): every ship built is revealed on a full-screen splash (sprite printed in with a scan line, rarity name, rolls, weapons, where it went), with Show in Hangar, Build another and Close.
+- **Adaptive** moves linearly from Learning to Commander values by **colonies founded besides the capital**,
+  arriving at 15 (`adapt.colonies`). Settings shows how far it has hardened.
+- Commander is "the way the game is meant to be played".
 
-**More sound effects** (decided v0.64): battles (a shot on shields: an electric crackle; on hull: a metallic knock; a miss: a whistle; a ship destroyed: a boom with crackling debris; Restore: a rising hum; victory and defeat: short brass chords), the Weapon Forge (a press, steam and a clang, plus the dark chord for Epic and better), research complete (a data chime, once per Cycle), construction starting (a pneumatic ratchet) and a quiet tick for ordinary buttons. "Resolve instantly" plays only the result.
+**Open** (the difficulty cards promise more than the rules do):
+- The Learning card says "Destroyed ships can be renewed"; there is no way to renew a destroyed ship yet.
+- The Learning card says "Cheaper prices" and the Commander card "Standard prices"; in the rules Learning is ×1 and
+  Commander ×1.25. Either the cards or the prices should change.
 
-**Open:** picking music tracks by situation (for example Iron Tide during wars).
+## 13. Achievements
 
-**Ship's computer voice** (decided: a lightly distorted, glitching British female computer voice, recorded as mp3 files). Lines and their triggers are data in `js/voicelines.js`. Each line's audio is `assets/voice/<line id>.mp3`. The robotic effect is baked into each file (text-to-speech.online "Sonia - GB", then echo and a −3 % pitch-shifted double track in Audacity). The engine (`js/voice.js`) plays the file as recorded, with no extra processing, and shows each line on screen as a glitching "SHIP AI" transmission. In Settings the section is called "Assistant". A line without a file yet is shown as text only. The `combat` trigger (start of every battle) shows its lines as a red alert transmission (`style: 'danger'`, decided v0.25).
-- **Triggers so far:**
-  - `start`: the first click after loading.
-  - `return`: back after more than 5 minutes away.
-  - `test`: the Test button in Settings.
-  - `random`: ship announcements every 5–30 minutes, never the same line twice in a row, and never within a minute of another line.
-- **Ideas for later triggers:** battle won or lost, colony founded or lost, a mythic Void Signal, an alien warhost spotted.
+**Decided.** `js/achievements.js`.
+- Earned **only on Commander**, never in tester mode. Unlocks are kept in the browser across games
+  (`localStorage voyager-achievements`), so a new galaxy doesn't take them away.
+- Each pays a small Crypto Shard reward (0–3) into the game where it's earned.
+- An unlock opens a **popover** (icon, name, reason, reward, "n of 29"); several come one after another. The
+  **Achievements** screen shows all of them with progress bars or the Cycle and date earned.
+- **29 achievements:** First Foothold, Spreading Rot (10 colonies), Dominion (25), Empire of Ash (50); Cartographer
+  (10 systems), Into the Dark (50), Edge of the Shroud (chart at danger ≥ 1.5); Blooded, Veteran Fleet (25 wins),
+  Raid Breaker (10 raids repelled), Den Cleaner, Warlord's End, Silence the Choir, Rust to Rust, Not One Lost (beat
+  five ships without a loss); Epic Hull, Legend of the Void, Omega, Armada (20 ships) (the starting fleet's Epic
+  doesn't count); Industrialist (100 Metals per Cycle), Hoarder (10,000 Metals), Shard Baron (10 shards), Cage the Sun
+  (Dyson Sphere), Archivist (20 research levels); First Deal, Black Marketeer, Hired Gun; Endure (Cycle 100), The Long
+  Watch (Cycle 300).
 
-## 10. Technical
+## 14. Interface
 
-**Decided:** HTML, JavaScript and CSS, with image files for graphics.
+### 14.1 Layout — **Decided**
+A top bar with the resources and capacities (hover or tap for a card with producers and consumers), the Cycle counter
+and **End Cycle**; a side menu (it collapses 10 seconds after the cursor leaves); the screen in the centre. The whole
+game uses at most **95 % of the screen height**; new screens must fit. The version shows in the bottom-right corner.
 
-**Proposed** (the same approach as Little Life):
-- `index.html` plus `js/` (one file per system), `css/` and `assets/`.
-- Game data (systems, buildings, techs, events, gacha pools) kept as data objects in JS files, so the game runs straight from the file without a server.
-- Saves in `localStorage`, plus export/import of save files.
-- Offline progress worked out from a saved timestamp.
+**Menu:** Overview, Battle, Star Map, Solar System, Buildings, Colonies, Research, Shipyard, Trade, Hangar,
+Statistics, Achievements, Chronicle, Settings.
 
-## 11. Open questions
+### 14.2 Screens — **Decided**
+- **Overview:** empire summary, construction sites, raids and battle reports.
+- **Battle:** the board (enemy lanes, your lanes, the officer beside them), fleet power inside the bar at the top,
+  actions aligned left, the log and rules beside the board; *Rules of engagement* opens as a popover.
+- **Statistics:** every Cycle is recorded (net change and stockpile per resource; fleet power, raid strength,
+  colonies, fleet upkeep), up to 400 Cycles (`G.history`). Up to five metrics are drawn as lines, on a shared axis or
+  each on its own scale; Compare presets; hover for every value at a Cycle; a summary table.
+- **Chronicle:** the event log, only on its own screen.
+- **Settings:** a column of equal tiles (Music with a collapsible track list, Assistant, Sound effects, Fleet colours
+  with collapsible colour pickers, Difficulty, Save with export/import, Tutorial, Tester mode, New galaxy).
+- **Game over:** when the last colony falls, a full screen shows the run's stats with *Begin anew*; *Look at the
+  ruins* lets you browse with End Cycle locked.
 
-1. Who is the player faction, and what happened to the galaxy?
-2. How many AI alien empires, and what are they?
-3. Is the galaxy procedurally generated each run, or hand-made?
-4. ~~Combat depth~~ Decided in v0.23: turn-based card battles with tactical choices (4c).
-5. Prestige/reset loop, or one endless campaign?
-6. How strong should idle/offline progress be compared with active play?
-7. ~~Is the gacha a core system?~~ Decided in v0.23: it is the shipbuilding itself (4c).
+### 14.3 Tutorial — **Decided**
+A guided tour (`DATA.tutorial`, 18 steps) opens with every new real game (never in tester mode). A panel explains one
+thing at a time, opens its screen and outlines the element in gold. It covers resources, Cycles, the maps, exploring
+and expanding, colonies, buildings, research, the shipyard, the Hangar, Statistics, raids and a playable practice
+battle (in a sandbox copy of the game that is never saved). The game is locked while it runs; the difficulty picker
+follows. It can be skipped and replayed from Settings.
 
-**In maintenance** (decided v0.74.0, per ship since v0.75.1): to stop the strongest fleet from answering every fight, each surviving ship (by its own hull lost) is in maintenance after each battle for 4 Cycles + 1 per 25 % of total hull lost (max 7; −1 Learning, +1 Commander, always within 4–7; v0.74.3, was 1–4). It can still fight, fatigued (−25 % damage, shields start at 50 %); a stamp marks its card. Fleets are deliberately **not** stationed in systems (no reach limit): that gets tedious as the empire grows. The ship cost per Cycle is called **Upkeep**, so "maintenance" only means this state.
+**Rule:** whenever a game system changes, update the tutorial in the same change.
 
-**Trading posts** (decided v0.76.0): 18 % of newly charted systems (not home, not xeno-held) get a post on a planet: Black Market (speciality ships, better rarities, pricier, worst rates), Exchange Hub (speciality exchange, best rates) or Independent Station (speciality officers, cheaper). 1–3 services: ship contracts (rarity + hull size, built on purchase, limited stock) and officers for Crypto Shards (the currency's first use; prices sized to 0.05 shards per Finance District per Cycle), and an exchange (gathered↔gathered, crafted↔crafted, any material → shards at 400 Metal-value per shard) always at a loss (v0.78), each offer 5 trades per stock (v0.79.2). Stock renews every 12 Cycles. Trade is remote (no fleet travel) while the system isn't held by the xenos. Data in `DATA.trade`, logic in `js/trade.js`, posts in `G.trade`.
+**Open:** the tutorial has no step for Trade or Achievements yet.
 
-**Battle rewards** (v0.80): a won battle pays 0.02 + 0.01 Crypto Shards per enemy ship destroyed (`DATA.battleShards`).
+## 15. Audio
+
+**Decided.**
+- **Music** is generated live with Web Audio (`js/music.js`, tracks in `js/tracks.js`), inspired by Halo's choral
+  scores; six tracks in a playlist (in order, shuffle, repeat one): Cathedral of Ash, Cold Drift, Iron Tide, The
+  Hollow Choir, Signal from Below, Groaning Hull. It swells during battles. Recorded tracks can be added alongside.
+- **Sound effects** (`js/sfx.js`) are synthesised and cached; any effect can be replaced by a recorded file
+  (`Sfx.files`, with the synthesised one as fallback): End Cycle (`cycle.mp3`), hull, shield and miss hits
+  (`hull.mp3`, `shield.mp3`, `evade.mp3`). Synthesised: star click, new ship (dark chord for Epic+), battle shots,
+  destruction, Restore, victory and defeat, the forge, research, construction, button ticks, achievement unlocks.
+- **The Assistant**, the ship's computer voice: a glitching British female voice recorded as mp3
+  (`assets/voice/<line id>.mp3`), lines and triggers in `js/voicelines.js`, shown as "SHIP AI" transmissions with
+  optional subtitles; battle warnings in red. Only one line plays at a time.
+
+**Open:** picking music by situation (for example Iron Tide during wars); more voice triggers.
+
+## 16. Art
+
+**Decided.**
+- Inspired by *Graveyard Keeper* and *Quasimorph*: a limited, desaturated palette (deep blacks, rust, sickly greens,
+  bone white) with sharp accents for danger and rarity; low-resolution art scaled up with `image-rendering: pixelated`.
+- **Ship sprites:** a 3/4 view rendered from small low-poly models (`tools/shipart/render.py`): flat shading, panel
+  lines, dark outline, rim light, dithered engine glow; one shared scale. Each type has **eleven designs**; a ship
+  rolls one and keeps it. Sprites are grey templates painted on the fly from `DATA.shipPalettes`: the Covenant
+  (bone/rust/cyan, or your own colours from Settings), the Chorus, the Iron Remnant, pirates (rust/red).
+- **Planets, stars, icons** are generated in code; **portraits** see §8.3.
+
+## 17. Open questions
+
+1. **How does a run end?** Today: won by extinguishing both empires, lost with the last system. Open: other
+   victories (a Dyson Sphere, survival), an endless mode, a prestige reset with permanent bonuses.
+2. Who exactly is the Covenant, and what happened to the galaxy? (Current setting: the Last Covenant's Ark, the
+   Chorus and the Iron Remnant.)
+3. How strong should away progress be compared with active play?
+4. Officer growth, enemy officers (§8). Ship-type abilities, boarding, formations (§9).
+5. More system projects (§6.4). Pirate raids (§10.3).
+6. The Learning/Commander card promises (§12). Tutorial steps for Trade and Achievements (§14.3).
+7. A diplomacy screen with the xenos.
+
+## 18. Technical
+
+**Decided.**
+- `index.html` loads the scripts in order; one file per system in `js/`; all game content as data in `js/data.js`;
+  `css/style.css`; `assets/` for recorded audio and ship sprites. No server or build step; published with GitHub
+  Pages from `main` (https://voyager.playle.io/), so all paths stay relative.
+- **Saves** go to `localStorage` under `DATA.config.saveKey` (`voyager_save`; tester mode adds `_tester`), with
+  export/import in Settings. The save format version is `State.saveVersion` (85): a save of another version starts a
+  new game instead of breaking. New fields are added with defaults and load migrations where possible, so the version
+  only changes when that isn't enough.
+- **Tester mode** (Settings, or `#tester` in the address): its own save slot. It simulates **50 Cycles** before
+  opening (production, missions, research, raids, battles fought out on the spot), with 3 extra colonies holding
+  random buildings, 10 systems charted, ships of every rarity, a trading post with all three services next door,
+  1,500 of each material and 60 Crypto Shards. It never earns achievements and never touches the real save.
+- **Playtest bot** (`tools/playtest/playtest.py`): plays whole games headless with the real code and reports per
+  difficulty. Balance changes are checked with it before and after.

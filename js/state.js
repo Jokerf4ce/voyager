@@ -3,9 +3,11 @@
 let G = null;
 
 const State = {
+  // The save format. Bump it when the format changes: saves of another version start a new game instead of breaking.
+  saveVersion: 85,
   newGame() {
     G = {
-      version: 85,
+      version: State.saveVersion,
       cycle: 1,
       officerDefs: Officers.generate(1), // this game's officers (one at the start), rolled (js/officers.js); DATA.officers reads them
       officers: null,     // officers you command, by key (set below)
@@ -109,7 +111,7 @@ const State = {
     if (!raw) return false;
     try {
       const data = JSON.parse(raw);
-      if (!data || data.version !== 15) return false;
+      if (!data || data.version !== State.saveVersion) return false;
       // technologies that no longer exist (e.g. the old hull techs, removed in v0.45) are dropped
       const defs = data.officerDefs || DATA.officerPresets; // the officers of this save (G is not set yet, so not DATA.officers)
       if (!data.officers) { // saves from before v0.66: every officer joins, and the Admiral takes the first fleet
@@ -142,7 +144,7 @@ const State = {
   exportSave() { return btoa(unescape(encodeURIComponent(JSON.stringify(G)))); },
   importSave(str) {
     const data = JSON.parse(decodeURIComponent(escape(atob(str.trim()))));
-    if (!data || data.version !== 15) throw new Error('Not a Voyager save');
+    if (!data || data.version !== State.saveVersion) throw new Error('Not a Voyager save');
     G = data;
   },
 

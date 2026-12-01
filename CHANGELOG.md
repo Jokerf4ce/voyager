@@ -2,6 +2,16 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.80.5 — 2026-12-01
+- **Fixed: saves didn't load.** Since 0.80.2 new games were saved as version 85 but loading still expected 15, so every reload started a new galaxy (and Import refused every save). The save version is now one constant, `State.saveVersion` (85), used for saving, loading and import.
+- **Documentation brought up to date with the game, and `docs/concept.md` is now the source of truth.** The concept was rewritten system by system (galaxy, planets, economy, ships, maintenance, officers, combat, enemies and pirates, trade, difficulty including Adaptive, achievements, interface, audio, art, tester mode, saves), with the open questions gathered in one list. `docs/combat.md` now covers the new weapons, Restore's cooldown, maintenance, pirates, battle shards and the current raid numbers; the README, the playtest bot's notes and `CLAUDE.md` follow.
+- The concept lists two places where the difficulty cards promise more than the rules do (Learning: "Destroyed ships can be renewed", "Cheaper prices"; Commander: "Standard prices" at ×1.25) as open.
+
+## 0.80.2 – 0.80.4 — 2026-11-30
+- **Weapons renamed and two new heavy weapons:** Heavy Autocannon (was Mass Driver), Torpedo (was Railgun), Missle Rack (was Torpedo Rack), Heavy Pulse Laser (was Ion Lance), Plasma Cannon (was Plasma Projector), Phase Gun (was Particle Beam); new **MAC Battery** (physical) and **Glassing Lance** (energy): ×5 damage, 8 turns to recharge, 95 % accuracy, rare (roll weight 0.5).
+- **Commander raids eased:** cooldown 8 Cycles (was 6), strength ×1.10 of your threat (was ×1.15).
+- Save key `voyager_save` (was `voyager_save_v15`) and save version 85, so earlier saves start a new game.
+
 ## 0.80.1 — 2026-11-30
 - **Restore has a 3-turn cooldown:** after a ship restores, it can't restore again for its next 3 turns (it can still fire or move). The button shows "recharging 3 / 2 / 1"; this applies to the xenos and pirates too. Rules of engagement and the tutorial say so (`DATA.restore.cd`).
 

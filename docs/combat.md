@@ -1,6 +1,6 @@
 # Voyager — Combat Mechanics
 
-How ships, fleets and battles work, as built in v0.31. All numbers come from `js/data.js`; the battle rules are in `js/battle.js`. The design decisions behind them are in `docs/concept.md`, section 4c.
+How ships, fleets and battles work, as of v0.80.5. All numbers come from `js/data.js`; the battle rules are in `js/battle.js`. This document follows `docs/concept.md`, the source of truth (§7–§10); when they disagree, the concept wins.
 
 ---
 
@@ -30,7 +30,7 @@ When one ship attacks another:
 
 ### 1.2 Types (average stats of a Normal ship)
 
-| Type | Size | Shield | Hull | Speed | Evasion | Slots | Base maintenance (×3, see 2.3) |
+| Type | Size | Shield | Hull | Speed | Evasion | Slots | Base upkeep (×3, see 1.4) |
 |---|---|---|---|---|---|---|---|
 | Scout | S | 8 | 10 | 9 | 30 % | 1 | 0.2 |
 | Fighter | S | 10 | 14 | 8 | 25 % | 1 | 0.3 |
@@ -46,7 +46,7 @@ When one ship attacks another:
 - **Speed** decides the turn order.
 - **Evasion** (maneuverability) is the chance an incoming shot misses.
 - **Slots** is how many weapons the ship carries.
-- **Maintenance** is paid every Cycle (see 6.3).
+- **Upkeep** is paid every Cycle (see 6.3).
 
 These are the **averages** (means) that a Normal ship's rolls are centred on; a single ship usually lands within ±15 % of them (see 1.4). Weapon slots are fixed per type.
 
@@ -95,7 +95,7 @@ Rarities overlap. A lucky Normal can out-roll an unlucky Strong, but on average 
 - It is the mean of (rolled stat ÷ expected mean) over shield, hull, speed and evasion.
 - 100 is average, above 110 is shown green, below 90 red.
 
-**Maintenance** (v0.53) grows steeply with rarity and roll: `type maintenance × 3 × m^1.5 × (Q / 100)² × r`, where `m` is the rarity multiplier and `r` a personal random factor of each ship (about ±12 %, never beyond ±30 %). Averages: a Normal Fighter about 0.9 Metals per Cycle, a Legendary one 2.1, an Omega 2.9; a Normal Battleship about 7.8, an Omega one about 25. Among Normal Fighters the weakest rolls (Q 85) cost about 0.6, the best (Q 116) about 1.2. `DATA.upkeep`.
+**Upkeep** (v0.53) grows steeply with rarity and roll: `type upkeep × 3 × m^1.5 × (Q / 100)² × r`, where `m` is the rarity multiplier and `r` a personal random factor of each ship (about ±12 %, never beyond ±30 %). Averages: a Normal Fighter about 0.9 Metals per Cycle, a Legendary one 2.1, an Omega 2.9; a Normal Battleship about 7.8, an Omega one about 25. Among Normal Fighters the weakest rolls (Q 85) cost about 0.6, the best (Q 116) about 1.2. `DATA.upkeep`.
 
 **Weapons:** one per slot, rolled at the ship's rarity (see 2.2).
 
@@ -117,20 +117,20 @@ Energy weapons strip shields; physical weapons break hulls. A mixed loadout hand
 | Model | Type | Damage factor | Recharge (cd) | Accuracy | Roll weight |
 |---|---|---|---|---|---|
 | Autocannon | Physical | 1.0 | 0 | 95 % | 4 |
-| Mass Driver | Physical | 1.6 | 1 | 85 % | 3 |
-| Railgun | Physical | 2.4 | 2 | 80 % | 2 |
-| Torpedo Rack | Physical | 3.4 | 3 | 70 % | 1 |
+| Heavy Autocannon | Physical | 1.6 | 1 | 85 % | 3 |
+| Torpedo | Physical | 2.4 | 2 | 80 % | 2 |
+| Missle Rack | Physical | 3.4 | 3 | 70 % | 1 |
+| MAC Battery | Physical | 5.0 | 8 | 95 % | 0.5 |
 | Pulse Laser | Energy | 1.0 | 0 | 100 % | 4 |
-| Ion Lance | Energy | 1.6 | 1 | 90 % | 3 |
-| Plasma Projector | Energy | 2.4 | 2 | 80 % | 2 |
-| Particle Beam | Energy | 3.4 | 3 | 75 % | 1 |
+| Heavy Pulse Laser | Energy | 1.6 | 1 | 90 % | 3 |
+| Plasma Cannon | Energy | 2.4 | 2 | 80 % | 2 |
+| Phase Gun | Energy | 3.4 | 3 | 75 % | 1 |
+| Glassing Lance | Energy | 5.0 | 8 | 95 % | 0.5 |
 
-Only monsters and Planetary Defenses carry these:
+Only Planetary Defenses carry these (the old monster weapons, Rending Claws and Acid Spit, remain in the data for very old saves):
 
 | Model | Type | Damage factor | Recharge | Accuracy | Carried by |
 |---|---|---|---|---|---|
-| Rending Claws | Physical | 1.3 | 0 | 90 % | monsters |
-| Acid Spit | Energy | 1.8 | 1 | 85 % | monsters |
 | Bastion Battery | Physical | 1.4 | 0 | 90 % | Planetary Defenses |
 | Orbital Lance | Energy | 1.4 | 0 | 95 % | Planetary Defenses |
 
@@ -149,7 +149,7 @@ damage      = a normal-distribution roll around that mean, spread 15 %, rounded,
 
 - **Scrapping a ship** moves all its weapons to the armory and refunds 30 % of its size's build cost.
 - **Auto scrap** (Hangar, v0.48): scraps every ship that matches a filter at once: rarity up to Normal/Strong/Epic/Legendary (Omega never), hull sizes, roll quality below 90/100/110, and the hangar only or also fleets at home. With **Auto** on, new ships that match are scrapped as they leave the slipway. The filter is saved with the game (`G.scrapFilter`).
-- **Wrecks:** after a victory, each destroyed alien ship has a 30 % chance to leave one of its weapons. Monsters leave nothing.
+- **Wrecks:** after a victory, each destroyed enemy ship (xenos and pirates) has a 30 % chance to leave one of its weapons.
 - **Weapon Forge** (Shipyard): costs 25 Rare Minerals + 15 Electronics (`DATA.forge`; 15 Void Shards before v0.43) and rolls a random weapon of the chosen size. Its rarity is rolled like a ship's.
 - **Refitting** (Hangar screen, in the ship's panel):
   - Swap any slot for an armory weapon of the same size; the old weapon goes back to the armory.
@@ -161,7 +161,7 @@ damage      = a normal-distribution roll around that mean, spread 15 %, rounded,
 
 - **Size:** a fleet holds up to **5 ships**, which is one side of a battle. Ships in no fleet wait in the **hangar**.
 - **New ships:** a new build joins the first fleet at home that has room; otherwise it goes to the hangar.
-- **No map positions:** fleets don't move on the map. They are sent to **attack** a charted monster lair or alien system from that system on the Star Map.
+- **No map positions:** fleets don't move on the map and aren't stationed anywhere. They defend any system against a raid, and are sent to **attack** a charted pirate den or alien system from that system on the Star Map.
 
 Exploring and settling need no ships; they cost a **flat fee**:
 
@@ -185,7 +185,7 @@ If the target of a colony expedition has been taken or guarded by the time it ar
 ### 4.1 When battles happen
 
 - **Attack:** your fleet reaches its target and fights the system's guard:
-  - **Monster lair:** the monsters.
+  - **Pirate den:** the pirate band.
   - **Alien world:** the alien garrison plus the system's Planetary Defenses.
 - **Defense:** an alien raid reaches one of your systems.
   - **Choosing defenders:** you pick an idle fleet to defend, or no fleet. The system's Planetary Defenses always join.
@@ -221,7 +221,7 @@ So formation matters: put the ships that can best take on each enemy across from
 4. Otherwise it does one of three things:
    - **Fire** one ready weapon at its target (see 4.2).
    - **Move** (v0.42; before that, ships traded places): the ship goes to **any** lane of its row, like reordering a list. Every ship or wreck between its old and new lane slides one lane towards the gap it left; ships beyond are untouched. Since v0.46 Planetary Defenses move (and get pushed) like any ship, and a row never has holes: wrecks keep their lane, and a ship can't move past the end of its row. The new lanes hold for the rest of the battle, and targets follow them (4.2).
-   - **Restore** (v0.42): the ship holds position and regains **25 % of its max shields and 10 % of its max hull** (never above the max). `DATA.restore`.
+   - **Restore** (v0.42): the ship holds position and regains **25 % of its max shields and 10 % of its max hull** (never above the max). Then it can't Restore again for its next **3 turns** (v0.80.1; it can still fire or move). `DATA.restore`.
    - Moving and restoring use the turn, so the ship doesn't fire.
 5. When it fires:
    - **Your ships:** you pick the weapon (or move, or Restore). The target is marked ◎ on the board, and each weapon button shows the expected shield and hull damage, the hit chance and ★/▽ for size.
@@ -262,14 +262,16 @@ The base is then applied to the target's shield first, then its hull:
 - 6 of those 10 were needed, so 40 % of the base (8) carries over.
 - The hull takes 8 × 1.5 = **12**.
 
-**Officers** (v0.66, `DATA.officers`): the officer leading a fleet adds its passives to that fleet's ships at the start of a battle (hull, evasion, hit chance, damage for a size or a damage type, speed for a size), and its ability can be used once per battle on your turn without using the ship's turn (Hold the Line, Smoke and Mirrors, Prophecy of Ruin). Planetary Defenses get no officer bonuses.
+**Officers** (concept §8): the officer leading a fleet adds its two passives to that fleet's ships at the start of a battle (hull, evasion, hit chance, damage for Large ships or energy weapons, speed for Small ships), and its ability can be used once per battle on your turn without using the ship's turn (Hold the Line, Smoke and Mirrors, Prophecy of Ruin). Planetary Defenses get no officer bonuses. Officers are rolled per game; see the concept.
+
+**In maintenance** (concept §7.4): a ship that fought in the last few Cycles is fatigued: its damage is ×0.75 and its shields start at 50 %.
 
 **Research bonuses** apply to your ships only (each up to 10 levels, see `DATA.techs`):
 - *Plasma Weave*: +3 % weapon damage per level.
 - *Bone-grown Hulls*: +3 % shield and hull per level.
 - *Targeting Augurs*: +2 % hit chance per level (multiplies the final hit chance, capped at 100 %).
 - *Field Reliquaries*: +10 % repair speed at home per level.
-- *Austerity Rites*: −3 % maintenance per level.
+- *Austerity Rites*: −3 % ship upkeep per level.
 
 ### 4.6 Your controls
 
@@ -277,14 +279,17 @@ The base is then applied to the target's shield first, then its hull:
 |---|---|
 | A weapon | fire it at the ship's target (your turn only) |
 | Drag the acting ship onto another lane | move it there instead of firing; the ships in between slide over |
-| **⟲ Restore** | instead of firing, regain 25 % of max shields and 10 % of max hull (shows the amounts) |
+| **⟲ Restore** | instead of firing, regain 25 % of max shields and 10 % of max hull (shows the amounts); then "recharging 3 / 2 / 1" for the ship's next three turns |
+| **★ ability** (on the officer card) | the officer's ability, once per battle, without using the ship's turn |
 | ◀ ▶ on the acting ship's card, then **Confirm** | the same, by picking the lane with the arrows (works on touch screens too) |
 | **Auto** | the computer plays your side too, one step at a time; press again to take back control |
 | **Resolve instantly** | plays the rest of the battle at once on Auto |
 | **Retreat** | ends the battle now; in an attack your ships withdraw, in a defense the system falls |
 
 **On screen:**
-- Each side shows its live **fleet power** (living ships, current shields and hull); a bar across the top of the board compares the two.
+- The live **fleet power** of each side (living ships, current shields and hull) is shown inside the bar across the top of the board: yours on the left, theirs on the right.
+- The officer stands beside your lanes as a card the size of a ship card; the actions (prompt, weapons, Restore, move) are aligned left.
+- Ships in maintenance carry an amber ⚙ MAINTENANCE stamp.
 - A hit shows its damage as floating numbers, shields in blue and hull in orange (e.g. −2 −5), with a cyan shield shimmer and/or an orange burst of hull sparks on the card (v0.50).
 - A missed shot shows **MISS** over the target card, and a Restore shows **+ RESTORED**; both stay up for about 2 seconds (`DATA.battleFxMs`).
 - Destroyed ships stay on the board as wrecks, stamped ✕ DESTROYED.
@@ -299,7 +304,7 @@ The base is then applied to the target's shield first, then its hull:
 - It moves if they would do at least 40 % more together, and the gain still beats 60 % of the shot it gives up by moving.
 - A ship that moved in this round or the last one doesn't move again, so lines don't shuffle back and forth.
 
-**Restoring.** Then, a ship below half its hull restores if what it would regain (shield × 0.6 + hull, × 0.6) beats its best expected shot. In tests the computer restores about once per battle.
+**Restoring.** Then, a ship below half its hull restores if what it would regain (shield × 0.6 + hull, × 0.6) beats its best expected shot, and its Restore isn't recharging.
 
 **Picking a weapon.** Otherwise it fires. The target is fixed by the lanes (4.2). For every ready weapon, the computer scores:
 
@@ -333,13 +338,15 @@ A system's Bastions (surface) and Defense Platforms (orbit) fight together as **
 **Your ships:**
 - Destroyed ships are **gone for good**.
 - Survivors keep their hull damage. Shields are full again for the next battle.
-- At home, hulls repair **20 % of max hull per Cycle**, but only while maintenance is fully paid.
+- At home, hulls repair **20 % of max hull per Cycle**, but only while upkeep is fully paid.
+- Every survivor is **in maintenance** for 4 Cycles, +1 for every 25 % of its own hull it lost, up to 7 (Learning −1, Commander +1, always 4–7). It can fight meanwhile, fatigued (concept §7.4).
 
 **A victory:**
+- **Crypto Shards:** 0.02 + 0.01 per enemy ship destroyed (`DATA.battleShards`).
 - **Salvage:** weapons may drop (see 2.3).
 - **Attack on an alien world:** the system is **captured**:
   - Each building there loses one level.
-- **Attack on a monster lair:** the system is cleared and can be settled.
+- **Attack on a pirate den:** the system is cleared and can be settled.
 - **Defense:** the system holds.
 
 **A defeat or retreat:**
@@ -354,19 +361,12 @@ Once an alien faction has no systems left, it is extinguished. Destroying both f
 
 ## 6. The enemy
 
-### 6.1 Monster lairs
+### 6.1 Pirate dens
 
-Six systems away from the starting homes are lairs:
-- **Ships:** 2–5 per lair. Lairs further down the generation list are bigger and roll better rarities.
-- **Monsters don't move.** They only fight if you attack them.
-
-| Monster | Size | Shield | Hull | Speed | Evasion | Slots |
-|---|---|---|---|---|---|---|
-| Lurker | S | 0 | 26 | 7 | 22 % | 1 |
-| Maw | M | 0 | 70 | 4 | 8 % | 2 |
-| Leviathan | L | 20 | 160 | 2 | 1 % | 3 |
-
-Monsters have almost no shields, so physical weapons are the answer.
+Pirates (v0.77, replacing the Lurker monsters) guard some unclaimed systems from danger 0.3 outward (danger = distance from home ÷ the nearer alien distance):
+- **Ships:** regular ships of any type with normal weapons: 2–3 plus 1.5 per point of danger, up to 5. Medium hulls join from danger 0.6, Large from 1.25; rarities improve with danger (`DATA.pirates`).
+- **Bands:** Pirate Raiders, Corsair Band (from danger 0.7), Reaver Fleet (1.2), Pirate Warlord (1.7). Average power runs from about 75 near home to about 450 at danger 2.
+- **Pirates don't move.** They only fight if you attack them.
 
 ### 6.2 Alien empires
 
@@ -385,16 +385,19 @@ Monsters have almost no shields, so physical weapons are the answer.
 
 **Raids:**
 - **Grace period:** no raids at all until you have founded **3 colonies besides your capital**. The Overview shows your progress; when it ends, the Chronicle and the Assistant warn you.
-- **When:** after that, each faction has a 2.5 % × aggression chance per Cycle to launch a raid. A faction has at most one raid on its way at a time, and waits 12 Cycles after launching one. In tests that comes to about one raid every 50 Cycles (before v0.40: about one every 20). Tuned in `DATA.raids`.
-- **Strength (v0.61):** raids follow you, not the clock. A **threat level** tracks the power of your 5 strongest ships (the best fleet you could field): when you grow it catches up by 15 % of the gap per Cycle; when you lose ships it eases back by 2 % of the gap per Cycle. Once raids are possible it also creeps up 0.2 % per Cycle, so a player who stops growing faces only slowly stronger raids. Each raid is built to threat × the difficulty's strength (Learning 0.9, Commander 1.15) ±15 %, never below 55: as few ships as possible (2–5), each sized and given a rarity to fit. Tuned in `DATA.raidScale`.
+- **When:** each faction rolls a chance × aggression per Cycle to launch a raid, has at most one raid on its way at a time, and waits a cooldown after launching one. Learning: after 3 colonies besides the capital, 2.5 %, 12 Cycles. Commander: from Cycle 25, 6 %, 8 Cycles. Adaptive: the Learning grace period, then moving toward Commander's values as you found colonies (concept §12). Tuned in `DATA.raids` and `DATA.difficulty`.
+- **Targets:** outlying colonies first; the capital only when it's the only system a raid can reach.
+- **Strength (v0.61):** raids follow you, not the clock. A **threat level** tracks the power of your 5 strongest ships (the best fleet you could field): when you grow it catches up by 15 % of the gap per Cycle; when you lose ships it eases back by 2 % of the gap per Cycle. Once raids are possible it also creeps up 0.2 % per Cycle, so a player who stops growing faces only slowly stronger raids. Each raid is built to threat × the difficulty's strength (Learning 0.9, Commander 1.10, Adaptive between) ±15 %, never below 55: as few ships as possible (2–5), each sized and given a rarity to fit. For the first 25 Cycles your starting ships don't count. Tuned in `DATA.raidScale`.
 - Playtest (5 games each, 200 Cycles), before → after: raid defences won on Learning 4/30 → 9/28, on Commander 1/63 → 29/73; Commander survival 4/5 → 5/5.
 - **Warning:** the raid targets your system nearest to that faction and arrives in at least 2 Cycles. It shows on the Star Map (red !) and on the Overview.
 
-### 6.3 Maintenance
+### 6.3 Upkeep
 
-Every ship costs its **maintenance** in Metals each Cycle, plus **a quarter as much in Chemicals** (`DATA.upkeep.chemShare`; half until v0.65). If you can't pay:
+Every ship costs its **upkeep** in Metals each Cycle, plus **a quarter as much in Chemicals** (`DATA.upkeep.chemShare`; half until v0.65). If you can't pay:
 - Your stores bottom out at 0.
-- No ship repairs until maintenance is paid again.
+- No ship repairs until upkeep is paid again.
+
+(Upkeep was called *maintenance* before v0.74; *maintenance* now only means the post-battle state.)
 
 ---
 
@@ -403,14 +406,16 @@ Every ship costs its **maintenance** in Metals each Cycle, plus **a quarter as m
 - **Size:** bring Medium ships against swarms of Small ones, Small ones against capital ships, and Large ones against Medium lines. Small ships are doubly good against Large ones: they do ×1.5 damage, and Large guns hit them less often.
 - **Damage type:**
   - Open with energy weapons on shielded targets, then finish with physical.
-  - Against monsters, physical all the way.
+  - Pirates field mixed loadouts; read their cards before you attack.
   - The Chorus brings energy weapons, so thick hulls help; the Remnant brings physical, so shields help.
 - **Weapon choice:**
   - Fast ships act first: a Scout or Fighter can finish off a wounded enemy before it fires.
-  - Heavy weapons (Torpedo, Particle Beam) hit very hard but then sit out three turns.
+  - Heavy weapons (Missle Rack, Phase Gun) hit very hard but then sit out three turns; a MAC Battery or Glassing Lance hits hardest of all and then sits out eight.
+  - Restore is a once-in-a-while move: use it when a ship is about to break, not every turn.
 - **Formation:**
   - Put each ship across from the enemy its size beats.
   - Fill all five lanes when you can, so no enemy gets a free target.
   - A short enemy line forces your outer ships to shoot across lanes at half the hit chance, so send a fleet about as wide as theirs.
   - In battle, swap a ship away from an enemy that beats its size, or toward one it beats. A wounded ship can also step aside. It costs a shot, so swap early, when the matchups are bad.
-- **Raids:** keep one fleet at home. A raid on an undefended system usually takes it.
+- **Raids:** keep a fleet ready. A raid on an undefended system usually takes it.
+- **Maintenance:** after a fight, swap rested ships into the fleet from the hangar; tired ships do a quarter less damage.
