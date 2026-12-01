@@ -522,7 +522,7 @@ DATA.tutorial = [
   },
   {
     screen: 'colonies', target: '#main .csys', title: 'Colonies',
-    text: 'Every colony in every system you hold. Click a colony to open it. Unsettled planets in your own systems can be settled right here, with no travel needed.<br><br>Each planet has a <b>surface</b> and an <b>orbit</b> layer, each with its own building slots. The more habitable a planet, the cheaper it is to build there.<br><br>Each system also has a <b>System project</b> slot for a megastructure built around its star, such as the <b>Dyson Sphere</b>: hugely expensive, but it powers your whole empire.'
+    text: 'Every colony in every system you hold. Click a colony to open its buildings: the Buildings screen then shows just that colony, layer by layer, with ◂ Previous / Next ▸ to step through your colonies. Unsettled planets in your own systems can be settled right here, with no travel needed.<br><br>Each planet has a <b>surface</b> and an <b>orbit</b> layer, each with its own building slots. The more habitable a planet, the cheaper it is to build there.<br><br>Each system also has a <b>System project</b> slot for a megastructure built around its star, such as the <b>Dyson Sphere</b>: hugely expensive, but it powers your whole empire.'
   },
   {
     screen: 'buildings', target: '#main .brow', title: 'Buildings',

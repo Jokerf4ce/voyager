@@ -2,6 +2,10 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.86.1 — 2026-12-01
+- **A colony's buildings open on the Buildings screen.** Clicking a colony on the Colonies screen (or *Open* next to a building on the Buildings screen) shows that colony on the Buildings screen, in the same style as the empire-wide list: the colony's header (planet, slot meters) and labelled facts, then a panel per layer with one row per building (icon, name and level, effect, cost, then Upgrade/Build and Demolish, always the same size, at the right) and *Construct new* below. ◂ Colonies goes back, *All buildings* shows the empire-wide list (as does the menu), ◂ Previous / Next ▸ steps through your colonies. Colonies no longer expand inline; each card says *Buildings ▸*.
+- Tutorial: the Colonies step says where a colony opens.
+
 ## 0.86.0 — 2026-12-01
 - **Graveyard (Learning only):** a destroyed ship of Strong or rarer quality, in battle or lost on a mission, is laid in the Graveyard with its weapons (the newest 20 are kept). The Hangar's new Graveyard panel revives it for what it first cost (its hull price when built, or the Crypto Shards paid at a trading post; the starting fleet costs a hull at today's prices). It comes back as it was, with full hull, and joins a fleet with room or the hangar. **Let rest** removes it. The battle report and the Chronicle name the ships that went to the Graveyard. This fulfils the Learning card's promise (now "Destroyed Strong+ ships can be revived").
 - Ships now remember what they cost (`ship.paid`); saves get an empty Graveyard.

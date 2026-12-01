@@ -92,7 +92,7 @@ const Game = {
 
   // While the tutorial runs the game is locked: you can look around, change audio settings and use the tutorial,
   // and on its practice steps fight the practice battle. Anything else nudges the tutorial panel instead.
-  tourSafe: new Set(['screen', 'close', 'selship', 'gofleets', 'gobattle', 'gocolony', 'colsys', 'colopen', 'goyard', 'hangarsort', 'statsmetric', 'statsview', 'statsrange', 'statsscale', 'statspreset',
+  tourSafe: new Set(['screen', 'close', 'selship', 'gofleets', 'gobattle', 'gocolony', 'colsys', 'colopen', 'colback', 'goyard', 'hangarsort', 'statsmetric', 'statsview', 'statsrange', 'statsscale', 'statspreset',
     'bopen', 'bshow', 'selplanet', 'mapsys', 'opensys', 'mapzoom', 'maphome', 'mapcenter', 'splashclose',
     'rules', 'officerinfo', 'tutorial', 'tutnext', 'tutback', 'tutskip', 'tutmin', 'music', 'musicplay', 'musicskip', 'setopen', 'musicmode', 'voice', 'voicetest', 'sfx', 'subtitles']),
   // Actions that make their own sound (or one that follows right away), so they don't also click.
@@ -113,7 +113,7 @@ const Game = {
   },
 
   actions: {
-    screen: (a) => { if (UI.screen === 'battle' && a !== 'battle' && G.battle && G.battle.phase === 'over') Battle.close(); UI.screen = a; },
+    screen: (a) => { if (UI.screen === 'battle' && a !== 'battle' && G.battle && G.battle.phase === 'over') Battle.close(); if (a === 'buildings') UI.bColony = null; UI.screen = a; },
     slot: (a) => { Game.switchSlot(a); },
     close: () => { UI.closeModal(); },
     goach: () => { Achievements.pending = []; UI.closeModal(); UI.screen = 'achievements'; },
@@ -178,11 +178,12 @@ const Game = {
     gocolony: (a) => {
       const [sid, pi] = String(a).split(':').map(Number);
       const s = G.systems[sid];
-      for (const p of s.planets) if (p.colony && (pi == null || isNaN(pi) || p.idx === pi)) UI.colOpen[Colonies.ref(s, p)] = true;
+      if (pi != null && !isNaN(pi) && s.planets[pi] && s.planets[pi].colony) { UI.bColony = `${sid}:${pi}`; UI.screen = 'buildings'; return; } // one colony: its buildings
       UI.colSys = sid; UI.screen = 'colonies';
     },
     colsys: (a) => { UI.colSys = +a; },
-    colopen: (a) => { UI.colOpen[a] = !UI.colOpen[a]; },
+    colopen: (a) => { UI.bColony = a; UI.screen = 'buildings'; }, // a colony's buildings, on the Buildings screen
+    colback: (a) => { UI.bColony = null; UI.colSys = +String(a).split(':')[0]; UI.screen = 'colonies'; },
     goyard: () => { UI.screen = 'fleets'; UI.selShip = null; }, // the Shipyard is part of the Hangar (v0.82)
     demolish: (a) => {
       const [sid, pi, layer, k] = a.split(':'), { s, p } = Colonies.get(sid + ':' + pi);

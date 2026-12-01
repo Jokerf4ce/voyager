@@ -1018,3 +1018,30 @@ body.touring [data-dragship] { cursor: not-allowed; }
 .grave-img { max-width: 72px; max-height: 56px; filter: grayscale(1) brightness(.75); justify-self: center; }
 .grave-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; text-align: right; }
 @media (max-width: 700px) { .grave { grid-template-columns: 56px minmax(0, 1fr); } .grave-side { grid-column: 1 / -1; align-items: stretch; } }
+
+/* a colony's buildings on the Buildings screen (UI.colonyBuildings) */
+.crow.clink { cursor: pointer; } .crow.clink:hover { border-color: var(--edge-hi); } .crow.clink:hover .ctitle b { color: #fff; }
+.cgo { flex-shrink: 0; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); }
+.cvnav { align-items: center; margin-bottom: 8px; } .cvstep { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; }
+.cvhead { display: flex; align-items: center; gap: 14px; }
+.cvhead .ctitle b { font-size: 20px; }
+.cvlayers { display: block; }
+.bldrow .bhead .grow > b { white-space: nowrap; }
+.bhead.static { cursor: default; } .bhead.static:hover b { color: inherit; }
+.cv-side { flex-shrink: 0; text-align: right; min-width: 130px; }
+.cv-side .bar { width: 130px; margin-left: auto; }
+.cv-btns { flex-shrink: 0; display: flex; gap: 6px; justify-content: flex-end; width: 146px; }
+.cv-btns .btn { margin: 0; min-height: 28px; box-sizing: border-box; justify-content: center; text-align: center; }
+.cv-btns .btn:first-child { width: 100px; } .cv-btns .demolish, .cv-btns > span { width: 40px; }
+.bldrow.new { border-style: dashed; opacity: .9; }
+.bldrow.building { border-color: #5a4a2a; background: repeating-linear-gradient(135deg, #16130e 0 8px, #1b1710 8px 16px); }
+.cvnew summary { cursor: pointer; margin: 8px 0 6px; color: var(--gold); }
+@media (max-width: 700px) {
+  .bhead.static { flex-wrap: wrap; } .bhead.static .grow { flex-basis: calc(100% - 40px); }
+  .cv-side { margin-left: 34px; text-align: left; } .cv-btns { margin-left: auto; }
+  .cvhead { flex-wrap: wrap; }
+}
+.bhead.static { flex-wrap: wrap; row-gap: 4px; }
+.bhead.static .grow { flex: 1 1 240px; }
+.cv-side { max-width: 320px; }
+.cv-side .ration, .cv-side .bad { display: inline-block; line-height: 1.2; }

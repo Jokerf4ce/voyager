@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.86.0**.
+Version at the time of writing: **v0.86.1**.
 
 ---
 
@@ -498,8 +498,11 @@ Statistics, Achievements, Chronicle, Settings; in tester mode also Bot Lab.
 - **Buildings:** one row per building type, its Auto button the same size at the right edge; opened rows list
   where it stands and where it can go, buttons one size and right-aligned (§6.3).
 - **Colonies:** per system (star, system projects), one card per colony: planet, name and class, Surface/Orbit slot
-  meters; labelled lines for habitability, output, refinery inputs and buildings. Opened: labelled planet facts, then
-  both layers side by side, each building with its cost and equal, right-aligned buttons.
+  meters; labelled lines for habitability, output, refinery inputs and buildings. **Clicking a colony opens its
+  buildings on the Buildings screen** (also from a building's *Open* button): the colony's header and labelled facts,
+  then a panel per layer with rows like the empire-wide list (icon, name and level, effect, cost, Upgrade/Build and
+  Demolish of one size at the right; *Construct new* below). ◂ Colonies goes back, *All buildings* shows the
+  empire-wide list, ◂ Previous / Next ▸ steps through your colonies.
 - **Statistics:** every Cycle is recorded (net change and stockpile per resource; fleet power, raid strength,
   colonies, fleet upkeep), up to 400 Cycles (`G.history`). Up to five metrics are drawn as lines, on a shared axis or
   each on its own scale; Compare presets; hover for every value at a Cycle; a summary table.
