@@ -138,7 +138,10 @@ DATA.buildings = {
 
 // Settling another planet in a system you already hold (no expedition needed). Grows with planets owned.
 DATA.settleCost = { metal: 60, electronics: 20, chemicals: 10 };
-DATA.settleGrowth = 1.2;
+// Colony prices (v0.89.1): settling a planet and a colony expedition both cost their base × the planet's
+// habitability factor (DATA.colonize.hab) × a distance factor: +perHop for every hyperlane hop from the capital's
+// system, at most max. How many planets you already hold doesn't matter.
+DATA.colonyDistance = { perHop: 0.1, max: 2 };
 
 // ---------------------------------------------------------------------------------------------
 // Ships are cards: every build rolls a type (within the size you chose), a rarity, stats and weapons.

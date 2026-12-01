@@ -92,18 +92,19 @@ const Missions = {
     if (this.guard(s)) return 'Guarded: clear it first';
     if (this.targeted(sysId, 'colonize')) return 'Colonists are on their way';
     if (this.distance(sysId) == null) return 'No known route';
-    if (!Colonies.canAfford(this.colonizeCost(p))) return 'Not enough resources';
+    if (!Colonies.canAfford(this.colonizeCost(p, sysId))) return 'Not enough resources';
     return null;
   },
-  // The fee for a colony expedition to planet p: the base fee × the planet's habitability factor (DATA.colonize.hab).
-  colonizeCost(p) {
-    const base = State.cost(DATA.colonize.cost, 'colonize'), m = (p && DATA.colonize.hab[p.hab]) || 1, out = {};
+  // The fee for a colony expedition to planet p: the base fee × its habitability factor (DATA.colonize.hab) × the
+  // distance factor from the capital (Colonies.colonyMult, DATA.colonyDistance).
+  colonizeCost(p, sysId) {
+    const base = State.cost(DATA.colonize.cost, 'colonize'), m = Colonies.colonyMult(p, sysId), out = {};
     for (const k in base) out[k] = Math.ceil(base[k] * m);
     return out;
   },
   colonize(sysId, pIdx) {
     if (this.colonizeBlocker(sysId, pIdx)) return false;
-    const s = G.systems[sysId], cost = this.colonizeCost(s.planets[pIdx]);
+    const s = G.systems[sysId], cost = this.colonizeCost(s.planets[pIdx], sysId);
     Colonies.pay(cost);
     const eta = this.distance(sysId);
     G.expeditions.push({ target: sysId, planet: pIdx, eta, total: eta, paid: cost });
@@ -132,7 +133,7 @@ const Missions = {
       G.expeditions.splice(G.expeditions.indexOf(m), 1);
       const s = G.systems[m.target];
       if (s.owner || this.guard(s)) {
-        { const c = m.paid || this.colonizeCost(s.planets[m.planet]); for (const k in c) G.res[k] += Math.floor(c[k] / 2); }
+        { const c = m.paid || this.colonizeCost(s.planets[m.planet], m.target); for (const k in c) G.res[k] += Math.floor(c[k] / 2); }
         Log.add(`The colonists find ${s.name} taken or guarded and turn back. Half of the supplies are recovered.`, 'bad');
         continue;
       }

@@ -401,12 +401,12 @@ const UI = {
     body += s.planets.map((p) => {
       let act = '';
       if (!p.colony && !hostile) {
-        if (s.owner === 'player') { const sc = Colonies.settleCost(p); act = this.btn(`Settle ${U.costText(sc)}`, 'settle', s.id + ':' + p.idx, !Colonies.canAfford(sc), 'small'); }
+        if (s.owner === 'player') { const sc = Colonies.settleCost(p, s.id); act = this.btn(`Settle ${U.costText(sc)}`, 'settle', s.id + ':' + p.idx, !Colonies.canAfford(sc), 'small'); }
         else if (!s.owner) {
           const exp = G.expeditions.find((m) => m.target === s.id && m.planet === p.idx);
           const why = Missions.colonizeBlocker(s.id, p.idx);
           act = exp ? `<span class="small good">➤ Colonists arrive in ${exp.eta}</span>`
-            : this.btn(`Send colonists <small>${U.costText(Missions.colonizeCost(p))}</small>`, 'colonize', `${s.id}:${p.idx}`, !!why, 'small gold') + (why && why !== 'Not enough resources' && why !== 'Colonists are on their way' ? ` <small class="muted">${why}</small>` : '');
+            : this.btn(`Send colonists <small>${U.costText(Missions.colonizeCost(p, s.id))}</small>`, 'colonize', `${s.id}:${p.idx}`, !!why, 'small gold') + (why && why !== 'Not enough resources' && why !== 'Colonists are on their way' ? ` <small class="muted">${why}</small>` : '');
         }
       }
       return `<div class="planet-row ${p.colony ? 'settled' : ''} ${this.selPlanet === p.idx ? 'sel' : ''}" data-act="selplanet" data-a="${p.idx}">${this.planetImg(s, p, 40)}
@@ -471,7 +471,7 @@ const UI = {
     const free = s.planets.filter((p) => !p.colony);
     const freeRow = (p) => `<div class="crow unsettled"><div class="chead">${this.planetImg(s, p, 44)}
         <div class="ctitle"><b>${U.esc(Colonies.planetName(s, p))}</b><br><small class="muted">${Planets.label(p)} · surface ${p.slots.surface} · orbit ${p.slots.orbit} slots</small></div>
-        <div class="csettle">${this.btn(`Settle <small>${U.costText(Colonies.settleCost(p))}</small>`, 'settle', s.id + ':' + p.idx, !Colonies.canAfford(Colonies.settleCost(p)), 'small')}</div></div>
+        <div class="csettle">${this.btn(`Settle <small>${U.costText(Colonies.settleCost(p, s.id))}</small>`, 'settle', s.id + ':' + p.idx, !Colonies.canAfford(Colonies.settleCost(p, s.id)), 'small')}</div></div>
         <div class="cinfo"><span class="ck">Habitability</span><span>${this.habText(p, true)}</span><span class="ck">Resources</span><span>${this.planetMods(p)}</span></div></div>`;
     const st = DATA.starClasses[s.star];
     return `<div class="panel csys" id="csys-${s.id}"><div class="star-line">${this.starImg(s, 32)}<h3>${U.esc(s.name)}</h3>

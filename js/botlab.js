@@ -75,7 +75,7 @@ const Bot = {
       if (c) Missions.colonize(c.id, Galaxy.bestPlanet(c));
     }
     const tryBuild = (k) => { const x = Colonies.best(k); if (!x || x.why || !afford(x.cost)) return false; return Colonies.build(x.ref, x.layer, k); };
-    for (const s of Colonies.playerSystems()) for (const p of s.planets) if (!p.colony && afford(Colonies.settleCost(p)) && G.res.metal > 120) Colonies.settle(s.id, p.idx);
+    for (const s of Colonies.playerSystems()) for (const p of s.planets) if (!p.colony && afford(Colonies.settleCost(p, s.id)) && G.res.metal > 120) Colonies.settle(s.id, p.idx);
     // economy: capacity first, then a fixed priority, a couple of builds per Cycle
     const want = [];
     if (caps.power.free < 2) want.push('fusion', 'solar');

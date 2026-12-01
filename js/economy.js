@@ -59,18 +59,33 @@ const Colonies = {
     return DATA.habitability[p.hab][layer];
   },
 
-  settleCost(p) {
-    const n = this.playerPlanets().length;
-    const out = {};
-    for (const k in DATA.settleCost) out[k] = Math.ceil(DATA.settleCost[k] * State.diff().costMult * Math.pow(DATA.settleGrowth, Math.max(0, n - 1)) * this.habMult(p, p.slots.surface ? 'surface' : 'orbit')); // no surface: an orbital station
+  // Settling another planet in a system you hold: base × habitability factor × distance from the capital
+  // (Colonies.colonyMult); it doesn't grow with the planets you already hold.
+  settleCost(p, sysId) {
+    const m = this.colonyMult(p, sysId), out = {};
+    for (const k in DATA.settleCost) out[k] = Math.ceil(DATA.settleCost[k] * State.diff().costMult * m);
     return out;
+  },
+  // The system a planet belongs to (planets don't store it).
+  sysOf(p) { return G.systems.find((s) => s.planets.includes(p)) || null; },
+  // Hyperlane hops from the capital's system (any lane, charted or not); 0 for the home system.
+  hopsFromCapital(sysId) {
+    if (sysId == null || sysId === G.homeId) return 0;
+    const path = U.path(G.homeId, sysId, () => true);
+    return path ? path.length : 0;
+  },
+  // A colony's price factor: habitability (DATA.colonize.hab) × distance (DATA.colonyDistance).
+  colonyMult(p, sysId) {
+    if (sysId == null && p && p.slots) { const s = this.sysOf(p); sysId = s ? s.id : null; }
+    const h = (p && DATA.colonize.hab[p.hab]) || 1, D = DATA.colonyDistance;
+    return h * Math.min(D.max, 1 + D.perHop * this.hopsFromCapital(sysId));
   },
 
   // Settle another planet in a system the player already holds.
   settle(sysId, pIdx) {
     const s = G.systems[sysId], p = s.planets[pIdx];
     if (s.owner !== 'player' || p.colony) return false;
-    const cost = this.settleCost(p);
+    const cost = this.settleCost(p, sysId);
     if (!this.canAfford(cost)) return false;
     this.pay(cost);
     this.found(sysId, pIdx, 'player');

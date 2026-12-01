@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.89.0**.
+Version at the time of writing: **v0.89.1**.
 
 ---
 
@@ -139,12 +139,15 @@ buildable surface.
 
 ### 5.3 Colonies — **Decided**
 - A system is owned as a whole. The first colony in a system needs a **colony expedition** to a planet you choose in
-  a charted, unclaimed, unguarded system. **Its fee depends on the planet** (decided v0.82.2): 60 Metals,
-  25 Electronics, 15 Chemicals for a Barren world (habitability 3), ×0.8 for Natural Life Support, ×0.9 Habitable,
-  ×1.25 Hazardous, ×1.5 Extremely Hazardous (`DATA.colonize.hab`). If the target was taken or guarded meanwhile, the
-  colonists turn back and half of what was paid is refunded.
-- Further planets in a system you hold are **settled** directly (`DATA.settleCost`, ×1.2 per planet owned, at the
-  surface habitability rate, the orbit rate for gas giants).
+  a charted, unclaimed, unguarded system. If the target was taken or guarded meanwhile, the colonists turn back and
+  half of what was paid is refunded.
+- Further planets in a system you hold are **settled** directly.
+- **Colony prices depend only on habitability and distance** (decided v0.89.1): a colony expedition costs 60 Metals,
+  25 Electronics, 15 Chemicals, settling a planet 60 Metals, 20 Electronics, 10 Chemicals (× the difficulty's
+  prices), each × the planet's **habitability factor** (×0.8 Natural Life Support, ×0.9 Habitable, ×1 Barren, ×1.25
+  Hazardous, ×1.5 Extremely Hazardous; `DATA.colonize.hab`) × a **distance factor**: +10 % for every hyperlane hop
+  from the capital's system, at most ×2 (`DATA.colonyDistance`). How many planets you already hold doesn't matter
+  (it used to: ×1.2 per planet owned).
 - **The capital** is a Large Terran World with Natural Life Support. It starts with the whole chain running: mining
   rig (level 2), Bio-Harvester, Fabrication Center, Habitat, Power Plant (level 3), Shipyard, Research Lab,
   Datacenter and Chemical Plant (level 2).
@@ -219,7 +222,7 @@ Colonies screen under the system's star.
 **Open:** more projects (a stellar forge, a listening array, a shipyard ring), drawing the sphere on the map.
 
 ### 6.5 Settling and probes
-See §4.4 and §5.3. Survey probes cost a flat fee; colony expeditions cost by the target's habitability (§5.3). Colony
+See §4.4 and §5.3. Survey probes cost a flat fee; colony expeditions and settling cost by the planet's habitability and its distance from the capital (§5.3). Colony
 expeditions are exempt from the difficulty price multiplier.
 
 ### 6.6 Research — **Decided**
