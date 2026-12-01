@@ -228,7 +228,8 @@ DATA.weaponModels = {
 
 // Exploring and settling cost a flat fee instead of a ship. Both take one Cycle per hyperlane hop to arrive.
 DATA.survey = { name: 'Survey probe', cost: { metal: 20, electronics: 5 }, desc: 'Charts an uncharted system next to known space.' };
-DATA.colonize = { name: 'Colony expedition', cost: { metal: 60, electronics: 25, chemicals: 15 }, desc: 'Founds a colony on a planet you choose in a charted, unclaimed, unguarded system.' };
+// A colony expedition's fee depends on the target (v0.82.2): base cost (a Barren world) × hab[the planet's habitability].
+DATA.colonize = { name: 'Colony expedition', cost: { metal: 60, electronics: 25, chemicals: 15 }, hab: { 5: 0.8, 4: 0.9, 3: 1, 2: 1.25, 1: 1.5 }, desc: 'Founds a colony on a planet you choose in a charted, unclaimed, unguarded system.' };
 DATA.forge = { cost: { rare: 25, electronics: 15 }, desc: 'Forge a random weapon of the chosen size. Its rarity is rolled like a ship\'s.' };
 // Raids on the Covenant (js/ai.js). No raids until the player has founded graceColonies colonies besides the
 // capital; after that each living empire rolls chance × its aggression every Cycle, at most one raid underway
@@ -514,7 +515,7 @@ DATA.tutorial = [
   },
   {
     screen: 'map', prepare: 'uncharted', target: '.mapscreen .side', title: 'Explore and expand',
-    text: 'Click a system to select it. This panel shows what you can do there; double-click a charted system (or use <b>Open solar system</b>) to see its star and planets on the <b>Solar System</b> screen.<br><br>A <b>survey probe</b> ({survey}) charts an unknown system next to known space. A <b>colony expedition</b> ({colonize}) founds a colony on a planet you choose in a charted, unclaimed system: pick it in the panel\'s planet list (<b>Send colonists</b>). Systems with coloured flags next to them are guarded: send a fleet to clear them first.<br><br>One system next to home holds a <b>Rare deposit</b>: a Scorched Rock rich in Rare Minerals, which Electronics are made from. It makes a good early colony.'
+    text: 'Click a system to select it. This panel shows what you can do there; double-click a charted system (or use <b>Open solar system</b>) to see its star and planets on the <b>Solar System</b> screen.<br><br>A <b>survey probe</b> ({survey}) charts an unknown system next to known space. A <b>colony expedition</b> ({colonize} for a Barren world; less for kinder worlds, more for harsher ones) founds a colony on a planet you choose in a charted, unclaimed system: pick it in the panel\'s planet list (<b>Send colonists</b>). Systems with coloured flags next to them are guarded: send a fleet to clear them first.<br><br>One system next to home holds a <b>Rare deposit</b>: a Scorched Rock rich in Rare Minerals, which Electronics are made from. It makes a good early colony.'
   },
   {
     screen: 'colonies', target: '#main .csys', title: 'Colonies',

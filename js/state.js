@@ -12,7 +12,7 @@ const State = {
       officerDefs: Officers.generate(1), // this game's officers (one at the start), rolled (js/officers.js); DATA.officers reads them
       officers: null,     // officers you command, by key (set below)
       difficulty: null,   // chosen right after the galaxy is made (State.setDifficulty); null = not picked yet
-      res: { metal: 300, rare: 20, organics: 150, electronics: 30, chemicals: 200, research: 0, crypto: 0 },
+      res: { metal: 500, rare: 20, organics: 150, electronics: 30, chemicals: 200, research: 0, crypto: 0 },
       systems: [],
       ships: {},          // every Covenant ship card, by id (js/ships.js)
       fleets: [],         // [{ id, name, ships: [shipId], mission }]

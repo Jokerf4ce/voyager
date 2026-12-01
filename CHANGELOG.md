@@ -2,6 +2,12 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.82.2 — 2026-12-01
+- **Colony expeditions cost by planet** (they were a flat fee for every planet): 60 Metals, 25 Electronics, 15 Chemicals for a Barren world, ×0.8 for Natural Life Support, ×0.9 Habitable, ×1.25 Hazardous, ×1.5 Extremely Hazardous. Each Send colonists button shows its own price; a turned-back expedition refunds half of what it actually cost.
+- **Starting Metals 500** (was 300).
+- Playtest bot: saves the first expedition's Electronics from the start, keeps some Rare Minerals for its refineries, and doesn't survey when that would eat the savings (with 500 Metals it had been spending its Rare and Electronics on buildings and surveys and never expanded).
+- Playtest bot (4 games each): Learning 4/4, colonies at Cycle 50: 4–6; Commander 4/4, 3–5.
+
 ## 0.82.1 — 2026-12-01
 - **Weapons have rarity groups** (`from` in `DATA.weaponModels`): a ship, forged weapon or wreck only rolls models of its rarity group or below. Autocannon, Heavy Autocannon, Pulse Laser and Heavy Pulse Laser: every rarity. Torpedo and Plasma Cannon: Strong or better. Missle Rack and Phase Gun: Epic or better. **MAC Battery and Glassing Lance: Legendary or Omega only.** Xeno and pirate ships follow the same groups. A weapon's tooltip names its group.
 - Playtest bot (4 games each): Learning 4/4 (defences won 19/24, was 13/22), Commander 4/4 (was 3/4; defences 20/56, was 18/50).

@@ -58,9 +58,15 @@ const Bot = {
     const yard = Colonies.yards().length > 0;
     const raidsSoon = G.raidsOpen || (AI.raids().fromCycle && G.cycle > AI.raids().fromCycle - 8);
 
+    // the starting scout only costs upkeep: break it up on the first Cycle
+    if (G.cycle === 1) for (const sh of Ships.all()) if (sh.type === 'scout') Ships.scrap(sh.id);
+    // while expanding, keep enough in store for the next colony expedition
+    const expanding = planets < 8 && !G.expeditions.length; // from the start: don't spend the first expedition's Electronics on buildings
+    const cc = Missions.colonizeCost({ hab: 3 }), reserve = expanding ? { electronics: cc.electronics, chemicals: cc.chemicals, rare: 15 } : { rare: 10 }; // keep Rare for the refineries
+    const afford = (c) => Object.entries(c).every(([k, v]) => G.res[k] - (reserve[k] || 0) >= v);
     // expansion first: survey nearby, send colonists, settle planets in owned systems
     const cands = G.systems.filter((s) => s.explored && !s.owner && !Missions.guard(s)).length;
-    if (!G.surveys.length && (cands < 2 || G.res.metal > 140)) {
+    if (!G.surveys.length && (cands < 2 || (G.res.metal > 140 && afford(State.cost(DATA.survey.cost))))) { // surveys don't eat the expedition's Electronics
       const sv = G.systems.filter((s) => !Missions.surveyBlocker(s.id)).sort((a, b) => Missions.distance(a.id) - Missions.distance(b.id))[0];
       if (sv) Missions.survey(sv.id);
     }
@@ -68,12 +74,6 @@ const Bot = {
       const c = G.systems.filter((s) => s.explored && !s.owner && !Missions.colonizeBlocker(s.id, Galaxy.bestPlanet(s))).sort((a, b) => Missions.distance(a.id) - Missions.distance(b.id))[0];
       if (c) Missions.colonize(c.id, Galaxy.bestPlanet(c));
     }
-    // the starting scout only costs upkeep: break it up on the first Cycle
-    if (G.cycle === 1) for (const sh of Ships.all()) if (sh.type === 'scout') Ships.scrap(sh.id);
-    // while expanding, keep enough in store for the next colony expedition
-    const expanding = planets < 8 && !G.expeditions.length && G.systems.some((s) => s.explored && !s.owner);
-    const cc = State.cost(DATA.colonize.cost), reserve = expanding ? { electronics: cc.electronics, chemicals: cc.chemicals } : {};
-    const afford = (c) => Object.entries(c).every(([k, v]) => G.res[k] - (reserve[k] || 0) >= v);
     const tryBuild = (k) => { const x = Colonies.best(k); if (!x || x.why || !afford(x.cost)) return false; return Colonies.build(x.ref, x.layer, k); };
     for (const s of Colonies.playerSystems()) for (const p of s.planets) if (!p.colony && afford(Colonies.settleCost(p)) && G.res.metal > 120) Colonies.settle(s.id, p.idx);
     // economy: capacity first, then a fixed priority, a couple of builds per Cycle

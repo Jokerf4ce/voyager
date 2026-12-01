@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.82.1**.
+Version at the time of writing: **v0.82.2**.
 
 ---
 
@@ -140,9 +140,11 @@ buildable surface.
 | 5 Natural Life Support | ×1 | ×1 |
 
 ### 5.3 Colonies — **Decided**
-- A system is owned as a whole. The first colony in a system needs a **colony expedition** (60 Metals,
-  25 Electronics, 15 Chemicals) to a planet you choose in a charted, unclaimed, unguarded system. If the target was
-  taken or guarded meanwhile, the colonists turn back and half the fee is refunded.
+- A system is owned as a whole. The first colony in a system needs a **colony expedition** to a planet you choose in
+  a charted, unclaimed, unguarded system. **Its fee depends on the planet** (decided v0.82.2): 60 Metals,
+  25 Electronics, 15 Chemicals for a Barren world (habitability 3), ×0.8 for Natural Life Support, ×0.9 Habitable,
+  ×1.25 Hazardous, ×1.5 Extremely Hazardous (`DATA.colonize.hab`). If the target was taken or guarded meanwhile, the
+  colonists turn back and half of what was paid is refunded.
 - Further planets in a system you hold are **settled** directly (`DATA.settleCost`, ×1.2 per planet owned, at the
   surface habitability rate, the orbit rate for gas giants).
 - **The capital** is a Large Terran World with Natural Life Support. It starts with the whole chain running: mining
@@ -217,8 +219,8 @@ Colonies screen under the system's star.
 **Open:** more projects (a stellar forge, a listening array, a shipyard ring), drawing the sphere on the map.
 
 ### 6.5 Settling and probes
-See §4.4 and §5.3. Survey probes and colony expeditions cost a flat fee; colony expeditions are exempt from the
-difficulty price multiplier.
+See §4.4 and §5.3. Survey probes cost a flat fee; colony expeditions cost by the target's habitability (§5.3). Colony
+expeditions are exempt from the difficulty price multiplier.
 
 ### 6.6 Research — **Decided**
 15 small stacking projects (`DATA.techs`), each up to 10 levels (`DATA.techMax`); level n costs base × 1.35^(n−1).
@@ -282,7 +284,7 @@ as they leave the slipway.
   battle. Destroyed ships are gone for good.
 - **Starting fleet** (the Home Guard): two small, one medium and one large ship of random types; one of the four, at
   random, is Epic. For the first 25 Cycles the starting ships don't count toward raid strength
-  (`DATA.raidScale.starterGrace`). Starting stores: 300 Metals, 20 Rare, 150 Organics, 30 Electronics,
+  (`DATA.raidScale.starterGrace`). Starting stores: 500 Metals, 20 Rare, 150 Organics, 30 Electronics,
   200 Chemicals.
 
 ### 7.4 In maintenance — **Decided**
