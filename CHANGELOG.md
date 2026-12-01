@@ -2,6 +2,13 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.89.2 — 2026-12-01
+- **Colony prices depend only on habitability and distance.** Settling another planet no longer gets 20 % dearer for every planet you hold (it reached hundreds of resources). Settling (60 Metals, 20 Electronics, 10 Chemicals) and colony expeditions (60 / 25 / 15) now both cost their base × the planet's habitability factor (×0.8 … ×1.5) × +10 % per hyperlane hop from the capital's system (at most ×2), plus the difficulty's prices for settling (`DATA.colonyDistance`).
+- Playtest bot (3 games each, 150 Cycles): Learning 3/3, colonies at C50 6–8, C100 13–25; Commander 3/3, C50 2–7, C100 7–12, defences won 11/31.
+
+## 0.89.1 — 2026-12-01
+- Tutorial texts shortened (Buildings, Hangar: fleets). `DATA.trade.legendChance` / `legendPrice` removed, so trading posts no longer offer Legends.
+
 ## 0.89.0 — 2026-12-01
 - **Ten legendary officers** (`Officers.legends`), each with a hand-made name, title, story and portrait, a fixed type and passives at the top of the rolled ranges: Admiral Maren Thorne (Iron Warden), Commodore Kaz Okonkwo-Vell (Gunnery Master), Sister Ilvane (War Chaplain), Dax Merrow (Ace Pilot), Nyx Arden (Spymaster), Halcyon Rusk (Chief Engineer), Ottoline Vask (Huntmaster), Grigor Baal (Marine Commander), Veyra of the Deep (Void Warden) and Tamsin Rook (Strike Leader). A trading post that recruits offers a legend instead of a rolled officer 25 % of the time when it restocks, for 3 Crypto Shards × its prices; each legend can join a game once. Legend cards carry a gold *Legend* tag.
 - Tutorial: the fleets step mentions Legends.

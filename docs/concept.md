@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.89.1**.
+Version at the time of writing: **v0.89.2**.
 
 ---
 
@@ -142,7 +142,7 @@ buildable surface.
   a charted, unclaimed, unguarded system. If the target was taken or guarded meanwhile, the colonists turn back and
   half of what was paid is refunded.
 - Further planets in a system you hold are **settled** directly.
-- **Colony prices depend only on habitability and distance** (decided v0.89.1): a colony expedition costs 60 Metals,
+- **Colony prices depend only on habitability and distance** (decided v0.89.2): a colony expedition costs 60 Metals,
   25 Electronics, 15 Chemicals, settling a planet 60 Metals, 20 Electronics, 10 Chemicals (× the difficulty's
   prices), each × the planet's **habitability factor** (×0.8 Natural Life Support, ×0.9 Habitable, ×1 Barren, ×1.25
   Hazardous, ×1.5 Extremely Hazardous; `DATA.colonize.hab`) × a **distance factor**: +10 % for every hyperlane hop
