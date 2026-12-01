@@ -207,16 +207,16 @@ DATA.damageTypes = {
 // never gets it. Within what a rarity allows, weight sets how common a model is.
 DATA.weaponModels = {
 
-  autocannon: { name: 'Autocannon',        kind: 'physical', dmg: 1.0, cd: 0, acc: 95,   weight: 4, from: 'normal' },
-  massdriver: { name: 'Heavy Autocannon',  kind: 'physical', dmg: 1.6, cd: 1, acc: 85,   weight: 3, from: 'normal' },
-  railgun:    { name: 'Torpedo',           kind: 'physical', dmg: 2.4, cd: 2, acc: 80,   weight: 2, from: 'strong' },
-  torpedo:    { name: 'Missle Rack',       kind: 'physical', dmg: 3.4, cd: 3, acc: 70,   weight: 1, from: 'epic' },
+  autocannon: { name: 'Autocannon',        kind: 'physical', dmg: 1.0, cd: 0, acc: 95,   weight: 4,   from: 'normal' },
+  massdriver: { name: 'Heavy Autocannon',  kind: 'physical', dmg: 1.6, cd: 1, acc: 85,   weight: 3,   from: 'normal' },
+  railgun:    { name: 'Torpedo',           kind: 'physical', dmg: 2.4, cd: 2, acc: 80,   weight: 2,   from: 'strong' },
+  torpedo:    { name: 'Missle Rack',       kind: 'physical', dmg: 3.4, cd: 3, acc: 70,   weight: 1,   from: 'epic' },
   mac:        { name: 'MAC Battery',       kind: 'physical', dmg: 5.0, cd: 8, acc: 95,   weight: 0.5, from: 'legendary' },
 
-  pulse:      { name: 'Pulse Laser',       kind: 'energy',   dmg: 1.0, cd: 0, acc: 100,  weight: 4, from: 'normal' },
-  ion:        { name: 'Heavy Pulse Laser', kind: 'energy',   dmg: 1.6, cd: 1, acc: 90,   weight: 3, from: 'normal' },
-  plasma:     { name: 'Plasma Cannon',     kind: 'energy',   dmg: 2.4, cd: 2, acc: 80,   weight: 2, from: 'strong' },
-  particle:   { name: 'Phase Gun',         kind: 'energy',   dmg: 3.4, cd: 3, acc: 75,   weight: 1, from: 'epic' },
+  pulse:      { name: 'Pulse Laser',       kind: 'energy',   dmg: 1.0, cd: 0, acc: 100,  weight: 4,   from: 'normal' },
+  ion:        { name: 'Heavy Pulse Laser', kind: 'energy',   dmg: 1.6, cd: 1, acc: 90,   weight: 3,   from: 'normal' },
+  plasma:     { name: 'Plasma Cannon',     kind: 'energy',   dmg: 2.4, cd: 2, acc: 80,   weight: 2,   from: 'strong' },
+  particle:   { name: 'Phase Gun',         kind: 'energy',   dmg: 3.4, cd: 3, acc: 75,   weight: 1,   from: 'epic' },
   glass:      { name: 'Glassing Lance',    kind: 'energy',   dmg: 5.0, cd: 8, acc: 95,   weight: 0.5, from: 'legendary' },
 
   // monster and structure weapons
@@ -396,11 +396,11 @@ DATA.techs = {
 // Factions. 'player' is you; chorus and remnant are AI empires. 'pirate' are the neutral bands guarding systems
 // (v0.77, replacing the Lurkers; 'monster' is kept only so very old data still reads).
 DATA.factions = {
-  player: { name: 'The Last Covenant', color: '#d8c8a0', short: 'You' },
-  chorus: { name: 'The Chorus', color: '#7fbf3f', short: 'Chorus', desc: 'A hive that sings across the void. It wants you to join the song.' },
-  remnant: { name: 'Iron Remnant', color: '#d06030', short: 'Remnant', desc: 'Ancient war-machines still following orders from a dead empire.' },
-  pirate: { name: 'Pirates', color: '#c04848', short: 'Pirates', desc: 'Deserters, corsairs and scavengers. The farther from home, the better armed.' },
-  monster: { name: 'Lurkers', color: '#8a2a3a', short: 'Lurkers' },
+  player:   { name: 'The Last Covenant', color: '#d8c8a0', short: 'You'     },
+  chorus:   { name: 'The Chorus',        color: '#7fbf3f', short: 'Chorus', desc: 'A hive that sings across the void. It wants you to join the song.' },
+  remnant:  { name: 'Iron Remnant',      color: '#d06030', short: 'Remnant', desc: 'Ancient war-machines still following orders from a dead empire.' },
+  pirate:   { name: 'Pirates',           color: '#c04848', short: 'Pirates', desc: 'Deserters, corsairs and scavengers. The farther from home, the better armed.' },
+  monster:  { name: 'Lurkers',           color: '#8a2a3a', short: 'Lurkers' },
 };
 
 // Exploration events. effect(G, ctx) mutates the game and returns a log line.
