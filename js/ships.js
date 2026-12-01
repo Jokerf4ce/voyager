@@ -169,7 +169,14 @@ const Ships = {
     if (this.blocker(size)) return null;
     Colonies.pay(this.buildCost(size));
     const types = Object.keys(DATA.shipTypes).filter((k) => DATA.shipTypes[k].size === size && !DATA.shipTypes[k].monster && !DATA.shipTypes[k].structure);
-    const ship = this.make(U.pick(types));
+    // pity (DATA.pity): Normal hulls in a row raise the odds; at the hard limit the hull is at least Strong
+    const pity = G.pity || (G.pity = { normals: 0, reliefUsed: false });
+    let rarity = this.rollRarity(this.pityBias());
+    const forced = rarity === 'normal' && pity.normals + 1 >= DATA.pity.hard;
+    if (forced) rarity = 'strong';
+    pity.normals = rarity === 'normal' ? pity.normals + 1 : 0;
+    const ship = this.make(U.pick(types), { rarity });
+    if (forced) Log.add(`Pity: after ${DATA.pity.hard - 1} Normal hulls in a row, the yard's masters take this one personally. It comes out Strong.`, 'good');
     ship.paid = Object.assign({}, this.buildCost(size)); // what it cost: the price to revive it (Graveyard)
     G.ships[ship.id] = ship;
     // straight into a fleet at home that has room, otherwise the hangar
@@ -312,6 +319,26 @@ const Ships = {
     return n;
   },
 
+  // ---- pity (DATA.pity) ----
+  // The bias toward better rarities from Normal hulls in a row (Strong-or-better odds × (1 + bias)).
+  pityBias() { return ((G.pity && G.pity.normals) || 0) * DATA.pity.perNormal; },
+  // The first time every ship is gone (destroyed, not scrapped), a relief fleet arrives: once per game.
+  checkRelief() {
+    const pity = G.pity || (G.pity = { normals: 0, reliefUsed: false });
+    if (pity.reliefUsed || this.all().length || G.over) return null;
+    pity.reliefUsed = true;
+    const f = this.newFleet('Relief Fleet');
+    const sizes = DATA.pity.relief, strong = new Set(U.shuffle(sizes.map((_, i) => i)).slice(0, DATA.pity.reliefStrong));
+    sizes.forEach((z, i) => {
+      const types = Object.keys(DATA.shipTypes).filter((k) => DATA.shipTypes[k].size === z && !DATA.shipTypes[k].monster && !DATA.shipTypes[k].structure);
+      const sh = this.make(U.pick(types), { rarity: strong.has(i) ? 'strong' : 'normal' });
+      G.ships[sh.id] = sh; f.ships.push(sh.id);
+    });
+    G.stats.reliefCycle = G.cycle;
+    Log.add(`⚑ The last of your ships is gone, but the Covenant is not alone: a Relief Fleet of ${sizes.length} hulls drops out of the dark and takes up station at home. This happens only once.`, 'good');
+    return f;
+  },
+
   // ---- the Graveyard (Learning only, DATA.graveyard) ----
   graveyardOn() { return !!State.diff().graveyard; },
   // A destroyed ship of Strong rarity or better is laid to rest, weapons and all, to be revived later.
@@ -361,6 +388,7 @@ const Ships = {
     this.bury(G.ships[lost], 'lost on a mission');
     delete G.ships[lost];
     this.cleanup();
+    this.checkRelief();
     return true;
   },
 

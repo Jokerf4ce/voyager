@@ -1053,3 +1053,7 @@ body.touring [data-dragship] { cursor: not-allowed; }
 .board.fit3 .sc-img { height: 44px; } .board.fit3 .bgap { height: 8px; } .board.fit3 .sc-type { display: none; }
 .board.fit4 .sc-img { height: 36px; } .board.fit4 .sc-stats { display: none; } .board.fit4 { gap: 3px; }
 .board.fit5 .sc-weps { display: none; }
+
+/* pity (DATA.pity) */
+.pity { color: #e0b040; margin-top: 2px; }
+.brep-relief { margin: 6px 0; padding: 6px 8px; border: 1px solid #9ac070; color: #c8e0a8; background: rgba(154,192,112,.08); }

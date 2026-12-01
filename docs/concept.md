@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.86.2**.
+Version at the time of writing: **v0.87.0**.
 
 ---
 
@@ -242,7 +242,7 @@ You choose and pay for a **hull size**; the type, rarity, stats, design and weap
 - **Stats:** shield, hull, speed (turn order), evasion, weapon slots (1–3) and upkeep. Every stat is rolled from a
   normal distribution around the type's average, so every ship differs.
 - **Rarity:** Normal 76.9 % (×1), Strong 20 % (×1.2), Epic 2 % (×1.45, +1 slot), Legendary 1 % (×1.75, +1 slot),
-  Omega 0.1 % (×2.2, +1 slot) (`DATA.shipRarities`).
+  Omega 0.1 % (×2.2, +1 slot) (`DATA.shipRarities`). Shipyard odds rise with the rarity pity (§7.6).
 - **Upkeep** (Metals per Cycle, plus a quarter as much in Chemicals) grows steeply with rarity and roll quality
   (`DATA.upkeep`). If you can't pay, stores bottom out at 0 and no ship repairs. Upkeep is always called *Upkeep*;
   *maintenance* only means the post-battle state (§7.4).
@@ -307,6 +307,18 @@ Adaptive moves between them, always within 4–7 (`DATA.maintenance`).
   out of maintenance. **Let rest** removes it from the Graveyard.
 - The battle report and the Chronicle say which ships went to the Graveyard. Adaptive and Commander have no
   Graveyard (`DATA.difficulty.learning.graveyard`).
+
+### 7.6 Pity — **Decided** (v0.87, `DATA.pity`, every difficulty)
+- **Rarity pity:** every Normal hull from the shipyard in a row adds **+0.25** to the bias toward better rarities
+  (Strong-or-better odds ×1.25, ×1.5, … : after 4 Normals in a row about 46 % instead of 23 %). After **9 Normals in
+  a row the next hull is at least Strong** (`hard: 10`). Any Strong-or-better hull resets the count (`G.pity.normals`).
+  The Shipyard panel shows the current odds and a pity line while the count runs. Only shipyard builds count;
+  trading-post ships, the forge and the xenos are not affected. Over 2,000 test builds the longest Normal streak was
+  9 and 32 % of hulls were Strong or better (23 % without pity).
+- **Relief fleet:** the first time **every ship you have is destroyed** (in battle or lost on a mission; scrapping
+  doesn't count), a **Relief Fleet** of five hulls arrives at home: two Small, two Medium, one Large, one of them
+  Strong, the rest Normal (`relief`, `reliefStrong`). **Once per game** (`G.pity.reliefUsed`). The battle report and
+  the Chronicle announce it.
 
 ## 8. Officers
 

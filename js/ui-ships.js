@@ -44,8 +44,17 @@ Object.assign(UI, {
     return `<div class="scard empty" ${act ? `data-act="${act}" data-a="${a}"` : ''}><span>${label}</span></div>`;
   },
 
+  // The shipyard's odds right now (with the pity bias of Normal hulls in a row, DATA.pity).
   rarityRates() {
-    return Object.values(DATA.shipRarities).map((r) => `<span style="color:${r.color}">${r.name} ${+(r.rate * 100).toFixed(1)}%</span>`).join(' · ');
+    const bias = Ships.pityBias(), rs = Object.entries(DATA.shipRarities);
+    const better = rs.filter(([k]) => k !== 'normal').reduce((a, [, r]) => a + r.rate * (1 + bias), 0);
+    return rs.map(([k, r]) => `<span style="color:${r.color}">${r.name} ${+((k === 'normal' ? Math.max(0, 1 - better) : r.rate * (1 + bias)) * 100).toFixed(1)}%</span>`).join(' · ');
+  },
+  // A line under the rates while the pity counter runs.
+  pityLine() {
+    const n = (G.pity && G.pity.normals) || 0;
+    if (!n) return '';
+    return `<p class="small pity">✦ Pity: ${n} Normal hull${n > 1 ? 's' : ''} in a row, so better rarities are ×${+(1 + Ships.pityBias()).toFixed(2)} as likely (rates above). ${DATA.pity.hard - n > 1 ? `At most ${DATA.pity.hard - n - 1} more Normal${DATA.pity.hard - n - 1 > 1 ? 's' : ''} before one is guaranteed Strong.` : '<b>The next hull is at least Strong.</b>'}</p>`;
   },
 
   // ---------- officers ----------
@@ -114,6 +123,7 @@ Object.assign(UI, {
       <div class="brep-rows small">
         <div class="kv"><span>Enemy ships destroyed</span><b>${r.theirLost.length}</b></div><div class="muted">${list(r.theirLost)}</div>
         <div class="kv"><span>Your ships lost</span><b class="${r.myLost.length ? 'bad' : ''}">${r.myLost.length}</b></div><div class="muted">${list(r.myLost)}</div>
+        ${r.relief ? `<div class="brep-relief"><b>⚑ A Relief Fleet arrives.</b> Every ship you had is gone, so ${r.relief.length} hulls take up station at home: ${list(r.relief)}. This happens once per game.</div>` : ''}
         ${r.buried && r.buried.length ? `<div class="good">☩ In the Graveyard, to be revived in the Hangar: ${list(r.buried)}</div>` : ''}
         ${r.maint.length ? `<div class="kv"><span>In maintenance</span><b>${r.maint.length}</b></div><div class="muted">${r.maint.map(U.esc).join(', ')} Cycles</div>` : ''}
       </div>
@@ -256,7 +266,7 @@ Object.assign(UI, {
     };
     // (a new ship is unveiled on the splash and shows up in its fleet or the hangar below)
     const lw = this.lastWeapon && G.armory.find((w) => w.id === this.lastWeapon);
-    return this.panel('Shipyard', `<p class="small muted">Choose a size and pay; the type, rarity, stats and weapons are rolled. Every stat is drawn from a normal distribution around the type's average, so no two ships are alike; Q on a card shows how well it rolled (100 = average). Rarity shifts the average up. Rates: ${this.rarityRates()}.</p>
+    return this.panel('Shipyard', `<p class="small muted">Choose a size and pay; the type, rarity, stats and weapons are rolled. Every stat is drawn from a normal distribution around the type's average, so no two ships are alike; Q on a card shows how well it rolled (100 = average). Rarity shifts the average up. Rates: ${this.rarityRates()}.</p>${this.pityLine()}
         <div class="buildtiles">${['S', 'M', 'L'].map(tile).join('')}</div>
         <h4>Weapon Forge</h4><p class="small muted">${DATA.forge.desc} Forged weapons go to the armory; fit them in a ship's details.</p>
         <div class="btnrow">${['S', 'M', 'L'].map((z) => this.btn(`${DATA.sizes[z].name} weapon <small>${U.costText(State.cost(DATA.forge.cost))}</small>`, 'forge', z, !Ships.unlocked(z) || !Colonies.canAfford(State.cost(DATA.forge.cost)))).join('')}</div>

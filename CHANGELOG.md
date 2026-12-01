@@ -2,6 +2,11 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.87.0 — 2026-12-01
+- **Rarity pity:** every Normal hull from the shipyard in a row makes better rarities more likely (+25 % of their odds each: after 4 Normals in a row about 46 % Strong-or-better instead of 23 %), and after 9 Normals in a row the next hull is at least Strong. A better hull resets it. The Shipyard shows the current odds and a pity line. Over 2,000 test builds: longest Normal streak 9, 32 % Strong or better.
+- **Relief fleet:** the first time every ship you have is destroyed (in battle or lost on a mission, not by scrapping), a Relief Fleet arrives at home: two Small, two Medium, one Large, one of them Strong. Once per game; the battle report and the Chronicle announce it.
+- Both on every difficulty (`DATA.pity`); saves get the counters. Tutorial: the Shipyard step mentions both.
+
 ## 0.86.2 — 2026-12-01
 - **The battle screen fits a 1920×1080 desktop without a scrollbar.** After every render the board shrinks in steps until it fits (`UI.fitBattle`): smaller ship pictures first, then tighter cards and gaps, then the ship type, stats and finally the weapon lists are hidden. With five ships a side, three weapons each and the officer, a 1920 browser between 870 and 1080 px tall keeps everything but the type line; it used to overflow by up to 80 px. Very small windows (e.g. 1366×650) still scroll inside the board.
 

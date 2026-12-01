@@ -275,6 +275,11 @@ DATA.difficulty = {
     costMult: 1, raids: DATA.raids, ai: { income: 1, bias: 0, startOre: 40 }, achievements: false, graveyard: true
   },
 };
+// Pity (v0.87). Rarity: every Normal ship from the shipyard in a row adds perNormal to the bias toward better
+// rarities (Ships.rollRarity; +0.25 = Strong-or-better odds ×1.25), and after `hard` Normals in a row the next hull
+// is at least Strong; any better ship resets the streak. Relief: the first time every ship you have is destroyed,
+// a relief fleet of `relief` hulls arrives (once per game), `reliefStrong` of them Strong.
+DATA.pity = { perNormal: 0.25, hard: 10, relief: ['S', 'S', 'M', 'M', 'L'], reliefStrong: 1 };
 // Graveyard (Learning only, v0.86): destroyed ships of minRarity or rarer can be revived for what they first cost.
 // The newest `max` are kept.
 DATA.graveyard = { minRarity: 'strong', max: 20 };
@@ -534,7 +539,7 @@ DATA.tutorial = [
   },
   {
     screen: 'fleets', target: '#main .buildtile, #main .panel', title: 'Hangar: the Shipyard',
-    text: 'You need an <b>Orbital Shipyard</b> in orbit around one of your planets. Then choose a hull: <b>Small</b>, <b>Medium</b> or <b>Large</b>, all available from the start. The exact type, stats and weapons are rolled, from Normal up to a one-in-a-thousand <b>Omega</b>, and every new ship is unveiled on screen as it leaves the slipway.<br><br>Small beats Large, Large beats Medium, and Medium beats Small.'
+    text: 'You need an <b>Orbital Shipyard</b> in orbit around one of your planets. Then choose a hull: <b>Small</b>, <b>Medium</b> or <b>Large</b>, all available from the start. The exact type, stats and weapons are rolled, from Normal up to a one-in-a-thousand <b>Omega</b>, and every new ship is unveiled on screen as it leaves the slipway. Bad luck doesn\'t last: every Normal hull in a row raises the odds of a better one, and after nine the next is at least Strong. And if you ever lose every ship, a Relief Fleet comes once.<br><br>Small beats Large, Large beats Medium, and Medium beats Small.'
   },
   {
     screen: 'fleets', target: '#main .fleetrow, #main .panel', title: 'Hangar: fleets',

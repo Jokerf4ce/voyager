@@ -599,7 +599,8 @@ const Battle = {
     const enemyName = b.kind === 'attack' ? (s.guard && s.guard.name) || (DATA.factions[s.owner] || {}).name || 'Pirates' : b.threat.name;
     this.say(outcome);
     const rep = { c: G.cycle, sys: s.name, enemy: enemyName, myLost, theirLost, outcome, won, lost: !won, gains: gains.res };
-    b.report = { result, sys: s.name, enemy: enemyName, myLost, theirLost, gains, maint: maintNote, buried };
+    const relief = Ships.all().length ? null : Ships.checkRelief(); // pity: the first time every ship is gone (DATA.pity)
+    b.report = { result, sys: s.name, enemy: enemyName, myLost, theirLost, gains, maint: maintNote, buried, relief: relief ? Ships.fleetShips(relief).map((x) => `${DATA.shipRarities[x.rarity].name} ${DATA.shipTypes[x.type].name}`) : null };
     if (buried.length) Log.add(`☩ ${buried.join(', ')} ${buried.length > 1 ? 'are' : 'is'} laid in the Graveyard. On Learning, a fallen ship can be revived in the Hangar for what it first cost.`);
     if (typeof UI !== 'undefined' && !(typeof Bot !== 'undefined' && Bot.running) && !(typeof Tutorial !== 'undefined' && Tutorial.realG)) UI.battleReport(b.report); // before any achievement popover
     G.reports.unshift(rep);
