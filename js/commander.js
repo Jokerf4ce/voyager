@@ -63,7 +63,7 @@ Object.assign(UI, {
     let pane = '';
     if (tab.slot === 'colors') {
       pane = `<div class="ccolors">${Object.entries(Commander.colors).map(([k, label]) => {
-        const c = (face.colors || {})[k] || Commander.swatches[k][0];
+        const c = Faces.norm((face.colors || {})[k] || Commander.swatches[k][0]);
         return `<div class="ccolor"><span class="small">${label}</span><input type="color" value="${c}" data-input="cmdcolor" data-key="${k}" aria-label="${label}">
           <span class="cswatches">${Commander.swatches[k].map((s) => `<button class="csw ${s === c ? 'on' : ''}" data-act="cmdcolor" data-a="${k}|${s}" style="background:${s}" title="${s}"></button>`).join('')}</span></div>`;
       }).join('')}</div>`;

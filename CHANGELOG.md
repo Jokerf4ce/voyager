@@ -2,6 +2,11 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.91.0 — 2026-12-01
+- **Far more face options** (63 → 139), in the commander editor, the Face Workshop and random officers. New backgrounds: grid, planet, bridge, embers, rays, stripes. Outfits: jumpsuit, pilot harness, noble ruff, cloak, vest, labcoat, fur mantle. Heads: round, heart, wide, slim, heavy. Eyes: small, sleepy, sideways, tired, glowing, mismatched. Brows: arched, angry, thin, bushy, split. Noses: small, upturned, beak, broken. Mouths: smile, grin, thin, pout, wide, sneer, shout. Hair: buzz, receding, fringe, shaggy, spiky, curly, sidecut, topknot, ponytail, dreads, wavy, afro. Beards: chinstrap, mutton chops, long, braided, soul patch, handlebar. Headgear: beret, crown, bandana, headset, goggles, tricorn, wide brim, skull implant, horns. Marks: mole, war paint, burn, nose ring, piercings, glowing veins, tear lines, blush, sigil.
+- **Random officers:** rare, eye-catching parts (crown, horns, glowing or mismatched eyes, …) are re-rolled most of the time, and marks are rarer (6 % each, rare ones 2 %, at most three), so faces don't get cluttered with 139 options.
+- **Fix: random faces had broken colours.** Their clothing, eye, glow and background colours were hsl() strings that the face shader couldn't read (shading came out wrong and the editor's colour pickers showed black). They are hex now, and older saves are read correctly (`Faces.norm`).
+
 ## 0.90.1 — 2026-12-01
 - **The side menu no longer collapses on its own** (it used to close 10 seconds after the cursor left it). Only ☰ opens or closes it, and the choice is remembered in this browser.
 

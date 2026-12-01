@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.90.1**.
+Version at the time of writing: **v0.91.0**.
 
 ---
 
@@ -387,6 +387,14 @@ Adaptive moves between them, always within 4–7 (`DATA.maintenance`).
 Faces are built by `js/faces.js` at 80×72 from parts (background, outfit, head, eyes, brows, nose, mouth, hair,
 beard, headgear, any number of marks) and colours, shaded with four dithered tones per colour and a dark outline.
 The **Face Workshop** (`tools/faces/index.html`) builds faces from picture tiles and copies the spec.
+- **Parts** (v0.91, 139 options): 11 backgrounds (plain, banner, stars, halo, grid, planet, bridge, embers, rays,
+  stripes, none), 12 outfits (uniform, admiral, coat, robe, armor, jumpsuit, pilot, noble, cloak, vest, labcoat, fur),
+  9 heads, 11 eyes (incl. glowing and mismatched), 10 brows, 8 noses, 12 mouths, 20 hair styles (incl. ponytail,
+  dreads, wavy, afro, drawn partly behind the head: `Faces.backStyles`), 11 beards, 15 headgear (incl. beret, crown,
+  bandana, headset, goggles, tricorn, wide brim, implant, horns) and 20 stackable marks.
+- **Random faces** (`Officers.face`) use every part; eye-catching ones (`Faces.rare`: crown, horns, glowing and
+  mismatched eyes, sigil, veins, tear lines, afro, striped background) are re-rolled 75 % of the time, and each mark
+  has a 6 % chance (rare ones 2 %), at most three. Colours are #rrggbb (`Faces.norm` reads older hsl() colours).
 
 ### 8.4 Your commander — **Decided** (v0.90)
 - Right after a new game's difficulty is picked, you **make your commander**: a **name** (up to 24 characters, or a

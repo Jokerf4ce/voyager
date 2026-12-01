@@ -149,13 +149,17 @@ const Officers = {
 
   // A random portrait spec for Faces.render (the Face Workshop's random face, a bit more restrained).
   face() {
-    const P = Faces.parts, r = (s) => U.pick(Object.keys(P[s]));
-    const hsl = (h, s, l) => `hsl(${Math.round(h)},${Math.round(s * 100)}%,${Math.round(l * 100)}%)`;
+    // every part can appear; eye-catching ones (Faces.rare) are re-rolled most of the time, so they stay special
+    const P = Faces.parts, r = (s) => { let k = U.pick(Object.keys(P[s])); if (Faces.rare.includes(k) && Math.random() < 0.75) k = U.pick(Object.keys(P[s])); return k; };
+    // colours as #rrggbb (Faces works on hex; an hsl() string broke its shading and the colour pickers)
+    const hsl = (h, s, l) => { h = ((h % 360) + 360) % 360; const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2;
+      const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+      return Faces.toHex([(r + m) * 255, (g + m) * 255, (b + m) * 255]); };
     const h = Math.random() * 360;
     return {
       head: r('head'), eyes: r('eyes'), brows: r('brows'), nose: r('nose'), mouth: r('mouth'), hair: r('hair'),
       beard: Math.random() < 0.6 ? 'none' : r('beard'), headgear: Math.random() < 0.55 ? 'none' : r('headgear'), outfit: r('outfit'),
-      marks: Object.keys(P.marks).filter(() => Math.random() < 0.12).slice(0, 3), bg: r('bg'),
+      marks: U.shuffle(Object.keys(P.marks).filter((m) => Math.random() < (Faces.rare.includes(m) ? 0.02 : 0.06))).slice(0, 3), bg: r('bg'),
       colors: { skin: U.pick(this.palette.skin), hair: U.pick(this.palette.hair), iris: hsl(Math.random() * 360, 0.45, 0.5), cloth: hsl(h, 0.3, 0.2),
         cloth2: hsl(h, 0.15, 0.6), trim: U.pick(this.palette.trim), metal: hsl(h, 0.08, 0.35), glow: hsl(Math.random() * 360, 0.85, 0.62), bg: hsl(Math.random() * 360, 0.35, 0.1) },
     };

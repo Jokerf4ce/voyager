@@ -659,9 +659,19 @@ const Faces = {
 
   // ---- colours ----
   // Four tones per material from one colour: deep shadow, shadow (darker, cooler), base, light (lighter, warmer).
-  hex(c) { return [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)); },
+  hex(c) { c = this.norm(c); return [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)); },
+  // any colour as #rrggbb (faces rolled before v0.91 stored some as hsl(h,s%,l%))
+  norm(c) {
+    const m = /^hsl\((-?[\d.]+),\s*([\d.]+)%,\s*([\d.]+)%\)$/.exec(String(c || '').trim());
+    if (!m) return c;
+    let h = ((+m[1] % 360) + 360) % 360; const s = m[2] / 100, l = m[3] / 100;
+    const k = (1 - Math.abs(2 * l - 1)) * s, x = k * (1 - Math.abs((h / 60) % 2 - 1)), o = l - k / 2;
+    const [r, g, b] = h < 60 ? [k, x, 0] : h < 120 ? [x, k, 0] : h < 180 ? [0, k, x] : h < 240 ? [0, x, k] : h < 300 ? [x, 0, k] : [k, 0, x];
+    return this.toHex([(r + o) * 255, (g + o) * 255, (b + o) * 255]);
+  },
   toHex(rgb) { return '#' + rgb.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join(''); },
   tones(base) {
+    base = this.norm(base);
     const [r, g, b] = this.hex(base);
     return [this.toHex([r * 0.36, g * 0.38, b * 0.48]), this.toHex([r * 0.64, g * 0.66, b * 0.74]), base,
       this.toHex([r + (255 - r) * 0.3 + 6, g + (255 - g) * 0.27 + 3, b + (255 - b) * 0.18])];
@@ -669,7 +679,7 @@ const Faces = {
   palette(colors) {
     const c = Object.assign({ skin: '#c89a78', hair: '#3a2a20', iris: '#5a7090', cloth: '#3a3a44', cloth2: '#8a8070', trim: '#c8a040', metal: '#5c5c66', glow: '#50e0f0', bg: '#2a2026' }, colors);
     const pal = {};
-    for (const k of Object.keys(c)) pal[k] = this.tones(c[k]);
+    for (const k of Object.keys(c)) { c[k] = this.norm(c[k]); pal[k] = this.tones(c[k]); }
     const sk = this.hex(c.skin);
     pal.skin[0] = this.toHex([sk[0] * 0.52, sk[1] * 0.36, sk[2] * 0.34]);                                    // warm shadows, not grey
     pal.skin[1] = this.toHex([sk[0] * 0.78, sk[1] * 0.62, sk[2] * 0.56]);
@@ -681,6 +691,10 @@ const Faces = {
     return pal;
   },
 
+  // hair styles with a part behind the head (drawn first, under the head and outfit)
+  backStyles: ['long', 'braids', 'ponytail', 'dreads', 'wavy', 'afro'],
+  // eye-catching parts that random faces (Officers.face) roll less often
+  rare: ['crown', 'horns', 'glowing', 'mismatched', 'sigil', 'veins', 'tearlines', 'afro', 'stripes'],
   // ---- drawing a face ----
   order: ['bg', 'outfit', 'head', 'eyes', 'brows', 'nose', 'mouth', 'beard', 'hair', 'headgear'],
   render(spec) {
@@ -690,7 +704,7 @@ const Faces = {
     const P = this.parts, call = (slot, name) => { const f = P[slot][name] || P[slot][Object.keys(P[slot])[0]]; f(this); };
     const bg = () => { this.inBg = true; call('bg', spec.bg || 'plain'); this.inBg = false; };   // background pixels get no outline
     bg();
-    if (spec.hair === 'long' || spec.hair === 'braids') { call('head', spec.head || 'oval'); this.begin(); bg(); this.backHair(this, spec.hair); }
+    if (this.backStyles.includes(spec.hair)) { call('head', spec.head || 'oval'); this.begin(); bg(); this.backHair(this, spec.hair); }
     call('outfit', spec.outfit || 'uniform');
     call('head', spec.head || 'oval');
     call('outfit', spec.outfit || 'uniform');                                                                   // the collar sits over the neck
@@ -722,3 +736,361 @@ const Faces = {
     return c.toDataURL();
   },
 };
+
+// ---------------------------------------------------------------- more parts (v0.91): about twice as many options
+(() => {
+  const F = () => Faces.F, P = Faces.parts;
+  const SKIN = ['skin', 'lips'];
+
+  Object.assign(P.bg, {
+    // a faint tactical grid
+    grid(c) {
+      for (let y = 0; y < c.H; y++) for (let x = 0; x < c.W; x++) {
+        const dx = (x - 40) / 50, dy = (y - 30) / 44;
+        let L = 0.5 - Math.sqrt(dx * dx + dy * dy) * 0.5;
+        if (x % 8 === 0 || y % 8 === 0) L += 0.18;
+        c.pl(x, y, 'bg', L);
+      }
+      for (let i = 0; i < 6; i++) c.px(Math.floor(c.hash(i, 21) * 10) * 8, Math.floor(c.hash(i, 22) * 9) * 8, 'glow', 3);
+    },
+    // a planet's limb rising behind the shoulders, its atmosphere glowing
+    planet(c) {
+      for (let y = 0; y < c.H; y++) for (let x = 0; x < c.W; x++) c.pl(x, y, 'bg', 0.08 + (c.hash(x, y, 4) > 0.985 ? 0.7 : 0));
+      const px = 58, py = 98, r = 66;
+      for (let y = 0; y < c.H; y++) for (let x = 0; x < c.W; x++) {
+        const d = Math.hypot(x + 0.5 - px, y + 0.5 - py);
+        if (d < r) {
+          const nx = (x + 0.5 - px) / r, ny = (y + 0.5 - py) / r;
+          c.pl(x, y, 'bg', 0.62 - (nx * 0.5 + ny * 0.2) * 0.5 + Math.sin(y * 0.55 + nx * 4) * 0.08);   // lit from the upper left, banded
+        } else if (d < r + 1.6) c.px(x, y, 'glow', 2);
+        else if (d < r + 3.2 && c.bayer[(y & 3) * 4 + (x & 3)] < 0.5) c.px(x, y, 'glow', 1);
+      }
+    },
+    // a bridge viewport: heavy frame struts and stars beyond
+    bridge(c) {
+      P.bg.stars(c);
+      for (let y = 0; y < c.H; y++) for (let x = 0; x < c.W; x++) {
+        const strut = x < 6 || x > 73 || y < 4 || Math.abs(x - (16 + y * 0.35)) < 2 || Math.abs(x - (63 - y * 0.35)) < 2;
+        if (strut) c.pl(x, y, 'metal', 0.35 + ((x + y) % 9 === 0 ? 0.3 : 0) - (y / c.H) * 0.2);
+      }
+    },
+    // drifting embers over a dark red haze
+    embers(c) {
+      for (let y = 0; y < c.H; y++) for (let x = 0; x < c.W; x++) c.pl(x, y, 'bg', 0.12 + (y / c.H) * 0.4 + Math.sin(x * 0.2 + y * 0.05) * 0.04);
+      for (let i = 0; i < 40; i++) {
+        const x = Math.floor(c.hash(i, 31) * c.W), y = Math.floor(c.hash(i, 37) * c.H);
+        c.px(x, y, 'glow', c.hash(i, 41) > 0.6 ? 3 : 2); if (c.hash(i, 43) > 0.5) c.px(x, y + 1, 'glow', 1);
+      }
+    },
+    // rays fanning out from above
+    rays(c) {
+      for (let y = 0; y < c.H; y++) for (let x = 0; x < c.W; x++) {
+        const a = Math.atan2(y + 20, x - 40), ray = Math.sin(a * 22) > 0.55;
+        c.pl(x, y, 'bg', 0.16 + (ray ? 0.22 : 0) + Math.max(0, 0.3 - y / 140));
+      }
+    },
+    // a heraldic field split diagonally
+    stripes(c) {
+      for (let y = 0; y < c.H; y++) for (let x = 0; x < c.W; x++) {
+        const band = Math.floor((x + y) / 9) % 2;
+        c.pl(x, y, 'bg', band ? 0.42 : 0.2);
+        if ((x + y) % 9 === 0) c.px(x, y, 'trim', 1);
+      }
+    },
+  });
+
+  Object.assign(P.outfit, {
+    // a plain flight suit with a zip and a unit patch
+    jumpsuit(c) {
+      Faces.shoulders(c, 'cloth');
+      Faces.collar(c, 'cloth', 9, 52, 55);
+      c.line(40, 55, 40, 71, 'trim', 1); for (let y = 56; y < 72; y += 2) c.px(40, y, 'trim', 3);
+      c.rect(48, 61, 54, 66, 'cloth2', { flat: 2 }); c.rect(49, 62, 53, 65, 'glow', { flat: 1 }); c.px(51, 63, 'glow', 3);
+      c.mirror((sd, mx) => c.line(mx(12), 60, mx(24), 57, 'cloth', 1));
+    },
+    // a pilot's harness over the suit
+    pilot(c) {
+      P.outfit.jumpsuit(c);
+      c.mirror((sd, mx) => { c.stroke(mx(26), 54, mx(34), 71, 1.2, 'metal', { flat: 1 }); });
+      c.rect(36, 63, 43, 67, 'metal'); c.rect(38, 64, 41, 66, 'glow', { flat: 2 });
+      c.mirror((sd, mx) => { c.ellipse(mx(16), 61, 5, 2.5, 'metal'); });
+    },
+    // a stiff ruff and a gold chain: old nobility
+    noble(c) {
+      Faces.shoulders(c, 'cloth', { wide: 1 });
+      for (let i = 0; i < 9; i++) { const x = 28 + i * 3; c.ellipse(x, 54, 2.2, 2.6, 'cloth2'); }
+      c.line(27, 52, 52, 52, 'cloth2', 3);
+      for (let i = 0; i <= 22; i++) { const t = i / 22, x = 28 + t * 23, y = 60 + Math.sin(t * Math.PI) * 6; c.px(x, y, 'trim', i % 2 ? 2 : 3); }
+      c.ellipse(39.5, 67, 2.6, 2.6, 'trim'); c.px(39, 66, 'glow', 3);
+    },
+    // a heavy cloak fastened with a clasp
+    cloak(c) {
+      Faces.shoulders(c, 'cloth', { drape: true, wide: 1 });
+      c.profile(39.5, 54, 71, (y) => 5 + (y - 54) * 0.35, 'cloth2', { light: (nx) => 0.55 - Math.abs(nx) * 0.2 });
+      c.mirror((sd, mx) => { for (let y = 54; y < c.H; y++) c.px(mx(Math.round(39.5 - 5 - (y - 54) * 0.35)), y, 'cloth', 0); });
+      c.mirror((sd, mx) => c.ellipse(mx(33), 55, 2.4, 2.4, 'trim'));
+      c.line(34, 55, 45, 55, 'trim', 1);
+      c.mirror((sd, mx) => { for (let y = 58; y < c.H; y += 4) c.line(mx(6), y, mx(18), y + 3, 'cloth', 1); });
+    },
+    // a waistcoat over a shirt
+    vest(c) {
+      Faces.shoulders(c, 'cloth2');
+      Faces.collar(c, 'cloth2', 9, 51, 54);
+      c.mirror((sd, mx) => { for (let y = 55; y < c.H; y++) { const x0 = 39.5 - 3 - (y - 55) * 0.25; for (let x = 18; x <= x0; x++) c.pl(mx(x), y, 'cloth', 0.45 + (x - 18) * 0.01); } });
+      for (const y of [60, 65, 70]) c.ellipse(36, y, 0.9, 0.9, 'trim');
+      c.line(36, 56, 44, 56, 'cloth', 0); c.ellipse(40, 57, 2, 1.4, 'cloth', { flat: 1 });
+    },
+    // a long pale coat with deep lapels (doctors, engineers, inquisitors)
+    labcoat(c) {
+      Faces.shoulders(c, 'cloth2', { wide: 1 });
+      c.profile(39.5, 52, 71, (y) => 6 + (y - 52) * 0.2, 'cloth', { light: (nx) => 0.5 - Math.abs(nx) * 0.2 });
+      c.mirror((sd, mx) => { for (let y = 52; y < c.H; y++) { const a = 39.5 - 6 - (y - 52) * 0.2; c.px(mx(Math.round(a)), y, 'cloth2', 3); c.px(mx(Math.round(a) - 1), y, 'cloth2', 1); } });
+      c.mirror((sd, mx) => c.rect(Math.min(mx(22), mx(27)), 63, Math.max(mx(22), mx(27)), 64, 'cloth2', { flat: 1 }));
+      c.line(47, 61, 47, 64, 'metal', 3);
+    },
+    // a fur mantle over the shoulders
+    fur(c) {
+      Faces.shoulders(c, 'cloth');
+      for (let y = 50; y < 64; y++) for (let x = 4; x < 76; x++) {
+        const dx = (x + 0.5 - 39.5) / 31, dy = (y + 0.5 - 51) / 9.5, rr = dx * dx + dy * dy;
+        const ragged = (Faces.hash(x, 0, 3) - 0.5) * 0.25;
+        if (rr > 1 + ragged || (Math.abs(x + 0.5 - 39.5) < 9.5 && y < 56)) continue;
+        c.pl(x, y, 'hair', c.lit(dx * 0.8, dy * 0.8 - 0.4) + (Faces.hash(x, y, 2) - 0.5) * 0.35 + ((x + (y >> 1)) % 3 === 0 ? -0.15 : 0));
+      }
+      c.ellipse(39.5, 60, 2.2, 2.2, 'trim'); c.px(39, 59, 'glow', 3);
+    },
+  });
+
+  Object.assign(P.head, {
+    round(c) { Faces.headShape(c, { rx: 18, ry: 20.5, jaw: 0.8 }); },
+    heart(c) { Faces.headShape(c, { rx: 17.5, ry: 21.5, jaw: 0.55 }); },
+    wide(c) { Faces.headShape(c, { rx: 18.6, ry: 20.6, jaw: 0.86, chinW: 1 }); },
+    slim(c) { Faces.headShape(c, { rx: 15.2, ry: 21.6, jaw: 0.7 }); },
+    heavy(c) { Faces.headShape(c, { rx: 18.4, ry: 22.2, jaw: 0.96, chinW: 1 }); },
+  });
+
+  const recolorIris = (c, m, only) => Faces.eachEye(c, (x, y, sd) => {
+    if (only && sd !== only) return;
+    for (let yy = y - 3; yy <= y + 3; yy++) for (let xx = x - 4; xx <= x + 4; xx++) if (c.is(xx, yy, 'iris')) c.px(xx, yy, m, 3);
+  });
+  Object.assign(P.eyes, {
+    small(c) { Faces.eyePair(c, { h: 1.3 }); },
+    sleepy(c) { Faces.eyePair(c, { h: 1.5, lid: 2, lower: true }); },
+    sideways(c) { Faces.eyePair(c, { h: 2, gaze: 1 }); },
+    tired(c) {
+      Faces.eyePair(c, { h: 1.8, lower: true });
+      Faces.eachEye(c, (x, y) => { for (let dx = -3; dx <= 3; dx++) { c.shift(x + dx, y + 3, -1, ['skin']); if (Math.abs(dx) < 2) c.shift(x + dx, y + 4, -1, ['skin']); } });
+    },
+    glowing(c) { Faces.eyePair(c, { h: 2 }); recolorIris(c, 'glow'); Faces.eachEye(c, (x, y) => c.px(x, y, 'glow', 3)); },
+    mismatched(c) { Faces.eyePair(c, { h: 2.1 }); recolorIris(c, 'glow', 1); },
+  });
+
+  Object.assign(P.brows, {
+    arched(c) { Faces.browPair(c, (t) => -1.6 * (1 - t * t) + 0.3, 1.3); },
+    angry(c) { Faces.browPair(c, (t) => t * 2.6 - 0.4, 1.8); },
+    thin(c) { Faces.browPair(c, (t) => t * 0.3, 1); },
+    bushy(c) { Faces.browPair(c, (t) => t * 0.5 - 0.3, 3); },
+    split(c) {
+      Faces.browPair(c, (t) => t * 1.2, 1.8);
+      const { cx, eyeDX, eyeY } = F(), x = Math.round(cx - eyeDX) - 1;
+      for (let y = eyeY - 8; y <= eyeY - 3; y++) if (c.is(x, y, 'hair')) c.px(x, y, 'scar', 2);
+    },
+  });
+
+  Object.assign(P.nose, {
+    small(c) { Faces.nose(c, { w: 2 }); },
+    upturned(c) { Faces.nose(c, { w: 2.4, hook: -1 }); },
+    beak(c) { Faces.nose(c, { w: 3.4, hook: 2 }); },
+    broken(c) { Faces.nose(c, { w: 2.8, hook: 2.4 }); },
+  });
+
+  Object.assign(P.mouth, {
+    smile(c) { Faces.mouth(c, { w: 5.5, curve: -1.4, upper: 0.8, lower: 1.2 }); },
+    grin(c) { Faces.mouth(c, { w: 6, curve: -1.2, upper: 0.8, lower: 1, teeth: true }); },
+    thin(c) { Faces.mouth(c, { w: 4.5, curve: 0, upper: 0.4, lower: 0.6, line: true }); },
+    pout(c) { Faces.mouth(c, { w: 4, curve: 0.3, upper: 1.2, lower: 2 }); },
+    wide(c) { Faces.mouth(c, { w: 7, curve: 0.2, upper: 0.8, lower: 1.2 }); },
+    sneer(c) { Faces.mouth(c, { w: 5, curve: 0.3, tilt: 1.6, upper: 0.8, lower: 1 }); },
+    shout(c) { Faces.mouth(c, { w: 4.5, curve: -0.4, upper: 1, lower: 2.2, teeth: true }); },
+  });
+
+  Object.assign(P.hair, {
+    buzz(c) { Faces.hairCap(c, { depth: 3.5, stubble: true }); },
+    receding(c) { Faces.hairCap(c, { depth: 1.5, comb: true }); },
+    fringe(c) { Faces.hairCap(c, { depth: 10 }); },
+    shaggy(c) {
+      Faces.hairCap(c, { depth: 8 });
+      const { cx, rx, top } = F();
+      for (let i = 0; i < 9; i++) { const x = Math.round(cx - rx + 2 + i * (2 * rx - 4) / 8), d = 9 + (i % 3) * 2; c.line(x, top + 5, x + (i % 2 ? 1 : -1), top + d, 'hair', 1); }
+    },
+    spiky(c) {
+      Faces.hairCap(c, { depth: 5 });
+      const { cx, rx, top } = F();
+      for (let i = 0; i < 7; i++) { const x = cx - rx + 4 + i * (2 * rx - 8) / 6; c.profile(Math.round(x), top - 6 + (i % 2) * 2, top + 1, (y) => (y - (top - 6 + (i % 2) * 2)) * 0.38 + 0.4, 'hair', { light: (nx, t) => 0.6 - nx * 0.25 - t * 0.2 }); }
+    },
+    curly(c) {
+      Faces.hairCap(c, { depth: 6.5 });
+      const { cx, rx, top, eyeY } = F();
+      for (let i = 0; i < 26; i++) {
+        const a = Math.PI * (0.05 + 0.9 * i / 25), x = cx - Math.cos(a) * (rx + 1.5), y = top + 9 - Math.sin(a) * 11;
+        c.ellipse(x, y, 2.4, 2.4, 'hair', { light: (nx, ny) => c.lit(nx, ny) * 0.9 });
+      }
+      for (let i = 0; i < 8; i++) c.ellipse(cx - 9 + i * 2.6, top + 6 + (i % 2), 1.8, 1.8, 'hair', { light: (nx, ny) => c.lit(nx, ny) * 0.9 });
+      void eyeY;
+    },
+    sidecut(c) {
+      Faces.hairCap(c, { depth: 7, comb: true });
+      const { cx } = F();
+      for (let y = 0; y < c.H; y++) for (let x = 0; x < cx - 6; x++) if (c.is(x, y, 'hair') && y > F().top + 4) { if (Faces.hash(x, y) < 0.4) c.px(x, y, 'hair', 0); else c.pl(x, y, 'skin', 0.45); }
+    },
+    topknot(c) {
+      Faces.hairCap(c, { depth: 4.5, stubble: true });
+      const { cx, top } = F();
+      c.ellipse(cx, top - 2, 4, 3.5, 'hair', { light: (nx, ny, x, y) => c.lit(nx, ny) + Math.sin((x + y) * 1.4) * 0.08 });
+      c.line(cx - 4, top + 1, cx + 4, top + 1, 'trim', 2);
+    },
+    ponytail(c) { Faces.hairCap(c, { depth: 6, comb: true }); },
+    dreads(c) { Faces.hairCap(c, { depth: 6, part: true }); },
+    wavy(c) {
+      Faces.hairCap(c, { depth: 7.5, part: true });
+      const { cx, rx, top, eyeY } = F();
+      c.mirror((sd, mx) => { for (let y = top + 6; y <= eyeY + 10; y++) { const x = mx(Math.round(cx - rx - 1.5 + Math.sin(y * 0.6))); c.pl(x, y, 'hair', 0.5 + Math.sin(y * 0.6) * 0.2); c.pl(x + (sd < 0 ? 1 : -1), y, 'hair', 0.35); } });
+    },
+    afro(c) { Faces.hairCap(c, { depth: 6 }); },
+  });
+
+  // the parts of these styles that hang behind the head
+  const back = Faces.backHair.bind(Faces);
+  Faces.backHair = function (c, style) {
+    const { cx, top, rx, ry, cy } = this.F;
+    if (style === 'ponytail') {
+      for (let y = top + 8; y < 66; y++) { const w = 2.6 - (y - top - 8) * 0.02, x = cx + rx + 1 + Math.sin(y * 0.25) * 1.2; c.profile(Math.round(x), y, y, () => w, 'hair', { light: (nx) => c.lit(nx, 0.1) + Math.sin(y * 1.1) * 0.08 }); }
+      c.ellipse(cx + rx + 1, top + 9, 2.4, 1.6, 'trim');
+      return;
+    }
+    if (style === 'dreads') { this.mirror((sd, mx) => { for (let k = 0; k < 3; k++) for (let y = top + 8 + k * 2; y < 64 - k * 2; y++) { const x = mx(Math.round(cx - rx - 1 - k * 2.2)) + Math.round(Math.sin(y * 0.7 + k) * 0.6); for (let j = -1; j <= 1; j++) c.pl(x + j, y, 'hair', 0.5 - Math.abs(j) * 0.15 + ((y + k) % 3 === 0 ? -0.2 : 0.08)); } }); return; }
+    if (style === 'wavy') { c.profile(cx, top + 2, 62, (y) => rx + 3 + Math.sin(y * 0.4) * 1.2, 'hair', { light: (nx, t, x, y) => c.lit(nx * 0.7, -0.2 + t * 0.6) * 0.85 + Math.sin(y * 0.6 + x * 0.3) * 0.14 }); return; }
+    if (style === 'afro') { c.ellipse(cx, cy - 6, rx + 9, ry + 1, 'hair', { light: (nx, ny, x, y) => c.lit(nx * 0.9, ny * 0.9) * 0.9 + (Faces.hash(x, y, 6) - 0.5) * 0.25 }); return; }
+    back(c, style);
+  };
+
+  Object.assign(P.beard, {
+    chinstrap(c) { Faces.beardArea(c, (x, y, d, nx) => { if (Math.abs(nx) > 0.72 || d > 0.82) c.pl(x, y, 'hair', c.lit(nx, 0.3) + (Faces.hash(x, y) - 0.5) * 0.3); }, { full: true }); },
+    mutton(c) {
+      Faces.beardArea(c, (x, y, d, nx) => { if (Math.abs(nx) > 0.5 && d < 0.75) c.pl(x, y, 'hair', c.lit(nx, 0.1 + d * 0.4) + (Faces.hash(x, y) - 0.5) * 0.3); }, { full: true });
+      P.beard.moustache(c);
+    },
+    long(c) {
+      P.beard.full(c);
+      const { cx, chin } = F();
+      c.profile(cx, chin, 66, (y) => 9 - (y - chin) * 0.45, 'hair', { light: (nx, t, x, y) => c.lit(nx * 0.8, 0.3 + t * 0.4) + Math.sin(x * 1.7 + y * 0.3) * 0.1 });
+    },
+    braided(c) {
+      P.beard.goatee(c);
+      const { cx, chin } = F();
+      for (let y = chin; y < 62; y++) for (let k = -1; k <= 1; k++) c.pl(cx + k, y, 'hair', 0.55 - Math.abs(k) * 0.15 + (y % 4 < 2 ? 0.12 : -0.08));
+      c.line(cx - 1.5, 58, cx + 1.5, 58, 'trim', 3); c.line(cx - 1.5, 59, cx + 1.5, 59, 'trim', 1);
+    },
+    soulpatch(c) { const { cx, mouthY } = F(); c.profile(cx, mouthY + 3, mouthY + 6, (y) => 1.6 - (y - mouthY - 3) * 0.3, 'hair', { flat: 1 }); },
+    handlebar(c) {
+      const { cx, mouthY } = F();
+      c.mirror((sd, mx) => { for (let i = 0; i <= 8; i++) { const x = mx(Math.round(cx - 0.5 - i)), y = mouthY - 2 + Math.round(i < 6 ? i * 0.2 : 1.2 - (i - 6) * 1.2); c.px(x, y, 'hair', i < 2 ? 3 : 2); c.px(x, y + 1, 'hair', 1); } });
+    },
+  });
+
+  Object.assign(P.headgear, {
+    beret(c) {
+      const { cx, top, rx } = F();
+      c.ellipse(cx - 3, top + 2, rx + 2, 6, 'cloth', { light: (nx, ny) => c.lit(nx, ny) - 0.05 });
+      c.line(cx - rx - 2, top + 6, cx + rx - 4, top + 7, 'trim', 2);
+      c.ellipse(cx + 6, top + 3, 2, 2, 'trim'); c.px(cx + 6, top + 2, 'glow', 3);
+    },
+    crown(c) {
+      const { cx, top, rx } = F(), y0 = top + 3;
+      c.rect(Math.round(cx - rx + 2), y0, Math.round(cx + rx - 2), y0 + 3, 'trim');
+      for (let i = 0; i < 5; i++) { const x = cx - rx + 4 + i * (2 * rx - 8) / 4; c.profile(Math.round(x), y0 - 6, y0, (y) => (y - y0 + 6) * 0.35 + 0.3, 'trim', { light: (nx) => 0.7 - nx * 0.3 }); c.px(Math.round(x), y0 - 6, 'glow', 3); }
+      for (let i = 0; i < 3; i++) c.ellipse(cx - 6 + i * 6, y0 + 1.5, 1.1, 1.1, i === 1 ? 'blood' : 'glow', { flat: 3 });
+    },
+    bandana(c) {
+      const { cx, top, rx } = F();
+      for (let x = Math.round(cx - rx - 1); x <= Math.round(cx + rx + 1); x++) for (let y = top + 3; y <= top + 7; y++) {
+        const yy = y + Math.round(((x - cx) / rx) ** 2 * 1.5);
+        if (!c.is(x, yy, ['skin', 'hair'])) continue;
+        c.pl(x, yy, 'cloth', c.lit((x - cx) / rx, (y - top - 5) / 3) + ((x + y) % 5 === 0 ? 0.25 : 0));
+      }
+      const kx = Math.round(cx + rx + 1);
+      c.line(kx, top + 7, kx + 4, top + 15, 'cloth', 2); c.line(kx + 1, top + 7, kx + 6, top + 13, 'cloth', 1);
+    },
+    headset(c) {
+      const { cx, top, rx, eyeY } = F();
+      for (let a = 0; a <= 20; a++) { const t = Math.PI * a / 20, x = cx - Math.cos(t) * (rx + 2), y = eyeY + 2 - Math.sin(t) * (eyeY - top + 4); c.px(x, y, 'metal', 2); c.px(x, y - 1, 'metal', 3); }
+      c.mirror((sd, mx) => c.ellipse(mx(Math.round(cx - rx - 1.5)), eyeY + 4, 2.8, 4, 'metal'));
+      c.line(cx + rx + 1, eyeY + 7, cx + 6, F().mouthY + 1, 'metal', 1); c.ellipse(cx + 5, F().mouthY + 1, 1.4, 1.2, 'glow', { flat: 3 });
+    },
+    goggles(c) {
+      const { cx, top, rx, eyeDX } = F(), y = top + 7;
+      c.line(cx - rx - 1, y, cx + rx + 1, y, 'cloth', 0); c.line(cx - rx - 1, y + 1, cx + rx + 1, y + 1, 'cloth', 1);
+      for (const sx of [-1, 1]) { const x = cx + sx * (eyeDX - 0.5); c.ellipse(x, y, 4.2, 3.4, 'metal'); c.ellipse(x, y, 2.8, 2.2, 'glow', { light: (nx, ny) => 0.55 - ny * 0.3 }); c.px(x - 1, y - 1, 'eye', 3); }
+    },
+    tricorn(c) {
+      const { cx, top, rx } = F();
+      c.profile(cx, top - 6, top + 4, (y) => y < top - 1 ? rx - 3 + (y - top + 6) * 0.6 : rx + 6 - Math.abs(y - top - 1) * 0.5, 'cloth', { light: (nx, t) => c.lit(nx, -0.6 + t) - 0.1 });
+      c.line(cx - rx - 5, top + 3, cx + rx + 5, top + 3, 'trim', 2);
+      c.ellipse(cx + 8, top - 1, 1.6, 1.6, 'trim');
+    },
+    widebrim(c) {
+      const { cx, top, rx } = F();
+      c.ellipse(cx, top - 1, rx - 1, 6, 'cloth', { clip: (x, y) => y <= top + 3 });
+      c.profile(cx, top + 3, top + 5, () => rx + 11, 'cloth', { light: (nx, t) => 0.5 - t * 0.3 - Math.abs(nx) * 0.1 });
+      c.line(cx - rx + 1, top + 2, cx + rx - 1, top + 2, 'trim', 1);
+      for (let x = Math.round(cx - rx); x <= cx + rx; x++) for (let k = 6; k <= 8; k++) c.shift(x, top + k, -1, ['skin', 'hair']);
+    },
+    implant(c) {
+      const { cx, top, rx, eyeY } = F();
+      for (let y = top; y <= eyeY - 3; y++) for (let x = Math.round(cx - rx - 1); x <= cx - 3; x++) {
+        const nx = (x + 0.5 - cx) / rx, ny = (y - top) / (eyeY - top);
+        if (!c.is(x, y, ['skin', 'hair']) || nx * 1.2 + ny * 0.5 > -0.25) continue;
+        c.pl(x, y, 'metal', c.lit(nx, ny - 0.5) + 0.15);
+      }
+      for (let i = 0; i < 3; i++) c.px(Math.round(cx - rx + 4 + i * 3), top + 6 + i, 'glow', 3);
+      c.line(cx - rx + 2, eyeY - 4, cx - 6, top + 3, 'ink', 1);
+    },
+    horns(c) {
+      const { cx, top, rx } = F();
+      c.mirror((sd, mx) => { for (let i = 0; i <= 12; i++) { const t = i / 12, x = mx(Math.round(cx - rx + 4 - t * 8)), y = top + 5 - t * 12 + t * t * 4; c.ellipse(x, y, 2.6 - t * 1.8, 2.6 - t * 1.8, 'cloth2', { light: (nx, ny) => c.lit(nx, ny) + (i % 3 === 0 ? -0.15 : 0) }); } });
+    },
+  });
+
+  Object.assign(P.marks, {
+    mole(c) { const { cx, eyeY, eyeDX } = F(); c.px(Math.round(cx + eyeDX + 2), eyeY + 8, 'ink', 2); },
+    warpaint(c) {
+      const { cx, eyeY, rx } = F();
+      for (let x = Math.round(cx - rx + 1); x <= Math.round(cx + rx - 1); x++) for (const y of [eyeY + 4, eyeY + 5]) if (c.is(x, y, 'skin') && Math.abs(x - cx) > 2.5) c.px(x, y, 'blood', y === eyeY + 4 ? 2 : 1);
+    },
+    burn(c) {
+      const { cx, eyeY, eyeDX } = F();
+      for (let y = eyeY + 3; y <= eyeY + 13; y++) for (let x = Math.round(cx + eyeDX - 2); x <= Math.round(cx + eyeDX + 7); x++) {
+        const d = Math.hypot((x - cx - eyeDX - 2) / 5, (y - eyeY - 8) / 5.5) + (Faces.hash(x, y, 8) - 0.5) * 0.5;
+        if (d < 1 && c.is(x, y, 'skin')) c.px(x, y, 'scar', d < 0.5 ? 1 : 2 + (Faces.hash(x, y) > 0.7 ? 1 : 0));
+      }
+    },
+    nosering(c) { const { cx, noseY } = F(); c.ellipse(Math.round(cx + 2), noseY + 2, 1.2, 1.2, 'trim'); c.px(Math.round(cx + 2), noseY + 1, 'skin', 1); },
+    piercings(c) {
+      const { cx, rx, eyeY, eyeDX } = F(), ex = Math.round(cx - rx - 1);
+      for (let i = 0; i < 3; i++) c.px(ex, eyeY + 1 + i * 2, 'trim', 3);
+      c.px(Math.round(cx + eyeDX + 4), eyeY - 5, 'trim', 3); c.px(Math.round(cx + eyeDX + 4), eyeY - 3, 'trim', 2);
+    },
+    veins(c) {
+      const { cx, rx, top, eyeY } = F();
+      c.mirror((sd, mx) => { let x = cx - rx + 3, y = top + 8; for (let i = 0; i < 12; i++) { x += Faces.hash(i, 5) > 0.5 ? 0.5 : -0.2; y += 1; if (c.is(mx(Math.round(x)), y, 'skin')) c.px(mx(Math.round(x)), y, 'glow', i % 3 ? 1 : 2); } void eyeY; });
+    },
+    tearlines(c) { Faces.eachEye(c, (x, y) => { for (let i = 2; i <= 9; i++) if (c.is(x, y + i, 'skin')) c.px(x + (i > 6 ? 1 : 0), y + i, i % 2 ? 'metal' : 'glow', i % 2 ? 1 : 2); }); },
+    blush(c) { c.mirror((sd, mx) => { const { cx, eyeY, eyeDX } = F(); for (let y = eyeY + 4; y <= eyeY + 6; y++) for (let x = Math.round(cx - eyeDX - 3); x <= Math.round(cx - eyeDX + 1); x++) if (c.is(mx(x), y, 'skin') && Faces.bayer[(y & 3) * 4 + (x & 3)] < 0.5) c.px(mx(x), y, 'lips', 3); }); },
+    sigil(c) {
+      const { cx, top } = F(), y = top + 8;
+      c.line(cx, y - 3, cx, y + 3, 'glow', 2); c.line(cx - 2, y, cx + 2, y, 'glow', 2); c.px(cx, y, 'glow', 3);
+      c.mirror((sd, mx) => c.px(mx(Math.round(cx - 3)), y - 2, 'glow', 1));
+    },
+  });
+  void SKIN;
+})();
