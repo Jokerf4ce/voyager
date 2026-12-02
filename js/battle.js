@@ -391,10 +391,11 @@ const Battle = {
   sidePower(side) { return Math.round(G.battle.units.filter((u) => u.side === side).reduce((a, u) => a + this.unitPower(u), 0)); },
 
   // The player's action: which weapon to fire. The target is automatic.
-  act(wIdx) {
+  // tIdx: a unit index, for a special weapon that is aimed at one of your own ships (the Interceptor Missile).
+  act(wIdx, tIdx) {
     const u = this.current();
     if (!u || u.side !== 'player') return false;
-    const w = u.weapons[wIdx], t = this.targetFor(u);
+    const w = u.weapons[wIdx], t = tIdx != null && G.battle.units[tIdx] ? G.battle.units[tIdx] : this.targetFor(u);
     if (!w || !this.ready(w) || !t) return false;
     this.fire(u, w, t);
     return true;
@@ -509,6 +510,16 @@ const Battle = {
       return this.endTurn();
     }
     a.broadside = broadside;
+    // a ship covered by an Interceptor Missile (DATA.battleEffects.intercept, v0.105): the hit is shot down, the cover used up
+    const cover = (t.effects || []).find((e) => (DATA.battleEffects[e.key] || {}).block && this.live(e));
+    if (cover) {
+      t.effects = t.effects.filter((e) => e !== cover);
+      a.broadside = false;
+      this.say(`${a.name} fires ${w.name} at ${t.name}${across}: an interceptor shoots it down.`, a.side);
+      b.lastHit = { from: b.units.indexOf(a), to: b.units.indexOf(t), t: Date.now(), miss: true };
+      this.fx(b.units.indexOf(t), 'skip', { label: '⛊ INTERCEPTED' });
+      return this.endTurn();
+    }
     const d = this.preview(a, w, t, U.rand(0.9, 1.1));
     a.broadside = false;
     t.shield = Math.max(0, Math.round((t.shield - d.shield) * 10) / 10);
@@ -560,14 +571,17 @@ const Battle = {
       t = this.guidedTarget(a) || t;
       const across = a.lane !== t.lane ? ' (guided)' : '';
       b.lastHit.to = b.units.indexOf(t);
-      if (Math.random() > this.hitChance(w, t, Object.assign({}, a, { lane: t.lane }))) {
-        this.say(`${a.name} launches ${w.name} at ${t.name}${across}: the missile is shot down.`, a.side);
-        b.lastHit.miss = true;
-        this.fx(b.units.indexOf(t), 'miss');
-      } else {
-        this.addEffect(t, 'hacked', 2, a.name);
-        this.say(`${a.name}'s ${w.name} hits ${t.name}${across}: its systems are hacked for 2 turns (+25 % damage taken).`, a.side);
-        this.fx(b.units.indexOf(t), 'skip', { label: '☣ HACKED' });
+      this.addEffect(t, 'hacked', 2, a.name); // special weapons never miss (v0.105)
+      this.say(`${a.name}'s ${w.name} hits ${t.name}${across}: its systems are hacked for 2 turns (+25 % damage taken).`, a.side);
+      this.fx(b.units.indexOf(t), 'skip', { label: '☣ HACKED' });
+    } else if (m.effect === 'interceptor') {
+      // v0.105: covers one ship of its own side (the one passed in, else the one under the heaviest fire)
+      const own = t && t.side === a.side && !t.dead ? t : this.protectTarget(a);
+      if (own) {
+        this.addEffect(own, 'intercept', 'battle', a.name);
+        b.lastHit = { from: ai, to: b.units.indexOf(own), t: Date.now() };
+        this.say(`${a.name} launches ${w.name}: it stands guard over ${own === a ? 'itself' : own.name}, ready to take down the next shot.`, a.side);
+        this.fx(b.units.indexOf(own), 'skip', { label: '⛊ COVERED' });
       }
     }
     return this.endTurn();
@@ -576,6 +590,16 @@ const Battle = {
   threat(x) {
     const t = this.targetFor(x);
     return t ? Math.max(0, ...x.weapons.filter((w) => w.kind !== 'special').map((w) => this.expected(x, w, t))) : 0;
+  },
+  // Incoming fire on a ship: the best shot among the enemies whose lane target it is (what an Interceptor would stop).
+  incoming(x) {
+    const foes = this.alive(x.side === 'player' ? 'enemy' : 'player');
+    return Math.max(0, ...foes.filter((f) => this.targetFor(f) === x).map((f) => this.threat(f)));
+  },
+  // The Interceptor Missile's ship for the computer (v0.105): its own ship under the heaviest fire, not covered yet.
+  protectTarget(u) {
+    const mine = this.alive(u.side).filter((x) => !this.hasEffect(x, 'intercept'));
+    return mine.reduce((best, x) => (!best || this.incoming(x) > this.incoming(best) ? x : best), null);
   },
   // The Virus SLCM's target (v0.104): the most dangerous enemy that isn't hacked already, or null.
   guidedTarget(u) {
@@ -597,7 +621,11 @@ const Battle = {
     if (m.effect === 'virus') { // two of the target's turns lost (the guided target, not the one in the lane)
       const g = this.guidedTarget(u);
       if (!g) return 0;
-      return (this.threat(g) * 1.6 + (g.shield * 0.6 + g.hull) * 0.1) * this.hitChance(w, g, Object.assign({}, u, { lane: g.lane })); // its lost turns, and the extra damage it takes
+      return this.threat(g) * 1.6 + (g.shield * 0.6 + g.hull) * 0.1; // its lost turns, and the extra damage it takes (never misses)
+    }
+    if (m.effect === 'interceptor') { // the next hit on its most threatened ship, if that ship isn't covered yet
+      const p = this.protectTarget(u);
+      return p ? this.incoming(p) * 0.9 : 0;
     }
     return 0;
   },

@@ -1200,3 +1200,4 @@ body.touring [data-dragship] { cursor: not-allowed; }
     background: #0d0b09; border-left: 2px solid var(--gold); box-shadow: -8px 0 24px rgba(0, 0, 0, .7); padding: 4px 6px; }
   .fleetscreen .sheet-close { display: block; position: sticky; top: 0; margin-left: auto; z-index: 2; font-size: 18px; }
 }
+.bcover { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0; } .bcover > span { color: #e0b0f0; }

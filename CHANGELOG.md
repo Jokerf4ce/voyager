@@ -2,6 +2,13 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.105.0 — 2026-12-02
+- **Interceptor Missile**, a fourth special weapon (Strong or better, recharge 2). It covers one ship of your own side: press it, then pick the ship from a row of buttons, each showing the shot it would stop ("stops ≈23"). The ship gets a **⛊ Intercept** banner, and the next hit on it is shot down and does no damage ("an interceptor shoots it down"), then the cover is used up. It stops weapon hits only. The computer covers its ship under the heaviest fire. It rolls like the other specials, and the tester armory has one in every size. Combat Lab: ~50 % for the fleet that carries it, so a tactical choice like the others.
+- **Special weapons never miss.** The Virus SLCM (the only one that rolled to hit) now always hacks its target; Combat Lab ~55 % for its fleet (was ~53 %).
+- The buff/debuff system gained a `block` modifier (stop the next hit, then expire).
+- Rules of engagement, the tutorial's damage step, combat.md (§2.4 and §4.9) and the concept (§7.2) are updated.
+- Playtest (5 games, 150 Cycles), raid defences won: Learning 16/19 (84 %), Commander 23/46 (50 %), in line with v0.104 (76 % and 44 % over 10 games). Smoke test: 120 ok.
+
 ## 0.104.0 — 2026-12-02
 - **Legends are offered again.** `DATA.trade.legendChance` and `legendPrice` went missing in v0.89.1 (with a tutorial edit), so trading posts never offered one of the ten Legend officers. Restored: a post that recruits offers a Legend 25 % of the time, for 3 Crypto Shards × its prices.
 - **Raids bring Large ships.** A raid of 400 power or more now always includes a Large ship (`DATA.raidScale.largeFrom`), so the Small-beats-Large counter has something to hit: at 500 power about a fifth of a raid's ships are Large (before, none until ~700).

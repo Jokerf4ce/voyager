@@ -229,15 +229,17 @@ DATA.weaponModels = {
   particle:   { name: 'Phase Gun',         kind: 'energy',   dmg: 3.4, cd: 3, acc: 75,   weight: 1,   from: 'epic' },
   glass:      { name: 'Glassing Lance',    kind: 'energy',   dmg: 5.0, cd: 8, acc: 95,   weight: 0.5, from: 'legendary' },
 
-  // Special weapons (v0.102): no damage; an effect instead (Battle.special). uses = shots per battle (none: unlimited,
+  // Special weapons (v0.102): no damage; an effect instead (Battle.special). They never miss (v0.105). uses = shots per battle (none: unlimited,
   // with cd as usual). value = what one counts for in fleet power, × the size's base weapon damage (Ships.power).
   // A ship carries at most one, never in its first slot (Ships.make).
   overdrive: { name: 'Slipspace Overdrive', kind: 'special', effect: 'overdrive', dmg: 0, cd: 0, acc: 100, uses: 1, weight: 0.12, from: 'epic', value: 2,
     desc: 'Overloads the slipspace generator: this ship and the ship it targets are both destroyed. Never misses.' },
   emp:       { name: 'EMP Shock',           kind: 'special', effect: 'emp',       dmg: 0, cd: 0, acc: 100, uses: 1, weight: 0.3,  from: 'strong', value: 1.5,
     desc: 'Every ship in the battle, on both sides, loses all its shields. Never misses.' },
-  virus:     { name: 'Virus SLCM',          kind: 'special', effect: 'virus',     dmg: 0, cd: 2, acc: 85,  weight: 0.35, from: 'strong', value: 1.5,
-    desc: 'A guided cyber missile: it seeks the most dangerous enemy not yet hacked (any lane, no across-lanes penalty), which is Hacked: it skips its next 2 turns and takes +25 % damage meanwhile.' },
+  virus:     { name: 'Virus SLCM',          kind: 'special', effect: 'virus',     dmg: 0, cd: 2, acc: 100, weight: 0.35, from: 'strong', value: 1.5,
+    desc: 'A guided cyber missile: it seeks the most dangerous enemy not yet hacked (any lane), which is Hacked: it skips its next 2 turns and takes +25 % damage meanwhile. Never misses.' },
+  interceptor: { name: 'Interceptor Missile', kind: 'special', effect: 'interceptor', dmg: 0, cd: 2, acc: 100, weight: 0.3, from: 'strong', value: 1.5,
+    desc: 'Covers one of your ships (you pick it): the next hit on it is shot down and does no damage. Never misses.' },
 
   // monster and structure weapons
   claws: { name: 'Rending Claws', kind: 'physical', dmg: 1.3, cd: 0, acc: 90, weight: 0 },
@@ -311,7 +313,7 @@ DATA.battleFxMs = 2000;                    // how long MISS / RESTORED float ove
 // Battle effects (v0.102): buffs and debuffs on a ship (Battle.addEffect). An effect lasts a number of the ship's own
 // turns, until the end of the round, or the whole battle (v0.104). Each shows as a banner on the card. Optional
 // modifiers: skip (the ship loses its turns while it lasts), dmgOut / dmgIn (× damage it deals / takes), hit (× its hit
-// chance), evade / speed (added to its evasion, 0–75, and speed). Officer abilities with a lasting effect use them too.
+// chance), evade / speed (added to its evasion, 0–75, and speed), block (the next hit does no damage; then it is used up). Officer abilities with a lasting effect use them too.
 DATA.battleEffects = {
   hacked:  { name: 'Hacked',      icon: '☣', kind: 'debuff', skip: true, dmgIn: 1.25, desc: 'A virus has its systems: it skips its turns and takes +25 % damage while hacked.' },
   blinded: { name: 'Blinded',     icon: '☁', kind: 'debuff', hit: 0.5,               desc: 'Smoke and Mirrors: its shots hit half as often.' },
@@ -320,6 +322,7 @@ DATA.battleEffects = {
   marked:  { name: 'Marked',      icon: '◎', kind: 'debuff', dmgIn: 1.35,            desc: 'Mark the Prey: takes +35 % damage.' },
   evasive: { name: 'Evasive',     icon: '↯', kind: 'buff',   evade: 12,              desc: 'Evasive Pattern: +12 evasion.' },
   fervor:  { name: 'Fervor',      icon: '✝', kind: 'buff',   dmgOut: 1.15,           desc: 'Sermon of Fire: +15 % damage, and no fatigue from maintenance.' },
+  intercept: { name: 'Intercept', icon: '⛊', kind: 'buff', block: 1,          desc: 'Interceptor Missile: the next hit on this ship is shot down and does no damage.' },
   snared:  { name: 'Snared',      icon: '⌖', kind: 'debuff', evade: -100, speed: -3, desc: 'Gravity Snare: no evasion, −3 speed.' },
 };
 DATA.restore = { shield: 0.25, hull: 0.1, cd: 3 }; // battle action Restore: part of max shields / hull regained; then cd of the ship's own turns before it can Restore again (v0.80.1)
@@ -617,7 +620,7 @@ DATA.tutorial = [
   },
   {
     screen: 'battle', demo: 'fight', pos: 'side', target: '#board .scard.target, #board .scard.acting', all: true, title: 'Damage',
-    text: 'Damage hits <b>shields</b> first, then <b>hull</b>. <b>Physical</b> weapons tear hull but bounce off shields; <b>energy</b> weapons strip shields. Rare ✦ <b>special</b> weapons do no damage but have an effect: the Slipspace Overdrive destroys its ship and its target (its button is red), the EMP Shock knocks out every shield in the battle, and the Virus SLCM <b>hacks</b> its target, which skips 2 turns (shown as a banner on the card).<br><br>Sizes beat each other: <b>Small beats Large, Large beats Medium, Medium beats Small</b>. The tag on the target arrow shows the bonus (×{adv}) or penalty (×{disadv}).'
+    text: 'Damage hits <b>shields</b> first, then <b>hull</b>. <b>Physical</b> weapons tear hull but bounce off shields; <b>energy</b> weapons strip shields. Rare ✦ <b>special</b> weapons do no damage but have an effect: the Slipspace Overdrive destroys its ship and its target (its button is red), the EMP Shock knocks out every shield in the battle, the Virus SLCM <b>hacks</b> its target, which skips 2 turns (shown as a banner on the card), and the Interceptor Missile covers one of your ships you pick against its next hit. Special weapons never miss.<br><br>Sizes beat each other: <b>Small beats Large, Large beats Medium, Medium beats Small</b>. The tag on the target arrow shows the bonus (×{adv}) or penalty (×{disadv}).'
   },
   {
     screen: 'battle', demo: 'fight', pos: 'side', target: '#board .bcontrols', title: 'Your turn',

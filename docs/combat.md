@@ -152,15 +152,16 @@ damage      = a normal-distribution roll around that mean, spread 15 %, rounded,
 
 ### 2.4 Special weapons (v0.102)
 
-A third weapon type, ✦ **Special** (`DATA.damageTypes.special`): no damage, an effect instead (`Battle.special`). They roll like other models, by weight and only on their rarity group or better, but a ship carries **at most one**, and **never in its first slot** (so every ship has a gun; `Ships.make`). Refitting can't put a second one on a ship (`Ships.fitBlocker`). Some have a number of **uses per battle** (`uses`; the chip shows ×1); the others recharge like guns. In fleet power each counts for `value` × the size's base weapon damage × rarity.
+A third weapon type, ✦ **Special** (`DATA.damageTypes.special`): no damage, an effect instead (`Battle.special`). **Special weapons never miss** (v0.105). They roll like other models, by weight and only on their rarity group or better, but a ship carries **at most one**, and **never in its first slot** (so every ship has a gun; `Ships.make`). Refitting can't put a second one on a ship (`Ships.fitBlocker`). Some have a number of **uses per battle** (`uses`; the chip shows ×1); the others recharge like guns. In fleet power each counts for `value` × the size's base weapon damage × rarity.
 
 | Model | Effect | Recharge | Accuracy | Uses | Roll weight |
 |---|---|---|---|---|---|
 | Slipspace Overdrive | This ship **and** the ship it targets are destroyed. The battle screen shows its button in red, naming both ships. | – | never misses | 1 | 0.12 (Epic+) |
 | EMP Shock | Every ship in the battle, **both sides**, loses all its shields (Restore can bring some back). | – | never misses | 1 | 0.3 (Strong+) |
-| Virus SLCM | **Guided** (v0.104): it seeks the most dangerous enemy not yet hacked (the one with the best expected shot), in any lane, with no across-lanes penalty. That ship is **Hacked** (§4.9) for 2 turns: it skips them and takes +25 % damage meanwhile. | 2 | 85 % (against the target's evasion) | – | 0.35 (Strong+) |
+| Virus SLCM | **Guided** (v0.104): it seeks the most dangerous enemy not yet hacked (the one with the best expected shot), in any lane. That ship is **Hacked** (§4.9) for 2 turns: it skips them and takes +25 % damage meanwhile. | 2 | never misses (85 % before v0.105) | – | 0.35 (Strong+) |
+| Interceptor Missile | Covers one ship of **your own** side (v0.105): you pick it from a row of buttons, each showing the shot it would stop; the computer picks its ship under the heaviest fire. The ship gets **⛊ Intercept** (§4.9): the next hit on it is shot down and does no damage, then the cover is used up. It stops weapon hits only (not the Overdrive, the EMP, a Virus or a boarding party). | 2 | never misses | – | 0.3 (Strong+) |
 
-How often: about 3 % of new Strong ships and 6 % of Epic or better carry one. The computer fires a special only when it pays: the Overdrive to trade up (the target's power clearly above its own), the EMP when the enemy holds more shields than its own side, the Virus whenever an enemy is left to hack (worth that ship's two lost turns). Combat Lab, *Special weapons* test (one special on one ship of a six-ship fleet, against the same fleet without it; 800–1,200 battles): Overdrive ~49 %, EMP ~47 %, Virus ~53 % (v0.104: guided and recharge 2; it was ~45 % when it hit only the ship opposite), so a special is a tactical choice rather than a big upgrade.
+How often: about 3 % of new Strong ships and 6 % of Epic or better carry one. The computer fires a special only when it pays: the Overdrive to trade up (the target's power clearly above its own), the EMP when the enemy holds more shields than its own side, the Virus whenever an enemy is left to hack (worth that ship's two lost turns), the Interceptor on its own ship under the heaviest fire when that ship isn't covered yet. Combat Lab, *Special weapons* test (one special on one ship of a six-ship fleet, against the same fleet without it; 800–1,200 battles): Overdrive ~48 %, EMP ~49 %, Virus ~55 % (guided and recharge 2 since v0.104, never misses since v0.105; ~45 % when it hit only the ship opposite), Interceptor ~50 %, so a special is a tactical choice rather than a big upgrade.
 
 ### 2.3 Getting and swapping weapons
 
@@ -343,7 +344,7 @@ Combat balance is measured with the **Combat Lab** (tester mode, `js/combatlab.j
 
 ### 4.9 Buffs and debuffs (v0.102)
 
-Battle effects (`DATA.battleEffects`) sit on a ship and show as a banner on its card (like the maintenance stamp; violet for debuffs, green for buffs). An effect lasts a number of the ship's **own turns** (counted down at the start of each of its turns; the banner shows the turns left), **until the round ends** (banner: *round*), or **the rest of the battle** (v0.104). It can make the ship **skip** its turns, multiply the damage it **deals** (`dmgOut`) or **takes** (`dmgIn`) or its **hit chance** (`hit`), and add to its **evasion** (`evade`, kept within 0–75) or **speed** (`speed`, turn order). A second dose refreshes it. New effects are a line in `DATA.battleEffects` plus whatever applies them (`Battle.addEffect(ship, key, turns | 'round' | 'battle')`). Since v0.104 the officer abilities with a lasting effect use them too, so their targets show a banner.
+Battle effects (`DATA.battleEffects`) sit on a ship and show as a banner on its card (like the maintenance stamp; violet for debuffs, green for buffs). An effect lasts a number of the ship's **own turns** (counted down at the start of each of its turns; the banner shows the turns left), **until the round ends** (banner: *round*), or **the rest of the battle** (v0.104). It can make the ship **skip** its turns, multiply the damage it **deals** (`dmgOut`) or **takes** (`dmgIn`) or its **hit chance** (`hit`), and add to its **evasion** (`evade`, kept within 0–75) or **speed** (`speed`, turn order), or **block** the next hit (`block`, used up by it). A second dose refreshes it. New effects are a line in `DATA.battleEffects` plus whatever applies them (`Battle.addEffect(ship, key, turns | 'round' | 'battle')`). Since v0.104 the officer abilities with a lasting effect use them too, so their targets show a banner.
 
 | Effect | Kind | What it does | Lasts | From |
 |---|---|---|---|---|
@@ -355,6 +356,7 @@ Battle effects (`DATA.battleEffects`) sit on a ship and show as a banner on its 
 | ↯ Evasive | buff | +12 evasion | the battle | Evasive Pattern (all your ships) |
 | ✝ Fervor | buff | +15 % damage (and fatigue from maintenance lifted) | the battle | Sermon of Fire (all your ships) |
 | ⌖ Snared | debuff | no evasion, −3 speed | the battle | Gravity Snare (the target) |
+| ⛊ Intercept | buff | the next hit on it does no damage (`block`), then it is gone | until it stops a hit | Interceptor Missile (one of your ships) |
 
 ### 4.8 Planetary Defenses
 

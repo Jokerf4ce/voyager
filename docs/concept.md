@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.104.0**.
+Version at the time of writing: **v0.105.0**.
 
 ---
 
@@ -291,7 +291,8 @@ This applies to every side: xeno and pirate ships follow the same groups.
 and its target are both destroyed; once; Epic or better), **EMP Shock** (every ship in the battle loses its shields;
 once per battle; Strong or better) and **Virus SLCM** (guided since v0.104: it seeks the most dangerous enemy not yet
 hacked, in any lane, which is ☣ **Hacked**: it skips its next 2 turns and takes +25 % damage; recharge 2; Strong or
-better). A ship carries at most one, never in its first slot. Effects such as Hacked are **buffs and debuffs**
+better) and **Interceptor Missile** (v0.105: covers one of your own ships, which you pick: the next hit on it is shot
+down; recharge 2; Strong or better). **Special weapons never miss** (v0.105). A ship carries at most one, never in its first slot. Effects such as Hacked are **buffs and debuffs**
 (`DATA.battleEffects`): they last some of the ship's turns, the round or the battle, and show as a banner on its
 card; since v0.104 the officer abilities with a lasting effect (Smoke and Mirrors, Coordinated Strike, Brace for
 Impact, Mark the Prey, Evasive Pattern, Sermon of Fire, Gravity Snare) use the same system.

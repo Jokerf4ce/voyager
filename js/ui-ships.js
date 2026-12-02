@@ -545,12 +545,14 @@ Object.assign(UI, {
       const res = { win: ['VICTORY', 'good'], lose: ['DEFEAT', 'bad'], retreat: ['WITHDRAWN', ''], draw: ['STALEMATE', ''] }[b.result];
       controls = `<div class="bresult ${res[1]}"><h2>${res[0]}</h2><p>${U.esc(b.log[b.log.length - 1].t)}</p><p class="small muted">${G.battleQueue.length ? 'The next battle begins in a moment…' : 'End the Cycle or open another screen to move on.'}</p></div>`;
     } else if (myTurn) {
+      // the Interceptor Missile asks which of your ships to cover (UI.coverPick, cleared when the turn changes)
+      const coverPick = this.coverPick && this.coverPick.key === turnKey ? this.coverPick : null;
       const pv = (x) => {
         if (x.usesLeft === 0) return '<small>used</small>';
         if (x.cdLeft > 0 || !tgt) return `<small>recharging ${x.cdLeft}</small>`;
         if (x.kind === 'special') { // special weapons (Battle.special): what it will do
           const e = (DATA.weaponModels[x.model] || {}).effect;
-          return `<small>${e === 'overdrive' ? `destroys ${U.esc(cur.name)} and ${U.esc(tgt.name)}` : e === 'emp' ? 'all shields in the battle → 0' : e === 'virus' ? (() => { const g = Battle.guidedTarget(cur); return g ? `☣ seeks ${U.esc(g.name)}: skips 2 turns · ${Math.round(Battle.hitChance(x, g, Object.assign({}, cur, { lane: g.lane })) * 100)}% hit` : 'every enemy is hacked already'; })() : ''}${x.usesLeft != null ? ` · ${x.usesLeft} use${x.usesLeft > 1 ? 's' : ''} left` : ''}</small>`;
+          return `<small>${e === 'overdrive' ? `destroys ${U.esc(cur.name)} and ${U.esc(tgt.name)}` : e === 'emp' ? 'all shields in the battle → 0' : e === 'virus' ? (() => { const g = Battle.guidedTarget(cur); return g ? `☣ seeks ${U.esc(g.name)}: skips 2 turns · never misses` : 'every enemy is hacked already'; })() : e === 'interceptor' ? '⛊ pick a ship to cover' : ''}${x.usesLeft != null ? ` · ${x.usesLeft} use${x.usesLeft > 1 ? 's' : ''} left` : ''}</small>`;
         }
         const d = Battle.preview(cur, x, tgt), sm = Battle.sizeMult(cur, tgt);
         return `<small>≈${Math.round(d.shield)} sh + ${Math.round(d.hull)} hu · ${Math.round(Battle.hitChance(x, tgt, cur) * 100)}% hit${sm > 1 ? ' ★' : sm < 1 ? ' ▽' : ''}</small>`;
@@ -559,7 +561,9 @@ Object.assign(UI, {
       const rg = Battle.restoreGain(cur);
       const notes = [cur.lane !== tgt.lane ? `across lanes ×${DATA.offLaneHit} hit${cur.size === 'S' ? `, Small ×${DATA.sizes.S.accuracy}` : ''}` : '', cur.size === 'L' && tgt.size === 'S' ? `small target ×${DATA.largeVsSmallHit} hit` : ''].filter(Boolean);
       controls = `<div class="bprompt">Your turn: <b>${U.esc(cur.name)}</b> targets <b>${U.esc(tgt.name)}</b>${notes.length ? ` <span class="bad">(${notes.join(', ')})</span>` : ''}.</div>
-        <div class="bweps">${cur.weapons.map((x, i) => `<button class="btn wbtn ${x.kind === 'special' ? 'special' : ''} ${(DATA.weaponModels[x.model] || {}).effect === 'overdrive' ? 'overdrive' : ''}" data-act="bfire" data-a="${i}" ${Battle.ready(x) ? '' : 'disabled'}>${this.weaponChip(x)}${pv(x)}</button>`).join('')}</div>
+        <div class="bweps">${cur.weapons.map((x, i) => `<button class="btn wbtn ${x.kind === 'special' ? 'special' : ''} ${(DATA.weaponModels[x.model] || {}).effect === 'overdrive' ? 'overdrive' : ''} ${coverPick && coverPick.w === i ? 'on' : ''}" data-act="bfire" data-a="${i}" ${Battle.ready(x) ? '' : 'disabled'}>${this.weaponChip(x)}${pv(x)}</button>`).join('')}</div>
+        ${coverPick ? `<div class="bcover"><span>⛊ Cover which ship?</span>${Battle.alive('player').map((x) => { const inc = Math.round(Battle.incoming(x)), on = Battle.hasEffect(x, 'intercept');
+          return `<button class="btn small" data-act="bcover" data-a="${coverPick.w}|${b.units.indexOf(x)}" ${on ? 'disabled title="Already covered"' : ''}>${U.esc(x.name)}${x === cur ? ' <small>(this ship)</small>' : ''} <small>${on ? '⛊ covered' : inc ? `stops ≈${inc}` : 'no fire on it now'}</small></button>`; }).join('')}${this.btn('Cancel', 'bcover', '', false, 'small')}</div>` : ''}
         <div class="btnrow swaprow">${pick != null
           ? `${this.btn(`⇄ Confirm: move to lane ${pick + 1}${pushedN ? ` (pushes ${pushedN} aside)` : ''}`, 'bswapconfirm', '', false, 'gold')}${this.btn('Cancel', 'bswapnav', 0, false, 'small')}`
           : `<button class="btn small brestore" data-act="brestore" ${Battle.canRestore(cur) ? '' : 'disabled'} title="Hold position: regain ${Math.round(DATA.restore.shield * 100)} % of max shields and ${Math.round(DATA.restore.hull * 100)} % of max hull. Uses this turn, then ${DATA.restore.cd} turns to recharge."><span class="wchip">⟲ Restore</span><small>${cur.restoreCd > 0 ? `recharging ${cur.restoreCd}` : rg.shield || rg.hull ? `+${Math.round(rg.shield)} sh + ${Math.round(rg.hull)} hu` : 'undamaged'}</small></button><small class="muted">or move: drag the ship, or ◀ ▶ on its card</small>`}</div>`;
