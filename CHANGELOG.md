@@ -3,6 +3,12 @@
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
 
+
+## 0.112.0 — 2026-12-02
+- **Blueprints.** A ship of yours that is destroyed or scrapped leaves a blueprint of its rarity 75 % of the time; every enemy ship destroyed in battle 10 % (paid out when the battle ends). In the new **Blueprints** panel in the Hangar (under the Shipyard), **2 blueprints build a ship of exactly that rarity** (you still pay for the hull, `DATA.blueprints.payHull`), and blueprints **trade up**: 5 Normal = 1 Strong, 50 = 1 Epic, 100 = 1 Legendary, 1000 = 1 Omega, and between the better ones at the same rates (10 Strong = 1 Epic, 2 Epic = 1 Legendary, 10 Legendary = 1 Omega). Tester mode starts with some of each.
+- **Auto scrap for weapons**: a new Hangar panel melts down spare armory weapons by rarity (up to Legendary), size and kind (physical, energy, special) for 30 % of the forge's price each; with Auto on, matching weapons from the forge and battle salvage are melted down as they arrive. Fitted, Omega and bought weapons are never scrapped.
+- The **battle report** now lists the blueprints recovered (from your losses and the enemy's), and auto-scrapped salvage is marked.
+- Smoke test: blueprints trade up and build, weapons scrap.
 ## 0.111.0 — 2026-12-02
 - **Omega ships in raids are rare again.** A raid's rarities are fitted to its power, and Omega was both the escorts' cap and the fallback, so about half the raids at 300 power and every raid from ~500 brought one. Now rarities are fitted from Normal to Legendary only (escorts at most Epic), leftover power goes into upgrading the commonest ships, and Omega only comes from a rare roll: one Omega ship in 0.01 % of raids per Cycle past Cycle 60, up to 1.5 % (Cycle 160: 1 %). `DATA.raidOmega`.
 - Raids lost real strength with their Omega escorts (playtest, 10 games each, 200 Cycles: Commander defences won 39 % → 57 %), so mixed raids are now built to 96 % of the planned power instead of 88 % (`DATA.raidScale.mixed`): Commander back at 41 %, Learning 80 % (71 % before).

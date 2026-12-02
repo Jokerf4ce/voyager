@@ -134,6 +134,7 @@ Object.assign(UI, {
     this.modal(`<div class="brep"><small class="brep-k">Battle report · ${U.esc(r.sys)}</small>
       <h2 class="${head[1]}">${head[0]}</h2><p class="muted small">against ${U.esc(r.enemy)}</p>
       <h4>Resources gained</h4>${gained}
+      ${r.gains.blueprints && Object.keys(r.gains.blueprints).length ? `<h4>Blueprints recovered</h4><div class="brep-res">${Object.keys(DATA.shipRarities).filter((k) => r.gains.blueprints[k]).map((k) => `<span style="color:${DATA.shipRarities[k].color}">▤ +${r.gains.blueprints[k]} <small>${DATA.shipRarities[k].name}</small></span>`).join('')}</div><p class="small muted">From the wrecks (yours and theirs). Build or trade them up in the Hangar.</p>` : ''}
       <div class="brep-rows small">
         <div class="kv"><span>Enemy ships destroyed</span><b>${r.theirLost.length}</b></div><div class="muted">${list(r.theirLost)}</div>
         <div class="kv"><span>Your ships lost</span><b class="${r.myLost.length ? 'bad' : ''}">${r.myLost.length}</b></div><div class="muted">${list(r.myLost)}</div>
@@ -286,7 +287,7 @@ Object.assign(UI, {
         <div class="buildtiles">${['S', 'M', 'L'].map(tile).join('')}</div>
         <h4>Weapon Forge</h4><p class="small muted">${DATA.forge.desc} Forged weapons go to the armory; fit them in a ship's details.</p>
         <div class="btnrow">${['S', 'M', 'L'].map((z) => this.btn(`${DATA.sizes[z].name} weapon <small>${U.costText(State.cost(DATA.forge.cost))}</small>`, 'forge', z, !Ships.unlocked(z) || !Colonies.canAfford(State.cost(DATA.forge.cost)))).join('')}</div>
-        ${lw ? `<div class="forged">New: ${this.weaponChip(lw)} <small class="muted">(${DATA.sizes[lw.size].name})</small></div>` : ''}`);
+        ${lw ? `<div class="forged">New: ${this.weaponChip(lw)} <small class="muted">(${DATA.sizes[lw.size].name})</small></div>` : this.lastWeaponScrapped ? `<div class="forged">New: ${this.weaponChip(this.lastWeaponScrapped)} <small class="bad">auto-scrapped</small></div>` : ''}`);
   },
 
   // ---------- Fleets ----------
@@ -325,7 +326,7 @@ Object.assign(UI, {
     const hangar = Ships.hangar().sort((a, b) => sortFn(a, b) || a.built - b.built || String(a.id).localeCompare(String(b.id)));
     const cap = Ships.hangarCap(), full = hangar.length >= cap;
     const up = Ships.upkeep();
-    const left = this.shipyardPanel() + this.panel('Fleets', `<p class="small muted">Drag a ship onto a fleet slot or into the hangar (or click it, then click a free slot). A ship's position is its <b>lane in battle</b>: it shoots the enemy opposite first, so put your heaviest guns where they face the biggest threats. Fleets on a mission can't be changed. A fleet has ${this.fleetRule()}, so five Medium ships fit, or three Large and a Small, or seven Small, or a mix. Fleets: <b>${Ships.fleetCount()} of ${Ships.fleetCap()}</b> (one per Orbital Shipyard${Ships.fleetCount() > Ships.fleetCap() ? '; you keep the ones you have, but no new fleet until you build more shipyards' : ''}). Send fleets out from the Star Map.</p>
+    const left = this.shipyardPanel() + this.blueprintPanel() + this.panel('Fleets', `<p class="small muted">Drag a ship onto a fleet slot or into the hangar (or click it, then click a free slot). A ship's position is its <b>lane in battle</b>: it shoots the enemy opposite first, so put your heaviest guns where they face the biggest threats. Fleets on a mission can't be changed. A fleet has ${this.fleetRule()}, so five Medium ships fit, or three Large and a Small, or seven Small, or a mix. Fleets: <b>${Ships.fleetCount()} of ${Ships.fleetCap()}</b> (one per Orbital Shipyard${Ships.fleetCount() > Ships.fleetCap() ? '; you keep the ones you have, but no new fleet until you build more shipyards' : ''}). Send fleets out from the Star Map.</p>
         <div class="small">${Ships.all().length} ships · upkeep <b class="res-metal">${U.fmt1(up)}</b> Metals + <b class="res-chemicals">${U.fmt1(up * DATA.upkeep.chemShare)}</b> Chemicals per Cycle${G.unpaid ? ' · <span class="bad">unpaid: no repairs</span>' : ''}</div>
         ${fleets || '<p class="muted">No fleets. Build ships in the Shipyard above.</p>'}`) +
       this.panel(`Hangar <span class="${hangar.length > cap ? 'bad' : full ? 'res-power' : 'muted'}">${hangar.length} / ${cap}</span>`, `
@@ -336,6 +337,7 @@ Object.assign(UI, {
         ${hangar.length ? '' : '<p class="muted small">Empty. New ships join a fleet at home with room, or wait here. Drop a ship here to take it out of its fleet.</p>'}`) +
       this.graveyardPanel() +
       this.autoScrapPanel() +
+      this.weaponScrapPanel() +
       this.panel(`Officers (${Ships.officers().length})`, `<p class="small muted">Each fleet can be led by one officer (＋ Officer on the fleet). Passives apply to its ships in battle; the ★ ability is used once per battle.</p>
         <div class="ocards">${Ships.officers().map((k) => { const f = Ships.officerFleet(k); return this.officerCard(k, { foot: `<small class="${f ? 'good' : 'muted'}">${f ? `Leads ${U.esc(f.name)}` : 'Not leading a fleet'}</small>` }); }).join('')}</div>`) +
       this.panel(`Armory (${G.armory.length})`, G.armory.length ? ['S', 'M', 'L'].map((z) => {
@@ -361,6 +363,39 @@ Object.assign(UI, {
     };
     return this.panel(`☩ Graveyard (${gy.length})`, `<p class="small muted">Learning only. ${DATA.shipRarities[DATA.graveyard.minRarity].name} or rarer ships that are destroyed rest here, weapons and all. Revive one for what it first cost (its hull, or the Crypto Shards paid at a trading post); it comes back with full hull and joins a fleet with room or the hangar. The newest ${DATA.graveyard.max} are kept.</p>
       ${gy.length ? gy.map(row).join('') : '<p class="muted small">No fallen ships. May it stay that way.</p>'}`);
+  },
+
+  // Blueprints (v0.112, Ships.bp): what you hold of each rarity, building a ship of exactly that rarity, trading up.
+  blueprintPanel() {
+    const bp = Ships.bp(), B = DATA.blueprints, order = Object.keys(DATA.shipRarities);
+    const tc = (k) => (k === 'omega' ? '#e0505e' : DATA.shipRarities[k].color); // Omega's own colour is too dark for text
+    const total = order.reduce((a, k) => a + bp[k], 0);
+    const rows = order.map((k) => {
+      const r = DATA.shipRarities[k];
+      const build = ['S', 'M', 'L'].map((z) => { const why = Ships.bpBuildBlocker(k, z); return this.btn(`${DATA.sizes[z].name}${B.payHull ? ` <small>${U.costText(Ships.buildCost(z))}</small>` : ''}`, 'bpbuild', `${k}:${z}`, !!why, 'small' + (why ? '' : ' gold'), why || `Build a ${r.name} ${DATA.sizes[z].name} hull from ${B.build} blueprints`); }).join('');
+      const ups = order.filter((t) => Ships.bpRate(k, t)).map((t) => { const n = Ships.bpRate(k, t), tr = DATA.shipRarities[t]; return this.btn(`${n} → 1 <span style="color:${tc(t)}">${tr.name}</span>`, 'bptrade', `${k}:${t}`, bp[k] < n, 'small', `Trade ${n} ${r.name} blueprints for 1 ${tr.name}`); }).join('');
+      return `<div class="bprow" style="--rc:${tc(k)}"><div class="bpname"><b style="color:${tc(k)}">${r.name}</b><span class="bpcount">×${bp[k]}</span></div>
+        <div class="bpact"><small class="muted">Build (${B.build}):</small><span class="btnrow">${build}</span></div>
+        ${ups ? `<div class="bpact"><small class="muted">Trade up:</small><span class="btnrow">${ups}</span></div>` : ''}</div>`;
+    }).join('');
+    return this.panel(`Blueprints (${total})`, `<p class="small muted">A ship of yours that is destroyed or scrapped leaves a blueprint of its rarity ${Math.round(B.ownChance * 100)} % of the time; every enemy ship destroyed in battle ${Math.round(B.enemyChance * 100)} %. <b>${B.build} blueprints</b> build a ship of exactly that rarity${B.payHull ? ' (you still pay for the hull)' : ''}; the type, stats and weapons are rolled. Trade up: 5 Normal = 1 Strong, 50 = 1 Epic, 100 = 1 Legendary, 1000 = 1 Omega, and between the better ones at the same rates (10 Legendary = 1 Omega).</p>
+      <div class="bprows">${rows}</div>`);
+  },
+
+  // Weapon auto scrap (v0.112, Ships.weaponScrapFilter): melt down spare weapons from the armory by filter.
+  weaponScrapPanel() {
+    const f = Ships.weaponScrapFilter(), list = Ships.weaponScrapList(), refund = Ships.weaponScrapRefund(list);
+    const opt = (key, val, label, on) => this.btn(label, 'wscrapf', `${key}:${val}`, false, 'small' + (on ? ' on' : ''));
+    const rars = Object.entries(DATA.shipRarities).filter(([k]) => k !== 'omega');
+    return this.panel('Auto scrap: weapons', `<p class="small muted">Melt down every spare weapon in the armory that matches: ${Math.round(DATA.scrapRefund * 100)} % of the forge's price comes back for each. Weapons fitted on ships are never touched, nor Omega weapons.</p>
+      <div class="kv"><span>Rarity up to</span><span class="btnrow">${rars.map(([k, r]) => opt('rarity', k, `<span style="color:${r.color}">${r.name}</span>`, f.rarity === k)).join('')}</span></div>
+      <div class="kv"><span>Size</span><span class="btnrow">${['S', 'M', 'L'].map((z) => opt('size', z, DATA.sizes[z].name, f.sizes.includes(z))).join('')}</span></div>
+      <div class="kv"><span>Kind</span><span class="btnrow">${Object.entries(DATA.damageTypes).map(([k, d]) => opt('kind', k, `${d.icon} ${d.name}`, f.kinds.includes(k))).join('')}</span></div>
+      <div class="kv"><span>Matching</span><b>${list.length} weapon${list.length === 1 ? '' : 's'}${list.length ? ` <small class="muted">· back: ${U.costText(refund)}</small>` : ''}</b></div>
+      ${list.length ? `<div class="wlist">${list.slice(0, 12).map((w) => this.weaponChip(w)).join('')}${list.length > 12 ? ` <small class="muted">+${list.length - 12} more</small>` : ''}</div>` : ''}
+      <div class="btnrow">${this.btn(`Scrap ${list.length} weapon${list.length === 1 ? '' : 's'}`, 'wautoscrap', '', !list.length, 'danger')}
+        ${opt('auto', f.auto ? 0 : 1, f.auto ? '⟳ Auto: on' : '⟳ Auto: off', f.auto)}</div>
+      <p class="small muted">${f.auto ? '<b>Auto is on:</b> new weapons that match (from the forge and battle salvage) are melted down as they arrive. Bought weapons are always kept.' : 'Turn on Auto to melt down matching weapons from the forge and battle salvage as they arrive.'}</p>`);
   },
 
   // Auto scrap: filters, a preview and the button (Ships.scrapFilter).

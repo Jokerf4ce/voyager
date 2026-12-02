@@ -411,6 +411,12 @@ Object.defineProperty(DATA, 'officers', { get: () => (typeof G !== 'undefined' &
 DATA.deposits = { rare: { name: 'Rare deposit', bonus: 2 } };
 DATA.construction = { cycles: 3, cap: { power: 3, infra: 3 } }; // every build or upgrade: Cycles to finish, capacity drawn meanwhile
 DATA.demolishRefund = 0.25;  // part of everything invested in a building (all levels) returned when it is demolished
+// Blueprints (v0.112, Ships.bp): a ship of yours that is destroyed or scrapped leaves a blueprint of its rarity with
+// ownChance; every enemy ship destroyed in a battle (not monsters, not Planetary Defenses) with enemyChance, paid out
+// when the battle ends. `build` blueprints of a rarity build a ship of exactly that rarity in the Shipyard (paying
+// the hull's cost too while payHull is on). Blueprints trade up at value[to] / value[from] (5 Normal = 1 Strong,
+// 50 Normal = 1 Epic, 100 = 1 Legendary, 1000 = 1 Omega; 10 Legendary = 1 Omega, 10 Strong = 1 Epic, ...).
+DATA.blueprints = { ownChance: 0.75, enemyChance: 0.10, build: 2, payHull: true, value: { normal: 1, strong: 5, epic: 50, legendary: 100, omega: 1000 } };
 DATA.scrapRefund = 0.3;      // part of the build cost returned when a ship is scrapped
 
 // Ship colours. Ship sprites are grey templates (js/shipsprites.js) painted with these on the fly.
@@ -608,7 +614,7 @@ DATA.tutorial = [
   },
   {
     screen: 'fleets', target: '#main .fleetrow, #main .panel', title: 'Hangar: fleets',
-    text: 'A fleet has <b>10 slots</b> of space and at most <b>7 ships</b>: a Small ship takes 1 slot, a Medium 2, a Large 3, so a fleet is five Medium, three Large and a Small, seven Small, or a mix. You can have <b>one fleet per Orbital Shipyard</b>; and every ship costs upkeep each Cycle (Metals and a quarter as much Chemicals), the more the rarer and better-rolled it is; drag a ship onto a fleet slot to set its lane, or into the hangar. The hangar holds the ships in no fleet: {hangar} per Orbital Shipyard, +2 per shipyard level, and you can sort it. <b>Auto scrap</b> breaks up the ships you don\'t want, by rarity, hull and roll quality; scrapping destroys a ship\'s weapons, so swap out any you want to keep first. From the Star Map you send a fleet to clear a guarded system or to strike a xeno world. Keep a fleet at home: when <b style="color:#ff5a4a">! RAID</b> appears on the map, something is coming for one of your colonies.<br><br>Each fleet can be led by an <b>officer</b> (the ＋ Officer slot after the fleet\'s ships). Officers give the fleet\'s ships passive bonuses in battle and have one ★ ability, set by their type (Gunnery Master, Spymaster, War Chaplain and ten more).'
+    text: 'A fleet has <b>10 slots</b> of space and at most <b>7 ships</b>: a Small ship takes 1 slot, a Medium 2, a Large 3, so a fleet is five Medium, three Large and a Small, seven Small, or a mix. You can have <b>one fleet per Orbital Shipyard</b>; and every ship costs upkeep each Cycle (Metals and a quarter as much Chemicals), the more the rarer and better-rolled it is; drag a ship onto a fleet slot to set its lane, or into the hangar. The hangar holds the ships in no fleet: {hangar} per Orbital Shipyard, +2 per shipyard level, and you can sort it. <b>Auto scrap</b> breaks up the ships you don\'t want, by rarity, hull and roll quality (and spare weapons too); scrapping destroys a ship\'s weapons, so swap out any you want to keep first. Ships you scrap or lose often leave a <b>blueprint</b> of their rarity (enemy wrecks sometimes too): two of them build a ship of exactly that rarity, and blueprints trade up (5 Normal = 1 Strong, and so on). From the Star Map you send a fleet to clear a guarded system or to strike a xeno world. Keep a fleet at home: when <b style="color:#ff5a4a">! RAID</b> appears on the map, something is coming for one of your colonies.<br><br>Each fleet can be led by an <b>officer</b> (the ＋ Officer slot after the fleet\'s ships). Officers give the fleet\'s ships passive bonuses in battle and have one ★ ability, set by their type (Gunnery Master, Spymaster, War Chaplain and ten more).'
   },
   {
     screen: 'stats', target: '#main .panel', title: 'Statistics',

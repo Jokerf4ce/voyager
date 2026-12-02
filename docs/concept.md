@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.111.0**.
+Version at the time of writing: **v0.112.0**.
 
 ---
 
@@ -307,12 +307,27 @@ its hull cost back but **destroys its weapons** (since v0.102.3; before, they we
 to keep it first;
 **wrecks** (30 % chance per destroyed enemy ship, pirates included); the **Weapon Forge** (25 Rare Minerals +
 15 Electronics, rarity rolled like a ship's). **Auto scrap** in the Hangar scraps ships matching a filter, optionally
-as they leave the slipway.
+as they leave the slipway. **Auto scrap: weapons** (v0.112) melts down spare armory weapons matching a filter (rarity up
+to Legendary, size, kind: physical / energy / special; never Omega, never fitted weapons) for 30 % of the forge's price
+each; with Auto on, matching weapons from the forge and battle salvage are melted down as they arrive (bought weapons
+are always kept). `G.weaponScrap`.
+
+### 7.2.1 Blueprints — **Decided** (v0.112)
+`DATA.blueprints`, `G.blueprints` (a count per rarity), the **Blueprints** panel in the Hangar under the Shipyard.
+- **Getting them:** a ship of yours that is **destroyed or scrapped** (by hand, Auto scrap or Auto on build) leaves a
+  blueprint of its rarity **75 %** of the time; every **enemy ship destroyed** in a battle (not monsters, not
+  Planetary Defenses) **10 %**, paid out when the battle ends, win or lose. The battle report lists them.
+- **Building:** **2 blueprints** of a rarity build a ship of **exactly that rarity** (Small, Medium or Large; type,
+  stats and weapons rolled). The hull's normal price is paid too (`payHull`), so scrapping cheap hulls doesn't turn
+  into free ships. Blueprint builds don't count for the rarity pity and are never auto-scrapped.
+- **Trading up** at fixed values (Normal 1, Strong 5, Epic 50, Legendary 100, Omega 1000): 5 Normal = 1 Strong,
+  50 Normal = 1 Epic, 100 Normal = 1 Legendary, 1000 Normal = 1 Omega; 10 Strong = 1 Epic, 2 Epic = 1 Legendary,
+  10 Legendary = 1 Omega, and so on (value of the target / value of the source).
 
 ### 7.3 Fleets and the Hangar — **Decided**
 - **One screen for ships:** the **Hangar** (decided v0.82; there is no separate Shipyard screen) opens with the
-  **Shipyard** panel (build a hull, the rarity rates, the Weapon Forge), then the fleets, the hangar, Auto scrap, the
-  officers and the armory. On wide screens a fleet is a row of 10 slots and the selected ship's panel sits on the
+  **Shipyard** panel (build a hull, the rarity rates, the Weapon Forge), then **Blueprints** (v0.112), the fleets, the
+  hangar, Auto scrap, Auto scrap: weapons, the officers and the armory. On wide screens a fleet is a row of 10 slots and the selected ship's panel sits on the
   right; on phones (v0.102.2) a fleet is a list of lanes, one compact row per ship (picture, size, rarity, name, bars),
   the free space one row and the officer one row, and the selected ship opens as a sheet over the bottom of the
   screen (✕ closes it).

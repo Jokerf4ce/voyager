@@ -244,8 +244,8 @@ const Ships = {
     if (!this.unlocked(size) || !Colonies.canAfford(State.cost(DATA.forge.cost))) return null;
     Colonies.pay(State.cost(DATA.forge.cost));
     const w = this.makeWeapon(size, this.rollRarity());
-    G.armory.push(w);
     Log.add(`The forge spits out a ${DATA.shipRarities[w.rarity].name} ${w.name} (${DATA.sizes[size].name}).`, w.rarity === 'normal' ? '' : 'good');
+    this.armoryAdd(w);
     return w;
   },
 
@@ -337,7 +337,8 @@ const Ships = {
     for (const k in cost) G.res[k] += Math.floor(cost[k] * DATA.scrapRefund);
     delete G.ships[shipId];
     this.cleanup();
-    Log.add(`"${ship.name}" is broken up for parts${lost ? `, ${lost === 1 ? 'its weapon' : `its ${lost} weapons`} with it` : ''}.`);
+    const bp = this.blueprintRoll(ship, DATA.blueprints.ownChance);
+    Log.add(`"${ship.name}" is broken up for parts${lost ? `, ${lost === 1 ? 'its weapon' : `its ${lost} weapons`} with it` : ''}.${bp ? ` A ${DATA.shipRarities[bp].name} blueprint is recovered.` : ''}`);
     return true;
   },
 
@@ -367,18 +368,112 @@ const Ships = {
   },
   // Scrap many ships at once, with one line in the Chronicle.
   scrapMany(ids) {
-    const ships = ids.map((id) => G.ships[id]).filter(Boolean), refund = this.scrapRefund(ships);
+    const ships = ids.map((id) => G.ships[id]).filter(Boolean), refund = this.scrapRefund(ships), got = {};
     let n = 0;
     for (const s of ships) {
       const f = this.fleetOf(s.id);
       if (f && f.mission) continue;
       delete G.ships[s.id]; // weapons and all (v0.102.3)
+      const bp = this.blueprintRoll(s, DATA.blueprints.ownChance);
+      if (bp) got[bp] = (got[bp] || 0) + 1;
       n++;
     }
     for (const k in refund) G.res[k] += refund[k];
     this.cleanup();
-    if (n) Log.add(`${n} ship${n > 1 ? 's are' : ' is'} broken up for parts, weapons and all (+${Object.entries(refund).map(([k, v]) => `${v} ${DATA.resources[k].name}`).join(', ')}).`);
+    if (n) Log.add(`${n} ship${n > 1 ? 's are' : ' is'} broken up for parts, weapons and all (+${Object.entries(refund).map(([k, v]) => `${v} ${DATA.resources[k].name}`).join(', ')})${Object.keys(got).length ? `; blueprints recovered: ${this.bpText(got)}` : ''}.`);
     return n;
+  },
+
+  // ---------- weapon auto scrap (v0.112) ----------
+  // The filter (G.weaponScrap): rarity = highest rarity to scrap (Omega never), sizes, kinds (physical, energy,
+  // special), auto = scrap new matching weapons as they come in (the forge, battle salvage; never bought ones).
+  weaponScrapFilter() {
+    if (!G.weaponScrap) G.weaponScrap = { rarity: 'normal', sizes: ['S', 'M', 'L'], kinds: ['physical', 'energy'], auto: false };
+    return G.weaponScrap;
+  },
+  weaponScrapMatches(w, f = this.weaponScrapFilter()) {
+    const order = Object.keys(DATA.shipRarities);
+    if (w.rarity === 'omega' || order.indexOf(w.rarity) > order.indexOf(f.rarity)) return false;
+    return f.sizes.includes(w.size) && f.kinds.includes(w.kind);
+  },
+  weaponScrapList() { return G.armory.filter((w) => this.weaponScrapMatches(w)); },
+  // What scrapping these weapons gives back: DATA.scrapRefund of the forge's price each.
+  weaponScrapRefund(ws) {
+    const out = {}, cost = State.cost(DATA.forge.cost);
+    for (const k in cost) { const v = Math.floor(cost[k] * DATA.scrapRefund) * ws.length; if (v > 0) out[k] = v; }
+    return out;
+  },
+  scrapWeapons(ids, quiet = false) {
+    const ws = G.armory.filter((w) => ids.includes(w.id)), refund = this.weaponScrapRefund(ws);
+    if (!ws.length) return 0;
+    G.armory = G.armory.filter((w) => !ids.includes(w.id));
+    for (const k in refund) G.res[k] += refund[k];
+    if (!quiet) Log.add(`${ws.length} weapon${ws.length > 1 ? 's are' : ' is'} melted down (+${U.costText(refund)}).`);
+    return ws.length;
+  },
+  // A new weapon for the armory (the forge, battle salvage): kept, or melted down at once if it matches the weapon
+  // Auto scrap. Returns true if it was kept (w.scrapped marks the other case).
+  armoryAdd(w) {
+    G.armory.push(w);
+    const f = this.weaponScrapFilter();
+    if (!f.auto || !this.weaponScrapMatches(w, f)) return true;
+    const refund = this.weaponScrapRefund([w]);
+    this.scrapWeapons([w.id], true);
+    w.scrapped = true;
+    Log.add(`Auto scrap: the ${DATA.shipRarities[w.rarity].name} ${w.name} (${DATA.sizes[w.size].name}) is melted down (+${U.costText(refund)}).`);
+    return false;
+  },
+
+  // ---------- blueprints (v0.112, DATA.blueprints) ----------
+  bp() {
+    if (!G.blueprints) G.blueprints = {};
+    for (const k in DATA.shipRarities) if (G.blueprints[k] == null) G.blueprints[k] = 0;
+    return G.blueprints;
+  },
+  bpText(got) { return Object.keys(DATA.shipRarities).filter((k) => got[k]).map((k) => `${got[k]} ${DATA.shipRarities[k].name}`).join(', '); },
+  // A ship (yours lost or scrapped, or an enemy destroyed) may leave a blueprint of its rarity. Returns the rarity or null.
+  blueprintRoll(ship, chance) {
+    const t = ship && DATA.shipTypes[ship.type];
+    if (!t || t.monster || t.structure || !DATA.shipRarities[ship.rarity] || Math.random() >= chance) return null;
+    this.bp()[ship.rarity]++;
+    G.stats.blueprints = (G.stats.blueprints || 0) + 1;
+    return ship.rarity;
+  },
+  // Build a ship of exactly this rarity from blueprints (DATA.blueprints.build of them, plus the hull's price).
+  bpBuildBlocker(rarity, size) {
+    if ((this.bp()[rarity] || 0) < DATA.blueprints.build) return `Needs ${DATA.blueprints.build} blueprints`;
+    if (!Colonies.yards().length) return 'No Orbital Shipyard';
+    if (!this.unlocked(size)) return 'Requires ' + DATA.techs[DATA.sizes[size].req].name;
+    if (DATA.blueprints.payHull && !Colonies.canAfford(this.buildCost(size))) return 'Not enough resources';
+    if (this.hangarFree() <= 0 && !this.roomyFleet(size)) return 'Hangar full';
+    return null;
+  },
+  buildBlueprint(rarity, size) {
+    if (this.bpBuildBlocker(rarity, size)) return null;
+    if (DATA.blueprints.payHull) Colonies.pay(this.buildCost(size));
+    this.bp()[rarity] -= DATA.blueprints.build;
+    const types = Object.keys(DATA.shipTypes).filter((k) => DATA.shipTypes[k].size === size && !DATA.shipTypes[k].monster && !DATA.shipTypes[k].structure);
+    const ship = this.make(U.pick(types), { rarity });
+    ship.paid = DATA.blueprints.payHull ? Object.assign({}, this.buildCost(size)) : {};
+    G.ships[ship.id] = ship;
+    const f = this.roomyFleet(ship.size);
+    if (f) f.ships.push(ship.id);
+    G.stats.shipsBuilt = (G.stats.shipsBuilt || 0) + 1;
+    Log.add(`From ${DATA.blueprints.build} ${DATA.shipRarities[rarity].name} blueprints: ${DATA.shipRarities[rarity].name} ${DATA.shipTypes[ship.type].name} "${ship.name}" leaves the slipway${f ? ` and joins ${f.name}` : ''}.`, rarity === 'normal' ? '' : rarity === 'strong' ? 'good' : 'mythic');
+    return ship; // never auto-scrapped: you asked for exactly this
+  },
+  // Trading up: how many blueprints of `from` make one of `to` (0 = not possible).
+  bpRate(from, to) {
+    const v = DATA.blueprints.value, order = Object.keys(DATA.shipRarities);
+    if (order.indexOf(to) <= order.indexOf(from) || !v[from] || !v[to]) return 0;
+    return Math.round(v[to] / v[from]);
+  },
+  tradeBlueprints(from, to) {
+    const n = this.bpRate(from, to), bp = this.bp();
+    if (!n || bp[from] < n) return false;
+    bp[from] -= n; bp[to]++;
+    Log.add(`${n} ${DATA.shipRarities[from].name} blueprints are worked into one ${DATA.shipRarities[to].name} blueprint.`, 'good');
+    return true;
   },
 
   // ---- pity (DATA.pity) ----

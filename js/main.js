@@ -115,7 +115,7 @@ const Game = {
     'bopen', 'bshow', 'selplanet', 'mapsys', 'opensys', 'mapzoom', 'maphome', 'mapcenter', 'splashclose',
     'rules', 'officerinfo', 'tutorial', 'tutnext', 'tutback', 'tutskip', 'tutmin', 'music', 'musicplay', 'musicskip', 'musiccombat', 'musicperf', 'setopen', 'musicmode', 'voice', 'voicetest', 'sfx', 'subtitles']),
   // Actions that make their own sound (or one that follows right away), so they don't also click.
-  ownSound: new Set(['officer', 'buildship', 'forge', 'bfire', 'brestore', 'build', 'project', 'buildauto', 'bauto', 'bplace', 'sfx', 'voicetest', 'difficulty']),
+  ownSound: new Set(['officer', 'buildship', 'bpbuild', 'bptrade', 'forge', 'bfire', 'brestore', 'build', 'project', 'buildauto', 'bauto', 'bplace', 'sfx', 'voicetest', 'difficulty']),
   tourPractice: new Set(['officer', 'bfire', 'bswapnav', 'brestore', 'bswapconfirm', 'battleauto', 'bresolve', 'bretreat', 'bdefend']),
   lockedByTour(act) {
     if (!Tutorial.active || this.tourSafe.has(act)) return false;
@@ -194,6 +194,24 @@ const Game = {
         <p>You get back <b>${U.costText(Ships.scrapRefund(list))}</b>. <span class="bad">⚠ Their ${Ships.weaponCount(list)} weapons are destroyed with them.</span> This can't be undone.</p>
         <div class="btnrow">${UI.btn('Scrap them', 'autoscrap-confirm', '', false, 'danger')}${UI.btn('Cancel', 'close')}</div>`);
     },
+    wscrapf: (a) => {
+      const f = Ships.weaponScrapFilter(), [k, v] = a.split(':');
+      const tog = (arr) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
+      if (k === 'rarity') f.rarity = v;
+      if (k === 'size') f.sizes = tog(f.sizes);
+      if (k === 'kind') f.kinds = tog(f.kinds);
+      if (k === 'auto') f.auto = v === '1';
+    },
+    wautoscrap: () => {
+      const list = Ships.weaponScrapList();
+      if (!list.length) return;
+      UI.modal(`<h2>Scrap ${list.length} weapon${list.length > 1 ? 's' : ''}?</h2><div class="wlist">${list.slice(0, 16).map((w) => UI.weaponChip(w)).join('')}${list.length > 16 ? ` <small class="muted">and ${list.length - 16} more</small>` : ''}</div>
+        <p>You get back <b>${U.costText(Ships.weaponScrapRefund(list))}</b>. This can't be undone.</p>
+        <div class="btnrow">${UI.btn('Scrap them', 'wautoscrap-confirm', '', false, 'danger')}${UI.btn('Cancel', 'close')}</div>`);
+    },
+    'wautoscrap-confirm': () => { UI.closeModal(); Ships.scrapWeapons(Ships.weaponScrapList().map((w) => w.id)); },
+    bpbuild: (a) => { const [r, z] = a.split(':'); const s = Ships.buildBlueprint(r, z); if (s) { UI.lastShip = s.id; UI.lastScrapped = null; UI.lastWeapon = null; UI.splashShip(s); Achievements.check(); } },
+    bptrade: (a) => { const [f, t] = a.split(':'); if (Ships.tradeBlueprints(f, t)) Sfx.play('rare'); },
     'autoscrap-confirm': () => { UI.closeModal(); Ships.scrapMany(Ships.scrapList().map((s) => s.id)); if (UI.selShip && !G.ships[UI.selShip]) UI.selShip = null; },
     bswapconfirm: () => { if (UI.swapPick && UI.swapPick.lane != null) Battle.swapTurn(UI.swapPick.lane); UI.swapPick = null; },
     battleauto: () => { if (G.battle && Research.canAutoBattle()) G.battle.auto = !G.battle.auto; }, // needs the Combat AI
@@ -240,7 +258,7 @@ const Game = {
     officerinfo: (a) => { UI.officerModal(a); },
     project: (a) => { const [sid, key] = a.split(':'); Colonies.buildProject(+sid, key); },
     splashhangar: () => { const id = UI.splash; UI.closeSplash(); UI.screen = 'fleets'; if (id && G.ships[id]) UI.selShip = id; },
-    forge: (a) => { const w = Ships.forge(a); if (w) { UI.lastWeapon = w.id; UI.lastShip = null; Sfx.play('forge'); if (['epic', 'legendary', 'omega'].includes(w.rarity)) setTimeout(() => Sfx.play('rare', { rate: w.rarity === 'omega' ? 0.84 : 1 }), 450); } },
+    forge: (a) => { const w = Ships.forge(a); if (w) { UI.lastWeapon = w.scrapped ? null : w.id; UI.lastWeaponScrapped = w.scrapped ? w : null; UI.lastShip = null; Sfx.play('forge'); if (['epic', 'legendary', 'omega'].includes(w.rarity)) setTimeout(() => Sfx.play('rare', { rate: w.rarity === 'omega' ? 0.84 : 1 }), 450); } },
     research: (a) => { Research.select(a); Research.tick(); },
     bopen: (a) => { UI.bOpen = UI.bOpen === a ? null : a; },
     bshow: (a) => { UI.bOpen = a; UI.screen = 'buildings'; },

@@ -165,7 +165,7 @@ How often: about 3 % of new Strong ships and 6 % of Epic or better carry one. Th
 
 ### 2.3 Getting and swapping weapons
 
-- **Scrapping a ship** refunds 30 % of its size's build cost and **destroys its weapons** (v0.102.3; before, they went to the armory). To keep a weapon, swap it out first. The scrap confirmation lists the weapons that will be lost; Auto scrap shows how many.
+- **Scrapping a ship** refunds 30 % of its size's build cost, **destroys its weapons** (v0.102.3; before, they went to the armory) and, since v0.112, leaves a **blueprint** of its rarity 75 % of the time (so does a ship of yours destroyed in battle; enemy ships destroyed 10 %). 2 blueprints build a ship of that rarity; see concept §7.2.1. To keep a weapon, swap it out first. The scrap confirmation lists the weapons that will be lost; Auto scrap shows how many.
 - **Auto scrap** (Hangar, v0.48): scraps every ship that matches a filter at once: rarity up to Normal/Strong/Epic/Legendary (Omega never), hull sizes, roll quality below 90/100/110, and the hangar only or also fleets at home. With **Auto** on, new ships that match are scrapped as they leave the slipway. The filter is saved with the game (`G.scrapFilter`).
 - **Wrecks:** after a victory, each destroyed enemy ship (xenos and pirates) has a 30 % chance to leave one of its weapons.
 - **Weapon Forge** (Shipyard): costs 25 Rare Minerals + 15 Electronics (`DATA.forge`; 15 Void Shards before v0.43) and rolls a random weapon of the chosen size. Its rarity is rolled like a ship's.

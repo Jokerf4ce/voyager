@@ -1228,3 +1228,12 @@ body.touring [data-dragship] { cursor: not-allowed; }
 .bside .scard.plan-slide { animation: lane-slide .35s ease-out both; }
 .plantag { position: absolute; left: 50%; top: -9px; transform: translateX(-50%); z-index: 6; pointer-events: none; white-space: nowrap;
   font-family: var(--font-head); font-size: 10px; letter-spacing: 1px; padding: 1px 5px; background: #2a2008; border: 1px solid var(--gold); color: #ffe8a0; }
+
+/* v0.112 blueprints: one row per rarity (name and count, build buttons, trade-up buttons) */
+.bprows { display: flex; flex-direction: column; gap: 4px; }
+.bprow { display: grid; grid-template-columns: 150px 1fr; gap: 2px 10px; align-items: center; padding: 4px 6px; border-left: 3px solid var(--rc); background: #12100d; }
+.bprow .bpname { grid-row: span 2; display: flex; align-items: baseline; gap: 8px; }
+.bprow .bpcount { font-family: var(--font-head); font-size: 14px; color: var(--bone); }
+.bprow .bpact { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.bprow .bpact > small { min-width: 64px; }
+@media (max-width: 600px) { .bprow { grid-template-columns: 1fr; } .bprow .bpname { grid-row: auto; } }

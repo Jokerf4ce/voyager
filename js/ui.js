@@ -192,8 +192,8 @@ const UI = {
   },
 
   panel(title, body, cls = '') { return `<section class="panel ${cls}"><h2>${title}</h2>${body}</section>`; },
-  btn(label, act, a = '', disabled = false, cls = '') {
-    return `<button class="btn ${cls}" data-act="${act}" data-a="${a}" ${disabled ? 'disabled' : ''}>${label}</button>`;
+  btn(label, act, a = '', disabled = false, cls = '', title = '') {
+    return `<button class="btn ${cls}" data-act="${act}" data-a="${a}" ${disabled ? 'disabled' : ''}${title ? ` title="${U.esc(title)}"` : ''}>${label}</button>`;
   },
   // A colony's output and its refineries' inputs, as separate html (the Colonies screen shows them on two lines).
   yieldParts(p) {

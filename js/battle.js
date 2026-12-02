@@ -667,7 +667,7 @@ const Battle = {
     b.result = result;
     if (typeof Sfx !== 'undefined') Sfx.play(result === 'win' ? 'victory' : 'defeat', { delay: 0.5 }); // after the last shot lands
     const m = State.mods();
-    const myLost = [], theirLost = [], buried = [];
+    const myLost = [], theirLost = [], buried = [], blueprints = {};
     // every surviving ship goes into maintenance, longer the more of its hull it lost (DATA.maintenance)
     const mine = b.units.filter((x) => x.side === 'player' && x.ref !== 'defense');
     const fl = b.fleetId != null ? Ships.fleet(b.fleetId) : null;
@@ -683,7 +683,16 @@ const Battle = {
     for (const u of mine) {
       const ship = G.ships[u.ref];
       if (!ship) continue;
-      if (u.dead) { myLost.push(ship.name); if (Ships.bury(ship, `the battle at ${s.name}`)) buried.push(ship.name); delete G.ships[u.ref]; } else ship.hullNow = Math.max(1, Math.round(u.hull / m.hp));
+      if (u.dead) {
+        myLost.push(ship.name); if (Ships.bury(ship, `the battle at ${s.name}`)) buried.push(ship.name); delete G.ships[u.ref];
+        const bp = Ships.blueprintRoll(ship, DATA.blueprints.ownChance); // v0.112: a lost ship may leave a blueprint
+        if (bp) blueprints[bp] = (blueprints[bp] || 0) + 1;
+      } else ship.hullNow = Math.max(1, Math.round(u.hull / m.hp));
+    }
+    // v0.112: every enemy ship destroyed may leave a blueprint of its rarity (paid out now, win or lose)
+    for (const u of b.units.filter((x) => x.side === 'enemy' && x.dead && x.ref !== 'defense')) {
+      const bp = Ships.blueprintRoll(u, DATA.blueprints.enemyChance);
+      if (bp) blueprints[bp] = (blueprints[bp] || 0) + 1;
     }
     // their ships
     const enemyShips = b.kind === 'attack' ? (s.guard ? s.guard.ships : []) : b.threat.ships;
@@ -698,7 +707,7 @@ const Battle = {
     if (b.kind === 'defend') b.threat.ships = survivors;
 
     const won = result === 'win';
-    let outcome = '', gains = { res: {}, weapons: [] };
+    let outcome = '', gains = { res: {}, weapons: [], blueprints };
     if (won) {
       Voice.trigger('win', true);
       G.stats.battlesWon++;
@@ -713,7 +722,7 @@ const Battle = {
       // wrecks may leave usable weapons behind (monster claws are no use to anyone)
       const drops = [];
       b.units.filter((x) => x.side === 'enemy' && x.dead && x.ref !== 'defense' && !DATA.shipTypes[x.type].monster).forEach((x) => {
-        if (Math.random() < 0.3 && x.weapons.length) { const w = Object.assign({}, U.pick(x.weapons)); delete w.cdLeft; delete w.usesLeft; w.id = 'w' + (G.nextWeaponId++); G.armory.push(w); drops.push(w.name); }
+        if (Math.random() < 0.3 && x.weapons.length) { const w = Object.assign({}, U.pick(x.weapons)); delete w.cdLeft; delete w.usesLeft; w.id = 'w' + (G.nextWeaponId++); drops.push(Ships.armoryAdd(w) ? w.name : `${w.name} (auto-scrapped)`); }
       });
       const killed = b.units.filter((x) => x.side === 'enemy' && x.dead && x.ref !== 'defense');
       const shards = Math.round((DATA.battleShards.base + DATA.battleShards.perKill * killed.length) * 100) / 100;
@@ -725,7 +734,7 @@ const Battle = {
         for (const [k, v] of Object.entries(Ships.buildCost(x.size))) salvage[k] = (salvage[k] || 0) + v * DATA.battleSalvage;
       }
       for (const k in salvage) { salvage[k] = Math.floor(salvage[k]); if (salvage[k] > 0) G.res[k] += salvage[k]; else delete salvage[k]; }
-      gains = { res: Object.assign({}, salvage, shards > 0 ? { crypto: shards } : {}), weapons: drops };
+      gains = { res: Object.assign({}, salvage, shards > 0 ? { crypto: shards } : {}), weapons: drops, blueprints };
       outcome = `Victory. +${shards} Crypto Shards${Object.keys(salvage).length ? `, salvage ${Object.entries(salvage).map(([k, v]) => `${v} ${DATA.resources[k].name}`).join(', ')}` : ''}.${drops.length ? ` Salvaged ${drops.join(', ')}.` : ''}`;
       if (b.kind === 'attack') {
         if (s.owner && s.owner !== 'player') {
@@ -749,8 +758,9 @@ const Battle = {
       } else outcome = result === 'retreat' ? 'Your ships withdraw.' : result === 'draw' ? 'Neither side breaks. Your ships withdraw.' : 'Defeat. Your ships are gone, and so are their crews.';
     }
     const enemyName = b.kind === 'attack' ? (s.guard && s.guard.name) || (DATA.factions[s.owner] || {}).name || 'Pirates' : b.threat.name;
+    if (Object.keys(blueprints).length) outcome += ` Blueprints recovered: ${Ships.bpText(blueprints)}.`;
     this.say(outcome);
-    const rep = { c: G.cycle, sys: s.name, enemy: enemyName, myLost, theirLost, outcome, won, lost: !won, gains: gains.res };
+    const rep = { c: G.cycle, sys: s.name, enemy: enemyName, myLost, theirLost, outcome, won, lost: !won, gains: gains.res, blueprints };
     const relief = Ships.all().length ? null : Ships.checkRelief(); // pity: the first time every ship is gone (DATA.pity)
     b.report = { result, sys: s.name, enemy: enemyName, myLost, theirLost, gains, maint: maintNote, buried, relief: relief ? Ships.fleetShips(relief).map((x) => `${DATA.shipRarities[x.rarity].name} ${DATA.shipTypes[x.type].name}`) : null };
     if (buried.length) Log.add(`☩ ${buried.join(', ')} ${buried.length > 1 ? 'are' : 'is'} laid in the Graveyard. On Learning, a fallen ship can be revived in the Hangar for what it first cost.`);

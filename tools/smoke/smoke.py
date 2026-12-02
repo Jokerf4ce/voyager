@@ -8,6 +8,7 @@ It checks, on a desktop, a laptop and two phone screen sizes:
     then a defence against a raid; the board fits the screen on desktop and laptop
   - Settings: no tile cuts off its content, and the music track list opens;
   - the Hangar: fleet cards are wide enough to read; a ship is selected (on phones its panel must open as a sheet), the scrap dialog opens and closes,
+    blueprints trade up and build a ship of their rarity, weapon auto scrap melts down the matching armory weapons,
     a weapon is swapped from the armory
   - five Cycles are ended, the game is saved and reloaded (the Cycle must survive)
   - the Combat Lab runs one small test, the Bot Lab one short game (desktop only)
@@ -123,6 +124,13 @@ def test_size(browser, base, size, run, labs):
     swapped = page.evaluate(f"""(() => {{ const sh = G.ships['{sid}'], w = G.armory.find((x) => x.size === sh.size && !Ships.fitBlocker(sh, 0, x));
       return !!w && Ships.fit(sh.id, 0, w.id) && sh.weapons[0].id === w.id; }})()""")
     run.check(size, 'hangar: weapon swapped from the armory', swapped)
+    # v0.112: blueprints (tester mode holds some) trade up and build a ship of exactly that rarity; weapon auto scrap
+    bp = page.evaluate("""(() => { UI.render(); if (!document.querySelector('.bprows') || !/AUTO SCRAP: WEAPONS|Auto scrap: weapons/i.test(document.body.innerText)) return 'panels missing';
+      const b = Ships.bp(), n0 = b.normal, s0 = b.strong; if (!Ships.tradeBlueprints('normal', 'strong') || b.normal !== n0 - 5 || b.strong !== s0 + 1) return 'trade up failed';
+      G.res.metal += 500; G.res.electronics += 200; const sh = Ships.buildBlueprint('strong', 'S'); if (!sh || sh.rarity !== 'strong') return 'build failed: ' + Ships.bpBuildBlocker('strong', 'S');
+      const before = G.armory.length, list = Ships.weaponScrapList().length; Ships.scrapWeapons(Ships.weaponScrapList().map((w) => w.id), true);
+      return G.armory.length === before - list ? 'ok' : 'weapon scrap failed'; })()""")
+    run.check(size, 'hangar: blueprints trade up and build; weapons scrap', bp == 'ok', bp)
     run.check(size, 'hangar: no script errors', not errors_since(errs, n), '; '.join(errors_since(errs, n)[:2]))
     run.shot(page, size, 'hangar-ship')
     page.evaluate("(() => { UI.selShip = null; UI.render(); })()")

@@ -66,6 +66,8 @@ const Tester = {
     for (const [t, r] of [['carrier', 'strong'], ['frigate', 'normal'], ['fighter', 'epic'], ['scout', 'normal'], ['heavy', 'normal'], ['gunboat', 'strong']]) add(t, r, null);
     // the armory: every weapon model (guns and specials) once for each hull size, at the lowest rarity that rolls it, to swap in
     for (const z of ['S', 'M', 'L']) for (const [k, m] of Object.entries(DATA.weaponModels)) if (m.weight > 0) G.armory.push(Ships.makeWeapon(z, m.from || 'normal', null, k));
+    // blueprints (v0.112): enough of each rarity to build and to trade up
+    G.blueprints = { normal: 120, strong: 12, epic: 3, legendary: 10, omega: 2 };
     // special weapons (v0.102): the Ash Lance's Epic Frigate carries a Virus SLCM (the others are in the armory)
     const frig = Ships.fleetShips(strike).find((s) => s.type === 'frigate');
     if (frig) frig.weapons[frig.weapons.length - 1] = Ships.makeWeapon('M', frig.rarity, null, 'virus');
