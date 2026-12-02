@@ -171,7 +171,7 @@ Object.assign(UI, {
         <section><h4>Size triangle</h4>${tri}
           <p>The arrow points at the size it beats: <b>Small beats Large, Large beats Medium, Medium beats Small</b>. Firing along an arrow does <b class="good">×${adv}</b> damage (★), against it <b class="bad">×${dis}</b> (▽); the same size ×1. The tag on the target arrow shows it in battle.</p></section>
         <section><h4>Who shoots whom</h4>${tgt}
-          <p>Each ship fires at the ship <b>opposite</b> (1). If that lane is empty or wrecked, it takes the next in this order: right, left, two right, two left. Shots across lanes have <b class="bad">×${DATA.offLaneHit}</b> hit chance, and Large guns track Small ships at only ×${DATA.largeVsSmallHit}. A side is one fleet: ${DATA.fleetSlots} slots of space, a Small ship takes ${Ships.slotsOf('S')} and a Medium or Large ship ${Ships.slotsOf('L')}, so a swarm of Small ships stands in up to ten lanes.</p></section>
+          <p>Each ship fires at the ship <b>opposite</b> (1). If that lane is empty or wrecked, it takes the next in this order: right, left, two right, two left. Shots across lanes have <b class="bad">×${DATA.offLaneHit}</b> hit chance, and Large guns track Small ships at only ×${DATA.largeVsSmallHit}. <b class="good">Small ships</b> fire from close in: ×${DATA.sizes.S.accuracy} hit chance on every shot, so they suffer less for flanking (across lanes ×${Math.round(DATA.offLaneHit * DATA.sizes.S.accuracy * 100) / 100} instead of ×${DATA.offLaneHit}). A side is one fleet: ${DATA.fleetSlots} slots of space, a Small ship takes ${Ships.slotsOf('S')} and a Medium or Large ship ${Ships.slotsOf('L')}, so a swarm of Small ships stands in up to ten lanes.</p></section>
         <section><h4>Shields, hull and damage types</h4>
           <table class="rtab"><tr><th></th><th>vs shields</th><th>vs hull</th></tr>
             <tr><td><i style="color:${P.color}">${P.icon}</i> ${P.name}</td><td class="${P.shield < 1 ? 'bad' : 'good'}">×${P.shield}</td><td class="${P.hull < 1 ? 'bad' : 'good'}">×${P.hull}</td></tr>
@@ -185,7 +185,7 @@ Object.assign(UI, {
             <li value="3">Base damage per hit, before shields, hull and size.</li>
             <li value="4">Recharge: after firing it waits this many turns. A weapon still recharging shows <i>recharging 1</i>.</li>
             <li value="5">Expected damage on <b>this</b> target: to its shields (sh) and its hull (hu), with type and size included. Hits vary a little.</li>
-            <li value="6">Chance to hit: accuracy, reduced by the target's evasion, and by firing across lanes or Large at Small (the turn prompt names these).</li>
+            <li value="6">Chance to hit: accuracy (×${DATA.sizes.S.accuracy} for Small ships), reduced by the target's evasion, and by firing across lanes or Large at Small (the turn prompt names these).</li>
             <li value="7">★ size advantage (×${adv}) or ▽ disadvantage (×${dis}).</li>
           </ol>
           ${card}
@@ -258,7 +258,7 @@ Object.assign(UI, {
       const types = Object.values(DATA.shipTypes).filter((t) => t.size === size && !t.monster && !t.structure);
       return `<div class="buildtile ${Ships.unlocked(size) ? '' : 'locked'}">
         <h3>${z.name} hull <span class="sc-size">${size}</span></h3>
-        <div class="small muted">Beats ${DATA.sizes[z.beats].name}, weak to ${DATA.sizes[Object.keys(DATA.sizes).find((k) => DATA.sizes[k].beats === size)].name}.</div>
+        <div class="small muted">Beats ${DATA.sizes[z.beats].name}, weak to ${DATA.sizes[Object.keys(DATA.sizes).find((k) => DATA.sizes[k].beats === size)].name}. Takes ${Ships.slotsOf(size)} fleet slot${Ships.slotsOf(size) > 1 ? 's' : ''}${(z.accuracy || 1) !== 1 ? `, ×${z.accuracy} hit chance` : ''}.</div>
         <div class="tile-ships">${types.map((t) => `<span title="${U.esc(t.desc)}"><img class="px" src="${Sprites.shipImg(Object.keys(DATA.shipTypes).find((k) => DATA.shipTypes[k] === t))}" alt="">${t.name}</span>`).join('')}</div>
         <div>${U.costText(Ships.buildCost(size))}</div>
         ${why && why !== 'Not enough resources' ? `<small class="bad">${why}</small>` : ''}
@@ -526,7 +526,7 @@ Object.assign(UI, {
       };
       const pushedN = pick != null ? Battle.pushed(cur, pick).filter(([x]) => !x.dead).length : 0;
       const rg = Battle.restoreGain(cur);
-      const notes = [cur.lane !== tgt.lane ? `across lanes ×${DATA.offLaneHit} hit` : '', cur.size === 'L' && tgt.size === 'S' ? `small target ×${DATA.largeVsSmallHit} hit` : ''].filter(Boolean);
+      const notes = [cur.lane !== tgt.lane ? `across lanes ×${DATA.offLaneHit} hit${cur.size === 'S' ? `, Small ×${DATA.sizes.S.accuracy}` : ''}` : '', cur.size === 'L' && tgt.size === 'S' ? `small target ×${DATA.largeVsSmallHit} hit` : ''].filter(Boolean);
       controls = `<div class="bprompt">Your turn: <b>${U.esc(cur.name)}</b> targets <b>${U.esc(tgt.name)}</b>${notes.length ? ` <span class="bad">(${notes.join(', ')})</span>` : ''}.</div>
         <div class="bweps">${cur.weapons.map((x, i) => `<button class="btn wbtn" data-act="bfire" data-a="${i}" ${x.cdLeft > 0 ? 'disabled' : ''}>${this.weaponChip(x)}${pv(x)}</button>`).join('')}</div>
         <div class="btnrow swaprow">${pick != null

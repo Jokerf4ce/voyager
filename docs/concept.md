@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.98.0**.
+Version at the time of writing: **v0.99.0**.
 
 ---
 
@@ -424,7 +424,7 @@ The **Face Workshop** (`tools/faces/index.html`) builds faces from picture tiles
 
 **Decided.** The full rules are in [combat.md](combat.md).
 - Turn-based card battles: both sides' cards face each other in **lanes**, one per ship (five, up to ten with Small ships); each round every ship acts once,
-  fastest first. Targeting is automatic (opposite, then right, left, two right…); across lanes the hit chance halves.
+  fastest first. Targeting is automatic (opposite, then right, left, two right…); across lanes the hit chance halves. Small ships hit ×1.2 as often, so they flank better (×0.6 across lanes).
 - On its turn a ship **fires** one ready weapon, **moves** to another lane (ships in between slide over), or
   **Restores** (regains 25 % of max shields and 10 % of max hull; then **3 of its turns to recharge**).
 - **Auto** and **Resolve instantly** need the **Combat AI** research (§6.6; free in the tutorial's practice fight and

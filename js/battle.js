@@ -436,7 +436,8 @@ const Battle = {
     const track = a && a.size === 'L' && t.size === 'S' ? DATA.largeVsSmallHit : 1; // big guns can't track small ships
     const aug = a && a.side === 'player' ? State.mods().acc * (a.accMult || 1) : 1; // Targeting Augurs, officer passives
     const smoke = a && a.side === 'enemy' && G.battle && G.battle.smoke === G.battle.round ? 0.5 : 1; // Smoke and Mirrors
-    return Math.max(0.05, Math.min(1, (w.acc / 100) * (1 - t.maneuver / 100) * lane * track * aug * smoke));
+    const size = (a && DATA.sizes[a.size] && DATA.sizes[a.size].accuracy) || 1; // Small ships are more accurate (DATA.sizes accuracy)
+    return Math.max(0.05, Math.min(1, (w.acc / 100) * (1 - t.maneuver / 100) * lane * track * aug * smoke * size));
   },
 
   // Damage a weapon would do right now: { shield, hull } taken off the target (before randomness).

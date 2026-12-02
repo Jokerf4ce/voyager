@@ -2,6 +2,11 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.99.0 — 2026-12-02
+- **Small ships are more accurate:** ×1.2 hit chance on every shot (`DATA.sizes.S.accuracy`, a new per-size setting; Medium and Large 1). That also softens flanking for them: across lanes they keep ×0.6 of the hit chance instead of ×0.5, which matters for a swarm of ten facing five big ships. The turn prompt, the shipyard tiles, the Rules of engagement, the tutorial and combat.md §4.4 say so.
+- Combat Lab (400 battles each, Strong ships), before → after: 10 Small vs 5 Large 69 % → 86 % (draws 7 % → 2 %), 10 Small vs 5 Medium 4 % → 12 % (Medium still counters Small), 10 Small vs a mixed five 59 % → 75 %, 5 Small vs 2 Large 78 % → 87 %.
+- Playtest (4 games each, 150 Cycles), raid defences won v0.98 → v0.99: Learning 11/13 → 12/13, Commander 11/36 → 17/31 (raids bring Small pairs too, so both sides gain; worth watching on Commander).
+
 ## 0.98.0 — 2026-12-02
 - **Fleet space.** A fleet now has **10 slots** (`DATA.fleetSlots`) instead of 5 ships: a Small ship takes 1, a Medium or Large ship 2 (`DATA.sizes[size].slots`, tunable per size). So a fleet is five big ships as before, ten Small ones, or a mix. Small ships were weak only because each took a whole place in a five-ship fleet; at equal space the size triangle now holds (Combat Lab, 300 battles each, Strong ships): 10 Small beat 5 Large 64 % (25 % draws; was 1 % with 5 Small), 5 Large beat 5 Medium 100 %, 5 Medium beat 10 Small 97 %; 10 Small beat a mixed five 56 %.
 - **Hangar screen:** each fleet is a row of 10 slots; a card is as wide as the space it takes, free slots are drop targets, and a coloured space bar shows what the fleet holds. Moving ships checks the space.

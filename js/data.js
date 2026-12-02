@@ -152,9 +152,9 @@ DATA.colonyDistance = { perHop: 0.1, max: 2 };
 // Ships are cards: every build rolls a type (within the size you chose), a rarity, stats and weapons.
 // Sizes beat each other like rock-paper-scissors: Small beats Large, Large beats Medium, Medium beats Small.
 DATA.sizes = {
-  S: { name: 'Small',   beats: 'L', req: null, cost: { metal: 30, electronics: 6 }, weaponDmg: 10, slots: 1 },
-  M: { name: 'Medium',  beats: 'S', req: null, cost: { metal: 70, electronics: 20, chemicals: 10 }, weaponDmg: 12, slots: 2 },
-  L: { name: 'Large',   beats: 'M', req: null, cost: { metal: 160, rare: 40, electronics: 50, chemicals: 30 }, weaponDmg: 14, slots: 2 },
+  S: { name: 'Small',   beats: 'L', req: null, cost: { metal: 30, electronics: 6 }, weaponDmg: 10, slots: 1, accuracy: 1.2 },
+  M: { name: 'Medium',  beats: 'S', req: null, cost: { metal: 70, electronics: 20, chemicals: 10 }, weaponDmg: 12, slots: 2, accuracy: 1 },
+  L: { name: 'Large',   beats: 'M', req: null, cost: { metal: 160, rare: 40, electronics: 50, chemicals: 30 }, weaponDmg: 14, slots: 2, accuracy: 1 },
 };
 DATA.sizeAdvantage = 1.5;    // damage multiplier against the size you beat
 DATA.sizeDisadvantage = 0.7; // ... and against the size that beats you
@@ -303,6 +303,8 @@ DATA.hangar = { base: 10, perLevel: 2 };
 // Fleet space (v0.98): a fleet (and each side in battle) has `fleetSlots` of space; a ship takes its size's `slots`
 // (DATA.sizes: Small 1, Medium 2, Large 2), so a fleet holds 5 Medium or Large ships, 10 Small ones, or a mix.
 DATA.fleetSlots = 10;
+// accuracy (v0.99): hit chance multiplier for a size's guns (Small ×1.2: nimble ships fire from close in, which also
+// softens their across-lane penalty, ×0.6 instead of ×0.5).
 DATA.fleetMax = 10;          // most ships in one fleet (and lanes per side in battle)
 // In maintenance (v0.74, per ship since v0.75.1): after a battle, each surviving ship is in maintenance for base + 1 Cycle per `per` of its own hull lost
 // in that battle, up to max, adjusted by difficulty but never outside base..max (v0.74.3: 4–7, was 1–4). It can still fight, but fatigued: damage × dmg,
@@ -581,7 +583,7 @@ DATA.tutorial = [
   },
   {
     screen: 'battle', demo: 'fight', pos: 'side', target: '#board .bside', all: true, title: 'The battlefield',
-    text: 'One lane per ship (five or more a side; a swarm of Small ships fills up to ten), the xenos on top. Each ship fires at the ship <b>opposite</b> it; if that lane is empty it aims at the nearest one, at ×{offlane} hit chance.<br><br>Ships act <b>fastest first</b> (turn order at the bottom). The bar on top compares both fleets\' power. Wrecks stay where they fell.'
+    text: 'One lane per ship (five or more a side; a swarm of Small ships fills up to ten), the xenos on top. Each ship fires at the ship <b>opposite</b> it; if that lane is empty it aims at the nearest one, at ×{offlane} hit chance (Small ships fire from close in: ×1.2 hit chance on every shot, so flanking costs them less).<br><br>Ships act <b>fastest first</b> (turn order at the bottom). The bar on top compares both fleets\' power. Wrecks stay where they fell.'
   },
   {
     screen: 'battle', demo: 'fight', pos: 'side', target: '#board .scard.target, #board .scard.acting', all: true, title: 'Damage',

@@ -236,15 +236,19 @@ The battle ends when one side has no ships left. If 25 rounds pass without that:
 ### 4.4 Hitting
 
 ```
-hit chance = weapon accuracy × (1 − target evasion) × lane factor × tracking factor, at least 5 %
+hit chance = weapon accuracy × (1 − target evasion) × lane factor × tracking factor × size accuracy, at least 5 %
 lane factor     = 1 if the target is directly opposite, 0.5 if not
 tracking factor = 0.6 if a Large ship fires at a Small one, else 1
+size accuracy   = 1.2 for Small ships, 1 for Medium and Large (DATA.sizes accuracy)
 ```
+
+Small ships fire from close in (v0.99): every shot of theirs hits ×1.2 as often, which also softens flanking: across lanes they keep ×0.6 of the hit chance, not ×0.5. A swarm of ten Small ships faces five empty lanes against a fleet of big ships, so this keeps swarms worth fielding.
 
 Examples:
 - A Railgun (80 %) against a Scout (30 % evasion) directly opposite hits 0.8 × 0.7 = **56 %** of the time.
 - The same shot one lane over hits **28 %** of the time.
 - A Battleship's Railgun (80 %) against a Fighter (25 % evasion) directly opposite hits 0.8 × 0.75 × 0.6 = **36 %** of the time.
+- A Fighter's Autocannon (95 %) against a Frigate (8 % evasion) one lane over hits 0.95 × 0.92 × 0.5 × 1.2 = **52 %** of the time (a Medium ship's would hit 44 %).
 
 ### 4.5 Damage
 
