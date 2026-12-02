@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.96.0**.
+Version at the time of writing: **v0.96.1**.
 
 ---
 
@@ -462,6 +462,12 @@ When your last system falls the game is lost (§14.2, Game over).
 - **How strong:** raids follow you. A **threat level** tracks the power of your five strongest ships, catching up 15 %
   of the gap per Cycle when you grow and easing back 2 % when you lose ships, plus a 0.2 % creep per Cycle. Each raid
   is built to threat × the difficulty's strength ±15 %, never below 55 (`DATA.raidScale`).
+- **What it brings** (v0.96.1, `AI.composeRaid`): two to five ships with **mixed hull sizes**. A raid of three or
+  more always brings smaller escorts (a Medium and a Small in a full fleet, one of them otherwise); every other ship
+  picks among the sizes whose rarities can reach its share of the power, sizes the raid doesn't have yet first.
+  Because a mixed raid can't be countered by one hull size, it is built to 88 % of the planned power
+  (`DATA.raidScale.mixed`). Before, a raid's sizes followed its power alone, so every raid above ~400 power was all
+  Large ships. Garrisons roll Small, Medium or Large (no Large before Cycle 60, then about 30 %).
 
 ### 10.3 Pirates — **Decided**
 Pirate dens guard some unclaimed systems from danger 0.3 outward (22 % chance, up to 40 %, `DATA.galaxy.lair*`).

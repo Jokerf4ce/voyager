@@ -8,10 +8,11 @@ const AI = {
 
   // Better rarities and bigger hulls as the game goes on.
   bias() { return Math.min(5, G.cycle / 35) + State.diff().ai.bias; },
+  // Garrison hulls: Small at first, then a mix; never more than about a third Large.
   pickSize() {
     const c = G.cycle, r = Math.random();
     if (c > 60 && r < 0.3) return 'L';
-    if (c > 30 && r < 0.6) return 'M';
+    if (c > 30 && r < 0.65) return 'M';
     return 'S';
   },
   makeShip(id, size = this.pickSize()) {
@@ -133,26 +134,37 @@ const AI = {
     const S = DATA.raidScale;
     return Math.max(S.floor, (G.threatLevel || S.floor) * (this.raids().strength || 1) * (1 + (Math.random() * 2 - 1) * S.spread));
   },
-  // Ships for a raid of about this power: as few as possible (at least 2, at most a full fleet), each sized and
-  // given a rarity to fit its share of what is still missing.
+  // Ships for a raid of about this power (at least 2, at most a full fleet), each given a rarity to fit its share
+  // of what is still missing. Hull sizes are mixed (v0.96.1): a raid of three or more ships always brings smaller
+  // escorts (a Medium and a Small in a full fleet, one of them in a smaller raid), and every other ship picks among
+  // the sizes whose rarities can reach its share, sizes the raid doesn't have yet first. (Before, the size followed
+  // the share alone, so any raid above ~400 power was all Large ships, easy to counter with Small ones.)
   composeRaid(id, power) {
+    power *= DATA.raidScale.mixed || 1; // a mixed raid fights better than its power says, so it is built a little lighter
     const base = { S: 32, M: 70, L: 170 }, rar = Object.entries(DATA.shipRarities).sort((a, b) => a[1].mult - b[1].mult);
+    const maxMult = rar[rar.length - 1][1].mult;
     let n = 2;
-    while (n < DATA.fleetMax && power / n > base.L * 1.2) n++;
+    while (n < DATA.fleetMax && power / n > base.M * 1.5) n++;
     const ships = [];
     let left = power;
-    for (let i = 0; i < n; i++) {
-      const per = left / (n - i);
-      const size = per >= 120 ? 'L' : per >= 50 ? 'M' : 'S';
-      const want = per / base[size];
+    const make = (size, share) => {
+      const want = share / base[size];
       const rarity = (rar.find(([, r]) => r.mult >= want * 0.95) || rar[rar.length - 1])[0];
       const types = Object.keys(DATA.shipTypes).filter((k) => DATA.shipTypes[k].size === size && !DATA.shipTypes[k].monster && !DATA.shipTypes[k].structure && k !== 'scout');
       const type = U.pick(types);
       const s = Ships.make(type, { owner: id, kindBias: this.weapons[id], rarity, name: `${DATA.factions[id].short} ${DATA.shipTypes[type].name}` });
       ships.push(s);
       left -= Ships.power(s);
+    };
+    const escorts = n >= 5 ? ['M', 'S'] : n >= 3 ? [U.pick(['S', 'M'])] : [];
+    for (const z of escorts) make(z, Math.min(power / n, base[z] * maxMult));
+    for (let i = escorts.length; i < n; i++) {
+      const per = left / (n - i);
+      const fits = ['S', 'M', 'L'].filter((z) => per / base[z] >= 0.6 && per / base[z] <= maxMult * 1.1);
+      const fresh = fits.filter((z) => !ships.some((s) => s.size === z));
+      make(fits.length ? U.pick(fresh.length ? fresh : fits) : per > base.L ? 'L' : 'S', per);
     }
-    return ships;
+    return U.shuffle(ships);
   },
 
   // The Covenant system nearest to this faction's worlds. Raids go for the outlying colonies first: the capital

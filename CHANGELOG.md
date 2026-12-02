@@ -2,6 +2,11 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.96.1 — 2026-12-02
+- **Raids bring mixed fleets.** A raid's hull sizes used to follow its power alone, so every raid above ~400 power (around Cycle 40 on) was all Large ships. Now a raid of three or more ships always brings smaller escorts (a Medium and a Small in a full fleet), and the rest pick among the sizes that can carry their share, new sizes first. Measured over 200 raids each: at 700 power 26 % Small / 43 % Medium / 31 % Large (was 100 % Large), at 1000+ 20 / 20 / 60 %.
+- Mixed raids fight better for their power, so they are built to 88 % of it (`DATA.raidScale.mixed`). Playtest (4 games each, 150 Cycles), raid defences won before → mixed without the discount → final: Learning 11/14 → 8/12 → 10/14, Commander 14/34 → 9/30 → 19/41.
+- Garrisons lean a little more to Medium hulls after Cycle 30.
+
 ## 0.96.0 — 2026-12-02
 - **The Atmosphere Skimmer is split in two** orbital gatherers, each with its own icon: the **Mining Fleet** (Rare Minerals, +2 × planet rating × size per level, 50 Metals) and the **Atmospheric Collector** (Organics, +1.5 × planet rating × size per level, 45 Metals). The skimmer gave both from one slot; now an orbit slot gives one or the other.
 - Saves: every skimmer becomes whichever of the two its planet yields more of (Organics on a tie), with its levels and any building site.
