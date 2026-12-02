@@ -1124,3 +1124,5 @@ body.touring [data-dragship] { cursor: not-allowed; }
 .board.many .bside { gap: 6px; }
 .board.many .sc-name { font-size: 15px; }
 .board.many .ord { font-size: 12px; padding: 0 3px; } .board.many .ord small { font-size: 10px; } .board.many .border { gap: 3px; padding: 4px 6px; }
+.fleetgrid .fslot.capped .scard.empty { opacity: .35; border-style: dotted; }
+.fleetgrid .fslot.capped .scard.empty { opacity: .35; border-style: dotted; }

@@ -113,6 +113,7 @@ const Galaxy = {
       const types = Object.keys(DATA.shipTypes).filter((t) => DATA.shipTypes[t].size === size && !DATA.shipTypes[t].monster && !DATA.shipTypes[t].structure);
       ships.push(Ships.make(U.pick(types), { owner: 'pirate', rarity: Ships.rollRarity(d * P.rarity), name: U.pick(P.ships) }));
     }
+    ships.splice(0, ships.length, ...Ships.fitFleet(ships)); // one fleet's space (DATA.fleetSlots)
     const name = P.names.filter(([, from]) => d >= from).pop()[0];
     return { owner: 'pirate', name, ships };
   },

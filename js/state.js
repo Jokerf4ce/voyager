@@ -137,6 +137,16 @@ const State = {
         for (const b of c.build || []) if (b.key === 'skimmer') b.key = to;
       }
       if (!data.trade) { data.trade = []; data.nextTradeId = 1; }
+      // v0.100: fleets hold at most DATA.fleetMax ships in DATA.fleetSlots of space (Large ships now take 3 slots); a
+      // fleet over the limit keeps the ships that fit, in order, and the rest go to the hangar.
+      for (const f of data.fleets || []) {
+        let used = 0, n = 0;
+        f.ships = (f.ships || []).filter((id) => {
+          const sh = data.ships && data.ships[id], k = sh ? Ships.slotsOf(sh) : 0;
+          if (!sh || (n < DATA.fleetMax && used + k <= DATA.fleetSlots)) { used += k; n += sh ? 1 : 0; return true; }
+          return false;
+        });
+      }
       for (const f of data.fleets || []) if (f.maint != null) { for (const id of f.ships || []) if (data.ships && data.ships[id]) data.ships[id].maint = f.maint; delete f.maint; } // v0.75.1: maintenance per ship
       let dropped = 0;
       if (data.techs) for (const id in data.techs) if (!DATA.techs[id]) { delete data.techs[id]; dropped++; }

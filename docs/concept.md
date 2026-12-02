@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.99.0**.
+Version at the time of writing: **v0.100.0**.
 
 ---
 
@@ -291,7 +291,7 @@ as they leave the slipway.
 - **One fleet per Orbital Shipyard** (v0.95, `DATA.fleetsPerYard`): you can form as many fleets as you have
   shipyards (at least one); three yards, three fleets. Fleets you already have are kept when you have more than
   that, but no new one can be formed until you build another yard. The Relief Fleet (§7.6) ignores the limit.
-- **Fleets are global.** The Hangar lists every fleet (**10 slots** of space, one side of a battle; Small ships take 1, Medium and Large 2, so ten Small, five big or a mix; v0.98), the
+- **Fleets are global.** The Hangar lists every fleet (**10 slots** of space and at most **7 ships**, one side of a battle; Small ships take 1, Medium 2, Large 3, so seven Small, five Medium, three Large and a Small, or a mix; v0.98, v0.100), the
   hangar (ships in no fleet: 10 per Orbital Shipyard, +2 per level above 1, all shipyards added) and the armory.
   Ships move by drag and drop; the hangar sorts by newest, hull, rarity, power, type or name.
 - **No map positions.** Fleets aren't stationed anywhere (deliberately: stationing gets tedious as the empire grows).
@@ -423,7 +423,7 @@ The **Face Workshop** (`tools/faces/index.html`) builds faces from picture tiles
 ## 9. Combat (summary)
 
 **Decided.** The full rules are in [combat.md](combat.md).
-- Turn-based card battles: both sides' cards face each other in **lanes**, one per ship (five, up to ten with Small ships); each round every ship acts once,
+- Turn-based card battles: both sides' cards face each other in **lanes**, one per ship (five to seven); each round every ship acts once,
   fastest first. Targeting is automatic (opposite, then right, left, two right…); across lanes the hit chance halves. Small ships hit ×1.2 as often, so they flank better (×0.6 across lanes).
 - On its turn a ship **fires** one ready weapon, **moves** to another lane (ships in between slide over), or
   **Restores** (regains 25 % of max shields and 10 % of max hull; then **3 of its turns to recharge**).
@@ -462,7 +462,7 @@ When your last system falls the game is lost (§14.2, Game over).
 - **How strong:** raids follow you. A **threat level** tracks the power of the strongest fleet your ships could form (10 slots), catching up 15 %
   of the gap per Cycle when you grow and easing back 2 % when you lose ships, plus a 0.2 % creep per Cycle. Each raid
   is built to threat × the difficulty's strength ±15 %, never below 55 (`DATA.raidScale`).
-- **What it brings** (v0.96.1, `AI.composeRaid`): two to five places of two slots with **mixed hull sizes**; a place holds one Medium or Large ship or, since v0.98, a pair of Small ones (so a raid can bring up to nine ships). A raid of three or
+- **What it brings** (v0.96.1, `AI.composeRaid`): two to five places with **mixed hull sizes**, within one fleet's space (10 slots, 7 ships); a place holds one Medium or Large ship or, since v0.98, a pair of Small ones. A raid of three or
   more always brings smaller escorts (a Medium and a Small in a full fleet, one of them otherwise); every other ship
   picks among the sizes whose rarities can reach its share of the power, sizes the raid doesn't have yet first.
   Because a mixed raid can't be countered by one hull size, it is built to 88 % of the planned power
@@ -672,8 +672,8 @@ follows. It can be skipped and replayed from Settings.
   are checked with it before and after.
 - **Combat Lab** (`js/combatlab.js`, tester mode only): fights many battles between generated fleets with the real
   battle engine, both sides on Auto, to measure and balance combat. Nothing in the game changes: no research bonuses
-  on either side, no rewards, losses, sounds or reports. Tests: **Size triangle** (full fleets of 10 slots, then sizes at about
-  equal fleet power, then mirrors), **Rarity ladder** (mixed fleets one rarity apart), **Numbers** (fewer rarer
+  on either side, no rewards, losses, sounds or reports. Tests: **Size triangle** (full fleets of 10 slots and 7 ships, then mixed
+  fleets, then mirrors), **Rarity ladder** (mixed fleets one rarity apart), **Numbers** (fewer rarer
   ships against more common ones), **Weapon kinds** (energy against physical), **Officers** (each officer type on the
   same fleet against none) and **Raids vs fleets** (a fleet against a raid composed for its power, as the xenos do);
   50–500 battles per matchup. Results per matchup: side A's win rate (with a bar and ▲▼ against the previous run of the

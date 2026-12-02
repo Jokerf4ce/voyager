@@ -2,6 +2,16 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.100.0 — 2026-12-02
+- **Seven lanes, not ten.** A fleet still has 10 slots of space but holds at most **7 ships** (`DATA.fleetMax`), and a **Large ship now takes 3 slots** (was 2). A full fleet is five Medium, three Large and a Small, seven Small, or a mix such as two Large and four Small. Battles have five to seven lanes a side.
+- **Small ships rebalanced for it:** a quarter more shields and hull (Scout 10/13, Fighter 13/18, Heavy Fighter 18/25) and 12 base weapon damage (was 10), on top of v0.99's ×1.2 hit chance. Ships already built keep their rolled stats.
+- Why Large went to 3 slots: with Large at 2 and a 7-ship cap, Large-heavy fleets beat everything (Combat Lab round-robin of six fleets: 4 Small + 3 Large averaged 85 %, 5 Large 78 %, 7 Small 8 %). At 3 slots with the Small buff every fleet averages 34–68 %, and the triangle holds for full fleets: 7 Small beat 3 Large + 1 Small 90 %, 3 Large + 1 Small beat 5 Medium 100 %, 5 Medium beat 7 Small 96 %; mixed fleets beat each other about evenly (45–58 %).
+- Raids, garrisons and pirate bands stay within one fleet (10 slots, 7 ships); raids already on their way are trimmed to fit when they arrive.
+- Saves: a fleet over the new limits keeps the ships that fit, in order; the rest go to the hangar (which can end up over its capacity until you make room).
+- Hangar screen: a fleet at 7 ships shows its free slots dimmed ("7 ships: full"); the fleet rule is spelled out from the settings everywhere it is explained. Combat Lab: the Size triangle test uses full 7-ship fleets and mixed fleets, and the Lab can now test any list of hull sizes.
+- docs/combat.md §1.1: the size table had out-of-date base weapon damage (5 / 10 / 18 instead of 10 / 12 / 14); it now shows 12 / 12 / 14, accuracy and fleet slots.
+- Playtest (150 Cycles), raid defences won, v0.99 → v0.100: Learning 12/13 → 22/34 (8 games) and 5/8 (4 games), Commander 17/31 → 19/34. Learning looks a little harder now; worth a bigger Bot Lab run before tuning raids.
+
 ## 0.99.0 — 2026-12-02
 - **Small ships are more accurate:** ×1.2 hit chance on every shot (`DATA.sizes.S.accuracy`, a new per-size setting; Medium and Large 1). That also softens flanking for them: across lanes they keep ×0.6 of the hit chance instead of ×0.5, which matters for a swarm of ten facing five big ships. The turn prompt, the shipyard tiles, the Rules of engagement, the tutorial and combat.md §4.4 say so.
 - Combat Lab (400 battles each, Strong ships), before → after: 10 Small vs 5 Large 69 % → 86 % (draws 7 % → 2 %), 10 Small vs 5 Medium 4 % → 12 % (Medium still counters Small), 10 Small vs a mixed five 59 % → 75 %, 5 Small vs 2 Large 78 % → 87 %.

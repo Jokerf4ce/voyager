@@ -152,9 +152,9 @@ DATA.colonyDistance = { perHop: 0.1, max: 2 };
 // Ships are cards: every build rolls a type (within the size you chose), a rarity, stats and weapons.
 // Sizes beat each other like rock-paper-scissors: Small beats Large, Large beats Medium, Medium beats Small.
 DATA.sizes = {
-  S: { name: 'Small',   beats: 'L', req: null, cost: { metal: 30, electronics: 6 }, weaponDmg: 10, slots: 1, accuracy: 1.2 },
+  S: { name: 'Small',   beats: 'L', req: null, cost: { metal: 30, electronics: 6 }, weaponDmg: 12, slots: 1, accuracy: 1.2 },
   M: { name: 'Medium',  beats: 'S', req: null, cost: { metal: 70, electronics: 20, chemicals: 10 }, weaponDmg: 12, slots: 2, accuracy: 1 },
-  L: { name: 'Large',   beats: 'M', req: null, cost: { metal: 160, rare: 40, electronics: 50, chemicals: 30 }, weaponDmg: 14, slots: 2, accuracy: 1 },
+  L: { name: 'Large',   beats: 'M', req: null, cost: { metal: 160, rare: 40, electronics: 50, chemicals: 30 }, weaponDmg: 14, slots: 3, accuracy: 1 },
 };
 DATA.sizeAdvantage = 1.5;    // damage multiplier against the size you beat
 DATA.sizeDisadvantage = 0.7; // ... and against the size that beats you
@@ -171,9 +171,9 @@ DATA.largeVsSmallHit = 0.6;
 // slots = weapon slots (1–3, fixed per type); upkeep = base Metals per Cycle (plus a quarter of that in Chemicals, DATA.upkeep.chemShare), before
 // DATA.upkeep (scale, rarity, roll quality, randomness).
 DATA.shipTypes = {
-  scout: { name: 'Scout', size: 'S', shield: 8, hull: 10, speed: 9, maneuver: 30, slots: 1, upkeep: 0.2, desc: 'Fast and fragile: acts first, dodges often.' },
-  fighter: { name: 'Fighter', size: 'S', shield: 10, hull: 14, speed: 8, maneuver: 25, slots: 1, upkeep: 0.3, desc: 'Cheap, quick, hard to hit.' },
-  heavy: { name: 'Heavy Fighter', size: 'S', shield: 14, hull: 20, speed: 6, maneuver: 18, slots: 2, upkeep: 0.5, desc: 'A fighter with a second gun and more armour.' },
+  scout: { name: 'Scout', size: 'S', shield: 10, hull: 13, speed: 9, maneuver: 30, slots: 1, upkeep: 0.2, desc: 'Fast and fragile: acts first, dodges often.' },
+  fighter: { name: 'Fighter', size: 'S', shield: 13, hull: 18, speed: 8, maneuver: 25, slots: 1, upkeep: 0.3, desc: 'Cheap, quick, hard to hit.' },
+  heavy: { name: 'Heavy Fighter', size: 'S', shield: 18, hull: 25, speed: 6, maneuver: 18, slots: 2, upkeep: 0.5, desc: 'A fighter with a second gun and more armour.' },
   corvette: { name: 'Corvette', size: 'M', shield: 25, hull: 30, speed: 6, maneuver: 12, slots: 2, upkeep: 0.8, desc: 'Fast for a line ship.' },
   frigate: { name: 'Frigate', size: 'M', shield: 35, hull: 40, speed: 5, maneuver: 8, slots: 2, upkeep: 1.0, desc: 'Solid all-round warship.' },
   gunboat: { name: 'Gunboat', size: 'M', shield: 25, hull: 45, speed: 4, maneuver: 6, slots: 3, upkeep: 1.2, desc: 'Slow, but carries three guns.' },
@@ -301,11 +301,12 @@ DATA.restore = { shield: 0.25, hull: 0.1, cd: 3 }; // battle action Restore: par
 // `perLevel` for every level above 1; all shipyards add up.
 DATA.hangar = { base: 10, perLevel: 2 };
 // Fleet space (v0.98): a fleet (and each side in battle) has `fleetSlots` of space; a ship takes its size's `slots`
-// (DATA.sizes: Small 1, Medium 2, Large 2), so a fleet holds 5 Medium or Large ships, 10 Small ones, or a mix.
+// (DATA.sizes: Small 1, Medium 2, Large 3 since v0.100), and holds at most `fleetMax` ships: so five Medium, three Large
+// and a Small, seven Small, or a mix such as two Large and four Small.
 DATA.fleetSlots = 10;
 // accuracy (v0.99): hit chance multiplier for a size's guns (Small ×1.2: nimble ships fire from close in, which also
 // softens their across-lane penalty, ×0.6 instead of ×0.5).
-DATA.fleetMax = 10;          // most ships in one fleet (and lanes per side in battle)
+DATA.fleetMax = 7;           // most ships in one fleet (and lanes per side in battle; v0.100, was 10)
 // In maintenance (v0.74, per ship since v0.75.1): after a battle, each surviving ship is in maintenance for base + 1 Cycle per `per` of its own hull lost
 // in that battle, up to max, adjusted by difficulty but never outside base..max (v0.74.3: 4–7, was 1–4). It can still fight, but fatigued: damage × dmg,
 // shields start at × shields.
@@ -567,7 +568,7 @@ DATA.tutorial = [
   },
   {
     screen: 'fleets', target: '#main .fleetrow, #main .panel', title: 'Hangar: fleets',
-    text: 'A fleet has <b>10 slots</b> of space: a Small ship takes 1, a Medium or Large ship 2, so a fleet is five big ships, ten Small ones or a mix. You can have <b>one fleet per Orbital Shipyard</b>; and every ship costs upkeep each Cycle (Metals and a quarter as much Chemicals), the more the rarer and better-rolled it is; drag a ship onto a fleet slot to set its lane, or into the hangar. The hangar holds the ships in no fleet: {hangar} per Orbital Shipyard, +2 per shipyard level, and you can sort it. <b>Auto scrap</b> breaks up the ships you don\'t want, by rarity, hull and roll quality. From the Star Map you send a fleet to clear a guarded system or to strike a xeno world. Keep a fleet at home: when <b style="color:#ff5a4a">! RAID</b> appears on the map, something is coming for one of your colonies.<br><br>Each fleet can be led by an <b>officer</b> (the ＋ Officer slot after the fleet\'s ships). Officers give the fleet\'s ships passive bonuses in battle and have one ★ ability, set by their type (Gunnery Master, Spymaster, War Chaplain and ten more).'
+    text: 'A fleet has <b>10 slots</b> of space and at most <b>7 ships</b>: a Small ship takes 1 slot, a Medium 2, a Large 3, so a fleet is five Medium, three Large and a Small, seven Small, or a mix. You can have <b>one fleet per Orbital Shipyard</b>; and every ship costs upkeep each Cycle (Metals and a quarter as much Chemicals), the more the rarer and better-rolled it is; drag a ship onto a fleet slot to set its lane, or into the hangar. The hangar holds the ships in no fleet: {hangar} per Orbital Shipyard, +2 per shipyard level, and you can sort it. <b>Auto scrap</b> breaks up the ships you don\'t want, by rarity, hull and roll quality. From the Star Map you send a fleet to clear a guarded system or to strike a xeno world. Keep a fleet at home: when <b style="color:#ff5a4a">! RAID</b> appears on the map, something is coming for one of your colonies.<br><br>Each fleet can be led by an <b>officer</b> (the ＋ Officer slot after the fleet\'s ships). Officers give the fleet\'s ships passive bonuses in battle and have one ★ ability, set by their type (Gunnery Master, Spymaster, War Chaplain and ten more).'
   },
   {
     screen: 'stats', target: '#main .panel', title: 'Statistics',
@@ -583,7 +584,7 @@ DATA.tutorial = [
   },
   {
     screen: 'battle', demo: 'fight', pos: 'side', target: '#board .bside', all: true, title: 'The battlefield',
-    text: 'One lane per ship (five or more a side; a swarm of Small ships fills up to ten), the xenos on top. Each ship fires at the ship <b>opposite</b> it; if that lane is empty it aims at the nearest one, at ×{offlane} hit chance (Small ships fire from close in: ×1.2 hit chance on every shot, so flanking costs them less).<br><br>Ships act <b>fastest first</b> (turn order at the bottom). The bar on top compares both fleets\' power. Wrecks stay where they fell.'
+    text: 'One lane per ship (five to seven a side), the xenos on top. Each ship fires at the ship <b>opposite</b> it; if that lane is empty it aims at the nearest one, at ×{offlane} hit chance (Small ships fire from close in: ×1.2 hit chance on every shot, so flanking costs them less).<br><br>Ships act <b>fastest first</b> (turn order at the bottom). The bar on top compares both fleets\' power. Wrecks stay where they fell.'
   },
   {
     screen: 'battle', demo: 'fight', pos: 'side', target: '#board .scard.target, #board .scard.acting', all: true, title: 'Damage',
@@ -606,7 +607,7 @@ DATA.tutorial = [
 
 // Statistics screen: empire metrics recorded next to the resources (Economy.record → snap.emp), and quick comparisons.
 DATA.statsEmpire = {
-  fleet: { name: 'Fleet power', icon: '⚔', color: '#e06a5a', desc: 'Battle power of the strongest fleet your ships could form (10 slots)' },
+  fleet: { name: 'Fleet power', icon: '⚔', color: '#e06a5a', desc: 'Battle power of the strongest fleet your ships could form (10 slots, 7 ships)' },
   threat: { name: 'Raid strength', icon: '☠', color: '#b07ae0', desc: 'The strength raids are built to' },
   colonies: { name: 'Colonies', icon: '⌂', color: '#7aa6e0', desc: 'Planets you hold' },
   upkeep: { name: 'Fleet upkeep', icon: '⚙', color: '#c8a070', desc: 'Metals per Cycle spent on upkeep' },

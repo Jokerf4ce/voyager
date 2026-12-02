@@ -40,6 +40,10 @@ Object.assign(UI, {
     </div>`;
   },
 
+  // The fleet-space rule in words, from DATA (fleetSlots, fleetMax, sizes' slots).
+  fleetRule() {
+    return `${DATA.fleetSlots} slots of space and at most ${DATA.fleetMax} ships: a Small ship takes ${Ships.slotsOf('S')}, a Medium ${Ships.slotsOf('M')}, a Large ${Ships.slotsOf('L')}`;
+  },
   emptySlot(act, a, label = '＋') {
     return `<div class="scard empty" ${act ? `data-act="${act}" data-a="${a}"` : ''}><span>${label}</span></div>`;
   },
@@ -171,7 +175,7 @@ Object.assign(UI, {
         <section><h4>Size triangle</h4>${tri}
           <p>The arrow points at the size it beats: <b>Small beats Large, Large beats Medium, Medium beats Small</b>. Firing along an arrow does <b class="good">×${adv}</b> damage (★), against it <b class="bad">×${dis}</b> (▽); the same size ×1. The tag on the target arrow shows it in battle.</p></section>
         <section><h4>Who shoots whom</h4>${tgt}
-          <p>Each ship fires at the ship <b>opposite</b> (1). If that lane is empty or wrecked, it takes the next in this order: right, left, two right, two left. Shots across lanes have <b class="bad">×${DATA.offLaneHit}</b> hit chance, and Large guns track Small ships at only ×${DATA.largeVsSmallHit}. <b class="good">Small ships</b> fire from close in: ×${DATA.sizes.S.accuracy} hit chance on every shot, so they suffer less for flanking (across lanes ×${Math.round(DATA.offLaneHit * DATA.sizes.S.accuracy * 100) / 100} instead of ×${DATA.offLaneHit}). A side is one fleet: ${DATA.fleetSlots} slots of space, a Small ship takes ${Ships.slotsOf('S')} and a Medium or Large ship ${Ships.slotsOf('L')}, so a swarm of Small ships stands in up to ten lanes.</p></section>
+          <p>Each ship fires at the ship <b>opposite</b> (1). If that lane is empty or wrecked, it takes the next in this order: right, left, two right, two left. Shots across lanes have <b class="bad">×${DATA.offLaneHit}</b> hit chance, and Large guns track Small ships at only ×${DATA.largeVsSmallHit}. <b class="good">Small ships</b> fire from close in: ×${DATA.sizes.S.accuracy} hit chance on every shot, so they suffer less for flanking (across lanes ×${Math.round(DATA.offLaneHit * DATA.sizes.S.accuracy * 100) / 100} instead of ×${DATA.offLaneHit}). A side is one fleet: ${this.fleetRule()}, so a side stands in up to ${DATA.fleetMax} lanes.</p></section>
         <section><h4>Shields, hull and damage types</h4>
           <table class="rtab"><tr><th></th><th>vs shields</th><th>vs hull</th></tr>
             <tr><td><i style="color:${P.color}">${P.icon}</i> ${P.name}</td><td class="${P.shield < 1 ? 'bad' : 'good'}">×${P.shield}</td><td class="${P.hull < 1 ? 'bad' : 'good'}">×${P.hull}</td></tr>
@@ -291,15 +295,16 @@ Object.assign(UI, {
         const drop = f.mission ? '' : `${f.id}|${i}`;
         slots.push(`<div class="lanewrap fslot" style="grid-column: span ${Ships.slotsOf(sh)}"><span class="lanelbl">Lane ${i + 1}</span>${cardOf(sh, !!f.mission, drop)}</div>`);
       });
-      const selFits = canDrop && Ships.fits(f, sel);
+      const selFits = canDrop && Ships.fits(f, sel), capped = ships.length >= DATA.fleetMax;
       for (let k = 0; k < free; k++) {
-        const drop = f.mission ? '' : `${f.id}|${ships.length}`;
-        slots.push(`<div class="lanewrap fslot free" ${drop ? `data-dropship="${drop}"` : ''}>${k === 0 ? '<span class="lanelbl">Free</span>' : '<span class="lanelbl">&nbsp;</span>'}${selFits && k === 0 ? this.emptySlot('assign', `${sel.id}|${f.id}`, '＋ here') : this.emptySlot(null, null, f.mission ? '' : '＋')}</div>`);
+        const drop = f.mission || capped ? '' : `${f.id}|${ships.length}`;
+        const lbl = k ? '&nbsp;' : capped ? `${DATA.fleetMax} ships` : 'Free';
+        slots.push(`<div class="lanewrap fslot free ${capped ? 'capped' : ''}" ${drop ? `data-dropship="${drop}"` : ''}><span class="lanelbl">${lbl}</span>${selFits && k === 0 ? this.emptySlot('assign', `${sel.id}|${f.id}`, '＋ here') : this.emptySlot(null, null, f.mission || capped ? '' : '＋')}</div>`);
       }
-      const meter = `<span class="fmeter" ${this.hint(`A fleet has ${DATA.fleetSlots} slots of space: a Small ship takes ${Ships.slotsOf('S')}, a Medium ${Ships.slotsOf('M')}, a Large ${Ships.slotsOf('L')}.`, 'Fleet space')}>${ships.map((sh) => `<i class="z${sh.size}" style="flex:${Ships.slotsOf(sh)}"></i>`).join('')}${free > 0 ? `<i class="free" style="flex:${free}"></i>` : ''}</span>`;
+      const meter = `<span class="fmeter" ${this.hint(`A fleet has ${this.fleetRule()}.`, 'Fleet space')}>${ships.map((sh) => `<i class="z${sh.size}" style="flex:${Ships.slotsOf(sh)}"></i>`).join('')}${free > 0 ? `<i class="free" style="flex:${free}"></i>` : ''}</span>`;
       const status = f.mission ? `<span class="res-power">${U.esc(Missions.label(f.mission))}</span> ${f.mission.phase === 'out' ? this.btn('Recall', 'recall', f.id, false, 'small') : ''}` : Ships.maintCount(f) ? `<span class="maint" title="Ships in maintenance fight fatigued: −${Math.round((1 - DATA.maintenance.dmg) * 100)} % damage, shields start at ${Math.round(DATA.maintenance.shields * 100)} %">⚙ ${Ships.maintCount(f)} of ${f.ships.length} in maintenance</span>` : '<span class="muted">at home · ready</span>';
       return `<div class="fleetrow"><div class="fleethead"><b>${U.esc(f.name)}</b> <button class="icon-btn small" data-act="renamefleet" data-a="${f.id}" title="Rename">✎</button>
-          <span class="small">${status}</span><span class="small muted">power ${Ships.groupPower(ships)} · ${ships.length} ship${ships.length === 1 ? '' : 's'} · space ${used}/${DATA.fleetSlots}</span>${meter}</div>
+          <span class="small">${status}</span><span class="small muted">power ${Ships.groupPower(ships)} · ${ships.length} ship${ships.length === 1 ? '' : 's'} · space ${used}/${DATA.fleetSlots}${capped ? ` · <span class="res-power">${DATA.fleetMax} ships: full</span>` : ''}</span>${meter}</div>
         <div class="fleetgrid" style="--slots:${DATA.fleetSlots}">${slots.join('')}<div class="lanewrap officerlane"><span class="lanelbl">Officer</span>${this.officerSlot(f)}</div></div></div>`;
     }).join('');
     const sorts = this.hangarSorts();
@@ -307,7 +312,7 @@ Object.assign(UI, {
     const hangar = Ships.hangar().sort((a, b) => sortFn(a, b) || a.built - b.built || String(a.id).localeCompare(String(b.id)));
     const cap = Ships.hangarCap(), full = hangar.length >= cap;
     const up = Ships.upkeep();
-    const left = this.shipyardPanel() + this.panel('Fleets', `<p class="small muted">Drag a ship onto a fleet slot or into the hangar (or click it, then click a free slot). A ship's position is its <b>lane in battle</b>: it shoots the enemy opposite first, so put your heaviest guns where they face the biggest threats. Fleets on a mission can't be changed. A fleet has ${DATA.fleetSlots} slots of space: a Small ship takes ${Ships.slotsOf('S')}, a Medium or Large ship ${Ships.slotsOf('L')}, so ten Small ships fit, or five big ones, or a mix. Fleets: <b>${Ships.fleetCount()} of ${Ships.fleetCap()}</b> (one per Orbital Shipyard${Ships.fleetCount() > Ships.fleetCap() ? '; you keep the ones you have, but no new fleet until you build more shipyards' : ''}). Send fleets out from the Star Map.</p>
+    const left = this.shipyardPanel() + this.panel('Fleets', `<p class="small muted">Drag a ship onto a fleet slot or into the hangar (or click it, then click a free slot). A ship's position is its <b>lane in battle</b>: it shoots the enemy opposite first, so put your heaviest guns where they face the biggest threats. Fleets on a mission can't be changed. A fleet has ${this.fleetRule()}, so five Medium ships fit, or three Large and a Small, or seven Small, or a mix. Fleets: <b>${Ships.fleetCount()} of ${Ships.fleetCap()}</b> (one per Orbital Shipyard${Ships.fleetCount() > Ships.fleetCap() ? '; you keep the ones you have, but no new fleet until you build more shipyards' : ''}). Send fleets out from the Star Map.</p>
         <div class="small">${Ships.all().length} ships · upkeep <b class="res-metal">${U.fmt1(up)}</b> Metals + <b class="res-chemicals">${U.fmt1(up * DATA.upkeep.chemShare)}</b> Chemicals per Cycle${G.unpaid ? ' · <span class="bad">unpaid: no repairs</span>' : ''}</div>
         ${fleets || '<p class="muted">No fleets. Build ships in the Shipyard above.</p>'}`) +
       this.panel(`Hangar <span class="${hangar.length > cap ? 'bad' : full ? 'res-power' : 'muted'}">${hangar.length} / ${cap}</span>`, `

@@ -10,11 +10,13 @@ Every ship is a **card**. It has a size, a type, a rarity, stats and 1–3 weapo
 
 ### 1.1 Sizes: rock, paper, scissors
 
-| Size | Beats | Loses to | Base weapon damage | Build cost |
-|---|---|---|---|---|
-| **S** Small | Large | Medium | 5 | 30 Metals, 6 Electronics |
-| **M** Medium | Small | Large | 10 | 70 Metals, 20 Electronics, 10 Chemicals |
-| **L** Large | Medium | Small | 18 | 160 Metals, 40 Rare Minerals, 50 Electronics, 30 Chemicals |
+| Size | Beats | Loses to | Base weapon damage | Accuracy | Fleet slots | Build cost |
+|---|---|---|---|---|---|---|
+| **S** Small | Large | Medium | 12 | ×1.2 | 1 | 30 Metals, 6 Electronics |
+| **M** Medium | Small | Large | 12 | ×1 | 2 | 70 Metals, 20 Electronics, 10 Chemicals |
+| **L** Large | Medium | Small | 14 | ×1 | 3 | 160 Metals, 40 Rare Minerals, 50 Electronics, 30 Chemicals |
+
+**Small ships, balanced for fleet space** (v0.98–v0.100): a fleet has 10 slots and at most 7 ships, so a fleet of only Small ships fields 7 slots against 10. To make up for it, Small ships hit ×1.2 as often (§4.4), carry 12 base weapon damage (was 10) and have a quarter more shields and hull than before v0.100. Measured with the Combat Lab (Strong ships, full fleets): 7 Small beat 3 Large + 1 Small 90 %, 3 Large + 1 Small beat 5 Medium 100 %, 5 Medium beat 7 Small 96 %; mixed fleets (4 Small + 2 Large, 4 Small + 3 Medium, 3 Small + 2 Medium + 1 Large) beat one another about evenly. (The base weapon damage in this table was out of date before v0.100: it read 5 / 10 / 18.)
 
 Hull prices are fixed: since v0.47 shipyard levels no longer make ships cheaper (they only add hangar space). All three sizes can be built from the start (since v0.45; before, Medium and Large needed the *Medium Hulls* and *Capital Hulls* research).
 
@@ -32,9 +34,9 @@ When one ship attacks another:
 
 | Type | Size | Shield | Hull | Speed | Evasion | Slots | Base upkeep (×3, see 1.4) |
 |---|---|---|---|---|---|---|---|
-| Scout | S | 8 | 10 | 9 | 30 % | 1 | 0.2 |
-| Fighter | S | 10 | 14 | 8 | 25 % | 1 | 0.3 |
-| Heavy Fighter | S | 14 | 20 | 6 | 18 % | 2 | 0.5 |
+| Scout | S | 10 | 13 | 9 | 30 % | 1 | 0.2 |
+| Fighter | S | 13 | 18 | 8 | 25 % | 1 | 0.3 |
+| Heavy Fighter | S | 18 | 25 | 6 | 18 % | 2 | 0.5 |
 | Corvette | M | 25 | 30 | 6 | 12 % | 2 | 0.8 |
 | Frigate | M | 35 | 40 | 5 | 8 % | 2 | 1.0 |
 | Gunboat | M | 25 | 45 | 4 | 6 % | 3 | 1.2 |
@@ -161,7 +163,7 @@ damage      = a normal-distribution roll around that mean, spread 15 %, rounded,
 
 ## 3. Fleets, exploring and settling
 
-- **Space:** a fleet has **10 slots** of space (`DATA.fleetSlots`), which is one side of a battle. Each ship takes its size's slots (`DATA.sizes[size].slots`): **Small 1, Medium 2, Large 2**. So a fleet is five Medium or Large ships, ten Small ones, or a mix (two Large and six Small, say). The Hangar screen shows a fleet as a row of 10 slots, each card as wide as the space it takes. Ships in no fleet wait in the **hangar**.
+- **Space:** a fleet has **10 slots** of space (`DATA.fleetSlots`) and holds at most **7 ships** (`DATA.fleetMax`); it is one side of a battle. Each ship takes its size's slots (`DATA.sizes[size].slots`): **Small 1, Medium 2, Large 3**. So a fleet is five Medium ships, three Large and a Small, seven Small, or a mix (two Large and four Small, say). A fleet of only Small ships leaves three slots empty; that is what the Small buffs pay for (§1.1). The Hangar screen shows a fleet as a row of 10 slots, each card as wide as the space it takes. Ships in no fleet wait in the **hangar**.
 - **New ships:** a new build joins the first fleet at home that has room for its size; otherwise it goes to the hangar.
 - **No map positions:** fleets don't move on the map and aren't stationed anywhere. They defend any system against a raid, and are sent to **attack** a charted pirate den or alien system from that system on the Star Map.
 
@@ -197,7 +199,7 @@ While a battle is waiting or being fought, **End Cycle** is greyed out (Space / 
 
 ### 4.2 Lanes and targets
 
-Each side stands in a row of **lanes**, one per ship (at least five, up to ten for a swarm of Small ships, plus Planetary Defenses), and lane *n* faces lane *n* on the other side. Against a shorter line the outer ships shoot across lanes.
+Each side stands in a row of **lanes**, one per ship (at least five, up to seven, plus Planetary Defenses), and lane *n* faces lane *n* on the other side. Against a shorter line the outer ships shoot across lanes.
 
 - **Your lanes:** your fleet order on the Hangar screen. The first ship takes lane 1, and so on; drag ships onto a slot, or move them with ◀ ▶ in the ship's panel. Planetary Defenses take the next free lane.
 - **Enemy lanes:** their ships take lanes in the order they are listed.
@@ -242,7 +244,7 @@ tracking factor = 0.6 if a Large ship fires at a Small one, else 1
 size accuracy   = 1.2 for Small ships, 1 for Medium and Large (DATA.sizes accuracy)
 ```
 
-Small ships fire from close in (v0.99): every shot of theirs hits ×1.2 as often, which also softens flanking: across lanes they keep ×0.6 of the hit chance, not ×0.5. A swarm of ten Small ships faces five empty lanes against a fleet of big ships, so this keeps swarms worth fielding.
+Small ships fire from close in (v0.99): every shot of theirs hits ×1.2 as often, which also softens flanking: across lanes they keep ×0.6 of the hit chance, not ×0.5. A swarm of seven Small ships faces empty lanes against a fleet of three or four big ships, so this keeps swarms worth fielding.
 
 Examples:
 - A Railgun (80 %) against a Scout (30 % evasion) directly opposite hits 0.8 × 0.7 = **56 %** of the time.
@@ -373,7 +375,7 @@ Once an alien faction has no systems left, it is extinguished. Destroying both f
 ### 6.1 Pirate dens
 
 Pirates (v0.77, replacing the Lurker monsters) guard some unclaimed systems from danger 0.3 outward (danger = distance from home ÷ the nearer alien distance):
-- **Ships:** regular ships of any type with normal weapons: 2–3 plus 1.5 per point of danger, up to 5 (at most 10 slots). Medium hulls join from danger 0.6, Large from 1.25; rarities improve with danger (`DATA.pirates`).
+- **Ships:** regular ships of any type with normal weapons: 2–3 plus 1.5 per point of danger, up to 5 (at most 10 slots and 7 ships). Medium hulls join from danger 0.6, Large from 1.25; rarities improve with danger (`DATA.pirates`).
 - **Bands:** Pirate Raiders, Corsair Band (from danger 0.7), Reaver Fleet (1.2), Pirate Warlord (1.7). Average power runs from about 75 near home to about 450 at danger 2.
 - **Pirates don't move.** They only fight if you attack them.
 
@@ -385,7 +387,7 @@ Pirates (v0.77, replacing the Lurker monsters) guard some unclaimed systems from
 | Iron Remnant | Physical | 0.8 |
 
 **Garrisons:**
-- Every alien world has a garrison of ship cards: the home system fills a whole fleet (10 slots); other worlds 4 slots, or 6 after Cycle 40.
+- Every alien world has a garrison of ship cards: the home system fills a whole fleet (10 slots, at most 7 ships); other worlds 4 slots, or 6 after Cycle 40.
 - A full home garrison sometimes replaces its weakest ship.
 
 **Ship quality over time:**
@@ -423,7 +425,7 @@ Every ship costs its **upkeep** in Metals each Cycle, plus **a quarter as much i
   - Restore is a once-in-a-while move: use it when a ship is about to break, not every turn.
 - **Formation:**
   - Put each ship across from the enemy its size beats.
-  - Fill as many lanes as the enemy has, so no enemy gets a free target; ten Small ships against five big ones leave five of them shooting across lanes.
+  - Fill as many lanes as the enemy has, so no enemy gets a free target; seven Small ships against four big ones leave three of them shooting across lanes.
   - A short enemy line forces your outer ships to shoot across lanes at half the hit chance, so send a fleet about as wide as theirs.
   - In battle, swap a ship away from an enemy that beats its size, or toward one it beats. A wounded ship can also step aside. It costs a shot, so swap early, when the matchups are bad.
 - **Raids:** keep a fleet ready. A raid on an undefended system usually takes it.

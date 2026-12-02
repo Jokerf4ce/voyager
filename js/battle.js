@@ -1,4 +1,4 @@
-// Voyager — turn-based card battles. Two sides face each other, each a fleet of up to DATA.fleetSlots of space (up to ten ships).
+// Voyager — turn-based card battles. Two sides face each other, each a fleet of up to DATA.fleetSlots of space and DATA.fleetMax ships (seven lanes at most).
 // Every round each ship acts once, fastest first: it fires one ready weapon.
 // Ships stand in lanes (their position in the fleet). Targeting is automatic: the ship opposite, else the
 // nearest one by DATA.targetOrder (right, left, two right, two left …). Shots across lanes hit far less often.
@@ -190,6 +190,7 @@ const Battle = {
     } else {
       const def = Ships.defenseCard(s);
       if (def) units.push(this.unitFrom(def, 'player', 'defense'));
+      b.threat.ships = Ships.fitFleet(b.threat.ships); // one fleet's space (older raids could be bigger)
       b.threat.ships.forEach((ship, i) => units.push(this.unitFrom(ship, 'enemy', i)));
     }
     b.units = units;

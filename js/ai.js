@@ -82,9 +82,10 @@ const AI = {
       for (const s of order) {
         if (!s.guard) s.guard = { owner: id, name: DATA.factions[id].short + ' Garrison', ships: [] };
         const want = s.id === ai.homeId ? DATA.fleetSlots : (G.cycle > 40 ? 3 : 2) * 2; // fleet space (Small 1, Medium/Large 2)
-        while (Ships.slotsUsed(s.guard.ships) < want) {
+        while (Ships.slotsUsed(s.guard.ships) < want && s.guard.ships.length < DATA.fleetMax) {
           let size = this.pickSize();
-          if (Ships.slotsUsed(s.guard.ships) + Ships.slotsOf(size) > want) size = 'S';
+          const room = want - Ships.slotsUsed(s.guard.ships);
+          if (Ships.slotsOf(size) > room) size = Ships.slotsOf('M') <= room && Math.random() < 0.5 ? 'M' : 'S';
           if (ai.ore < this.shipCost[size]) break;
           ai.ore -= this.shipCost[size];
           s.guard.ships.push(this.makeShip(id, size));
@@ -94,7 +95,9 @@ const AI = {
       const home = G.systems[ai.homeId];
       if (home.owner === id && home.guard && Ships.slotsUsed(home.guard.ships) >= DATA.fleetSlots - 1 && ai.ore > 90 && Math.random() < 0.2) {
         const weakest = home.guard.ships.reduce((a, b) => (Ships.power(a) < Ships.power(b) ? a : b));
-        const size = Ships.slotsOf(weakest) < 2 ? 'S' : this.pickSize(); // the replacement takes no more space
+        const room = DATA.fleetSlots - Ships.slotsUsed(home.guard.ships) + Ships.slotsOf(weakest);
+        let size = this.pickSize(); // the replacement must fit the space the weakest ship leaves
+        if (Ships.slotsOf(size) > room) size = Ships.slotsOf('M') <= room ? 'M' : 'S';
         ai.ore -= this.shipCost[size];
         home.guard.ships[home.guard.ships.indexOf(weakest)] = this.makeShip(id, size);
       }
@@ -144,11 +147,13 @@ const AI = {
     power *= DATA.raidScale.mixed || 1; // a mixed raid fights better than its power says, so it is built a little lighter
     const base = { S: 32, M: 70, L: 170 }, rar = Object.entries(DATA.shipRarities).sort((a, b) => a[1].mult - b[1].mult);
     const maxMult = rar[rar.length - 1][1].mult;
-    // n places of two fleet slots each (one Medium or Large ship, or two Small ones; DATA.fleetSlots)
+    // n places (a Medium or Large ship, or a pair of Small ones), within the fleet's space and ship limit
+    // (DATA.fleetSlots, DATA.fleetMax; Small 1 slot, Medium 2, Large 3)
     let n = 2;
     while (n < DATA.fleetSlots / 2 && power / n > base.M * 1.5) n++;
     const ships = [];
-    let left = power;
+    let left = power, used = 0;
+    const slot = (z) => Ships.slotsOf(z);
     const make = (size, share) => {
       const want = share / base[size];
       const rarity = (rar.find(([, r]) => r.mult >= want * 0.95) || rar[rar.length - 1])[0];
@@ -156,17 +161,22 @@ const AI = {
       const type = U.pick(types);
       const s = Ships.make(type, { owner: id, kindBias: this.weapons[id], rarity, name: `${DATA.factions[id].short} ${DATA.shipTypes[type].name}` });
       ships.push(s);
+      used += slot(size);
       left -= Ships.power(s);
     };
     const escorts = n >= 5 ? ['M', 'S'] : n >= 3 ? [U.pick(['S', 'M'])] : [];
     for (const z of escorts) make(z, Math.min(power / n, base[z] * maxMult));
     for (let i = escorts.length; i < n; i++) {
+      const rest = n - i - 1; // places still to fill after this one (each needs a slot and a ship at least)
+      const room = DATA.fleetSlots - used - rest, crew = DATA.fleetMax - ships.length - rest;
+      if (room < 1 || crew < 1) break;
       const per = left / (n - i);
-      const fits = ['S', 'M', 'L'].filter((z) => per / base[z] >= 0.6 && per / base[z] / (z === 'S' ? 2 : 1) <= maxMult * 1.1); // Small: a pair
+      const ok = (z) => slot(z) <= room;
+      const fits = ['S', 'M', 'L'].filter((z) => ok(z) && per / base[z] >= 0.6 && per / base[z] / (z === 'S' ? 2 : 1) <= maxMult * 1.1); // Small: a pair
       const fresh = fits.filter((z) => !ships.some((s) => s.size === z));
-      const z = fits.length ? U.pick(fresh.length ? fresh : fits) : per > base.L ? 'L' : 'S';
+      const z = fits.length ? U.pick(fresh.length ? fresh : fits) : ['L', 'M', 'S'].find((x) => ok(x) && (x !== 'L' || per > base.L)) || 'S';
       // Small ships fly in pairs: a place holds two of them, each with half the share
-      if (z === 'S' && per / 2 / base.S >= 0.6) { const was = left; make('S', per / 2); make('S', per - (was - left)); } else make(z, per);
+      if (z === 'S' && per / 2 / base.S >= 0.6 && room >= 2 * slot('S') && crew >= 2) { const was = left; make('S', per / 2); make('S', per - (was - left)); } else make(z, per);
     }
     return U.shuffle(ships);
   },
