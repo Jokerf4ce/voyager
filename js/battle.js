@@ -549,6 +549,7 @@ const Battle = {
     const won = result === 'win';
     let outcome = '', gains = { res: {}, weapons: [] };
     if (won) {
+      Voice.trigger('win', true);
       G.stats.battlesWon++;
       // for the achievements (js/achievements.js)
       if (b.kind === 'defend') G.stats.raidsRepelled = (G.stats.raidsRepelled || 0) + 1;

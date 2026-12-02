@@ -53,6 +53,9 @@ const VoiceLines = {
   hell:           { text: 'Commander! Give them hell!', triggers: ['combat'], glitch: 0.35 },
   construction:   { text: 'Construction completed!', triggers: ['construction'], glitch: 0.35 },
   new_colony:     { text: 'New colony established, congratulations!', triggers: ['colony'], glitch: 0.35 },
+  victorious:     { text: 'We emerge victorious', triggers: ['win'], glitch: 0.35 },
+  another:        { text: 'Another battle won!', triggers: ['win'], glitch: 0.35 },
+  good_work:      { text: 'Good work, Commander!', triggers: ['win'], glitch: 0.35 },
 };
 
 // Per-trigger settings: cooldown (seconds) stops the same trigger from repeating too often.
@@ -62,7 +65,8 @@ const VoiceTriggers = {
   return: { cooldown: 60, idleMinutes: 5, chance: 0.33 },
   test:   { cooldown: 0 },
   random: { cooldown: 0, minMinutes: 5, maxMinutes: 30, noRepeat: true },
-  combat: { cooldown: 0, style: 'danger', chance: 0.33 },
+  combat: { cooldown: 0, style: 'danger', chance: 0.5 },
+  win: { cooldown: 0 },
   construction: { cooldown: 0, chance: 0.33 },
   colony: { cooldown: 0, chance: 0.33 },
 };
