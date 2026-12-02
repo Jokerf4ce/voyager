@@ -209,6 +209,8 @@ DATA.shipRarities = {
 DATA.damageTypes = {
   physical: { name: 'Physical', icon: '▲', shield: 0.5, hull: 1.5, color: '#d09050' },
   energy: { name: 'Energy', icon: '◆', shield: 1.5, hull: 0.5, color: '#60b0e0' },
+  // v0.102: special weapons do no damage of their own; each has an effect (DATA.weaponModels[].effect, Battle.special)
+  special: { name: 'Special', icon: '✦', shield: 0, hull: 0, color: '#c070e0' },
 };
 // dmg multiplies the size's base weapon damage; cd = turns to recharge after firing; acc = hit chance before evasion.
 // Weapon models. from = the lowest rarity that can roll it (v0.82.1): a ship, forged weapon or wreck of a lower rarity
@@ -226,6 +228,16 @@ DATA.weaponModels = {
   plasma:     { name: 'Plasma Cannon',     kind: 'energy',   dmg: 2.4, cd: 2, acc: 80,   weight: 2,   from: 'strong' },
   particle:   { name: 'Phase Gun',         kind: 'energy',   dmg: 3.4, cd: 3, acc: 75,   weight: 1,   from: 'epic' },
   glass:      { name: 'Glassing Lance',    kind: 'energy',   dmg: 5.0, cd: 8, acc: 95,   weight: 0.5, from: 'legendary' },
+
+  // Special weapons (v0.102): no damage; an effect instead (Battle.special). uses = shots per battle (none: unlimited,
+  // with cd as usual). value = what one counts for in fleet power, × the size's base weapon damage (Ships.power).
+  // A ship carries at most one, never in its first slot (Ships.make).
+  overdrive: { name: 'Slipspace Overdrive', kind: 'special', effect: 'overdrive', dmg: 0, cd: 0, acc: 100, uses: 1, weight: 0.12, from: 'epic', value: 2,
+    desc: 'Overloads the slipspace generator: this ship and the ship it targets are both destroyed. Never misses.' },
+  emp:       { name: 'EMP Shock',           kind: 'special', effect: 'emp',       dmg: 0, cd: 0, acc: 100, uses: 1, weight: 0.3,  from: 'strong', value: 1.5,
+    desc: 'Every ship in the battle, on both sides, loses all its shields. Never misses.' },
+  virus:     { name: 'Virus SLCM',          kind: 'special', effect: 'virus',     dmg: 0, cd: 3, acc: 85,  weight: 0.35, from: 'strong', value: 1.5,
+    desc: 'A cyber missile: the target is Hacked, skips its next 2 turns and takes +25 % damage meanwhile.' },
 
   // monster and structure weapons
   claws: { name: 'Rending Claws', kind: 'physical', dmg: 1.3, cd: 0, acc: 90, weight: 0 },
@@ -296,6 +308,12 @@ DATA.battleShards = { base: 0.02, perKill: 0.01 };
 DATA.battleSalvage = 0.5; // a win salvages this share of the hull cost (DATA.sizes, at this game's prices) of every enemy ship destroyed
 DATA.battleStartMs = 2000;                 // a battle waits this long before the first ship acts (the warning and music go first)
 DATA.battleFxMs = 2000;                    // how long MISS / RESTORED float over a card
+// Battle effects (v0.102): buffs and debuffs on a ship for a number of its own turns (Battle.addEffect). Each shows as
+// a banner on the card. Optional modifiers: skip (the ship loses its turns while it lasts), dmgOut / dmgIn (× damage
+// it deals / takes), hit (× its hit chance).
+DATA.battleEffects = {
+  hacked: { name: 'Hacked', icon: '☣', kind: 'debuff', skip: true, dmgIn: 1.25, desc: 'A virus has its systems: it skips its turns and takes +25 % damage while hacked.' },
+};
 DATA.restore = { shield: 0.25, hull: 0.1, cd: 3 }; // battle action Restore: part of max shields / hull regained; then cd of the ship's own turns before it can Restore again (v0.80.1)
 // Hangar: ships in no fleet wait at an Orbital Shipyard. Each shipyard holds `base` ships at level 1, plus
 // `perLevel` for every level above 1; all shipyards add up.
@@ -588,7 +606,7 @@ DATA.tutorial = [
   },
   {
     screen: 'battle', demo: 'fight', pos: 'side', target: '#board .scard.target, #board .scard.acting', all: true, title: 'Damage',
-    text: 'Damage hits <b>shields</b> first, then <b>hull</b>. <b>Physical</b> weapons tear hull but bounce off shields; <b>energy</b> weapons strip shields.<br><br>Sizes beat each other: <b>Small beats Large, Large beats Medium, Medium beats Small</b>. The tag on the target arrow shows the bonus (×{adv}) or penalty (×{disadv}).'
+    text: 'Damage hits <b>shields</b> first, then <b>hull</b>. <b>Physical</b> weapons tear hull but bounce off shields; <b>energy</b> weapons strip shields. Rare ✦ <b>special</b> weapons do no damage but have an effect: the Slipspace Overdrive destroys its ship and its target (its button is red), the EMP Shock knocks out every shield in the battle, and the Virus SLCM <b>hacks</b> its target, which skips 2 turns (shown as a banner on the card).<br><br>Sizes beat each other: <b>Small beats Large, Large beats Medium, Medium beats Small</b>. The tag on the target arrow shows the bonus (×{adv}) or penalty (×{disadv}).'
   },
   {
     screen: 'battle', demo: 'fight', pos: 'side', target: '#board .bcontrols', title: 'Your turn',

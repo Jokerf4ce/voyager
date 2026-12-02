@@ -1135,3 +1135,13 @@ body.touring [data-dragship] { cursor: not-allowed; }
 .clchip { display: flex; align-items: center; justify-content: center; font-size: 11px; color: #000; background: #6a6050; }
 .clchip.zS { background: #8fb870; } .clchip.zM { background: #d0a050; } .clchip.zL { background: #d06a50; } .clchip.free { background: #2a2622; }
 .clmatrix td, .clmatrix th { text-align: center; } .clmatrix td:first-child { text-align: left; }
+/* v0.102 battle effects (DATA.battleEffects): banners like the maintenance stamp, stacked; debuffs red-violet, buffs green */
+.fx-stamp { position: absolute; left: 50%; top: calc(50% + var(--k, 0) * 20px); transform: translate(-50%, -50%) rotate(-6deg); font-family: var(--font-head); font-size: 9px; letter-spacing: .5px;
+  max-width: 94%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; box-sizing: border-box; padding: 2px 6px; background: rgba(0, 0, 0, .78); border: 2px solid; z-index: 3; cursor: help; }
+.fx-stamp.debuff { color: #e070f0; border-color: #9030a8; } .fx-stamp.buff { color: #90e070; border-color: #4a8a30; }
+.scard.small .fx-stamp { font-size: 8px; padding: 1px 3px; }
+.floater.skip { color: #e070f0; }
+/* special weapons: violet chips and buttons; the Slipspace Overdrive button is red */
+.wchip.special em { color: #e0b0f0; }
+.wbtn.special { border-color: #8040a0; }
+.wbtn.overdrive { border-color: #c03030; background: #3a1010; } .wbtn.overdrive:hover:not(:disabled) { background: #5a1414; } .wbtn.overdrive small { color: #ff8080; }

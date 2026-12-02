@@ -13,6 +13,9 @@ Object.assign(UI, {
   weaponChip(w, extra = '') {
     if (!w) return '<span class="wchip empty">empty slot</span>';
     const dt = DATA.damageTypes[w.kind], rar = DATA.shipRarities[w.rarity] || DATA.shipRarities.normal;
+    const sp = w.kind === 'special' ? DATA.weaponModels[w.model] || {} : null;
+    if (sp) return `<span class="wchip special" style="--wc:${dt.color};--rc:${rar.color}" title="${U.esc(rar.name)} ${U.esc(w.name)} · Special: ${U.esc(sp.desc || '')}${sp.acc < 100 ? ` Accuracy ${w.acc}%.` : ''}${sp.uses ? ` ${sp.uses} use${sp.uses > 1 ? 's' : ''} per battle.` : ''}${w.cd ? ` Recharges ${w.cd} turns after firing.` : ''}${sp.from && sp.from !== 'normal' ? ` Only on ${DATA.shipRarities[sp.from].name} or better.` : ''}">
+      <i>${dt.icon}</i><em>${U.esc(w.name)}</em><b>${sp.uses ? `×${w.usesLeft != null ? w.usesLeft : sp.uses}` : '✦'}</b>${w.cd ? `<small>⟳${w.cd}</small>` : ''}${extra}</span>`;
     return `<span class="wchip" style="--wc:${dt.color};--rc:${rar.color}" title="${U.esc(rar.name)} ${U.esc(w.name)} · ${dt.name}: ×${dt.shield} vs shields, ×${dt.hull} vs hull · accuracy ${w.acc}%${w.cd ? ` · recharges ${w.cd} turn${w.cd > 1 ? 's' : ''} after firing` : ''}${(DATA.weaponModels[w.model] || {}).from && DATA.weaponModels[w.model].from !== 'normal' ? ` · only on ${DATA.shipRarities[DATA.weaponModels[w.model].from].name} or better` : ''}">
       <i>${dt.icon}</i><em>${U.esc(w.name)}</em><b>${w.dmg}</b>${w.cd ? `<small>⟳${w.cd}</small>` : ''}${extra}</span>`;
   },
@@ -37,6 +40,8 @@ Object.assign(UI, {
       <div class="sc-stats"><span title="Speed (turn order)">»${d.speed}</span><span title="Maneuverability (evasion chance)">◌${d.maneuver}%</span>${d.upkeep != null && !opts.small && !t.monster && !t.structure ? `<span title="Upkeep per Cycle">⚙${d.upkeep}</span>` : ''}${d.quality != null && !opts.small && !t.structure ? `<span class="q ${d.quality >= 110 ? 'hi' : d.quality <= 90 ? 'lo' : ''}" title="Stat roll compared with the average ${U.esc(t.name)} of this rarity (100 = average)">Q${d.quality}</span>` : ''}</div>
       ${opts.small ? '' : `<div class="sc-weps">${d.weapons.map((w) => this.weaponChip(w)).join('')}</div>`}
       ${opts.extra || ''}${d.maint > 0 && !d.dead ? `<div class="maint-stamp" title="In maintenance for ${d.maint} more Cycle${d.maint > 1 ? 's' : ''}. It can fight, fatigued: −${Math.round((1 - DATA.maintenance.dmg) * 100)} % damage, shields start at ${Math.round(DATA.maintenance.shields * 100)} %.">⚙ MAINTENANCE${opts.small ? '' : ` · ${d.maint}`}</div>` : ''}
+      ${!d.dead ? (d.effects || []).filter((e) => e.turns > 0 && DATA.battleEffects[e.key]).map((e, k) => { const x = DATA.battleEffects[e.key];
+        return `<div class="fx-stamp ${x.kind}" style="--k:${k}" ${this.hint(`${x.desc}${e.from ? ` (from ${e.from})` : ''} ${e.turns} more turn${e.turns > 1 ? 's' : ''}.`, `${x.icon} ${x.name}`)}>${x.icon} ${x.name.toUpperCase()}${opts.small ? '' : ` · ${e.turns}`}</div>`; }).join('') : ''}
     </div>`;
   },
 
@@ -181,10 +186,12 @@ Object.assign(UI, {
             <tr><td><i style="color:${P.color}">${P.icon}</i> ${P.name}</td><td class="${P.shield < 1 ? 'bad' : 'good'}">×${P.shield}</td><td class="${P.hull < 1 ? 'bad' : 'good'}">×${P.hull}</td></tr>
             <tr><td><i style="color:${E.color}">${E.icon}</i> ${E.name}</td><td class="${E.shield < 1 ? 'bad' : 'good'}">×${E.shield}</td><td class="${E.hull < 1 ? 'bad' : 'good'}">×${E.hull}</td></tr></table>
           <p>Damage hits <b>shields</b> first; only what gets through reaches the <b>hull</b>. At 0 hull the ship is destroyed. Strip shields with energy, then finish the hull with physical weapons.</p>
+          <p><b style="color:${DATA.damageTypes.special.color}">${DATA.damageTypes.special.icon} Special weapons</b> do no damage; each has an effect: ${Object.values(DATA.weaponModels).filter((m) => m.kind === 'special').map((m) => `<b>${m.name}</b>: ${m.desc}${m.uses ? ` (${m.uses} use${m.uses > 1 ? 's' : ''} per battle)` : ''}`).join(' ')} The <b class="bad">Slipspace Overdrive</b> button is red. A ship carries at most one.</p>
+          <p><b>Buffs and debuffs</b> show as a banner on the card with the turns left: ${Object.values(DATA.battleEffects).map((e) => `<b>${e.icon} ${e.name}</b>: ${e.desc}`).join(' ')}</p>
           <p><b>On your turn</b>, a ship does one thing: <b>fire</b> a weapon, <b>Restore</b> (regain ${Math.round(DATA.restore.shield * 100)} % of max shields and ${Math.round(DATA.restore.hull * 100)} % of max hull; then ${DATA.restore.cd} turns to recharge), or <b>move</b> to another lane (ships in between slide over).</p></section>
         <section><h4>Reading a weapon button</h4>${sample}
           <ol class="rlist">
-            <li value="1">Damage type: ${P.icon} physical or ${E.icon} energy. The left edge shows the weapon's rarity.</li>
+            <li value="1">Damage type: ${P.icon} physical or ${E.icon} energy (or ${DATA.damageTypes.special.icon} special, below). The left edge shows the weapon's rarity.</li>
             <li value="2">Weapon name.</li>
             <li value="3">Base damage per hit, before shields, hull and size.</li>
             <li value="4">Recharge: after firing it waits this many turns. A weapon still recharging shows <i>recharging 1</i>.</li>
@@ -387,7 +394,7 @@ Object.assign(UI, {
     for (let i = 0; i < slots; i++) {
       const w = sh.weapons[i];
       weps += `<div class="wslot"><div>${this.weaponChip(w)}</div>
-        ${!busy && spare.length ? `<details data-key="fit-${sh.id}-${i}"><summary>Swap (${spare.length} in armory)</summary>${spare.map((x) => `<div class="kv">${this.weaponChip(x)}${this.btn('Fit', 'fit', `${sh.id}|${i}|${x.id}`, false, 'small')}</div>`).join('')}</details>` : ''}</div>`;
+        ${!busy && spare.length ? `<details data-key="fit-${sh.id}-${i}"><summary>Swap (${spare.length} in armory)</summary>${spare.map((x) => { const why = Ships.fitBlocker(sh, i, x); return `<div class="kv">${this.weaponChip(x)}${why ? `<small class="muted">${why}</small>` : this.btn('Fit', 'fit', `${sh.id}|${i}|${x.id}`, false, 'small')}</div>`; }).join('')}</details>` : ''}</div>`;
     }
     const pos = f ? f.ships.indexOf(sh.id) : -1;
     const lane = f && !busy ? `<div class="kv"><span>Lane</span><span class="btnrow">${this.btn('◀', 'shift', `${sh.id}|-1`, pos <= 0, 'small')}<b>${pos + 1} of ${f.ships.length}</b>${this.btn('▶', 'shift', `${sh.id}|1`, pos >= f.ships.length - 1, 'small')}</span></div>` : '';
@@ -493,7 +500,7 @@ Object.assign(UI, {
           if (fx.hu > 0) extra += `<div class="hitfx hull" style="animation-delay:-${age}ms"><i></i></div>`;
           const nums = [fx.sh > 0 && `<span class="dsh">−${fx.sh}</span>`, fx.hu > 0 && `<span class="dhu">−${fx.hu}</span>`].filter(Boolean).join(' ');
           extra += `<div class="floater dmg" style="${timing}">${nums || '<span class="dsh">0</span>'}</div>`;
-        } else extra += `<div class="floater ${fx.kind}" style="${timing}">${fx.kind === 'miss' ? 'MISS' : '+ RESTORED'}</div>`;
+        } else extra += `<div class="floater ${fx.kind}" style="${timing}">${fx.label ? U.esc(fx.label) : fx.kind === 'miss' ? 'MISS' : '+ RESTORED'}</div>`;
       }
       if (u.dead) extra += '<div class="wreck-stamp">✕ DESTROYED</div>';
       extra += isT ? `<div class="preview">◎ target${cur.lane !== u.lane ? `<i> · across lanes ×${DATA.offLaneHit} hit</i>` : ''}</div>` : '';
@@ -525,7 +532,12 @@ Object.assign(UI, {
       controls = `<div class="bresult ${res[1]}"><h2>${res[0]}</h2><p>${U.esc(b.log[b.log.length - 1].t)}</p><p class="small muted">${G.battleQueue.length ? 'The next battle begins in a moment…' : 'End the Cycle or open another screen to move on.'}</p></div>`;
     } else if (myTurn) {
       const pv = (x) => {
+        if (x.usesLeft === 0) return '<small>used</small>';
         if (x.cdLeft > 0 || !tgt) return `<small>recharging ${x.cdLeft}</small>`;
+        if (x.kind === 'special') { // special weapons (Battle.special): what it will do
+          const e = (DATA.weaponModels[x.model] || {}).effect;
+          return `<small>${e === 'overdrive' ? `destroys ${U.esc(cur.name)} and ${U.esc(tgt.name)}` : e === 'emp' ? 'all shields in the battle → 0' : e === 'virus' ? `☣ Hacked: skips 2 turns · ${Math.round(Battle.hitChance(x, tgt, cur) * 100)}% hit` : ''}${x.usesLeft != null ? ` · ${x.usesLeft} use${x.usesLeft > 1 ? 's' : ''} left` : ''}</small>`;
+        }
         const d = Battle.preview(cur, x, tgt), sm = Battle.sizeMult(cur, tgt);
         return `<small>≈${Math.round(d.shield)} sh + ${Math.round(d.hull)} hu · ${Math.round(Battle.hitChance(x, tgt, cur) * 100)}% hit${sm > 1 ? ' ★' : sm < 1 ? ' ▽' : ''}</small>`;
       };
@@ -533,7 +545,7 @@ Object.assign(UI, {
       const rg = Battle.restoreGain(cur);
       const notes = [cur.lane !== tgt.lane ? `across lanes ×${DATA.offLaneHit} hit${cur.size === 'S' ? `, Small ×${DATA.sizes.S.accuracy}` : ''}` : '', cur.size === 'L' && tgt.size === 'S' ? `small target ×${DATA.largeVsSmallHit} hit` : ''].filter(Boolean);
       controls = `<div class="bprompt">Your turn: <b>${U.esc(cur.name)}</b> targets <b>${U.esc(tgt.name)}</b>${notes.length ? ` <span class="bad">(${notes.join(', ')})</span>` : ''}.</div>
-        <div class="bweps">${cur.weapons.map((x, i) => `<button class="btn wbtn" data-act="bfire" data-a="${i}" ${x.cdLeft > 0 ? 'disabled' : ''}>${this.weaponChip(x)}${pv(x)}</button>`).join('')}</div>
+        <div class="bweps">${cur.weapons.map((x, i) => `<button class="btn wbtn ${x.kind === 'special' ? 'special' : ''} ${(DATA.weaponModels[x.model] || {}).effect === 'overdrive' ? 'overdrive' : ''}" data-act="bfire" data-a="${i}" ${Battle.ready(x) ? '' : 'disabled'}>${this.weaponChip(x)}${pv(x)}</button>`).join('')}</div>
         <div class="btnrow swaprow">${pick != null
           ? `${this.btn(`⇄ Confirm: move to lane ${pick + 1}${pushedN ? ` (pushes ${pushedN} aside)` : ''}`, 'bswapconfirm', '', false, 'gold')}${this.btn('Cancel', 'bswapnav', 0, false, 'small')}`
           : `<button class="btn small brestore" data-act="brestore" ${Battle.canRestore(cur) ? '' : 'disabled'} title="Hold position: regain ${Math.round(DATA.restore.shield * 100)} % of max shields and ${Math.round(DATA.restore.hull * 100)} % of max hull. Uses this turn, then ${DATA.restore.cd} turns to recharge."><span class="wchip">⟲ Restore</span><small>${cur.restoreCd > 0 ? `recharging ${cur.restoreCd}` : rg.shield || rg.hull ? `+${Math.round(rg.shield)} sh + ${Math.round(rg.hull)} hu` : 'undamaged'}</small></button><small class="muted">or move: drag the ship, or ◀ ▶ on its card</small>`}</div>`;

@@ -146,8 +146,21 @@ damage      = a normal-distribution roll around that mean, spread 15 %, rounded,
 ```
 
 - **The model** is picked by roll weight, so heavy weapons are rarer.
+- **Special weapons** (§2.4) do no damage (0) and are rolled like any other model.
 - **Recharge:** after firing, a weapon with recharge *cd* sits out *cd* of its ship's turns. A cd of 0 fires every turn.
 - **Size:** a weapon belongs to a size and only fits ships of that size.
+
+### 2.4 Special weapons (v0.102)
+
+A third weapon type, ✦ **Special** (`DATA.damageTypes.special`): no damage, an effect instead (`Battle.special`). They roll like other models, by weight and only on their rarity group or better, but a ship carries **at most one**, and **never in its first slot** (so every ship has a gun; `Ships.make`). Refitting can't put a second one on a ship (`Ships.fitBlocker`). Some have a number of **uses per battle** (`uses`; the chip shows ×1); the others recharge like guns. In fleet power each counts for `value` × the size's base weapon damage × rarity.
+
+| Model | Effect | Recharge | Accuracy | Uses | Roll weight |
+|---|---|---|---|---|---|
+| Slipspace Overdrive | This ship **and** the ship it targets are destroyed. The battle screen shows its button in red, naming both ships. | – | never misses | 1 | 0.12 (Epic+) |
+| EMP Shock | Every ship in the battle, **both sides**, loses all its shields (Restore can bring some back). | – | never misses | 1 | 0.3 (Strong+) |
+| Virus SLCM | The target is **Hacked** (§4.9) for 2 turns: it skips them and takes +25 % damage meanwhile. | 3 | 85 % (like any shot: evasion, lanes) | – | 0.35 (Strong+) |
+
+How often: about 3 % of new Strong ships and 6 % of Epic or better carry one. The computer fires a special only when it pays: the Overdrive to trade up (the target's power clearly above its own), the EMP when the enemy holds more shields than its own side, the Virus on a target not already hacked (worth its two lost turns). Combat Lab, *Special weapons* test (one special on one ship of a six-ship fleet, against the same fleet without it): about break-even, 43–52 % for side A, so a special is a tactical choice rather than a straight upgrade.
 
 ### 2.3 Getting and swapping weapons
 
@@ -327,6 +340,14 @@ The base is then applied to the target's shield first, then its hull:
 In practice the computer picks the weapon type that suits the target (energy for shields, physical for hull) and prefers a weapon that would finish the target off.
 
 Combat balance is measured with the **Combat Lab** (tester mode, `js/combatlab.js`): many auto-battles between generated fleets, using exactly these rules (concept §18).
+
+### 4.9 Buffs and debuffs (v0.102)
+
+Battle effects (`DATA.battleEffects`) sit on a ship for a number of its own turns, count down at the start of each of its turns, and show as a banner on its card (like the maintenance stamp; violet for debuffs, green for buffs), with the turns left. An effect can make the ship **skip** its turns, change the damage it **deals** (`dmgOut`) or **takes** (`dmgIn`), or its **hit chance** (`hit`); a second dose refreshes the duration. New effects are a line in `DATA.battleEffects` plus whatever applies them (`Battle.addEffect`).
+
+| Effect | Kind | What it does | From |
+|---|---|---|---|
+| ☣ Hacked | debuff | skips its turns; +25 % damage taken | Virus SLCM |
 
 ### 4.8 Planetary Defenses
 

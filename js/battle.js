@@ -37,7 +37,8 @@ const Battle = {
       shieldMax: Math.round(ship.shield * m.hp), shield: Math.round(ship.shield * m.hp),
       hullMax: Math.round(ship.hull * m.hp), hull: Math.max(1, Math.round((ship.hullNow == null ? ship.hull : ship.hullNow) * m.hp)),
       speed: ship.speed, maneuver: ship.maneuver, dmgMult: m.atk,
-      weapons: ship.weapons.filter(Boolean).map((w) => Object.assign({}, w, { cdLeft: 0 })),
+      weapons: ship.weapons.filter(Boolean).map((w) => Object.assign({}, w, { cdLeft: 0, usesLeft: (DATA.weaponModels[w.model] || {}).uses ?? null })),
+      effects: [], // buffs and debuffs (DATA.battleEffects, Battle.addEffect)
       dead: false,
     };
   },
@@ -222,6 +223,27 @@ const Battle = {
     return foes[0] || null;
   },
 
+  // ---------- weapons ready, and buffs / debuffs (DATA.battleEffects) ----------
+  // A weapon can fire: recharged, and not out of uses this battle (special weapons, DATA.weaponModels[].uses).
+  ready(w) { return w.cdLeft === 0 && (w.usesLeft == null || w.usesLeft > 0); },
+  // Put an effect on a ship for `turns` of its own turns (a second dose refreshes it to the longer of the two).
+  addEffect(u, key, turns, from) {
+    u.effects = u.effects || [];
+    const e = u.effects.find((x) => x.key === key);
+    if (e) e.turns = Math.max(e.turns, turns); else u.effects.push({ key, turns, from: from || null });
+  },
+  hasEffect(u, key) { return !!(u.effects || []).find((e) => e.key === key && e.turns > 0); },
+  // The product of one modifier (dmgOut, dmgIn, hit) over a ship's effects.
+  effectMult(u, field) { return (u.effects || []).reduce((m, e) => m * ((DATA.battleEffects[e.key] || {})[field] ?? 1), 1); },
+  // At the start of a ship's turn: every effect counts down one turn; returns the effect that makes it skip, if any.
+  tickEffects(u) {
+    if (!u.effects || !u.effects.length) return null;
+    const skip = u.effects.find((e) => e.turns > 0 && (DATA.battleEffects[e.key] || {}).skip) || null;
+    for (const e of u.effects) e.turns--;
+    u.effects = u.effects.filter((e) => e.turns > 0);
+    return skip;
+  },
+
   // ---------- turn flow ----------
   alive(side) { return G.battle.units.filter((u) => u.side === side && !u.dead); },
   current() { const b = G.battle; return b && b.phase === 'fight' ? b.units[b.order[b.turn]] : null; },
@@ -246,7 +268,9 @@ const Battle = {
     const u = b.units[b.order[b.turn]];
     for (const w of u.weapons) w.cdLeft = Math.max(0, w.cdLeft - 1);
     if (u.restoreCd > 0) u.restoreCd--;
-    if (!u.weapons.some((w) => w.cdLeft === 0)) { this.say(`${u.name} recharges its weapons.`); return this.endTurn(); }
+    const skip = this.tickEffects(u);
+    if (skip) { const d = DATA.battleEffects[skip.key]; this.say(`${u.name} is ${d.name.toLowerCase()} and loses its turn${skip.turns > 0 ? ` (${skip.turns} more)` : ''}.`, u.side === 'player' ? 'enemy' : 'player'); this.fx(b.units.indexOf(u), 'skip', { label: `${d.icon} ${d.name.toUpperCase()}` }); return this.endTurn(); }
+    if (!u.weapons.some((w) => this.ready(w))) { this.say(`${u.name} recharges its weapons.`); return this.endTurn(); }
   },
 
   endTurn() {
@@ -319,13 +343,13 @@ const Battle = {
   bestShot(u) {
     const t = this.targetFor(u);
     if (!t) return 0;
-    return Math.max(0, ...u.weapons.filter((w) => w.cdLeft === 0).map((w) => this.expected(u, w, t)));
+    return Math.max(0, ...u.weapons.filter((w) => this.ready(w)).map((w) => this.expected(u, w, t)));
   },
   // Computer side: is a swap clearly better than shooting? Tries every lane, comparing this ship and the
   // ship it would trade places with, before and after. Returns the lane, or -1.
   swapWorth(u) {
     if (u.swapped != null && u.swapped >= G.battle.round - 1) return -1; // no shuffling back and forth
-    if (!u.weapons.some((w) => w.cdLeft === 0)) return -1;
+    if (!u.weapons.some((w) => this.ready(w))) return -1;
     const now = this.bestShot(u);
     let best = -1, bestGain = 0;
     for (let lane = 0; lane < this.laneCount(); lane++) {
@@ -346,7 +370,7 @@ const Battle = {
   // Fleet power of a side right now (living ships, current shields and hull): like Ships.power.
   unitPower(u) {
     if (u.dead) return 0;
-    const dmg = u.weapons.reduce((a, w) => a + w.dmg * u.dmgMult / (1 + w.cd * 0.6), 0);
+    const dmg = u.weapons.reduce((a, w) => a + (w.kind === 'special' ? (this.ready(w) || w.usesLeft == null ? Ships.weaponValue(w) : 0) : w.dmg * u.dmgMult / (1 + w.cd * 0.6)), 0);
     return (u.shield + u.hull) * 0.25 + dmg * 2 + u.speed;
   },
   sidePower(side) { return Math.round(G.battle.units.filter((u) => u.side === side).reduce((a, u) => a + this.unitPower(u), 0)); },
@@ -356,7 +380,7 @@ const Battle = {
     const u = this.current();
     if (!u || u.side !== 'player') return false;
     const w = u.weapons[wIdx], t = this.targetFor(u);
-    if (!w || w.cdLeft > 0 || !t) return false;
+    if (!w || !this.ready(w) || !t) return false;
     this.fire(u, w, t);
     return true;
   },
@@ -438,16 +462,18 @@ const Battle = {
     const aug = a && a.side === 'player' ? State.mods().acc * (a.accMult || 1) : 1; // Targeting Augurs, officer passives
     const smoke = a && a.side === 'enemy' && G.battle && G.battle.smoke === G.battle.round ? 0.5 : 1; // Smoke and Mirrors
     const size = (a && DATA.sizes[a.size] && DATA.sizes[a.size].accuracy) || 1; // Small ships are more accurate (DATA.sizes accuracy)
-    return Math.max(0.05, Math.min(1, (w.acc / 100) * (1 - t.maneuver / 100) * lane * track * aug * smoke * size));
+    const fx = a ? this.effectMult(a, 'hit') : 1; // buffs / debuffs (DATA.battleEffects)
+    return Math.max(0.05, Math.min(1, (w.acc / 100) * (1 - t.maneuver / 100) * lane * track * aug * smoke * size * fx));
   },
 
   // Damage a weapon would do right now: { shield, hull } taken off the target (before randomness).
   preview(a, w, t, roll = 1) {
+    if (w.kind === 'special') return { shield: 0, hull: 0 }; // special weapons do no damage (Battle.special)
     const dt = DATA.damageTypes[w.kind];
     const b = G.battle, round = b && b.round;
     const officer = (a.broadside ? 1.5 : 1) * (a.side === 'player' && b && b.strike === round ? 1.4 : 1) * (t.marked || 1)
       * (t.side === 'player' && b && b.brace === round ? 0.5 : 1); // officer abilities (Battle.abilities)
-    const base = w.dmg * a.dmgMult * (w.kind === 'energy' ? a.energyMult || 1 : w.kind === 'physical' ? a.physMult || 1 : 1) * this.sizeMult(a, t) * roll * officer;
+    const base = w.dmg * a.dmgMult * (w.kind === 'energy' ? a.energyMult || 1 : w.kind === 'physical' ? a.physMult || 1 : 1) * this.sizeMult(a, t) * roll * officer * this.effectMult(a, 'dmgOut') * this.effectMult(t, 'dmgIn');
     let toShield = 0, toHull = 0;
     if (t.shield > 0) {
       const eff = base * dt.shield;
@@ -459,6 +485,7 @@ const Battle = {
 
   fire(a, w, t) {
     const b = G.battle;
+    if (w.kind === 'special') return this.special(a, w, t);
     w.cdLeft = w.cd + 1;
     const broadside = a.broadside; a.broadside = false; // Full Broadside lasts one shot, hit or miss
     const across = a.lane !== t.lane ? ' (across lanes)' : '';
@@ -491,14 +518,66 @@ const Battle = {
     if (!t) return null;
     let best = null;
     for (const w of u.weapons) {
-      if (w.cdLeft > 0) continue;
+      if (!this.ready(w)) continue;
       const v = this.expected(u, w, t) * U.rand(0.9, 1.1);
+      if (w.kind === 'special' && v <= 0) continue; // a special weapon only when it is worth it
       if (!best || v > best.v) best = { w, t, v };
     }
     return best;
   },
+  // ---------- special weapons (DATA.weaponModels[].effect) ----------
+  // Fire a special weapon: no damage, an effect. Uses its cooldown and one of its uses this battle.
+  special(a, w, t) {
+    const b = G.battle, m = DATA.weaponModels[w.model] || {}, ai = b.units.indexOf(a), ti = b.units.indexOf(t);
+    w.cdLeft = w.cd + 1;
+    w.fired = (w.fired || 0) + 1; // on the battle copy only (Combat Lab statistics)
+    if (w.usesLeft != null) w.usesLeft--;
+    b.lastHit = { from: ai, to: ti, t: Date.now() };
+    if (m.effect === 'overdrive') {
+      // both ships are gone: the target first, then the ship that overloaded its drive
+      for (const x of [t, a]) { x.shield = 0; x.hull = 0; x.dead = true; this.fx(b.units.indexOf(x), 'skip', { label: '✦ OVERDRIVE' }); }
+      if (typeof Sfx !== 'undefined') Sfx.play('explode', { delay: 0.12, rate: 0.7 });
+      this.say(`${a.name} overloads its slipspace generator: ${a.name} and ${t.name} are torn out of space!`, a.side);
+    } else if (m.effect === 'emp') {
+      for (const x of b.units) if (!x.dead && x.shield > 0) { x.shield = 0; this.fx(b.units.indexOf(x), 'skip', { label: '⚡ SHIELDS DOWN' }); }
+      this.say(`${a.name} fires an EMP Shock: every shield in the battle collapses.`, a.side);
+    } else if (m.effect === 'virus') {
+      const across = a.lane !== t.lane ? ' (across lanes)' : '';
+      if (Math.random() > this.hitChance(w, t, a)) {
+        this.say(`${a.name} launches ${w.name} at ${t.name}${across}: the missile is shot down.`, a.side);
+        b.lastHit.miss = true;
+        this.fx(ti, 'miss');
+      } else {
+        this.addEffect(t, 'hacked', 2, a.name);
+        this.say(`${a.name}'s ${w.name} hits ${t.name}${across}: its systems are hacked for 2 turns (+25 % damage taken).`, a.side);
+        this.fx(ti, 'skip', { label: '☣ HACKED' });
+      }
+    }
+    return this.endTurn();
+  },
+  // The computer's worth of a special weapon now, on the scale of expected damage (0 = not worth firing).
+  specialWorth(u, w, t) {
+    const m = DATA.weaponModels[w.model] || {}, foe = u.side === 'player' ? 'enemy' : 'player';
+    const life = (x) => x.shield * 0.6 + x.hull;
+    if (m.effect === 'overdrive') { // trade up: only for a target clearly worth more than this ship
+      const gain = this.unitPower(t) - this.unitPower(u) * 1.3;
+      return gain > 0 ? (life(t) + gain) * 1.5 : 0;
+    }
+    if (m.effect === 'emp') { // when the enemy holds more shields than this side (and enough to matter)
+      const theirs = this.alive(foe).reduce((a, x) => a + x.shield, 0), ours = this.alive(u.side).reduce((a, x) => a + x.shield, 0);
+      return theirs > ours * 1.05 && theirs > 20 ? (theirs - ours) * 1.2 + 10 : 0;
+    }
+    if (m.effect === 'virus') { // two of the target's turns lost, if it isn't hacked already
+      if (this.hasEffect(t, 'hacked')) return 0;
+      const shot = Math.max(0, ...t.weapons.filter((x) => x.kind !== 'special').map((x) => this.expected(t, x, this.targetFor(t) || u)));
+      return (shot * 1.6 + (t.shield * 0.6 + t.hull) * 0.1) * this.hitChance(w, t, u); // its lost turns, and the extra damage it takes
+    }
+    return 0;
+  },
+
   // Expected value of a shot (hull counts more, kills count most).
   expected(u, w, t) {
+    if (w.kind === 'special') return this.specialWorth(u, w, t);
     const d = this.preview(u, w, t);
     let v = (d.shield * 0.6 + d.hull) * this.hitChance(w, t, u);
     if (d.hull >= t.hull) v *= 2.5;
@@ -564,7 +643,7 @@ const Battle = {
       // wrecks may leave usable weapons behind (monster claws are no use to anyone)
       const drops = [];
       b.units.filter((x) => x.side === 'enemy' && x.dead && x.ref !== 'defense' && !DATA.shipTypes[x.type].monster).forEach((x) => {
-        if (Math.random() < 0.3 && x.weapons.length) { const w = Object.assign({}, U.pick(x.weapons)); delete w.cdLeft; w.id = 'w' + (G.nextWeaponId++); G.armory.push(w); drops.push(w.name); }
+        if (Math.random() < 0.3 && x.weapons.length) { const w = Object.assign({}, U.pick(x.weapons)); delete w.cdLeft; delete w.usesLeft; w.id = 'w' + (G.nextWeaponId++); G.armory.push(w); drops.push(w.name); }
       });
       const killed = b.units.filter((x) => x.side === 'enemy' && x.dead && x.ref !== 'defense');
       const shards = Math.round((DATA.battleShards.base + DATA.battleShards.perKill * killed.length) * 100) / 100;

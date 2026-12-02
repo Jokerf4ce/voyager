@@ -2,6 +2,18 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.102.0 — 2026-12-02
+- **Special weapons**, a third weapon type (✦, violet). They do no damage but have an effect:
+  - **Slipspace Overdrive** (Epic or better, once): this ship and the ship it targets are both destroyed. Never misses. Its button in battle is red and names both ships.
+  - **EMP Shock** (Strong or better, once per battle): every ship in the battle, on both sides, loses all its shields.
+  - **Virus SLCM** (Strong or better, recharge 3, 85 % accuracy): the target is **☣ Hacked**: it skips its next 2 turns and takes +25 % damage meanwhile.
+  - They roll like other weapons (about 3 % of new Strong ships carry one, 6 % of Epic or better), from the Forge and from wrecks too. A ship carries at most one, never in its first slot, and refitting can't add a second. Xeno and pirate ships get them as well. The computer fires one only when it pays (Overdrive to trade up, EMP when the enemy has more shields, Virus on a ship not already hacked).
+- **Buffs and debuffs in battle** (`DATA.battleEffects`, `Battle.addEffect` / `hasEffect` / `effectMult` / `tickEffects`): an effect lasts some of the ship's own turns and can make it skip turns or change the damage it deals or takes or its hit chance. Each shows as a banner on the card (like the maintenance stamp) with the turns left, plus a floating label when it strikes. Hacked is the first; new ones are a line of data.
+- Weapons with limited uses per battle (`uses`, shown as ×1 on the chip; "used" once spent; `Battle.ready`).
+- Combat Lab: a **Special weapons** test (one special on one ship of a six-ship fleet against the same fleet without it). Today each is about break-even (Overdrive ~50 %, EMP ~46 %, Virus ~45 %, from 400–800 battles each), so specials are tactical rather than straight upgrades. The Lab's other tests leave specials out, so they keep measuring the guns.
+- Rules of engagement, the tutorial's damage step, combat.md (§2.4 Special weapons, §4.9 Buffs and debuffs) and the concept (§7.2) explain them.
+- Playtest (4 games, 150 Cycles), raid defences won: Learning 11/16, Commander 11/32 (v0.101: 11/16, 14/38).
+
 ## 0.101.0 — 2026-12-02
 - **Tester mode covers the recent systems.** A new tester game now has the Combat AI researched as well as the Economy AI. It has four Orbital Shipyards (a yard replaces another orbit building if no slot is free) for the Home Guard and three test fleets that show the fleet space rules: Ash Lance (mixed, 9 of 10 slots), Grey Vigil (full, 10 slots) and Needle Swarm (7 Small, the ship limit). It also gets two more officers (one a Legend) leading fleets, two Strong-or-better ships in the Graveyard, the Normal-hull pity one short of its guarantee, two construction sites for the "In construction" list, and a raid on its way built like real raids (`AI.composeRaid`, was a fixed team of three). Capacities are topped up last, so the Combat AI's Compute no longer makes it ration. Regenerate the tester game (Settings → New galaxy in tester mode) to get it.
 - **Combat Lab:** two new tests. **Round robin** fights six typical full fleets against each other and shows a win-rate table with each fleet's average (today: pure fleets ~33–35 %, mixed fleets ~65 %). **Custom** lets you build both fleets (hull sizes in lane order within 10 slots and 7 ships, rarity, weapon kind, an officer for side A).

@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.101.0**.
+Version at the time of writing: **v0.102.0**.
 
 ---
 
@@ -278,6 +278,13 @@ wreck of that rarity or better can roll it; within what a rarity allows, the wei
 | MAC Battery | Glassing Lance | ×5.0 | 8 | 95 / 95 % | Legendary or Omega |
 
 This applies to every side: xeno and pirate ships follow the same groups.
+
+**Special weapons** (v0.102, ✦, combat.md §2.4) do no damage but have an effect: **Slipspace Overdrive** (this ship
+and its target are both destroyed; once; Epic or better), **EMP Shock** (every ship in the battle loses its shields;
+once per battle; Strong or better) and **Virus SLCM** (the target is ☣ **Hacked**: it skips its next 2 turns and takes
++25 % damage; recharge 3; Strong or better). A ship carries at most one, never in its first slot. Effects such as
+Hacked are **buffs and debuffs** (`DATA.battleEffects`): they last some of the ship's turns and show as a banner on
+its card; the system is made to take more effects.
 
 Weapons come from: the ship roll; **scrapping** a ship (weapons to the armory, 30 % of its hull cost back);
 **wrecks** (30 % chance per destroyed enemy ship, pirates included); the **Weapon Forge** (25 Rare Minerals +

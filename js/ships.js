@@ -22,7 +22,9 @@ const Ships = {
   // One stat roll: a normal distribution around the mean, its spread a share of the mean (DATA.statSpread).
   roll(mean, key) { return mean > 0 ? U.gauss(mean, mean * DATA.statSpread[key]) : 0; },
 
-  // A weapon for a ship of the given size. kindBias: 'physical' | 'energy' | null.
+  // What a special weapon counts for in fleet power (DATA.weaponModels[].value × the size's base weapon damage).
+  weaponValue(w) { const m = DATA.weaponModels[w.model] || {}; return (m.value || 0) * DATA.sizes[w.size].weaponDmg * (DATA.shipRarities[w.rarity] || { mult: 1 }).mult; },
+  // A weapon for a ship of the given size. kindBias: 'physical' | 'energy' | null (with a bias, special weapons only come up in the 25 % of rolls that ignore it).
   makeWeapon(size, rarity = 'normal', kindBias = null, modelKey = null) {
     if (!modelKey) {
       // only models this rarity may carry (DATA.weaponModels[].from), then the faction's kind bias
@@ -38,7 +40,7 @@ const Ships = {
     const m = DATA.weaponModels[modelKey], rar = DATA.shipRarities[rarity];
     return {
       id: 'w' + (G.nextWeaponId++), model: modelKey, name: m.name, kind: m.kind, size, rarity,
-      dmg: Math.max(1, Math.round(this.roll(DATA.sizes[size].weaponDmg * m.dmg * rar.mult, 'dmg'))),
+      dmg: m.kind === 'special' ? 0 : Math.max(1, Math.round(this.roll(DATA.sizes[size].weaponDmg * m.dmg * rar.mult, 'dmg'))),
       cd: m.cd, acc: m.acc,
     };
   },
@@ -85,7 +87,12 @@ const Ships = {
     };
     ship.hullNow = ship.hull;
     if (t.monster) for (let i = 0; i < slots; i++) ship.weapons.push(this.makeWeapon(t.size, rarity, null, i % 2 ? 'spit' : 'claws'));
-    else for (let i = 0; i < slots; i++) ship.weapons.push(this.makeWeapon(t.size, rarity, opts.kindBias));
+    else for (let i = 0; i < slots; i++) {
+      // special weapons (v0.102): at most one per ship, and never in the first slot, so every ship has a gun
+      let w = this.makeWeapon(t.size, rarity, opts.kindBias), guard = 0;
+      while (w.kind === 'special' && (i === 0 || ship.weapons.some((x) => x && x.kind === 'special')) && guard++ < 30) w = this.makeWeapon(t.size, rarity, opts.kindBias);
+      ship.weapons.push(w);
+    }
     ship.upkeep = this.rollUpkeep(ship);
     return ship;
   },
@@ -138,7 +145,7 @@ const Ships = {
   idleFleets() { return G.fleets.filter((f) => !f.mission && f.ships.length); },
   // A rough strength number for one ship / a group (shown on cards and fleets; also used by the AI).
   power(s) {
-    const dmg = s.weapons.reduce((a, w) => a + w.dmg / (1 + w.cd * 0.6), 0);
+    const dmg = s.weapons.reduce((a, w) => a + (!w ? 0 : w.kind === 'special' ? this.weaponValue(w) : w.dmg / (1 + w.cd * 0.6)), 0);
     return Math.round((s.shield + s.hull) * 0.25 + dmg * 2 + s.speed);
   },
   groupPower(list) { return list.reduce((a, s) => a + this.power(s), 0); },
@@ -279,11 +286,16 @@ const Ships = {
     const ship = G.ships[shipId], f = this.fleetOf(shipId);
     if (!ship || (f && f.mission)) return false;
     const i = G.armory.findIndex((w) => w.id === weaponId);
-    if (i < 0 || G.armory[i].size !== ship.size) return false;
+    if (i < 0 || G.armory[i].size !== ship.size || this.fitBlocker(ship, slot, G.armory[i])) return false;
     const [w] = G.armory.splice(i, 1);
     if (ship.weapons[slot]) G.armory.push(ship.weapons[slot]);
     ship.weapons[slot] = w;
     return true;
+  },
+  // Why a weapon can't go into this slot, or null: a ship carries at most one special weapon (v0.102).
+  fitBlocker(ship, slot, w) {
+    if (w.kind === 'special' && ship.weapons.some((x, k) => k !== slot && x && x.kind === 'special')) return 'Only one special weapon per ship';
+    return null;
   },
   slotCount(ship) {
     const t = DATA.shipTypes[ship.type];

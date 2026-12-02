@@ -23,10 +23,15 @@ const CombatLab = {
       if (spec.kind !== 'any') sh.weapons = sh.weapons.map((w) => { let g = 0; while (w && w.kind !== spec.kind && g++ < 40) w = Ships.makeWeapon(sh.size, sh.rarity, spec.kind); return w; });
       out.push(sh);
     }
+    // special: one ship (the first with two or more weapons) carries this special weapon in its last slot
+    if (spec.special) { const sh = out.find((x) => x.weapons.length >= 2) || out[0]; sh.weapons[sh.weapons.length - 1] = Ships.makeWeapon(sh.size, sh.rarity, null, spec.special); }
+    // otherwise no specials at all, unless asked (so the other tests measure the guns)
+    else if (!spec.specials) for (const sh of out) sh.weapons = sh.weapons.map((w) => { let g = 0; while (w && w.kind === 'special' && g++ < 40) w = Ships.makeWeapon(sh.size, sh.rarity, spec.kind === 'any' ? null : spec.kind); return w; });
     return out;
   },
   label(spec) {
-    if (Array.isArray(spec.size)) return ['S', 'M', 'L'].map((z) => [z, spec.size.filter((x) => x === z).length]).filter(([, k]) => k).map(([z, k]) => `${k} ${DATA.sizes[z].name}`).join(' + ') + ` ${DATA.shipRarities[spec.rarity].name}${spec.officer ? ` + ${Officers.types[spec.officer].name}` : ''}`;
+    const sp = spec.special ? ` + ${DATA.weaponModels[spec.special].name}` : '';
+    if (Array.isArray(spec.size)) return sp.length ? this.label({ ...spec, special: null }) + sp : ['S', 'M', 'L'].map((z) => [z, spec.size.filter((x) => x === z).length]).filter(([, k]) => k).map(([z, k]) => `${k} ${DATA.sizes[z].name}`).join(' + ') + ` ${DATA.shipRarities[spec.rarity].name}${spec.officer ? ` + ${Officers.types[spec.officer].name}` : ''}`;
     return `${spec.n}× ${spec.size === 'mix' ? 'mixed' : DATA.sizes[spec.size].name} ${DATA.shipRarities[spec.rarity].name}${spec.kind !== 'any' ? ` (${spec.kind})` : ''}${spec.officer ? ` + ${Officers.types[spec.officer].name}` : ''}`;
   },
 
@@ -43,6 +48,9 @@ const CombatLab = {
       matchups: () => ['S', 'M', 'L', 'mix'].map((z) => [{ n: 5, size: z, rarity: 'strong', kind: 'energy' }, { n: 5, size: z, rarity: 'strong', kind: 'physical' }]) },
     officers: { name: 'Officers', desc: 'The same mixed fleet with each officer type (its ability and signature passive) against no officer.',
       matchups: () => Object.keys(Officers.types).map((t) => [{ n: 5, size: 'mix', rarity: 'strong', kind: 'any', officer: t }, { n: 5, size: 'mix', rarity: 'strong', kind: 'any' }]) },
+    specials: { name: 'Special weapons', desc: 'The same mixed fleet with one special weapon on one ship, against the fleet without it; then a Virus fleet against an Overdrive fleet. How much is each worth?',
+      matchups: () => [...Object.keys(DATA.weaponModels).filter((k) => DATA.weaponModels[k].kind === 'special').map((k) => [{ size: [...'SSSLMM'], rarity: 'strong', kind: 'any', special: k }, { size: [...'SSSLMM'], rarity: 'strong', kind: 'any' }]),
+        [{ size: [...'SSSLMM'], rarity: 'strong', kind: 'any', special: 'virus' }, { size: [...'SSSLMM'], rarity: 'strong', kind: 'any', special: 'overdrive' }]] },
     roundrobin: { name: 'Round robin', desc: 'Six typical full fleets (Strong) each against every other: a table of win rates and each fleet\'s average. A healthy balance has no fleet far above the rest.',
       fleets: ['SSSSSSS', 'MMMMM', 'SLLL', 'SSSSLL', 'SSSLMM', 'SSSSMMM'],
       matchups() { const f = this.fleets, out = []; for (let i = 0; i < f.length; i++) for (let j = i + 1; j < f.length; j++) out.push([{ size: [...f[i]], rarity: 'strong', kind: 'any', key: f[i] }, { size: [...f[j]], rarity: 'strong', kind: 'any', key: f[j] }]); return out; } },
@@ -72,7 +80,7 @@ const CombatLab = {
     const res = { result: b.result || 'draw', rounds: b.round,
       aLeft: units.filter((u) => u.side === 'player' && !u.dead).length, bLeft: units.filter((u) => u.side === 'enemy' && !u.dead).length,
       aHull: units.filter((u) => u.side === 'player').reduce((a, u) => a + Math.max(0, u.hull), 0) / Math.max(1, units.filter((u) => u.side === 'player').reduce((a, u) => a + u.hullMax, 0)),
-      used: !!(b.officer && b.officer.used) };
+      used: !!(b.officer && b.officer.used) || units.some((u) => u.side === 'player' && u.weapons.some((w) => w.kind === 'special' && w.fired)) };
     // survivors by size (for "who lives")
     for (const u of units) { const k = 'size:' + u.size; stats.fielded[k] = (stats.fielded[k] || 0) + 1; if (!u.dead) stats.survived[k] = (stats.survived[k] || 0) + 1; }
     if (okey) delete G.officerDefs[okey];
@@ -175,7 +183,7 @@ Object.assign(UI, {
         return `<tr><td>${U.esc(r.a)}</td><td class="muted">vs</td><td>${U.esc(r.b)}</td>
           <td><b>${r.winPct} %</b> ${bar(r.winPct)}${d != null && Math.abs(d) >= 3 ? ` <small class="${d > 0 ? 'good' : 'bad'}">${d > 0 ? '▲ +' : '▼ '}${d}</small>` : ''}</td>
           <td>${r.draw ? Math.round(r.draw / r.n * 100) + ' %' : '–'}</td><td>${r.rounds}</td><td>${r.aLeft} / ${r.bLeft}</td><td>${Math.round(r.aHull * 100)} %</td>
-          <td>${Math.round(r.powA)} / ${Math.round(r.powB)}</td>${run.preset === 'officers' ? `<td>${r.usedPct} %</td>` : ''}</tr>`;
+          <td>${Math.round(r.powA)} / ${Math.round(r.powB)}</td>${run.preset === 'officers' || run.preset === 'specials' ? `<td>${r.usedPct} %</td>` : ''}</tr>`;
       }).join('');
       const grp = (g, title) => {
         const list = (run.groups[g] || []).sort((a, b) => b.dps - a.dps);
@@ -198,7 +206,7 @@ Object.assign(UI, {
       }
       return this.panel(`${i === 0 ? '<span class="lvl">Latest</span> ' : ''}${P[run.preset] ? P[run.preset].name : run.preset} <small class="muted">v${run.version} · ${run.at} · ${run.battles} battles per matchup · ${run.seconds} s${run.cancelled ? ' · cancelled' : ''}</small>`,
         `${matrix}${matrix ? '<details class="blgames"><summary class="small">Every matchup</summary>' : ''}<div class="tablewrap"><table class="stattable small cltable"><tr><th>Side A</th><th></th><th>Side B</th><th ${this.hint('Share of battles side A won', 'A wins')}>A wins</th><th ${this.hint('Battles that hit the round limit', 'Draws')}>Draws</th><th>Rounds</th>
-          <th ${this.hint('Ships still flying at the end, A / B (average)', 'Survivors')}>Left A / B</th><th ${this.hint("Side A's hull left, of its total", 'Hull left')}>A hull</th><th ${this.hint('Fleet power (Ships.groupPower), A / B, average', 'Power')}>Power</th>${run.preset === 'officers' ? `<th ${this.hint('Share of battles in which the officer used its ability', 'Ability used')}>Ability</th>` : ''}</tr>${rows}</table></div>${matrix ? '</details>' : ''}
+          <th ${this.hint('Ships still flying at the end, A / B (average)', 'Survivors')}>Left A / B</th><th ${this.hint("Side A's hull left, of its total", 'Hull left')}>A hull</th><th ${this.hint('Fleet power (Ships.groupPower), A / B, average', 'Power')}>Power</th>${run.preset === 'officers' || run.preset === 'specials' ? `<th ${this.hint('Share of battles in which side A used its officer\'s ability or its special weapon', 'Used')}>Used</th>` : ''}</tr>${rows}</table></div>${matrix ? '</details>' : ''}
         <details class="blgames" ${i === 0 ? 'open' : ''}><summary class="small">Damage and kills</summary><div class="clgrps">${grp('size', 'Hull size')}${grp('kind', 'Weapon kind')}${grp('rarity', 'Rarity')}${grp('type', 'Ship type')}</div></details>
         ${prev ? '<p class="small muted">▲▼ compare A\'s win rate with the previous run of this test.</p>' : ''}`);
     };
