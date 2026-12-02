@@ -236,8 +236,8 @@ DATA.weaponModels = {
     desc: 'Overloads the slipspace generator: this ship and the ship it targets are both destroyed. Never misses.' },
   emp:       { name: 'EMP Shock',           kind: 'special', effect: 'emp',       dmg: 0, cd: 0, acc: 100, uses: 1, weight: 0.3,  from: 'strong', value: 1.5,
     desc: 'Every ship in the battle, on both sides, loses all its shields. Never misses.' },
-  virus:     { name: 'Virus SLCM',          kind: 'special', effect: 'virus',     dmg: 0, cd: 3, acc: 85,  weight: 0.35, from: 'strong', value: 1.5,
-    desc: 'A cyber missile: the target is Hacked, skips its next 2 turns and takes +25 % damage meanwhile.' },
+  virus:     { name: 'Virus SLCM',          kind: 'special', effect: 'virus',     dmg: 0, cd: 2, acc: 85,  weight: 0.35, from: 'strong', value: 1.5,
+    desc: 'A guided cyber missile: it seeks the most dangerous enemy not yet hacked (any lane, no across-lanes penalty), which is Hacked: it skips its next 2 turns and takes +25 % damage meanwhile.' },
 
   // monster and structure weapons
   claws: { name: 'Rending Claws', kind: 'physical', dmg: 1.3, cd: 0, acc: 90, weight: 0 },
@@ -261,7 +261,7 @@ DATA.raids = { graceColonies: 3, chance: 0.025, cooldown: 12, strength: 0.9 };
 // back slowly when you lose ships (fall). On top of that it creeps up a little every Cycle once raids are possible,
 // so a player who stops growing faces only slowly stronger raids. Each raid is built to threat × the difficulty's
 // raids.strength (±spread), never below floor.
-DATA.raidScale = { rise: 0.15, fall: 0.02, creep: 0.002, floor: 55, spread: 0.15, starterGrace: 25, mixed: 0.88 }; // starterGrace: Cycles the starting fleet is left out of your strength
+DATA.raidScale = { rise: 0.15, fall: 0.02, creep: 0.002, floor: 55, spread: 0.15, starterGrace: 25, mixed: 0.88, largeFrom: 400 }; // largeFrom (v0.104): a raid of at least this power always brings a Large ship // starterGrace: Cycles the starting fleet is left out of your strength
 
 // Difficulty, chosen when a new game starts (G.difficulty; old saves count as 'learning'). It can't be changed later.
 //   costMult   every resource price (buildings, settling, probes, hulls, forge) is multiplied by this; refunds
@@ -308,11 +308,19 @@ DATA.battleShards = { base: 0.02, perKill: 0.01 };
 DATA.battleSalvage = 0.5; // a win salvages this share of the hull cost (DATA.sizes, at this game's prices) of every enemy ship destroyed
 DATA.battleStartMs = 2000;                 // a battle waits this long before the first ship acts (the warning and music go first)
 DATA.battleFxMs = 2000;                    // how long MISS / RESTORED float over a card
-// Battle effects (v0.102): buffs and debuffs on a ship for a number of its own turns (Battle.addEffect). Each shows as
-// a banner on the card. Optional modifiers: skip (the ship loses its turns while it lasts), dmgOut / dmgIn (× damage
-// it deals / takes), hit (× its hit chance).
+// Battle effects (v0.102): buffs and debuffs on a ship (Battle.addEffect). An effect lasts a number of the ship's own
+// turns, until the end of the round, or the whole battle (v0.104). Each shows as a banner on the card. Optional
+// modifiers: skip (the ship loses its turns while it lasts), dmgOut / dmgIn (× damage it deals / takes), hit (× its hit
+// chance), evade / speed (added to its evasion, 0–75, and speed). Officer abilities with a lasting effect use them too.
 DATA.battleEffects = {
-  hacked: { name: 'Hacked', icon: '☣', kind: 'debuff', skip: true, dmgIn: 1.25, desc: 'A virus has its systems: it skips its turns and takes +25 % damage while hacked.' },
+  hacked:  { name: 'Hacked',      icon: '☣', kind: 'debuff', skip: true, dmgIn: 1.25, desc: 'A virus has its systems: it skips its turns and takes +25 % damage while hacked.' },
+  blinded: { name: 'Blinded',     icon: '☁', kind: 'debuff', hit: 0.5,               desc: 'Smoke and Mirrors: its shots hit half as often.' },
+  strike:  { name: 'Coordinated', icon: '⚔', kind: 'buff',   dmgOut: 1.4,            desc: 'Coordinated Strike: +40 % damage.' },
+  braced:  { name: 'Braced',      icon: '⛨', kind: 'buff',   dmgIn: 0.5,             desc: 'Brace for Impact: takes half damage.' },
+  marked:  { name: 'Marked',      icon: '◎', kind: 'debuff', dmgIn: 1.35,            desc: 'Mark the Prey: takes +35 % damage.' },
+  evasive: { name: 'Evasive',     icon: '↯', kind: 'buff',   evade: 12,              desc: 'Evasive Pattern: +12 evasion.' },
+  fervor:  { name: 'Fervor',      icon: '✝', kind: 'buff',   dmgOut: 1.15,           desc: 'Sermon of Fire: +15 % damage, and no fatigue from maintenance.' },
+  snared:  { name: 'Snared',      icon: '⌖', kind: 'debuff', evade: -100, speed: -3, desc: 'Gravity Snare: no evasion, −3 speed.' },
 };
 DATA.restore = { shield: 0.25, hull: 0.1, cd: 3 }; // battle action Restore: part of max shields / hull regained; then cd of the ship's own turns before it can Restore again (v0.80.1)
 // Hangar: ships in no fleet wait at an Orbital Shipyard. Each shipyard holds `base` ships at level 1, plus
@@ -666,6 +674,7 @@ DATA.trade = {
   shipPrice: { normal: 0.2, strong: 0.5, epic: 1.2, legendary: 3, omega: 8 }, // × size below, ±10 %
   sizePrice: { S: 1, M: 1.5, L: 2.2 },
   officerPrice: [0.8, 2],
+  legendChance: 0.25, legendPrice: 3, // a post that recruits offers one of the ten legends (Officers.legends) this often, for this many shards (× the post's prices); restored in v0.104 (lost in v0.89.1)
   // the exchange: every gathered material for every other gathered one, every crafted for every other crafted,
   // and every material for Crypto Shards; always at a loss
   gathered: ['metal', 'rare', 'organics'],

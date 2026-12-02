@@ -1191,3 +1191,12 @@ body.touring [data-dragship] { cursor: not-allowed; }
 .bside.player.dragging-ship .dropgap.dragover { border-style: solid; background: #2a2410; }
 .bside.player.dragging-ship .scard.dragging { opacity: .35; }
 .tech.locked { opacity: .6; } .lvl.endless { font-size: 15px; }
+/* v0.104: laptops (821–1400 px): the ship panel is a drawer over the right edge while a ship is picked, so the fleets
+   get the whole width (a Small ship's slot was ~63 px wide at 1366 px) */
+@media (min-width: 821px) and (max-width: 1400px) {
+  .fleetscreen { grid-template-columns: 1fr; }
+  .fleetscreen .side.no-ship { display: none; }
+  .fleetscreen .side.has-ship { position: fixed; top: 0; right: 0; bottom: 0; width: 360px; z-index: 60; overflow-y: auto;
+    background: #0d0b09; border-left: 2px solid var(--gold); box-shadow: -8px 0 24px rgba(0, 0, 0, .7); padding: 4px 6px; }
+  .fleetscreen .sheet-close { display: block; position: sticky; top: 0; margin-left: auto; z-index: 2; font-size: 18px; }
+}

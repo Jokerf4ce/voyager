@@ -41,6 +41,12 @@ A run of 10 games × 200 Cycles takes about two minutes.
 - **Trades** at open trading posts: up to three lots per Cycle, swapping a pile-up (over 600 Metals, 250 Rare,
   400 Organics, 300 Electronics, 400 Chemicals) for the scarcest resource of the same group.
 - Once raids are possible it keeps its strongest fleet at home and sends the others after weak targets.
+- **Late game** (v0.104): between research levels it picks the cheapest available project; once raids are near,
+  the path to the endless Advanced Ship Fabrication (its prerequisites, then the project) counts at half price
+  (level by level, so it never runs forever); hires an officer at a
+  trading post when it has 2 Crypto Shards to spare and gives every officer a fleet (strongest first); fits special
+  weapons from the armory onto its strongest ship of that size, in place of its weakest gun (never the first slot).
+  A **late game** line prints the Fabrication level, officers (hired), and ships carrying a special weapon.
 
 It is a decent player, not a good one: it fights on auto, under-builds its fleet, doesn't swap rested ships into
 fleets, doesn't buy ships or officers at trading posts and ignores achievements, so it loses more raid defences than a human would. Compare results between difficulties or versions with the same bot rather than reading them as

@@ -135,6 +135,7 @@ const Bot = {
       if (t) Missions.launch(f.id, 'attack', t.s.id);
     }
     this.trade();
+    this.lateGame();
     Game.endCycle();
     // economy: low stocks and what was made (gross income) this Cycle
     const E = T.econ, inc = Economy.income(), netNow = Economy.net();
@@ -148,6 +149,40 @@ const Bot = {
 
   // Trading: swap a pile-up for what is short, at any open post with an exchange (gathered ↔ gathered,
   // crafted ↔ crafted); a few lots per Cycle at most.
+  // Late-game systems (v0.104): research choices, officers and special weapons, which the bot used to leave alone.
+  lateGame() {
+    const T = this.T;
+    // research: between levels (never mid-level, so no progress is lost) pick the cheapest available project by a
+    // weighted price. Once raids are near, the path to Advanced Ship Fabrication (its prerequisites, then the project
+    // itself) counts at half price; it never ends, so picking it level by level keeps it from running forever.
+    const levels = Object.values(G.techs).reduce((a, v) => a + v, 0);
+    if (!G.researching || levels !== T.levels) { // a level was just finished (its overflow may already be in the next)
+      T.levels = levels;
+      const ids = Object.keys(DATA.techs).filter((id) => Research.available(id) && !(DATA.techs[id].max === 1 && DATA.techs[id].group === 'systems'));
+      const req = DATA.techs.advfab.req || {}, late = G.raidsOpen || G.cycle > 60;
+      const score = (id) => Research.cost(id) * (late && (id === 'advfab' || (req[id] && Research.level(id) < req[id])) ? 0.5 : 1);
+      const pick = ids.sort((a, c) => score(a) - score(c))[0];
+      if (pick && pick !== G.researching) Research.select(pick);
+    }
+    // officers: hire one at a trading post when the shards are spare (Legends included), and give every officer a fleet
+    for (const post of G.trade || []) if (post.officer && !Trade.officerBlocker(post) && G.res.crypto >= post.officer.price + 2) { if (Trade.hireOfficer(post.id)) T.hired = (T.hired || 0) + 1; }
+    const idleOfficers = Ships.officers().filter((k) => !Ships.officerFleet(k));
+    for (const f of G.fleets.filter((x) => !x.mission && x.ships.length && !x.officer).sort((a, c) => Ships.groupPower(Ships.fleetShips(c)) - Ships.groupPower(Ships.fleetShips(a)))) {
+      if (!idleOfficers.length) break;
+      Ships.assignOfficer(idleOfficers.shift(), f.id);
+    }
+    // special weapons: fit any from the armory onto a ship of the right size at home (not its first slot, one per
+    // ship), in place of its weakest gun
+    for (const w of G.armory.filter((x) => x.kind === 'special')) {
+      const ship = Ships.all().filter((s) => s.size === w.size && !(Ships.fleetOf(s.id) && Ships.fleetOf(s.id).mission) && s.weapons.length >= 2 && !s.weapons.some((x) => x && x.kind === 'special'))
+        .sort((a, c) => Ships.power(c) - Ships.power(a))[0];
+      if (!ship) continue;
+      let slot = 1;
+      for (let i = 2; i < ship.weapons.length; i++) if ((ship.weapons[i] || { dmg: 0 }).dmg < (ship.weapons[slot] || { dmg: 0 }).dmg) slot = i;
+      if (Ships.fit(ship.id, slot, w.id)) T.fitted = (T.fitted || 0) + 1;
+    }
+  },
+
   trade() {
     const surplus = { metal: 600, rare: 250, organics: 400, electronics: 300, chemicals: 400 };
     const short = (list) => list.slice().sort((a, b) => G.res[a] / surplus[a] - G.res[b] / surplus[b])[0];
@@ -169,6 +204,7 @@ const Bot = {
   summary() {
     const T = this.T;
     return { cycle: G.cycle, over: G.over, planets: Colonies.playerPlanets().length, systems: Colonies.playerSystems().length,
+      late: { advfab: Research.level('advfab'), hired: T.hired || 0, fitted: T.fitted || 0, officers: Ships.officers().length, specials: Ships.all().filter((s) => s.weapons.some((w) => w && w.kind === 'special')).length },
       ships: Ships.all().length, sizes: Ships.all().reduce((a, s) => { a[s.size] = (a[s.size] || 0) + 1; return a; }, { S: 0, M: 0, L: 0 }), built: T.built, raids: T.raids, captured: T.captured, defended: T.defended, attacks: T.attacks, snaps: T.snaps,
       defLog: T.defLog, trades: T.trades || 0, econ: T.econ, firstRaid: T.raids.length ? T.raids[0].c : null, stats: G.stats,
       ai: AI.ids.map((id) => G.systems.filter((s) => s.owner === id).length), aiAlive: AI.ids.filter((id) => G.ai[id].alive).length,
@@ -191,7 +227,8 @@ const Bot = {
       defWin: sum((g) => g.defended.win), defAll: sum((g) => g.defended.win + g.defended.lose), attWin: sum((g) => g.attacks.win), attAll: sum((g) => g.attacks.win + g.attacks.lose),
       lostColonies: sum((g) => g.captured.length), ships: Math.round(sum((g) => g.ships) / n), trades: Math.round(sum((g) => g.trades || 0) / n),
       xenos: Math.round(sum((g) => (g.ai || []).reduce((a, v) => a + v, 0)) / n), planets: games.map((g) => g.planets), errors: games.flatMap((g) => g.errors || []).slice(0, 3),
-      econ: this.econDigest(games), combat: this.combatDigest(games) };
+      econ: this.econDigest(games), combat: this.combatDigest(games),
+      late: ['advfab', 'officers', 'hired', 'specials', 'fitted'].reduce((o, k) => { o[k] = Math.round(games.reduce((a, g) => a + ((g.late || {})[k] || 0), 0) / n * 10) / 10; return o; }, {}) };
   },
   // Raid defences in detail: how strong the raids were against the fleet that met them, how often a defence was won
   // when the raid was weaker / about even / stronger, rounds per battle, and the hull sizes on both sides (average).

@@ -930,6 +930,7 @@ const UI = {
           ${row('Ships at the end', `<td><b>${g.ships}</b> <small class="muted">per game</small></td>`)}
           ${g.xenos != null ? row('Xeno systems at the end', `<td><b>${g.xenos}</b> <small class="muted">per game, both empires</small></td>`, 'fewer is better for you') : ''}
           ${g.trades != null ? row('Trades', `<td><b>${g.trades}</b> <small class="muted">lots per game</small></td>`) : ''}
+          ${g.late ? row('Late game', `<td>Ship Fabrication level <b>${g.late.advfab}</b> · officers <b>${g.late.officers}</b> (${g.late.hired} hired) · ships with a special weapon <b>${g.late.specials}</b> (${g.late.fitted} fitted from the armory)</td>`, 'per game, at the end') : ''}
           ${g.errors.length ? row('Script errors', `<td class="bad">⚠ ${g.errors.length}: ${U.esc(g.errors[0])}</td>`) : ''}
         </table>
         ${g.econ ? `<details class="blgames bleco" open><summary class="small">Economy</summary><div class="tablewrap"><table class="stattable small">

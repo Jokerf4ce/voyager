@@ -119,6 +119,10 @@ def main():
         sizes = ' '.join(f"{round(sum(g.get('sizes', {}).get(z, 0) for g in games) / len(games), 1)}{z}" for z in 'SML')
         print(f"{d} combat: raid power {round(sum(map(ratio, fleet)) / len(fleet) * 100) if fleet else '-'} % of the defending fleet | won vs weaker {band(0, 0.85)}, even {band(0.85, 1.15)}, "
               f"stronger {band(1.15, 1e9)}, no fleet at home {sum(1 for x in none if x['won'])}/{len(none)} | rounds {round(sum(x.get('rounds', 0) for x in log) / len(log), 1)} | sizes in battle: yours {mix('mineSz')}, raids {mix('raidSz')} | ships at end {sizes}")
+    # late-game systems the bot uses (v0.104): averages per game at the end
+    for d, games in results.items():
+        late = lambda k: round(sum((g.get('late') or {}).get(k, 0) for g in games) / len(games), 1)
+        print(f"{d} late game: Ship Fabrication level {late('advfab')} | officers {late('officers')} ({late('hired')} hired) | ships with a special weapon {late('specials')} ({late('fitted')} fitted)")
     if a.json:
         with open(a.json, 'w') as f:
             json.dump(results, f, indent=1)

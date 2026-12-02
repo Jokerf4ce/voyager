@@ -37,11 +37,12 @@ Object.assign(UI, {
       <div class="sc-img"><img class="px" src="${Sprites.shipImg(d.type, owner, d.variant || 0)}" alt="${U.esc(t.name)}"></div>
       <b class="sc-name" title="${U.esc(d.name)}">${U.esc(d.name)}</b><small class="sc-type">${t.name}</small>
       ${this.bar('sh', shield, shieldMax)}${this.bar('hu', hull, hullMax)}
-      <div class="sc-stats"><span title="Speed (turn order)">»${d.speed}</span><span title="Maneuverability (evasion chance)">◌${d.maneuver}%</span>${d.upkeep != null && !opts.small && !t.monster && !t.structure ? `<span title="Upkeep per Cycle">⚙${d.upkeep}</span>` : ''}${d.quality != null && !opts.small && !t.structure ? `<span class="q ${d.quality >= 110 ? 'hi' : d.quality <= 90 ? 'lo' : ''}" title="Stat roll compared with the average ${U.esc(t.name)} of this rarity (100 = average)">Q${d.quality}</span>` : ''}</div>
+      <div class="sc-stats"><span title="Speed (turn order)">»${d.effects ? Battle.speedOf(d) : d.speed}</span><span title="Maneuverability (evasion chance)">◌${d.effects ? Battle.evasion(d) : d.maneuver}%</span>${d.upkeep != null && !opts.small && !t.monster && !t.structure ? `<span title="Upkeep per Cycle">⚙${d.upkeep}</span>` : ''}${d.quality != null && !opts.small && !t.structure ? `<span class="q ${d.quality >= 110 ? 'hi' : d.quality <= 90 ? 'lo' : ''}" title="Stat roll compared with the average ${U.esc(t.name)} of this rarity (100 = average)">Q${d.quality}</span>` : ''}</div>
       ${opts.small ? '' : `<div class="sc-weps">${d.weapons.map((w) => this.weaponChip(w)).join('')}</div>`}
       ${opts.extra || ''}${d.maint > 0 && !d.dead ? `<div class="maint-stamp" title="In maintenance for ${d.maint} more Cycle${d.maint > 1 ? 's' : ''}. It can fight, fatigued: −${Math.round((1 - DATA.maintenance.dmg) * 100)} % damage, shields start at ${Math.round(DATA.maintenance.shields * 100)} %.">⚙ MAINTENANCE${opts.small ? '' : ` · ${d.maint}`}</div>` : ''}
-      ${!d.dead ? (d.effects || []).filter((e) => e.turns > 0 && DATA.battleEffects[e.key]).map((e, k) => { const x = DATA.battleEffects[e.key];
-        return `<div class="fx-stamp ${x.kind}" style="--k:${k}" ${this.hint(`${x.desc}${e.from ? ` (from ${e.from})` : ''} ${e.turns} more turn${e.turns > 1 ? 's' : ''}.`, `${x.icon} ${x.name}`)}>${x.icon} ${x.name.toUpperCase()}${opts.small ? '' : ` · ${e.turns}`}</div>`; }).join('') : ''}
+      ${!d.dead ? (d.effects || []).filter((e) => Battle.live(e) && DATA.battleEffects[e.key]).map((e, k) => { const x = DATA.battleEffects[e.key];
+        const left = e.turns > 0 ? `${e.turns} more turn${e.turns > 1 ? 's' : ''}` : e.until != null ? 'until the round ends' : 'for the rest of the battle';
+        return `<div class="fx-stamp ${x.kind}" style="--k:${k}" ${this.hint(`${x.desc}${e.from ? ` (${e.from})` : ''} Lasts ${left}.`, `${x.icon} ${x.name}`)}>${x.icon} ${x.name.toUpperCase()}${opts.small ? '' : e.turns > 0 ? ` · ${e.turns}` : e.until != null ? ' · round' : ''}</div>`; }).join('') : ''}
     </div>`;
   },
 
@@ -549,7 +550,7 @@ Object.assign(UI, {
         if (x.cdLeft > 0 || !tgt) return `<small>recharging ${x.cdLeft}</small>`;
         if (x.kind === 'special') { // special weapons (Battle.special): what it will do
           const e = (DATA.weaponModels[x.model] || {}).effect;
-          return `<small>${e === 'overdrive' ? `destroys ${U.esc(cur.name)} and ${U.esc(tgt.name)}` : e === 'emp' ? 'all shields in the battle → 0' : e === 'virus' ? `☣ Hacked: skips 2 turns · ${Math.round(Battle.hitChance(x, tgt, cur) * 100)}% hit` : ''}${x.usesLeft != null ? ` · ${x.usesLeft} use${x.usesLeft > 1 ? 's' : ''} left` : ''}</small>`;
+          return `<small>${e === 'overdrive' ? `destroys ${U.esc(cur.name)} and ${U.esc(tgt.name)}` : e === 'emp' ? 'all shields in the battle → 0' : e === 'virus' ? (() => { const g = Battle.guidedTarget(cur); return g ? `☣ seeks ${U.esc(g.name)}: skips 2 turns · ${Math.round(Battle.hitChance(x, g, Object.assign({}, cur, { lane: g.lane })) * 100)}% hit` : 'every enemy is hacked already'; })() : ''}${x.usesLeft != null ? ` · ${x.usesLeft} use${x.usesLeft > 1 ? 's' : ''} left` : ''}</small>`;
         }
         const d = Battle.preview(cur, x, tgt), sm = Battle.sizeMult(cur, tgt);
         return `<small>≈${Math.round(d.shield)} sh + ${Math.round(d.hull)} hu · ${Math.round(Battle.hitChance(x, tgt, cur) * 100)}% hit${sm > 1 ? ' ★' : sm < 1 ? ' ▽' : ''}</small>`;

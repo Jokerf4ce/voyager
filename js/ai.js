@@ -171,6 +171,9 @@ const AI = {
       const room = DATA.fleetSlots - used - rest, crew = DATA.fleetMax - ships.length - rest;
       if (room < 1 || crew < 1) break;
       const per = left / (n - i);
+      // v0.104: a raid of DATA.raidScale.largeFrom power or more always brings a Large ship (its first free place;
+      // the share is raised so that it can be a Normal hull), so the Small-beats-Large counter has something to hit
+      if (power >= (DATA.raidScale.largeFrom || Infinity) && !ships.some((s) => s.size === 'L') && slot('L') <= room) { make('L', Math.max(per, base.L * 0.8)); continue; }
       const ok = (z) => slot(z) <= room;
       const fits = ['S', 'M', 'L'].filter((z) => ok(z) && per / base[z] >= 0.6 && per / base[z] / (z === 'S' ? 2 : 1) <= maxMult * 1.1); // Small: a pair
       const fresh = fits.filter((z) => !ships.some((s) => s.size === z));

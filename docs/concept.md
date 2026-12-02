@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.103.0**.
+Version at the time of writing: **v0.104.0**.
 
 ---
 
@@ -289,10 +289,12 @@ This applies to every side: xeno and pirate ships follow the same groups.
 
 **Special weapons** (v0.102, ✦, combat.md §2.4) do no damage but have an effect: **Slipspace Overdrive** (this ship
 and its target are both destroyed; once; Epic or better), **EMP Shock** (every ship in the battle loses its shields;
-once per battle; Strong or better) and **Virus SLCM** (the target is ☣ **Hacked**: it skips its next 2 turns and takes
-+25 % damage; recharge 3; Strong or better). A ship carries at most one, never in its first slot. Effects such as
-Hacked are **buffs and debuffs** (`DATA.battleEffects`): they last some of the ship's turns and show as a banner on
-its card; the system is made to take more effects.
+once per battle; Strong or better) and **Virus SLCM** (guided since v0.104: it seeks the most dangerous enemy not yet
+hacked, in any lane, which is ☣ **Hacked**: it skips its next 2 turns and takes +25 % damage; recharge 2; Strong or
+better). A ship carries at most one, never in its first slot. Effects such as Hacked are **buffs and debuffs**
+(`DATA.battleEffects`): they last some of the ship's turns, the round or the battle, and show as a banner on its
+card; since v0.104 the officer abilities with a lasting effect (Smoke and Mirrors, Coordinated Strike, Brace for
+Impact, Mark the Prey, Evasive Pattern, Sermon of Fire, Gravity Snare) use the same system.
 
 Weapons come from: the ship roll; swapping one out of a ship (it goes to the armory). **Scrapping** a ship gives 30 % of
 its hull cost back but **destroys its weapons** (since v0.102.3; before, they went to the armory), so swap out a weapon
@@ -399,7 +401,7 @@ Adaptive moves between them, always within 4–7 (`DATA.maintenance`).
 - **Legends** (v0.89, `Officers.legends`): ten hand-made officers with their own name, title, story and portrait, a
   fixed type and passives at the top of the rolled ranges. When a post that recruits restocks, it offers a legend
   instead of a rolled officer 25 % of the time (`DATA.trade.legendChance`), for 3 Crypto Shards × the post's prices
-  (`legendPrice`). Each legend can join a game only once. Their cards carry a gold *Legend* tag.
+  (`legendPrice`). (These two settings went missing in v0.89.1, so no Legend was offered until v0.104 restored them.) Each legend can join a game only once. Their cards carry a gold *Legend* tag.
 
   | Legend | Type | Passives |
   |---|---|---|
@@ -487,7 +489,9 @@ When your last system falls the game is lost (§14.2, Game over).
   picks among the sizes whose rarities can reach its share of the power, sizes the raid doesn't have yet first.
   Because a mixed raid can't be countered by one hull size, it is built to 88 % of the planned power
   (`DATA.raidScale.mixed`). Before, a raid's sizes followed its power alone, so every raid above ~400 power was all
-  Large ships. Garrisons roll Small, Medium or Large (no Large before Cycle 60, then about 30 %).
+  Large ships. Since v0.104 a raid of **400 power or more always brings a Large ship** (`DATA.raidScale.largeFrom`;
+  its share is raised so it can be a Normal hull), so the Small-beats-Large counter has something to hit: at 500
+  power about a fifth of the ships are Large (before, none until ~700). Garrisons roll Small, Medium or Large (no Large before Cycle 60, then about 30 %).
 
 ### 10.3 Pirates — **Decided**
 Pirate dens guard some unclaimed systems from danger 0.3 outward (22 % chance, up to 40 %, `DATA.galaxy.lair*`).
@@ -698,7 +702,15 @@ follows. It can be skipped and replayed from Settings.
   raid defences by how strong the raid was against the defending fleet (weaker / about even / stronger / no fleet at
   home, won of fought), with rounds per battle, hull sizes on both sides and the bot's ships per size at the end (the
   same line prints in `playtest.py`). The bot builds towards a mixed fleet of 3 Small, 2 Medium and 1 Large
-  (`Bot.fleetMix`). Balance changes are checked with it before and after.
+  (`Bot.fleetMix`). Since v0.104 it also uses the late-game systems: it picks research between levels (cheapest
+  first; once raids are near, the path to Advanced Ship Fabrication at half price), hires officers at trading posts
+  when shards are spare and gives each a fleet, and fits special weapons from the armory; a **Late game** row shows
+  the Fabrication level, officers (hired) and ships with a special weapon. Balance changes are checked with it
+  before and after.
+- **Smoke test** (`tools/smoke/smoke.py`, v0.104): opens the game headless on a desktop, a laptop and two phone sizes
+  and clicks through every screen, a battle (fire, a confirmed move, Auto, Resolve, a raid defence), the Hangar
+  (readable fleet cards, the ship panel, the scrap warning, a weapon swap), five Cycles, a save and reload and both
+  labs, failing on any script error or broken layout. Run it before a push.
 - **Combat Lab** (`js/combatlab.js`, tester mode only): fights many battles between generated fleets with the real
   battle engine, both sides on Auto, to measure and balance combat. Nothing in the game changes: no research bonuses
   on either side, no rewards, losses, sounds or reports. Tests: **Size triangle** (full fleets of 10 slots and 7 ships, then mixed

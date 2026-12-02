@@ -73,7 +73,7 @@ const Battle = {
       wise(b) { const ps = Battle.alive('player'); const now = ps.reduce((a, u) => a + u.shield, 0), max = ps.reduce((a, u) => a + u.shieldMax, 0); return max > 0 && now < max * 0.5; },
     },
     smoke: {
-      use(b) { b.smoke = b.round; return 'enemy gunners lose their mark until the round ends'; },
+      use(b) { for (const u of Battle.alive('enemy')) Battle.addEffect(u, 'blinded', 'round', 'Smoke and Mirrors'); return 'enemy gunners lose their mark until the round ends'; },
       wise(b) { return Battle.sidePower('enemy') > Battle.sidePower('player') * 0.6 && b.turn < b.order.length / 2; },
     },
     ruin: {
@@ -99,11 +99,11 @@ const Battle = {
       wise(b) { const ps = Battle.alive('player'); return ps.reduce((a, u) => a + u.hull, 0) < ps.reduce((a, u) => a + u.hullMax, 0) * 0.65; },
     },
     strike: {
-      use(b) { b.strike = b.round; return 'every gun fires on the same count until the round ends'; },
+      use(b) { for (const u of Battle.alive('player')) Battle.addEffect(u, 'strike', 'round', 'Coordinated Strike'); return 'every gun fires on the same count until the round ends'; },
       wise(b) { return Battle.alive('player').length >= 2 && b.turn <= b.order.length / 3; },
     },
     evasive: {
-      use(b) { for (const u of Battle.alive('player')) u.maneuver = Math.min(75, u.maneuver + 12); return 'the fleet breaks into evasive patterns'; },
+      use(b) { for (const u of Battle.alive('player')) Battle.addEffect(u, 'evasive', 'battle', 'Evasive Pattern'); return 'the fleet breaks into evasive patterns'; },
       wise(b) { return b.round === 1; },
     },
     jam: {
@@ -111,16 +111,16 @@ const Battle = {
       wise(b) { return b.order.slice(b.turn + 1).filter((i) => b.units[i].side === 'enemy' && !b.units[i].dead).length >= 2; },
     },
     mark: {
-      use(b) { const t = Battle.targetFor(Battle.current()); if (!t) return 'there is no prey'; t.marked = 1.35; return `${t.name} is marked for the kill`; },
-      wise(b) { const t = Battle.targetFor(Battle.current()); return !!t && !t.marked && t.hull >= Math.max(...Battle.alive('enemy').map((x) => x.hull)) * 0.9; },
+      use(b) { const t = Battle.targetFor(Battle.current()); if (!t) return 'there is no prey'; Battle.addEffect(t, 'marked', 'battle', 'Mark the Prey'); return `${t.name} is marked for the kill`; },
+      wise(b) { const t = Battle.targetFor(Battle.current()); return !!t && !Battle.hasEffect(t, 'marked') && t.hull >= Math.max(...Battle.alive('enemy').map((x) => x.hull)) * 0.9; },
     },
     brace: {
-      use(b) { b.brace = b.round; return 'all hands brace; incoming fire is halved until the round ends'; },
+      use(b) { for (const u of Battle.alive('player')) Battle.addEffect(u, 'braced', 'round', 'Brace for Impact'); return 'all hands brace; incoming fire is halved until the round ends'; },
       wise(b) { return Battle.sidePower('enemy') > Battle.sidePower('player') * 0.7 && b.order.slice(b.turn + 1).filter((i) => b.units[i].side === 'enemy' && !b.units[i].dead).length >= 2; },
     },
     fervor: {
       use(b) {
-        for (const u of Battle.alive('player')) { u.dmgMult *= 1.15; if (u.maint) { u.dmgMult /= DATA.maintenance.dmg; u.maint = 0; } }
+        for (const u of Battle.alive('player')) { Battle.addEffect(u, 'fervor', 'battle', 'Sermon of Fire'); if (u.maint) { u.dmgMult /= DATA.maintenance.dmg; u.maint = 0; } }
         return 'the crews take up the hymn; fatigue burns away';
       },
       wise(b) { return b.round === 1 || Battle.alive('player').some((u) => u.maint); },
@@ -142,8 +142,8 @@ const Battle = {
       wise(b) { const t = Battle.targetFor(Battle.current()); return !!t && (t.hull <= t.hullMax * 0.25 + 1 || (t.size === 'L' && t.hull >= t.hullMax * 0.6)); },
     },
     snare: {
-      use(b) { const t = Battle.targetFor(Battle.current()); if (!t) return 'there is nothing to snare'; t.maneuver = 0; t.speed = Math.max(1, t.speed - 3); return `${t.name} is caught in a gravity snare`; },
-      wise(b) { const t = Battle.targetFor(Battle.current()); return !!t && t.maneuver >= 20; },
+      use(b) { const t = Battle.targetFor(Battle.current()); if (!t) return 'there is nothing to snare'; Battle.addEffect(t, 'snared', 'battle', 'Gravity Snare'); return `${t.name} is caught in a gravity snare`; },
+      wise(b) { const t = Battle.targetFor(Battle.current()); return !!t && !Battle.hasEffect(t, 'snared') && Battle.evasion(t) >= 20; },
     },
   },
   canUseOfficer() { const b = G.battle; return !!b && b.phase === 'fight' && !!b.officer && !b.officer.used && !!this.current() && this.current().side === 'player'; },
@@ -226,23 +226,37 @@ const Battle = {
   // ---------- weapons ready, and buffs / debuffs (DATA.battleEffects) ----------
   // A weapon can fire: recharged, and not out of uses this battle (special weapons, DATA.weaponModels[].uses).
   ready(w) { return w.cdLeft === 0 && (w.usesLeft == null || w.usesLeft > 0); },
-  // Put an effect on a ship for `turns` of its own turns (a second dose refreshes it to the longer of the two).
-  addEffect(u, key, turns, from) {
+  // Put an effect on a ship. dur: a number = that many of its own turns; 'round' = until the round ends; 'battle' =
+  // the rest of the battle. A second dose refreshes it (the longer duration wins).
+  addEffect(u, key, dur, from) {
     u.effects = u.effects || [];
-    const e = u.effects.find((x) => x.key === key);
-    if (e) e.turns = Math.max(e.turns, turns); else u.effects.push({ key, turns, from: from || null });
+    const e = u.effects.find((x) => x.key === key), b = G.battle;
+    const fresh = typeof dur === 'number' ? { turns: dur } : dur === 'round' ? { until: b ? b.round : 0 } : { battle: true };
+    if (!e) { u.effects.push(Object.assign({ key, from: from || null }, fresh)); return; }
+    if (fresh.battle) e.battle = true;
+    if (fresh.turns) e.turns = Math.max(e.turns || 0, fresh.turns);
+    if (fresh.until != null) e.until = Math.max(e.until ?? -1, fresh.until);
   },
-  hasEffect(u, key) { return !!(u.effects || []).find((e) => e.key === key && e.turns > 0); },
-  // The product of one modifier (dmgOut, dmgIn, hit) over a ship's effects.
-  effectMult(u, field) { return (u.effects || []).reduce((m, e) => m * ((DATA.battleEffects[e.key] || {})[field] ?? 1), 1); },
-  // At the start of a ship's turn: every effect counts down one turn; returns the effect that makes it skip, if any.
+  // Still running: turns left, this round, or for the battle.
+  live(e) { const b = G.battle; return !!e && (e.battle || e.turns > 0 || (e.until != null && b && e.until >= b.round)); },
+  hasEffect(u, key) { return !!(u.effects || []).find((e) => e.key === key && this.live(e)); },
+  // The product of a multiplying modifier (dmgOut, dmgIn, hit) over a ship's running effects.
+  effectMult(u, field) { return (u.effects || []).filter((e) => this.live(e)).reduce((m, e) => m * ((DATA.battleEffects[e.key] || {})[field] ?? 1), 1); },
+  // The sum of an adding modifier (evade, speed).
+  effectSum(u, field) { return (u.effects || []).filter((e) => this.live(e)).reduce((m, e) => m + ((DATA.battleEffects[e.key] || {})[field] || 0), 0); },
+  // A ship's evasion and speed with its effects.
+  evasion(u) { return Math.max(0, Math.min(75, u.maneuver + this.effectSum(u, 'evade'))); },
+  speedOf(u) { return Math.max(1, u.speed + this.effectSum(u, 'speed')); },
+  // At the start of a ship's turn: turn-counted effects count down one; returns the effect that makes it skip, if any.
   tickEffects(u) {
     if (!u.effects || !u.effects.length) return null;
     const skip = u.effects.find((e) => e.turns > 0 && (DATA.battleEffects[e.key] || {}).skip) || null;
-    for (const e of u.effects) e.turns--;
-    u.effects = u.effects.filter((e) => e.turns > 0);
+    for (const e of u.effects) if (e.turns != null) e.turns--;
+    u.effects = u.effects.filter((e) => this.live(e));
     return skip;
   },
+  // At a new round: effects that lasted "until the round ends" are over.
+  endRoundEffects() { for (const u of G.battle.units) if (u.effects && u.effects.length) u.effects = u.effects.filter((e) => this.live(e)); },
 
   // ---------- turn flow ----------
   alive(side) { return G.battle.units.filter((u) => u.side === side && !u.dead); },
@@ -255,7 +269,8 @@ const Battle = {
     b.round++;
     if (b.round > this.maxRounds) return this.finish(b.kind === 'attack' ? 'draw' : 'win');
     // fastest first; ties broken at random
-    b.order = b.units.map((u, i) => ({ i, k: u.speed + Math.random() * 0.5 })).filter((x) => !b.units[x.i].dead).sort((a, c) => c.k - a.k).map((x) => x.i);
+    this.endRoundEffects();
+    b.order = b.units.map((u, i) => ({ i, k: this.speedOf(u) + Math.random() * 0.5 })).filter((x) => !b.units[x.i].dead).sort((a, c) => c.k - a.k).map((x) => x.i);
     b.turn = 0;
     this.say(`— Round ${b.round} —`);
     this.startTurn();
@@ -460,10 +475,9 @@ const Battle = {
     const lane = a && a.lane !== t.lane ? DATA.offLaneHit : 1;
     const track = a && a.size === 'L' && t.size === 'S' ? DATA.largeVsSmallHit : 1; // big guns can't track small ships
     const aug = a && a.side === 'player' ? State.mods().acc * (a.accMult || 1) : 1; // Targeting Augurs, officer passives
-    const smoke = a && a.side === 'enemy' && G.battle && G.battle.smoke === G.battle.round ? 0.5 : 1; // Smoke and Mirrors
     const size = (a && DATA.sizes[a.size] && DATA.sizes[a.size].accuracy) || 1; // Small ships are more accurate (DATA.sizes accuracy)
     const fx = a ? this.effectMult(a, 'hit') : 1; // buffs / debuffs (DATA.battleEffects)
-    return Math.max(0.05, Math.min(1, (w.acc / 100) * (1 - t.maneuver / 100) * lane * track * aug * smoke * size * fx));
+    return Math.max(0.05, Math.min(1, (w.acc / 100) * (1 - this.evasion(t) / 100) * lane * track * aug * size * fx));
   },
 
   // Damage a weapon would do right now: { shield, hull } taken off the target (before randomness).
@@ -471,8 +485,7 @@ const Battle = {
     if (w.kind === 'special') return { shield: 0, hull: 0 }; // special weapons do no damage (Battle.special)
     const dt = DATA.damageTypes[w.kind];
     const b = G.battle, round = b && b.round;
-    const officer = (a.broadside ? 1.5 : 1) * (a.side === 'player' && b && b.strike === round ? 1.4 : 1) * (t.marked || 1)
-      * (t.side === 'player' && b && b.brace === round ? 0.5 : 1); // officer abilities (Battle.abilities)
+    const officer = a.broadside ? 1.5 : 1; // Full Broadside; the other abilities work through effects (DATA.battleEffects)
     const base = w.dmg * a.dmgMult * (w.kind === 'energy' ? a.energyMult || 1 : w.kind === 'physical' ? a.physMult || 1 : 1) * this.sizeMult(a, t) * roll * officer * this.effectMult(a, 'dmgOut') * this.effectMult(t, 'dmgIn');
     let toShield = 0, toHull = 0;
     if (t.shield > 0) {
@@ -542,18 +555,32 @@ const Battle = {
       for (const x of b.units) if (!x.dead && x.shield > 0) { x.shield = 0; this.fx(b.units.indexOf(x), 'skip', { label: '⚡ SHIELDS DOWN' }); }
       this.say(`${a.name} fires an EMP Shock: every shield in the battle collapses.`, a.side);
     } else if (m.effect === 'virus') {
-      const across = a.lane !== t.lane ? ' (across lanes)' : '';
-      if (Math.random() > this.hitChance(w, t, a)) {
+      // guided (v0.104): the missile seeks the most dangerous enemy not already hacked, in any lane, with no
+      // across-lanes penalty (Battle.guidedTarget)
+      t = this.guidedTarget(a) || t;
+      const across = a.lane !== t.lane ? ' (guided)' : '';
+      b.lastHit.to = b.units.indexOf(t);
+      if (Math.random() > this.hitChance(w, t, Object.assign({}, a, { lane: t.lane }))) {
         this.say(`${a.name} launches ${w.name} at ${t.name}${across}: the missile is shot down.`, a.side);
         b.lastHit.miss = true;
-        this.fx(ti, 'miss');
+        this.fx(b.units.indexOf(t), 'miss');
       } else {
         this.addEffect(t, 'hacked', 2, a.name);
         this.say(`${a.name}'s ${w.name} hits ${t.name}${across}: its systems are hacked for 2 turns (+25 % damage taken).`, a.side);
-        this.fx(ti, 'skip', { label: '☣ HACKED' });
+        this.fx(b.units.indexOf(t), 'skip', { label: '☣ HACKED' });
       }
     }
     return this.endTurn();
+  },
+  // How dangerous a ship is: its best expected shot with a gun at the ship it would target.
+  threat(x) {
+    const t = this.targetFor(x);
+    return t ? Math.max(0, ...x.weapons.filter((w) => w.kind !== 'special').map((w) => this.expected(x, w, t))) : 0;
+  },
+  // The Virus SLCM's target (v0.104): the most dangerous enemy that isn't hacked already, or null.
+  guidedTarget(u) {
+    const foes = this.alive(u.side === 'player' ? 'enemy' : 'player').filter((x) => !this.hasEffect(x, 'hacked'));
+    return foes.reduce((best, x) => (!best || this.threat(x) > this.threat(best) ? x : best), null);
   },
   // The computer's worth of a special weapon now, on the scale of expected damage (0 = not worth firing).
   specialWorth(u, w, t) {
@@ -567,10 +594,10 @@ const Battle = {
       const theirs = this.alive(foe).reduce((a, x) => a + x.shield, 0), ours = this.alive(u.side).reduce((a, x) => a + x.shield, 0);
       return theirs > ours * 1.05 && theirs > 20 ? (theirs - ours) * 1.2 + 10 : 0;
     }
-    if (m.effect === 'virus') { // two of the target's turns lost, if it isn't hacked already
-      if (this.hasEffect(t, 'hacked')) return 0;
-      const shot = Math.max(0, ...t.weapons.filter((x) => x.kind !== 'special').map((x) => this.expected(t, x, this.targetFor(t) || u)));
-      return (shot * 1.6 + (t.shield * 0.6 + t.hull) * 0.1) * this.hitChance(w, t, u); // its lost turns, and the extra damage it takes
+    if (m.effect === 'virus') { // two of the target's turns lost (the guided target, not the one in the lane)
+      const g = this.guidedTarget(u);
+      if (!g) return 0;
+      return (this.threat(g) * 1.6 + (g.shield * 0.6 + g.hull) * 0.1) * this.hitChance(w, g, Object.assign({}, u, { lane: g.lane })); // its lost turns, and the extra damage it takes
     }
     return 0;
   },
