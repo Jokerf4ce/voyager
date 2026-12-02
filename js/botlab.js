@@ -114,7 +114,7 @@ const Bot = {
       for (const z of G.res.rare > 120 ? ['L', 'M', 'S'] : ['M', 'S', 'L']) if (!Ships.blocker(z) && afford(Ships.buildCost(z)) && G.res.metal > 80) { Ships.build(z); break; }
     }
     // fleets: hangar ships fill fleets
-    for (const s of Ships.hangar()) { let f = G.fleets.find((x) => !x.mission && x.ships.length < 5); if (!f) { if (!Ships.canNewFleet()) break; f = Ships.newFleet(); } Ships.assign(s.id, f.id); } // fleets: one per shipyard
+    for (const s of Ships.hangar()) { let f = G.fleets.find((x) => !x.mission && Ships.fits(x, s)); if (!f) { if (!Ships.canNewFleet()) break; f = Ships.newFleet(); } Ships.assign(s.id, f.id); } // fleets: one per shipyard
     // attack weak targets, but always keep the strongest fleet at home once raids are possible
     const idle = Ships.idleFleets().sort((a, b) => Ships.groupPower(Ships.fleetShips(b)) - Ships.groupPower(Ships.fleetShips(a)));
     const free = raidsSoon ? idle.slice(1) : idle;

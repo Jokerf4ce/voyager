@@ -105,7 +105,7 @@ const Galaxy = {
   // A pirate band for danger d (DATA.pirates): regular ships, scaled by the distance from home.
   pirates(d) {
     const P = DATA.pirates;
-    const n = Math.min(DATA.fleetMax, U.randInt(P.count[0], P.count[1]) + Math.floor(d * P.perDanger));
+    const n = Math.min(DATA.fleetSlots / 2, U.randInt(P.count[0], P.count[1]) + Math.floor(d * P.perDanger));
     const sizes = ['S', ...(d >= P.medium ? ['M', 'M'] : []), ...(d >= P.large ? ['L'] : [])];
     const ships = [];
     for (let k = 0; k < n; k++) {

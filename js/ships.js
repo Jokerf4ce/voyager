@@ -1,7 +1,7 @@
 // Voyager — ships as cards: the build gacha, weapons, the hangar, the armory and global fleets.
 //
 // G.ships   { id: ship }          every ship the Covenant owns
-// G.fleets  [{ id, name, ships: [shipId…], mission }]   up to DATA.fleetMax ships each; ships in no fleet sit in the hangar
+// G.fleets  [{ id, name, ships: [shipId…], mission }]   up to DATA.fleetSlots of space each (Ships.slotsOf: Small 1, Medium/Large 2); ships in no fleet sit in the hangar
 // G.armory  [weapon]               spare weapons (from scrapped ships, wrecks and the forge)
 // Enemy ships (monster lairs, alien garrisons and raids) are the same objects, stored with their owner.
 
@@ -117,6 +117,24 @@ const Ships = {
   hangarFree() { return this.hangarCap() - this.hangar().length; },
   fleet(id) { return G.fleets.find((f) => f.id === id); },
   fleetShips(f) { return f.ships.map((id) => G.ships[id]).filter(Boolean); },
+  // ---- fleet space (DATA.fleetSlots; each size takes DATA.sizes[size].slots) ----
+  slotsOf(s) { const z = typeof s === 'string' ? s : s && s.size; return (DATA.sizes[z] && DATA.sizes[z].slots) || 2; },
+  slotsUsed(list) { return list.reduce((a, s) => a + this.slotsOf(typeof s === 'object' && s.size ? s : G.ships[s]), 0); },
+  // Is there room in fleet f for a ship (or a ship of this size)? (a ship already in f always fits)
+  fits(f, ship) {
+    if (!f) return false;
+    if (typeof ship === 'object' && f.ships.includes(ship.id)) return true;
+    return f.ships.length < DATA.fleetMax && this.slotsUsed(f.ships) + this.slotsOf(ship) <= DATA.fleetSlots;
+  },
+  // The ships of a list that fit in one fleet, in order (a ship that doesn't fit is skipped).
+  fitFleet(list) {
+    const out = [];
+    let used = 0;
+    for (const s of list) { const k = this.slotsOf(s); if (out.length < DATA.fleetMax && used + k <= DATA.fleetSlots) { out.push(s); used += k; } }
+    return out;
+  },
+  // The strongest fleet that could be formed from these ships (by power, then fitted into the space).
+  bestFleet(list) { return this.fitFleet(list.map((s) => [s, this.power(s)]).sort((a, b) => b[1] - a[1]).map(([s]) => s)); },
   idleFleets() { return G.fleets.filter((f) => !f.mission && f.ships.length); },
   // A rough strength number for one ship / a group (shown on cards and fleets; also used by the AI).
   power(s) {
@@ -160,11 +178,11 @@ const Ships = {
     if (!Colonies.yards().length) return 'No Orbital Shipyard';
     if (!this.unlocked(size)) return 'Requires ' + DATA.techs[DATA.sizes[size].req].name;
     if (!Colonies.canAfford(this.buildCost(size))) return 'Not enough resources';
-    if (this.hangarFree() <= 0 && !this.roomyFleet()) return 'Hangar full';
+    if (this.hangarFree() <= 0 && !this.roomyFleet(size)) return 'Hangar full';
     return null;
   },
-  // A fleet at home that has ships and room for one more (new ships join it instead of the hangar).
-  roomyFleet() { return G.fleets.find((x) => !x.mission && x.ships.length < DATA.fleetMax && x.ships.length) || null; },
+  // A fleet at home that has ships and room for one more of this size (new ships join it instead of the hangar).
+  roomyFleet(size) { return G.fleets.find((x) => !x.mission && x.ships.length && this.fits(x, size)) || null; },
   build(size) {
     if (this.blocker(size)) return null;
     Colonies.pay(this.buildCost(size));
@@ -180,7 +198,7 @@ const Ships = {
     ship.paid = Object.assign({}, this.buildCost(size)); // what it cost: the price to revive it (Graveyard)
     G.ships[ship.id] = ship;
     // straight into a fleet at home that has room, otherwise the hangar
-    const f = this.roomyFleet();
+    const f = this.roomyFleet(ship.size);
     if (f) f.ships.push(ship.id);
     const rar = DATA.shipRarities[ship.rarity];
     Log.add(`${rar.name} ${DATA.shipTypes[ship.type].name} "${ship.name}" leaves the slipway${f ? ` and joins ${f.name}` : ''}.`, ship.rarity === 'normal' ? '' : ship.rarity === 'strong' ? 'good' : 'mythic');
@@ -220,7 +238,7 @@ const Ships = {
     const ship = G.ships[shipId], from = this.fleetOf(shipId);
     if (!ship || (from && from.mission)) return false;
     const to = fleetId == null ? null : this.fleet(fleetId);
-    if (to && (to.mission || to.ships.length >= DATA.fleetMax)) return false;
+    if (to && (to.mission || !this.fits(to, ship))) return false;
     if (!to && from && this.hangarFree() <= 0) return false; // no room in the hangar
     if (from) from.ships = from.ships.filter((id) => id !== shipId);
     if (to) to.ships.push(shipId);
@@ -234,7 +252,7 @@ const Ships = {
     if (fleetId == null) return from ? this.assign(shipId, null) : true; // already in the hangar
     const to = this.fleet(fleetId);
     if (!G.ships[shipId] || !to || to.mission || (from && from.mission)) return false;
-    if (from !== to && to.ships.length >= DATA.fleetMax) return false;
+    if (from !== to && !this.fits(to, G.ships[shipId])) return false;
     if (from) from.ships = from.ships.filter((id) => id !== shipId);
     to.ships.splice(Math.max(0, Math.min(pos, to.ships.length)), 0, shipId);
     this.cleanup();

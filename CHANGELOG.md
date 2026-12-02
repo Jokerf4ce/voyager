@@ -2,6 +2,14 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.98.0 — 2026-12-02
+- **Fleet space.** A fleet now has **10 slots** (`DATA.fleetSlots`) instead of 5 ships: a Small ship takes 1, a Medium or Large ship 2 (`DATA.sizes[size].slots`, tunable per size). So a fleet is five big ships as before, ten Small ones, or a mix. Small ships were weak only because each took a whole place in a five-ship fleet; at equal space the size triangle now holds (Combat Lab, 300 battles each, Strong ships): 10 Small beat 5 Large 64 % (25 % draws; was 1 % with 5 Small), 5 Large beat 5 Medium 100 %, 5 Medium beat 10 Small 97 %; 10 Small beat a mixed five 56 %.
+- **Hangar screen:** each fleet is a row of 10 slots; a card is as wide as the space it takes, free slots are drop targets, and a coloured space bar shows what the fleet holds. Moving ships checks the space.
+- **Battle screen:** one lane per ship, five or more a side (up to ten, plus Planetary Defenses); with more than five lanes the cards and the turn order get more compact. It fits on 1920×1080 and 1366×768 without scrolling.
+- **The xenos use it too:** raids fill two-slot places with one Medium/Large ship or a pair of Small ones (up to nine ships, never over 10 slots); garrisons are measured in slots (a full fleet at home, 4 or 6 slots elsewhere). Raid strength, the threat level and the Fleet power statistic use the strongest fleet your ships could form in 10 slots.
+- Combat Lab: the Size triangle test compares full fleets first; Raids vs fleets also tests a swarm of ten Small ships.
+- Playtest (4 games each, 150 Cycles), raid defences won before → after: Learning 10/14 → 11/13, Commander 13/33 → 11/36 (no real change).
+
 ## 0.97.0 — 2026-12-02
 - **Combat Lab** (tester mode, new menu entry ⚔): fights hundreds of battles between generated fleets with the real battle engine, both sides on Auto, without touching the tester game (no research bonuses, rewards, losses or sounds). Six tests: Size triangle, Rarity ladder, Numbers, Weapon kinds, Officers, Raids vs fleets; 50–500 battles per matchup (about 1 s per 600 battles). Each run shows side A's win rate per matchup (▲▼ against the previous run of the same test), draws, rounds, survivors, hull left, fleet power and officer ability use, plus damage per shot, kills and survival by hull size, weapon kind, rarity and ship type. The last 12 runs are kept in the browser.
 - First readings (100–250 battles each, Strong ships): the size triangle holds at equal power (5 Small beat 2 Large 84 %, 3 Large beat 5 Medium 99 %, 3 Medium beat 5 Small 100 %); one rarity step wins 87–95 %; physical beats energy (Large 25 % for energy, 19 % draws); every officer wins 59–81 % on a mirrored fleet (Spymaster strongest, Line Admiral weakest); players' fleets beat raids built for their power 67–79 %.

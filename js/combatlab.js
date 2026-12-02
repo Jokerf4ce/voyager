@@ -12,7 +12,7 @@ const CombatLab = {
   // ---- fleets ----
   // spec: { n: 1–5, size: 'S' | 'M' | 'L' | 'mix', rarity: a DATA.shipRarities key, kind: 'any' | 'energy' | 'physical', officer: an Officers.types key or null }
   fleet(spec, owner) {
-    const sizes = spec.size === 'mix' ? ['S', 'M', 'L', 'M', 'S'] : Array(5).fill(spec.size);
+    const sizes = spec.size === 'mix' ? ['S', 'M', 'L', 'M', 'S'] : Array(10).fill(spec.size);
     const out = [];
     for (let i = 0; i < spec.n; i++) {
       const z = sizes[i % sizes.length];
@@ -29,8 +29,8 @@ const CombatLab = {
 
   // ---- the presets: each is a list of matchups, side A against side B ----
   presets: {
-    sizes: { name: 'Size triangle', desc: 'One hull size against another, same rarity: first at about equal fleet power (Small should beat Large, Large beat Medium, Medium beat Small), then five against five, then mirrors (should be near 50 %).',
-      matchups: () => [[5, 'S', 2, 'L'], [3, 'L', 5, 'M'], [3, 'M', 5, 'S'], [5, 'S', 5, 'L'], [5, 'L', 5, 'M'], [5, 'M', 5, 'S'], [5, 'S', 5, 'S'], [5, 'M', 5, 'M'], [5, 'L', 5, 'L']]
+    sizes: { name: 'Size triangle', desc: 'One hull size against another, same rarity: first full fleets (10 slots: ten Small or five Medium or Large; Small should beat Large, Large beat Medium, Medium beat Small), then at about equal fleet power, then mirrors (should be near 50 %).',
+      matchups: () => [[10, 'S', 5, 'L'], [5, 'L', 5, 'M'], [5, 'M', 10, 'S'], [10, 'S', 5, 'mix'], [5, 'S', 2, 'L'], [3, 'L', 5, 'M'], [3, 'M', 5, 'S'], [10, 'S', 10, 'S'], [5, 'M', 5, 'M'], [5, 'L', 5, 'L']]
         .map(([na, a, nb, b]) => [{ n: na, size: a, rarity: 'strong', kind: 'any' }, { n: nb, size: b, rarity: 'strong', kind: 'any' }]) },
     rarity: { name: 'Rarity ladder', desc: 'Mixed fleets one rarity apart. How much is one step of rarity worth?',
       matchups: () => { const r = Object.keys(DATA.shipRarities); return r.slice(1).map((x, i) => [{ n: 5, size: 'mix', rarity: x, kind: 'any' }, { n: 5, size: 'mix', rarity: r[i], kind: 'any' }]); } },
@@ -40,8 +40,8 @@ const CombatLab = {
       matchups: () => ['S', 'M', 'L', 'mix'].map((z) => [{ n: 5, size: z, rarity: 'strong', kind: 'energy' }, { n: 5, size: z, rarity: 'strong', kind: 'physical' }]) },
     officers: { name: 'Officers', desc: 'The same mixed fleet with each officer type (its ability and signature passive) against no officer.',
       matchups: () => Object.keys(Officers.types).map((t) => [{ n: 5, size: 'mix', rarity: 'strong', kind: 'any', officer: t }, { n: 5, size: 'mix', rarity: 'strong', kind: 'any' }]) },
-    raids: { name: 'Raids vs fleets', desc: 'A fleet built from the shipyard odds (five hulls, mixed) against a raid composed for that fleet\'s power (AI.composeRaid, as the xenos do).',
-      matchups: () => ['normal', 'strong', 'epic', 'legendary'].map((r) => [{ n: 5, size: 'mix', rarity: r, kind: 'any' }, { raidFor: true }]) },
+    raids: { name: 'Raids vs fleets', desc: 'A mixed fleet (five hulls, 8 slots) or a swarm of ten Small ships against a raid composed for that fleet\'s power (AI.composeRaid, as the xenos do).',
+      matchups: () => ['normal', 'strong', 'epic', 'legendary'].flatMap((r) => [[{ n: 5, size: 'mix', rarity: r, kind: 'any' }, { raidFor: true }], [{ n: 10, size: 'S', rarity: r, kind: 'any' }, { raidFor: true }]]) },
   },
 
   // ---- one battle ----

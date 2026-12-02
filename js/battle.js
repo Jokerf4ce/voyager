@@ -1,4 +1,4 @@
-// Voyager — turn-based card battles. Two sides of up to five ships face each other.
+// Voyager — turn-based card battles. Two sides face each other, each a fleet of up to DATA.fleetSlots of space (up to ten ships).
 // Every round each ship acts once, fastest first: it fires one ready weapon.
 // Ships stand in lanes (their position in the fleet). Targeting is automatic: the ship opposite, else the
 // nearest one by DATA.targetOrder (right, left, two right, two left …). Shots across lanes hit far less often.
@@ -184,7 +184,7 @@ const Battle = {
     b.officer = f && f.officer && DATA.officers[f.officer] ? { key: f.officer, used: false } : null;
     if (b.kind === 'attack') {
       const g = Missions.guard(s);
-      if (g) g.ships.slice(0, DATA.fleetMax).forEach((ship, i) => units.push(this.unitFrom(ship, 'enemy', i)));
+      if (g) Ships.fitFleet(g.ships).forEach((ship, i) => units.push(this.unitFrom(ship, 'enemy', i)));
       const def = s.owner && s.owner !== 'player' ? Ships.defenseCard(s) : null;
       if (def) units.push(this.unitFrom(def, 'enemy', 'defense'));
     } else {
@@ -208,7 +208,7 @@ const Battle = {
     for (const side of ['player', 'enemy']) G.battle.units.filter((u) => u.side === side).forEach((u, i) => { if (u.lane == null) u.lane = i; });
     this.pack();
   },
-  laneCount() { return Math.max(DATA.fleetMax, ...G.battle.units.map((u) => u.lane + 1)); },
+  laneCount() { return Math.max(5, ...G.battle.units.map((u) => u.lane + 1)); }, // at least five lanes, more for swarms of Small ships
 
   // The ship this unit shoots at: the one opposite, else by DATA.targetOrder.
   targetFor(u) {
@@ -593,7 +593,7 @@ const Battle = {
       if (b.kind === 'defend') {
         const att = b.threat.owner;
         Colonies.capture(s.id, att);
-        s.guard = { owner: att, name: DATA.factions[att].short + ' Garrison', ships: survivors.slice(0, DATA.fleetMax) };
+        s.guard = { owner: att, name: DATA.factions[att].short + ' Garrison', ships: Ships.fitFleet(survivors) };
         outcome = `Defeat. ☠ ${s.name} has fallen to ${DATA.factions[att].name}. Its people will not be seen again.`;
       } else outcome = result === 'retreat' ? 'Your ships withdraw.' : result === 'draw' ? 'Neither side breaks. Your ships withdraw.' : 'Defeat. Your ships are gone, and so are their crews.';
     }

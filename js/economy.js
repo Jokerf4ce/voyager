@@ -473,7 +473,7 @@ const Economy = {
       snap.net[k] = Math.round((n[k] || 0) * 100) / 100;
       snap.res[k] = Math.round((G.res[k] || 0) * 100) / 100;
     }
-    const top = Ships.all().map((s) => [s, Ships.power(s)]).sort((a, b) => b[1] - a[1]).slice(0, DATA.fleetMax).map(([s]) => s);
+    const top = Ships.bestFleet(Ships.all());
     snap.emp = { fleet: Math.round(Ships.groupPower(top)), threat: G.threatLevel == null ? null : Math.round(G.threatLevel), colonies: Colonies.playerPlanets().length, upkeep: Math.round(Ships.upkeep() * 10) / 10 };
     G.history = G.history || [];
     G.history.push(snap);

@@ -81,9 +81,10 @@ const AI = {
       const order = owned.slice().sort((a, b) => (b.id === ai.homeId) - (a.id === ai.homeId));
       for (const s of order) {
         if (!s.guard) s.guard = { owner: id, name: DATA.factions[id].short + ' Garrison', ships: [] };
-        const want = s.id === ai.homeId ? DATA.fleetMax : G.cycle > 40 ? 3 : 2;
-        while (s.guard.ships.length < want) {
-          const size = this.pickSize();
+        const want = s.id === ai.homeId ? DATA.fleetSlots : (G.cycle > 40 ? 3 : 2) * 2; // fleet space (Small 1, Medium/Large 2)
+        while (Ships.slotsUsed(s.guard.ships) < want) {
+          let size = this.pickSize();
+          if (Ships.slotsUsed(s.guard.ships) + Ships.slotsOf(size) > want) size = 'S';
           if (ai.ore < this.shipCost[size]) break;
           ai.ore -= this.shipCost[size];
           s.guard.ships.push(this.makeShip(id, size));
@@ -91,9 +92,9 @@ const AI = {
       }
       // A full home garrison gets refitted: the weakest ship is replaced.
       const home = G.systems[ai.homeId];
-      if (home.owner === id && home.guard && home.guard.ships.length >= DATA.fleetMax && ai.ore > 90 && Math.random() < 0.2) {
+      if (home.owner === id && home.guard && Ships.slotsUsed(home.guard.ships) >= DATA.fleetSlots - 1 && ai.ore > 90 && Math.random() < 0.2) {
         const weakest = home.guard.ships.reduce((a, b) => (Ships.power(a) < Ships.power(b) ? a : b));
-        const size = this.pickSize();
+        const size = Ships.slotsOf(weakest) < 2 ? 'S' : this.pickSize(); // the replacement takes no more space
         ai.ore -= this.shipCost[size];
         home.guard.ships[home.guard.ships.indexOf(weakest)] = this.makeShip(id, size);
       }
@@ -119,7 +120,7 @@ const AI = {
   // ---- raid strength follows the player (DATA.raidScale) ----
   // Your strength: the power of your 5 strongest ships, the best fleet you could put together.
   // The starting fleet doesn't count for the first DATA.raidScale.starterGrace Cycles, so the first raids stay small.
-  playerStrength() { const early = G.cycle <= DATA.raidScale.starterGrace; return Ships.groupPower(Ships.all().filter((s) => !(early && s.starter)).map((s) => [s, Ships.power(s)]).sort((a, b) => b[1] - a[1]).slice(0, DATA.fleetMax).map(([s]) => s)); },
+  playerStrength() { const early = G.cycle <= DATA.raidScale.starterGrace; return Ships.groupPower(Ships.bestFleet(Ships.all().filter((s) => !(early && s.starter)))); },
   // Once per Cycle: the threat level moves toward your strength (fast up, slow down) and creeps up a little.
   updateThreat() {
     const S = DATA.raidScale, P = this.playerStrength();
@@ -143,8 +144,9 @@ const AI = {
     power *= DATA.raidScale.mixed || 1; // a mixed raid fights better than its power says, so it is built a little lighter
     const base = { S: 32, M: 70, L: 170 }, rar = Object.entries(DATA.shipRarities).sort((a, b) => a[1].mult - b[1].mult);
     const maxMult = rar[rar.length - 1][1].mult;
+    // n places of two fleet slots each (one Medium or Large ship, or two Small ones; DATA.fleetSlots)
     let n = 2;
-    while (n < DATA.fleetMax && power / n > base.M * 1.5) n++;
+    while (n < DATA.fleetSlots / 2 && power / n > base.M * 1.5) n++;
     const ships = [];
     let left = power;
     const make = (size, share) => {
@@ -160,9 +162,11 @@ const AI = {
     for (const z of escorts) make(z, Math.min(power / n, base[z] * maxMult));
     for (let i = escorts.length; i < n; i++) {
       const per = left / (n - i);
-      const fits = ['S', 'M', 'L'].filter((z) => per / base[z] >= 0.6 && per / base[z] <= maxMult * 1.1);
+      const fits = ['S', 'M', 'L'].filter((z) => per / base[z] >= 0.6 && per / base[z] / (z === 'S' ? 2 : 1) <= maxMult * 1.1); // Small: a pair
       const fresh = fits.filter((z) => !ships.some((s) => s.size === z));
-      make(fits.length ? U.pick(fresh.length ? fresh : fits) : per > base.L ? 'L' : 'S', per);
+      const z = fits.length ? U.pick(fresh.length ? fresh : fits) : per > base.L ? 'L' : 'S';
+      // Small ships fly in pairs: a place holds two of them, each with half the share
+      if (z === 'S' && per / 2 / base.S >= 0.6) { const was = left; make('S', per / 2); make('S', per - (was - left)); } else make(z, per);
     }
     return U.shuffle(ships);
   },

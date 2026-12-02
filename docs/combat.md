@@ -161,8 +161,8 @@ damage      = a normal-distribution roll around that mean, spread 15 %, rounded,
 
 ## 3. Fleets, exploring and settling
 
-- **Size:** a fleet holds up to **5 ships**, which is one side of a battle. Ships in no fleet wait in the **hangar**.
-- **New ships:** a new build joins the first fleet at home that has room; otherwise it goes to the hangar.
+- **Space:** a fleet has **10 slots** of space (`DATA.fleetSlots`), which is one side of a battle. Each ship takes its size's slots (`DATA.sizes[size].slots`): **Small 1, Medium 2, Large 2**. So a fleet is five Medium or Large ships, ten Small ones, or a mix (two Large and six Small, say). The Hangar screen shows a fleet as a row of 10 slots, each card as wide as the space it takes. Ships in no fleet wait in the **hangar**.
+- **New ships:** a new build joins the first fleet at home that has room for its size; otherwise it goes to the hangar.
 - **No map positions:** fleets don't move on the map and aren't stationed anywhere. They defend any system against a raid, and are sent to **attack** a charted pirate den or alien system from that system on the Star Map.
 
 Exploring and settling need no ships; they cost a **flat fee**:
@@ -197,7 +197,7 @@ While a battle is waiting or being fought, **End Cycle** is greyed out (Space / 
 
 ### 4.2 Lanes and targets
 
-Each side stands in a row of **lanes**, five wide, and lane *n* faces lane *n* on the other side.
+Each side stands in a row of **lanes**, one per ship (at least five, up to ten for a swarm of Small ships, plus Planetary Defenses), and lane *n* faces lane *n* on the other side. Against a shorter line the outer ships shoot across lanes.
 
 - **Your lanes:** your fleet order on the Hangar screen. The first ship takes lane 1, and so on; drag ships onto a slot, or move them with ◀ ▶ in the ship's panel. Planetary Defenses take the next free lane.
 - **Enemy lanes:** their ships take lanes in the order they are listed.
@@ -369,7 +369,7 @@ Once an alien faction has no systems left, it is extinguished. Destroying both f
 ### 6.1 Pirate dens
 
 Pirates (v0.77, replacing the Lurker monsters) guard some unclaimed systems from danger 0.3 outward (danger = distance from home ÷ the nearer alien distance):
-- **Ships:** regular ships of any type with normal weapons: 2–3 plus 1.5 per point of danger, up to 5. Medium hulls join from danger 0.6, Large from 1.25; rarities improve with danger (`DATA.pirates`).
+- **Ships:** regular ships of any type with normal weapons: 2–3 plus 1.5 per point of danger, up to 5 (at most 10 slots). Medium hulls join from danger 0.6, Large from 1.25; rarities improve with danger (`DATA.pirates`).
 - **Bands:** Pirate Raiders, Corsair Band (from danger 0.7), Reaver Fleet (1.2), Pirate Warlord (1.7). Average power runs from about 75 near home to about 450 at danger 2.
 - **Pirates don't move.** They only fight if you attack them.
 
@@ -381,7 +381,7 @@ Pirates (v0.77, replacing the Lurker monsters) guard some unclaimed systems from
 | Iron Remnant | Physical | 0.8 |
 
 **Garrisons:**
-- Every alien world has a garrison of ship cards: the home system up to 5 ships; other worlds 2, or 3 after Cycle 40.
+- Every alien world has a garrison of ship cards: the home system fills a whole fleet (10 slots); other worlds 4 slots, or 6 after Cycle 40.
 - A full home garrison sometimes replaces its weakest ship.
 
 **Ship quality over time:**
@@ -419,7 +419,7 @@ Every ship costs its **upkeep** in Metals each Cycle, plus **a quarter as much i
   - Restore is a once-in-a-while move: use it when a ship is about to break, not every turn.
 - **Formation:**
   - Put each ship across from the enemy its size beats.
-  - Fill all five lanes when you can, so no enemy gets a free target.
+  - Fill as many lanes as the enemy has, so no enemy gets a free target; ten Small ships against five big ones leave five of them shooting across lanes.
   - A short enemy line forces your outer ships to shoot across lanes at half the hit chance, so send a fleet about as wide as theirs.
   - In battle, swap a ship away from an enemy that beats its size, or toward one it beats. A wounded ship can also step aside. It costs a shot, so swap early, when the matchups are bad.
 - **Raids:** keep a fleet ready. A raid on an undefended system usually takes it.

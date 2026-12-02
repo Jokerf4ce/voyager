@@ -1113,3 +1113,14 @@ body.touring [data-dragship] { cursor: not-allowed; }
 .cltable td small { display: inline; }
 .clgrps { display: flex; flex-wrap: wrap; gap: 14px; }
 .clgrp { flex: 1 1 260px; min-width: 240px; } .clgrp h4 { margin: 6px 0 0; color: var(--gold); font-weight: normal; }
+/* v0.98 fleet space: the fleet as a grid of DATA.fleetSlots columns; a ship spans its slots, the officer gets its own column */
+.fleetgrid { display: grid; grid-template-columns: repeat(var(--slots, 10), minmax(0, 1fr)) minmax(110px, 1.3fr); gap: 6px; padding: 4px 2px 6px; align-items: stretch; }
+.fleetgrid .lanewrap { min-width: 0; }
+.fleetgrid .scard { width: auto; flex: 1 1 auto; min-width: 0; }
+.fleetgrid .fslot.free .emptyslot, .fleetgrid .fslot.free > button, .fleetgrid .fslot.free > div:last-child { flex: 1 1 auto; min-height: 60px; }
+.fmeter { display: inline-flex; width: 140px; height: 8px; gap: 2px; margin-left: 8px; vertical-align: middle; }
+.fmeter i { display: block; background: #6a6050; } .fmeter i.zS { background: #8fb870; } .fmeter i.zM { background: #d0a050; } .fmeter i.zL { background: #d06a50; } .fmeter i.free { background: #2a2622; }
+/* v0.98: more than five lanes (swarms of Small ships): tighter cards and a compact turn order */
+.board.many .bside { gap: 6px; }
+.board.many .sc-name { font-size: 15px; }
+.board.many .ord { font-size: 12px; padding: 0 3px; } .board.many .ord small { font-size: 10px; } .board.many .border { gap: 3px; padding: 4px 6px; }
