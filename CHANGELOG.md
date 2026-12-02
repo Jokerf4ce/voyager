@@ -2,6 +2,13 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.103.0 — 2026-12-02
+- **Advanced Ship Fabrication**, a late-game research project with no level cap. It needs Plasma Weave 3 and Bone-grown Hulls 3, costs 100 Research for the first level and ×1.15 per level after (405 at level 10, ~1,640 at level 20), and keeps going until you pick another project. Each level makes Strong-or-better hulls 5 % more likely, linearly (×1.5 at 10 levels, ×2 at 20), on top of the pity bonus. It affects shipyard builds only.
+- Research can now have prerequisites (`req`; a locked project shows "🔒 Requires …" and can't be picked) and unlimited levels (`max: Infinity`; shown as ∞ and "level N").
+- The shipyard's rarity odds now follow the roll exactly, including past 100 % for the better rarities, and show a line for the Fabrication bonus. Checked against 40,000 rolls.
+- Fix: loading a save capped every research level at 10, which would have cut unlimited projects back.
+- Tutorial (Research step) and concept §6.6 updated.
+
 ## 0.102.4 — 2026-12-02
 - **Battle: drag and drop reworked.** While you drag the acting ship, your row opens a full card-sized drop slot between the ships, one for every lane it can move to ("⇄ lane 3"; the ship you drag fades). Dropping it only plans the move, exactly like the ◀ ▶ arrows: the ships that would make room slide aside and the same **⇄ Confirm** button (or Cancel) appears below. Before, a drop moved the ship at once, and you had to aim at another card.
 

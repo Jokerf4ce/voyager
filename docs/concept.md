@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.102.4**.
+Version at the time of writing: **v0.103.0**.
 
 ---
 
@@ -237,6 +237,14 @@ A project continues level after level; when complete, the cheapest unfinished on
   Infrastructure and Compute; −3 % ship upkeep.
 - Military (5): +3 % weapon damage, +3 % shields and hull, +2 % hit chance, +6 % Planetary Defenses, +10 % repair
   speed.
+- **Advanced Ship Fabrication** (late game, v0.103): needs Plasma Weave 3 and Bone-grown Hulls 3 (`req`; locked
+  projects show what they need). It has **no level cap** (`max: Infinity`): 100 Research for the first level, ×1.15
+  per level after (level 10 costs 405, level 20 about 1,640), and it keeps going until another project is picked.
+  Each level makes Strong-or-better hulls **5 % more likely, linear** (10 levels ×1.5, 20 levels ×2), added to the
+  pity bias (`Ships.buildBias`). The better rarities are filled from Omega down, so once their odds pass 100 %
+  Normal hulls stop and the commoner better rarities give way (at 20 levels: 40 % Strong, 4 % Epic, 2 % Legendary,
+  0.2 % Omega; Normal 54 %). It affects shipyard builds only, not forged weapons or trade contracts. The shipyard
+  shows the current odds and a line for the bonus.
 - **Systems** (one-time unlocks, v0.94): **Economy AI** (60 Research, one level). **Auto** building on the Buildings
   screen needs it (until then the Auto buttons read *needs Economy AI*). Once researched it **runs on Compute**:
   5, +1 for every 3 colonies (planets) you hold (`DATA.econAI`), counted like a building's draw, so too little

@@ -150,7 +150,7 @@ const State = {
       for (const f of data.fleets || []) if (f.maint != null) { for (const id of f.ships || []) if (data.ships && data.ships[id]) data.ships[id].maint = f.maint; delete f.maint; } // v0.75.1: maintenance per ship
       let dropped = 0;
       if (data.techs) for (const id in data.techs) if (!DATA.techs[id]) { delete data.techs[id]; dropped++; }
-      if (data.techs) for (const id in data.techs) data.techs[id] = Math.min(DATA.techMax, data.techs[id] | 0);
+      if (data.techs) for (const id in data.techs) data.techs[id] = Math.min(DATA.techs[id].max || DATA.techMax, data.techs[id] | 0); // endless techs (max Infinity) keep every level
       if (dropped) { data.techs = {}; data.researching = 'scanning'; data.researchProgress = 0; } // a save from before v0.61: start the new tree clean
       if (dropped && data.log) data.log.unshift({ c: data.cycle, t: 'The Archives were reordered (v0.61): earlier research is lost, and the new, smaller projects start from nothing.', cls: 'story' });
       if (data.ships) for (const sh of Object.values(data.ships)) if (sh.upkeepRoll == null && DATA.shipTypes[sh.type]) sh.upkeep = Ships.rollUpkeep(sh); // v0.53 upkeep

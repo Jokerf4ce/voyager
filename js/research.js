@@ -7,7 +7,18 @@ const Research = {
   maxed(id) { return this.level(id) >= this.max(id); },
   // Cost of the next level: cost × growth^(level).
   cost(id) { const t = DATA.techs[id]; return Math.ceil(t.cost * Math.pow(t.growth, this.level(id))); },
-  available(id) { return !this.maxed(id); },
+  // Researched forever (no level cap, v0.103): Advanced Ship Fabrication.
+  endless(id) { return this.max(id) === Infinity; },
+  // What still has to be researched first (DATA.techs[].req), as text, or null.
+  locked(id) {
+    const req = DATA.techs[id].req;
+    if (!req) return null;
+    const miss = Object.entries(req).filter(([k, l]) => this.level(k) < l);
+    return miss.length ? 'Requires ' + miss.map(([k, l]) => `${DATA.techs[k].name} ${l}`).join(' and ') : null;
+  },
+  available(id) { return !this.maxed(id) && !this.locked(id); },
+  // Advanced Ship Fabrication: added to the odds of Strong-or-better hulls (Ships.rollRarity bias), linear per level.
+  rarityBias() { return (State.mods().rarity || 0); },
   // The Economy AI (DATA.techs.econai): Auto building needs it; it draws Compute while it runs.
   econAI() { return this.level('econai') > 0; },
   // The Combat AI (DATA.techs.combatai): Auto and Resolve instantly in battle need it; 2 Compute per fleet.
@@ -38,7 +49,7 @@ const Research = {
         G.researchProgress = 0;
         const t = DATA.techs[id];
         done.push(t.name);
-        Log.add(`Research complete: ${t.name} ${G.techs[id]}/${this.max(id)}. ${t.desc} (now ${this.total(id)}).`, 'good');
+        Log.add(`Research complete: ${t.name} ${G.techs[id]}${this.endless(id) ? '' : `/${this.max(id)}`}. ${t.desc} (now ${this.total(id)}).`, 'good');
         if (this.maxed(id)) G.researching = this.nextSuggestion(); // otherwise the next level follows
       }
     }

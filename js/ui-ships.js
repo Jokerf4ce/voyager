@@ -55,14 +55,17 @@ Object.assign(UI, {
 
   // The shipyard's odds right now (with the pity bias of Normal hulls in a row, DATA.pity).
   rarityRates() {
-    const bias = Ships.pityBias(), rs = Object.entries(DATA.shipRarities);
-    const better = rs.filter(([k]) => k !== 'normal').reduce((a, [, r]) => a + r.rate * (1 + bias), 0);
-    return rs.map(([k, r]) => `<span style="color:${r.color}">${r.name} ${+((k === 'normal' ? Math.max(0, 1 - better) : r.rate * (1 + bias)) * 100).toFixed(1)}%</span>`).join(' · ');
+    const odds = Ships.rarityOdds(Ships.buildBias());
+    return Object.entries(DATA.shipRarities).map(([k, r]) => `<span style="color:${r.color}">${r.name} ${+(odds[k] * 100).toFixed(1)}%</span>`).join(' · ');
   },
-  // A line under the rates while the pity counter runs.
+  // A line under the rates while the pity counter runs (and one for Advanced Ship Fabrication, once researched).
   pityLine() {
-    const n = (G.pity && G.pity.normals) || 0;
-    if (!n) return '';
+    const n = (G.pity && G.pity.normals) || 0, fab = Research.level('advfab');
+    const fabLine = fab ? `<p class="small good">⚙ ${DATA.techs.advfab.name} ${fab}: Strong or better hulls are ×${+(1 + Research.rarityBias()).toFixed(2)} as likely${n ? ', on top of the pity below' : ''} (rates above).</p>` : '';
+    if (!n) return fabLine;
+    return fabLine + this.pityLineText(n);
+  },
+  pityLineText(n) {
     return `<p class="small pity">✦ Pity: ${n} Normal hull${n > 1 ? 's' : ''} in a row, so better rarities are ×${+(1 + Ships.pityBias()).toFixed(2)} as likely (rates above). ${DATA.pity.hard - n > 1 ? `At most ${DATA.pity.hard - n - 1} more Normal${DATA.pity.hard - n - 1 > 1 ? 's' : ''} before one is guaranteed Strong.` : '<b>The next hull is at least Strong.</b>'}</p>`;
   },
 

@@ -418,6 +418,7 @@ DATA.shipNames = ['Penitent', 'Ashborn', 'Last Rite', 'Mercy\'s End', 'Grave Hym
 // Research (v0.61): small bonuses, each researchable up to max times (10). Level n costs cost × growth^(n−1).
 // mods are added once per level (see State.mods): +0.05 metal = +5 % Metals per level.
 //   group  where it is listed: 'economy' or 'military'
+//   max    levels (default DATA.techMax; Infinity = researched forever, each level costing more); req = { tech: level } needed first
 DATA.techMax = 10;
 // The Economy AI's Compute draw once researched: base + 1 per `perColonies` colonies (planets) you hold.
 DATA.econAI = { base: 5, perColonies: 3 };
@@ -444,6 +445,8 @@ DATA.techs = {
   augurs:      { group: 'military', name: 'Targeting Augurs',           cost: 45, growth: 1.35, mods: { acc: 0.02         }, desc: '+2 % hit chance' },
   martyr:      { group: 'military', name: 'Martyr Walls',               cost: 35, growth: 1.35, mods: { bastion: 0.06     }, desc: '+6 % Planetary Defenses strength' },
   reliquary:   { group: 'military', name: 'Field Reliquaries',          cost: 30, growth: 1.35, mods: { repair: 0.1       }, desc: '+10 % repair speed at home' },
+  // late game (v0.103): no level cap (max: Infinity); needs other research first (req: { tech: level })
+  advfab:      { group: 'military', name: 'Advanced Ship Fabrication',  cost: 100, growth: 1.15, max: Infinity, req: { plasmaweave: 3, bonehulls: 3 }, mods: { rarity: 0.05 }, desc: '+5 % more Strong or better hulls' },
 };
 
 
@@ -578,7 +581,7 @@ DATA.tutorial = [
   },
   {
     screen: 'research', target: '#main .panel', title: 'Research',
-    text: 'Research Labs produce Research. Spend it here on small, lasting advantages: richer yields, cheaper upkeep, stronger ships and defenses. Every project can be researched up to <b>{techmax}</b> times; each level adds its bonus again and costs more. Pick one and it advances every Cycle, level after level.<br><br>Two projects are one-time unlocks: the <b>Economy AI</b> lets you build with <b>Auto</b> (it runs on 5 Compute, +1 for every 3 colonies), and the <b>Combat AI</b> lets battles play on <b>Auto</b> or resolve instantly (2 Compute per fleet).'
+    text: 'Research Labs produce Research. Spend it here on small, lasting advantages: richer yields, cheaper upkeep, stronger ships and defenses. Every project can be researched up to <b>{techmax}</b> times (a few one-time unlocks once, and the late-game <b>Advanced Ship Fabrication</b>, for better ship rarities, forever); each level adds its bonus again and costs more. Pick one and it advances every Cycle, level after level.<br><br>Two projects are one-time unlocks: the <b>Economy AI</b> lets you build with <b>Auto</b> (it runs on 5 Compute, +1 for every 3 colonies), and the <b>Combat AI</b> lets battles play on <b>Auto</b> or resolve instantly (2 Compute per fleet).'
   },
   {
     screen: 'fleets', target: '#main .buildtile, #main .panel', title: 'Hangar: the Shipyard',

@@ -1190,3 +1190,4 @@ body.touring [data-dragship] { cursor: not-allowed; }
   font-family: var(--font-head); font-size: 11px; letter-spacing: 1px; min-height: 120px; text-align: center; }
 .bside.player.dragging-ship .dropgap.dragover { border-style: solid; background: #2a2410; }
 .bside.player.dragging-ship .scard.dragging { opacity: .35; }
+.tech.locked { opacity: .6; } .lvl.endless { font-size: 15px; }

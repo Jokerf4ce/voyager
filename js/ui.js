@@ -709,16 +709,18 @@ const UI = {
 
   screen_research() {
     const cur = G.researching;
-    const pips = (id) => `<span class="pips">${Array.from({ length: Research.max(id) }, (_, i) => `<i class="${i < Research.level(id) ? 'on' : ''}"></i>`).join('')}</span>`;
-    const curHtml = cur ? `<div class="kv"><span><b>${DATA.techs[cur].name}</b> ${Research.level(cur) + 1}/${Research.max(cur)} <small class="muted">${DATA.techs[cur].desc}</small></span><span>${U.fmt(G.researchProgress)} / ${U.fmt(Research.cost(cur))}</span></div>
+    // levels: pips up to the cap; an endless project (no cap, v0.103) shows its level as a number
+    const pips = (id) => (Research.endless(id) ? '<span class="lvl endless">∞</span>' : `<span class="pips">${Array.from({ length: Research.max(id) }, (_, i) => `<i class="${i < Research.level(id) ? 'on' : ''}"></i>`).join('')}</span>`);
+    const of = (id, n) => (Research.endless(id) ? `level ${n}` : `${n}/${Research.max(id)}`);
+    const curHtml = cur ? `<div class="kv"><span><b>${DATA.techs[cur].name}</b> ${of(cur, Research.level(cur) + 1)} <small class="muted">${DATA.techs[cur].desc}</small></span><span>${U.fmt(G.researchProgress)} / ${U.fmt(Research.cost(cur))}</span></div>
       <div class="bar"><i style="width:${Math.min(100, G.researchProgress / Research.cost(cur) * 100)}%"></i></div>
-      <p class="small muted">When a level is done, the next level follows on its own until it reaches ${Research.max(cur)}.</p>` : '<p class="muted">Nothing selected. Research is piling up.</p>';
+      <p class="small muted">${Research.endless(cur) ? 'It has no last level: it keeps going, each level costing more, until you pick another project.' : `When a level is done, the next level follows on its own until it reaches ${Research.max(cur)}.`}</p>` : '<p class="muted">Nothing selected. Research is piling up.</p>';
     const row = (id) => {
-      const t = DATA.techs[id], lvl = Research.level(id), max = Research.maxed(id);
-      return `<div class="tech ${cur === id ? 'cur' : ''} ${max ? 'done' : ''}">
-        <div><b>${t.name}</b> ${pips(id)} <span class="lvl">${lvl}/${Research.max(id)}</span><br>
-          <small class="muted">${Research.max(id) === 1 ? `${t.desc}.${lvl ? ' <b class="good">Unlocked.</b>' : ''}` : `${t.desc} per level${lvl ? ` · now <b class="good">${Research.total(id)}</b>` : ''}`}</small></div>
-        <div class="right">${max ? '<span class="lvl">Complete</span>' : `<span class="res-research">${DATA.resources.research.icon}${U.fmt(Research.cost(id))}</span><br>${this.btn(cur === id ? 'Researching' : 'Research', 'research', id, cur === id)}`}</div></div>`;
+      const t = DATA.techs[id], lvl = Research.level(id), max = Research.maxed(id), lock = Research.locked(id);
+      return `<div class="tech ${cur === id ? 'cur' : ''} ${max ? 'done' : ''} ${lock ? 'locked' : ''}">
+        <div><b>${t.name}</b> ${pips(id)} <span class="lvl">${of(id, lvl)}</span>${Research.endless(id) ? ' <small class="lvl">late game · no level cap</small>' : ''}<br>
+          <small class="muted">${Research.max(id) === 1 ? `${t.desc}.${lvl ? ' <b class="good">Unlocked.</b>' : ''}` : `${t.desc} per level${lvl ? ` · now <b class="good">${Research.total(id)}</b>` : ''}`}</small>${lock ? `<br><small class="bad">🔒 ${lock}</small>` : ''}</div>
+        <div class="right">${max ? '<span class="lvl">Complete</span>' : `<span class="res-research">${DATA.resources.research.icon}${U.fmt(Research.cost(id))}</span><br>${this.btn(cur === id ? 'Researching' : lock ? 'Locked' : 'Research', 'research', id, cur === id || !!lock)}`}</div></div>`;
     };
     const group = (g) => Object.keys(DATA.techs).filter((id) => DATA.techs[id].group === g).map(row).join('');
     return this.panel('Current Project', curHtml)

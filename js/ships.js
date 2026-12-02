@@ -7,6 +7,19 @@
 
 const Ships = {
   // ---------- rolling ----------
+  // The odds rollRarity gives each rarity for a bias: better rarities are filled first (Omega down), each ×(1 + bias),
+  // and Normal takes what is left; past 100 % the commoner of the better rarities give way (v0.103, for the display).
+  rarityOdds(bias = 0) {
+    const out = {};
+    let acc = 0;
+    for (const [k, d] of Object.entries(DATA.shipRarities).reverse()) {
+      const next = acc + d.rate * (k === 'normal' ? 1 : 1 + bias);
+      out[k] = Math.max(0, Math.min(1, next) - Math.min(1, acc));
+      acc = next;
+    }
+    out.normal += Math.max(0, 1 - Math.min(1, acc)); // rounding: whatever the rates leave goes to Normal
+    return out;
+  },
   rollRarity(bias = 0) {
     // bias > 0 shifts the odds toward better rarities (used for alien ships late in the game)
     const list = Object.entries(DATA.shipRarities).reverse(); // omega first
@@ -196,7 +209,7 @@ const Ships = {
     const types = Object.keys(DATA.shipTypes).filter((k) => DATA.shipTypes[k].size === size && !DATA.shipTypes[k].monster && !DATA.shipTypes[k].structure);
     // pity (DATA.pity): Normal hulls in a row raise the odds; at the hard limit the hull is at least Strong
     const pity = G.pity || (G.pity = { normals: 0, reliefUsed: false });
-    let rarity = this.rollRarity(this.pityBias());
+    let rarity = this.rollRarity(this.buildBias());
     const forced = rarity === 'normal' && pity.normals + 1 >= DATA.pity.hard;
     if (forced) rarity = 'strong';
     pity.normals = rarity === 'normal' ? pity.normals + 1 : 0;
@@ -359,6 +372,8 @@ const Ships = {
   // ---- pity (DATA.pity) ----
   // The bias toward better rarities from Normal hulls in a row (Strong-or-better odds × (1 + bias)).
   pityBias() { return ((G.pity && G.pity.normals) || 0) * DATA.pity.perNormal; },
+  // Everything that shifts a new hull's rarity: pity plus Advanced Ship Fabrication (Research.rarityBias).
+  buildBias() { return this.pityBias() + Research.rarityBias(); },
   // The first time every ship is gone (destroyed, not scrapped), a relief fleet arrives: once per game.
   checkRelief() {
     const pity = G.pity || (G.pity = { normals: 0, reliefUsed: false });
