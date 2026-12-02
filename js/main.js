@@ -419,7 +419,11 @@ document.addEventListener('drop', (ev) => {
 document.addEventListener('dragstart', (ev) => {
   const card = ev.target.closest && ev.target.closest('[data-drag]');
   if (card && Tutorial.active && !Tutorial.sandboxed) { ev.preventDefault(); Tutorial.nudge(); return; }
-  if (card) { ev.dataTransfer.setData('text/plain', 'swap'); ev.dataTransfer.effectAllowed = 'move'; setTimeout(() => card.classList.add('dragging'), 0); }
+  if (card) {
+    ev.dataTransfer.setData('text/plain', 'swap'); ev.dataTransfer.effectAllowed = 'move';
+    // open the drop slots between your ships (after the browser has taken its drag picture)
+    setTimeout(() => { card.classList.add('dragging'); const row = document.querySelector('.bside.player'); if (row) row.classList.add('dragging-ship'); }, 0);
+  }
 });
 document.addEventListener('dragover', (ev) => {
   const el = ev.target.closest && ev.target.closest('[data-droplane]');
@@ -428,16 +432,18 @@ document.addEventListener('dragover', (ev) => {
   ev.preventDefault();
   document.querySelectorAll('.dragover').forEach((x) => x !== el && x.classList.remove('dragover'));
   el.classList.add('dragover');
-  UI.previewMove(+el.dataset.droplane);
+  if (!el.classList.contains('dropgap')) UI.previewMove(+el.dataset.droplane); // a drop slot already shows where it goes
 });
-document.addEventListener('dragend', () => UI.previewMove(null));
+document.addEventListener('dragend', () => { UI.previewMove(null); document.querySelectorAll('.dragging-ship').forEach((x) => x.classList.remove('dragging-ship')); });
 document.addEventListener('dragleave', (ev) => { const el = ev.target.closest && ev.target.closest('[data-droplane]'); if (el) el.classList.remove('dragover'); });
 document.addEventListener('drop', (ev) => {
   const el = ev.target.closest && ev.target.closest('[data-droplane]');
   if (!el || !G || !G.battle) return;
   ev.preventDefault();
   UI.previewMove(null);
-  if (Battle.swapTurn(+el.dataset.droplane)) { UI.swapPick = null; State.save(); }
+  // like the ◀ ▶ arrows: the drop plans the move, and "⇄ Confirm" below makes it (Cancel forgets it)
+  const b = G.battle, cur = Battle.current(), lane = +el.dataset.droplane;
+  if (cur && Battle.waiting() && Battle.canSwapTo(cur, lane)) UI.swapPick = { key: `${b.round}:${b.turn}`, lane };
   UI.render();
 });
 // The map draws its names with the VT323 web font: redraw once it has arrived.

@@ -2,6 +2,9 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.102.4 — 2026-12-02
+- **Battle: drag and drop reworked.** While you drag the acting ship, your row opens a full card-sized drop slot between the ships, one for every lane it can move to ("⇄ lane 3"; the ship you drag fades). Dropping it only plans the move, exactly like the ◀ ▶ arrows: the ships that would make room slide aside and the same **⇄ Confirm** button (or Cancel) appears below. Before, a drop moved the ship at once, and you had to aim at another card.
+
 ## 0.102.3 — 2026-12-02
 - **Scrapping destroys a ship's weapons** (they used to go to the armory). The game says so everywhere you scrap: the ship panel's button reads "Scrap · weapons lost", the confirmation lists the weapons in red ("⚠ Its weapons are destroyed with it") and suggests swapping out any you want to keep, Auto scrap's text and its count ("· 7 weapons lost") and its confirmation warn too, and the Chronicle line says the weapons went with the ship. The armory now fills from wrecks, the Weapon Forge and weapons swapped out of ships. The tutorial and the docs are updated.
 - Tester mode: a new tester game's armory holds every weapon model (all ten guns and the three specials) once for each hull size, at the lowest rarity that rolls it, so any ship can try any weapon.

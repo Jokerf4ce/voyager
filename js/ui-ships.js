@@ -517,12 +517,19 @@ Object.assign(UI, {
       return this.shipCard(u, { owner: u.side === 'player' ? 'player' : enemyOwner, cls, extra, attrs, style: nudge ? `--shift:${nudge * 26}px` : '' });
     };
     // each side is a row of lanes; lane i faces lane i on the other side
+    // While the acting ship is dragged, your row opens a card-sized drop slot between the ships, one for every lane it
+    // can move to (hidden otherwise; the dragstart handler in main.js shows them). A slot before the ship in lane j
+    // (j left of it) or after it (j right of it) means "move to lane j"; dropping only plans the move, to be confirmed.
+    const gap = (l) => (myTurn && cur && Battle.canSwapTo(cur, l) ? `<div class="dropgap" data-droplane="${l}"><span>⇄ lane ${l + 1}</span></div>` : '');
     const side = (name) => {
       const cells = [];
       for (let l = 0; l < lanes; l++) {
         const i = b.units.findIndex((u) => u.side === name && u.lane === l);
+        const mine = name === 'player' && i >= 0 && cur && cur.side === 'player';
+        if (mine && l < cur.lane) cells.push(gap(l));
         cells.push(i >= 0 ? unitCard(b.units[i], i)
           : `<div class="lane-empty ${name === 'player' && pick === l ? 'swap-dest' : ''}" ${name === 'player' ? `data-droplane="${l}"` : ''}>${name === 'player' && pick === l ? '⇄ here' : ''}</div>`);
+        if (mine && l > cur.lane) cells.push(gap(l));
       }
       return cells.join('');
     };

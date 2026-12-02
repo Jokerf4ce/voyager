@@ -1180,3 +1180,13 @@ body.touring [data-dragship] { cursor: not-allowed; }
   .buildtile .tile-ships { display: none; }
   .buildtile h3 { margin: 0; }
 }
+/* v0.102.4 battle: while your acting ship is dragged, your row becomes a strip with a card-sized drop slot between
+   the ships (one per lane it can move to); empty lanes step aside meanwhile */
+.dropgap { display: none; }
+.bside.player.dragging-ship { display: flex; justify-content: center; }
+.bside.player.dragging-ship > * { flex: 1 1 0; max-width: 150px; min-width: 0; }
+.bside.player.dragging-ship > .lane-empty { display: none; }
+.bside.player.dragging-ship .dropgap { display: flex; align-items: center; justify-content: center; border: 2px dashed #8a7a40; background: rgba(240, 200, 80, .05); color: var(--gold);
+  font-family: var(--font-head); font-size: 11px; letter-spacing: 1px; min-height: 120px; text-align: center; }
+.bside.player.dragging-ship .dropgap.dragover { border-style: solid; background: #2a2410; }
+.bside.player.dragging-ship .scard.dragging { opacity: .35; }
