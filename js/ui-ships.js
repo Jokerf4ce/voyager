@@ -306,7 +306,9 @@ Object.assign(UI, {
       for (let k = 0; k < free; k++) {
         const drop = f.mission || capped ? '' : `${f.id}|${ships.length}`;
         const lbl = k ? '&nbsp;' : capped ? `${DATA.fleetMax} ships` : 'Free';
-        slots.push(`<div class="lanewrap fslot free ${capped ? 'capped' : ''}" ${drop ? `data-dropship="${drop}"` : ''}><span class="lanelbl">${lbl}</span>${selFits && k === 0 ? this.emptySlot('assign', `${sel.id}|${f.id}`, '＋ here') : this.emptySlot(null, null, f.mission || capped ? '' : '＋')}</div>`);
+        // the first free cell says how much room is left (phones show only that one, as a row)
+        const room = capped ? `${DATA.fleetMax} ships: full` : f.mission ? '' : `＋ ${free} slot${free > 1 ? 's' : ''} free`;
+        slots.push(`<div class="lanewrap fslot free ${capped ? 'capped' : ''} ${k ? 'more' : ''}" ${drop ? `data-dropship="${drop}"` : ''}><span class="lanelbl">${lbl}</span>${selFits && k === 0 ? this.emptySlot('assign', `${sel.id}|${f.id}`, `＋ move ${U.esc(sel.name)} here`) : this.emptySlot(null, null, k === 0 ? room : f.mission || capped ? '' : '＋')}</div>`);
       }
       const meter = `<span class="fmeter" ${this.hint(`A fleet has ${this.fleetRule()}.`, 'Fleet space')}>${ships.map((sh) => `<i class="z${sh.size}" style="flex:${Ships.slotsOf(sh)}"></i>`).join('')}${free > 0 ? `<i class="free" style="flex:${free}"></i>` : ''}</span>`;
       const status = f.mission ? `<span class="res-power">${U.esc(Missions.label(f.mission))}</span> ${f.mission.phase === 'out' ? this.btn('Recall', 'recall', f.id, false, 'small') : ''}` : Ships.maintCount(f) ? `<span class="maint" title="Ships in maintenance fight fatigued: −${Math.round((1 - DATA.maintenance.dmg) * 100)} % damage, shields start at ${Math.round(DATA.maintenance.shields * 100)} %">⚙ ${Ships.maintCount(f)} of ${f.ships.length} in maintenance</span>` : '<span class="muted">at home · ready</span>';
@@ -336,7 +338,8 @@ Object.assign(UI, {
         const ws = G.armory.filter((w) => w.size === z);
         return ws.length ? `<div class="kv"><span>${DATA.sizes[z].name}</span><span class="wlist">${ws.map((w) => this.weaponChip(w)).join('')}</span></div>` : '';
       }).join('') : '<p class="muted small">No spare weapons. Scrap ships, salvage wrecks or use the Weapon Forge.</p>');
-    return `<div class="fleetscreen"><div>${left}</div><aside class="side">${sel ? this.shipDetail(sel) : this.panel('Ship', '<p class="muted">Select a ship to see its stats, refit its weapons or move it.</p>')}</aside></div>`;
+    // the ship panel: beside the lists on wide screens; on phones a sheet over the bottom of the screen (✕ closes it)
+    return `<div class="fleetscreen"><div>${left}</div><aside class="side ${sel ? 'has-ship' : 'no-ship'}">${sel ? `<button class="icon-btn sheet-close" data-act="selship" data-a="${sel.id}" title="Close">✕</button>${this.shipDetail(sel)}` : this.panel('Ship', '<p class="muted">Select a ship to see its stats, refit its weapons or move it.</p>')}</aside></div>`;
   },
 
   // The Graveyard (Learning only): fallen Strong-or-better ships, revived for what they first cost.

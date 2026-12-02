@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.102.1**.
+Version at the time of writing: **v0.102.2**.
 
 ---
 
@@ -294,7 +294,10 @@ as they leave the slipway.
 ### 7.3 Fleets and the Hangar — **Decided**
 - **One screen for ships:** the **Hangar** (decided v0.82; there is no separate Shipyard screen) opens with the
   **Shipyard** panel (build a hull, the rarity rates, the Weapon Forge), then the fleets, the hangar, Auto scrap, the
-  officers and the armory.
+  officers and the armory. On wide screens a fleet is a row of 10 slots and the selected ship's panel sits on the
+  right; on phones (v0.102.2) a fleet is a list of lanes, one compact row per ship (picture, size, rarity, name, bars),
+  the free space one row and the officer one row, and the selected ship opens as a sheet over the bottom of the
+  screen (✕ closes it).
 - **One fleet per Orbital Shipyard** (v0.95, `DATA.fleetsPerYard`): you can form as many fleets as you have
   shipyards (at least one); three yards, three fleets. Fleets you already have are kept when you have more than
   that, but no new one can be formed until you build another yard. The Relief Fleet (§7.6) ignores the limit.

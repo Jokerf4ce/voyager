@@ -65,8 +65,8 @@ const UI = {
       }
     }
     Tutorial.refresh();
-    // phones: the ship panel sits below the lists, so bring it into view when a ship is picked
-    if (this.scrollToShip) { this.scrollToShip = false; const side = document.querySelector('.fleetscreen .side'); if (side) side.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    // phones: the ship panel is a sheet over the bottom of the screen (v0.103); a newly picked ship starts at its top
+    if (this.scrollToShip) { this.scrollToShip = false; const side = document.querySelector('.fleetscreen .side.has-ship'); if (side) side.scrollTop = 0; }
   },
 
   renderTop() {

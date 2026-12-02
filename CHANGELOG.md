@@ -2,6 +2,13 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.102.2 — 2026-12-02
+- **Hangar screen on phones reworked.** Since v0.98 a fleet was a 10-slot grid that squeezed its ship cards into slivers on narrow screens (the old phone layout no longer applied). Now, up to 820 px wide:
+  - A fleet is a list of lanes: one compact row per ship (picture, size, rarity, name, shield and hull bars), the free space as one row ("＋ 3 slots free", or "7 ships: full") and the officer as a row.
+  - Tapping a ship opens its panel as a sheet over the bottom of the screen with a ✕, instead of far down below the Armory.
+  - The Shipyard's hull tiles are compact (no type previews).
+- Wide screens are unchanged, except that the first free slot of a fleet now says how much room is left.
+
 ## 0.102.1 — 2026-12-02
 - Tester mode: a new tester game has special weapons to try: the Ash Lance's Epic Frigate carries a Virus SLCM, and a Slipspace Overdrive (Large) and an EMP Shock (Medium) wait in the armory.
 
