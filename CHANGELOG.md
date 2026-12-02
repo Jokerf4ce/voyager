@@ -2,6 +2,10 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.96.0 — 2026-12-02
+- **The Atmosphere Skimmer is split in two** orbital gatherers, each with its own icon: the **Mining Fleet** (Rare Minerals, +2 × planet rating × size per level, 50 Metals) and the **Atmospheric Collector** (Organics, +1.5 × planet rating × size per level, 45 Metals). The skimmer gave both from one slot; now an orbit slot gives one or the other.
+- Saves: every skimmer becomes whichever of the two its planet yields more of (Organics on a tie), with its levels and any building site.
+
 ## 0.95.0 — 2026-12-02
 - **New research: Combat AI** (one level, 60 Research, *Systems*). **Auto** and **Resolve instantly** in battle need it; until then they read *needs Combat AI* and you fight turn by turn. Once researched it **runs on 2 Compute per fleet** with ships (`DATA.combatAI`), shown in the Compute hover card next to the Economy AI. The tutorial's practice fight and the playtest bot always have both buttons.
 - **One fleet per Orbital Shipyard** (`DATA.fleetsPerYard`): you can form as many fleets as you have shipyards (at least one). Fleets you already have are kept; *New fleet* is disabled at the limit and the Hangar shows "Fleets: 2 of 3". The Relief Fleet ignores the limit. The bot raises a shipyard on a new colony when ships wait and no fleet can be formed; tester games get three yards.

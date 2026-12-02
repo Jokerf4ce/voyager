@@ -118,7 +118,9 @@ DATA.buildings = {
   mine: { name: 'Planetary mining rig', layers: ['surface'], gathers: 'metal', desc: 'Mines Metals (+2.5 × planet rating × size per level)', cost: { metal: 30 }, cap: { power: 1, infra: 1 } },
   drill: { name: 'Core Drill', layers: ['surface'], gathers: 'rare', desc: 'Drills Rare Minerals (+2 × planet rating × size per level)', cost: { metal: 45 }, cap: { power: 1, infra: 1 } },
   harvester: { name: 'Bio-Harvester', layers: ['surface'], gathers: 'organics', desc: 'Harvests Organics (+1.5 × planet rating × size per level)', cost: { metal: 35 }, cap: { power: 1, infra: 1 } },
-  skimmer: { name: 'Atmosphere Skimmer', layers: ['orbit'], gathers: 'organics', also: 'rare', desc: 'Skims Organics and Rare Minerals from the atmosphere below', cost: { metal: 50 }, cap: { power: 1, infra: 1 } },
+  // orbit gatherers (v0.96: the Atmosphere Skimmer, which gave both, became these two)
+  miningfleet: { name: 'Mining Fleet', layers: ['orbit'], gathers: 'rare', desc: 'Prospector craft strip Rare Minerals from the moons and rings (+2 × planet rating × size per level)', cost: { metal: 50 }, cap: { power: 1, infra: 1 } },
+  collector: { name: 'Atmospheric Collector', layers: ['orbit'], gathers: 'organics', desc: 'Scoops Organics from the atmosphere below (+1.5 × planet rating × size per level)', cost: { metal: 45 }, cap: { power: 1, infra: 1 } },
   // refining
   refinery: { name: 'Fabrication Center', layers: ['surface', 'orbit'], desc: 'Turns 2 Metals + 0.5 Rare into 2 Electronics', cost: { metal: 50, rare: 10 }, cap: { power: 2, infra: 1 }, refines: { out: 'electronics', in: { metal: 2, rare: 0.5 }, amount: 2 } },
   chemplant: { name: 'Chemical Plant', layers: ['surface', 'orbit'], desc: 'Turns 2 Organics + 0.5 Rare into 2 Chemicals', cost: { metal: 45, rare: 10 }, cap: { power: 2, infra: 1 }, refines: { out: 'chemicals', in: { organics: 2, rare: 0.5 }, amount: 2 } },

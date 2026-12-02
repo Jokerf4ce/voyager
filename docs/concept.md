@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.95.0**.
+Version at the time of writing: **v0.96.0**.
 
 ---
 
@@ -161,8 +161,8 @@ buildable surface.
 | Resource | Kind | Made by | Used for |
 |---|---|---|---|
 | **Metals** ⬡ | gathered | Planetary mining rigs on rocky worlds | almost everything; Electronics input; ship upkeep |
-| **Rare Minerals** ◇ | gathered | Core Drills, Atmosphere Skimmers | advanced buildings and ships; refining input |
-| **Organics** ❦ | gathered | Bio-Harvesters, Atmosphere Skimmers | Chemicals input |
+| **Rare Minerals** ◇ | gathered | Core Drills, Mining Fleets | advanced buildings and ships; refining input |
+| **Organics** ❦ | gathered | Bio-Harvesters, Atmospheric Collectors | Chemicals input |
 | **Electronics** ⍯ | refined | Fabrication Center: 2 Metals + 0.5 Rare → 2 | advanced buildings, ships, probes, settling |
 | **Chemicals** ⚗ | refined | Chemical Plant: 2 Organics + 0.5 Rare → 2 | reactors, labs, defenses, ships, settling; ¼ of ship upkeep |
 | **Crypto Shards** ♃ | currency | Finance Districts (+0.05 per level per Cycle), won battles, achievements, selling materials | ship contracts, officers, the Dyson Sphere |
@@ -195,7 +195,8 @@ planet layer has slots; a slot holds one building type, levelled without limit (
 | Planetary mining rig | surface | Metals (+2.5 × rating × size per level) |
 | Core Drill | surface | Rare Minerals (+2 × rating × size per level) |
 | Bio-Harvester | surface | Organics (+1.5 × rating × size per level) |
-| Atmosphere Skimmer | orbit | Organics and Rare Minerals |
+| Mining Fleet | orbit | Rare Minerals (+2 × rating × size per level) |
+| Atmospheric Collector | orbit | Organics (+1.5 × rating × size per level) |
 | Fabrication Center | both | 2 Metals + 0.5 Rare → 2 Electronics |
 | Chemical Plant | both | 2 Organics + 0.5 Rare → 2 Chemicals |
 | Power Plant | both | +6 Power |

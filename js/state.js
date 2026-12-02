@@ -126,6 +126,16 @@ const State = {
       if (!data.history) data.history = [];
       if (!data.graveyard) data.graveyard = []; // v0.86: fallen ships (Ships.bury)
       if (!data.pity) data.pity = { normals: 0, reliefUsed: false }; // v0.87: pity systems
+      // v0.96: the Atmosphere Skimmer (Organics + Rare) split into the Atmospheric Collector (Organics) and the Mining
+      // Fleet (Rare). A skimmer becomes whichever of the two its planet yields more of (Organics on a tie), levels and
+      // building sites included.
+      for (const s of data.systems || []) for (const p of s.planets || []) {
+        const c = p.colony;
+        if (!c || !c.orbit) continue;
+        const to = Economy.rating(p, 'rare') > Economy.rating(p, 'organics') ? 'miningfleet' : 'collector';
+        if (c.orbit.skimmer) { c.orbit[to] = (c.orbit[to] || 0) + c.orbit.skimmer; delete c.orbit.skimmer; }
+        for (const b of c.build || []) if (b.key === 'skimmer') b.key = to;
+      }
       if (!data.trade) { data.trade = []; data.nextTradeId = 1; }
       for (const f of data.fleets || []) if (f.maint != null) { for (const id of f.ships || []) if (data.ships && data.ships[id]) data.ships[id].maint = f.maint; delete f.maint; } // v0.75.1: maintenance per ship
       let dropped = 0;
