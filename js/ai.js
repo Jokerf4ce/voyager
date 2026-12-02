@@ -145,8 +145,10 @@ const AI = {
   // the share alone, so any raid above ~400 power was all Large ships, easy to counter with Small ones.)
   composeRaid(id, power) {
     power *= DATA.raidScale.mixed || 1; // a mixed raid fights better than its power says, so it is built a little lighter
-    const base = { S: 32, M: 70, L: 170 }, rar = Object.entries(DATA.shipRarities).sort((a, b) => a[1].mult - b[1].mult);
-    const maxMult = rar[rar.length - 1][1].mult;
+    // v0.111: Omega is never fitted to a share (it was the cap and the fallback, so from ~300 power about every raid had
+    // one); it only comes from the rare roll at the end (DATA.raidOmega). Escorts stop at DATA.raidOmega.escortMax.
+    const base = { S: 32, M: 70, L: 170 }, rar = Object.entries(DATA.shipRarities).filter(([k]) => k !== 'omega').sort((a, b) => a[1].mult - b[1].mult);
+    const maxMult = rar[rar.length - 1][1].mult, escortMult = DATA.shipRarities[DATA.raidOmega.escortMax].mult;
     // n places (a Medium or Large ship, or a pair of Small ones), within the fleet's space and ship limit
     // (DATA.fleetSlots, DATA.fleetMax; Small 1 slot, Medium 2, Large 3)
     let n = 2;
@@ -165,7 +167,7 @@ const AI = {
       left -= Ships.power(s);
     };
     const escorts = n >= 5 ? ['M', 'S'] : n >= 3 ? [U.pick(['S', 'M'])] : [];
-    for (const z of escorts) make(z, Math.min(power / n, base[z] * maxMult));
+    for (const z of escorts) make(z, Math.min(power / n, base[z] * escortMult));
     for (let i = escorts.length; i < n; i++) {
       const rest = n - i - 1; // places still to fill after this one (each needs a slot and a ship at least)
       const room = DATA.fleetSlots - used - rest, crew = DATA.fleetMax - ships.length - rest;
@@ -181,8 +183,27 @@ const AI = {
       // Small ships fly in pairs: a place holds two of them, each with half the share
       if (z === 'S' && per / 2 / base.S >= 0.6 && room >= 2 * slot('S') && crew >= 2) { const was = left; make('S', per / 2); make('S', per - (was - left)); } else make(z, per);
     }
+    // top-up (v0.111): power still missing (the shares hit the Legendary ceiling) goes into upgrades, commonest ship
+    // first, one rarity at a time, as long as an upgrade doesn't overshoot by more than half its gain
+    const order = rar.map(([k]) => k);
+    for (let guard = 0; guard < 20 && left > 0; guard++) {
+      const pick = ships.map((sh, k) => [sh, k]).filter(([sh]) => order.indexOf(sh.rarity) < order.length - 1)
+        .sort((a, c) => order.indexOf(a[0].rarity) - order.indexOf(c[0].rarity))[0];
+      if (!pick) break;
+      const [o, k] = pick, up = Ships.make(o.type, { owner: id, kindBias: this.weapons[id], rarity: order[order.indexOf(o.rarity) + 1], name: o.name });
+      const gain = Ships.power(up) - Ships.power(o);
+      if (gain <= 0 || gain - left > gain / 2) break;
+      ships[k] = up; left -= gain;
+    }
+    // the rare Omega (v0.111): now and then one ship of the raid is an Omega hull, more often as the Cycles pass
+    if (ships.length && Math.random() < this.omegaChance()) {
+      const k = Math.floor(Math.random() * ships.length), o = ships[k];
+      ships[k] = Ships.make(o.type, { owner: id, kindBias: this.weapons[id], rarity: 'omega', name: o.name });
+    }
     return U.shuffle(ships);
   },
+  // The chance that a raid brings one Omega ship: DATA.raidOmega.perCycle for every Cycle past `from`, up to `max`.
+  omegaChance() { const O = DATA.raidOmega; return Math.min(O.max, Math.max(0, (G.cycle || 0) - O.from) * O.perCycle); },
 
   // The Covenant system nearest to this faction's worlds. Raids go for the outlying colonies first: the capital
   // system is only targeted when it is the only one left (or the only one they can reach).

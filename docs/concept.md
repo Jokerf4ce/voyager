@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.110.0**.
+Version at the time of writing: **v0.111.0**.
 
 ---
 
@@ -493,11 +493,17 @@ When your last system falls the game is lost (§14.2, Game over).
 - **What it brings** (v0.96.1, `AI.composeRaid`): two to five places with **mixed hull sizes**, within one fleet's space (10 slots, 7 ships); a place holds one Medium or Large ship or, since v0.98, a pair of Small ones. A raid of three or
   more always brings smaller escorts (a Medium and a Small in a full fleet, one of them otherwise); every other ship
   picks among the sizes whose rarities can reach its share of the power, sizes the raid doesn't have yet first.
-  Because a mixed raid can't be countered by one hull size, it is built to 88 % of the planned power
-  (`DATA.raidScale.mixed`). Before, a raid's sizes followed its power alone, so every raid above ~400 power was all
+  Because a mixed raid can't be countered by one hull size, it is built to 96 % of the planned power
+  (`DATA.raidScale.mixed`; 88 % before v0.111, when raids still had Omega escorts). Before, a raid's sizes followed its power alone, so every raid above ~400 power was all
   Large ships. Since v0.104 a raid of **400 power or more always brings a Large ship** (`DATA.raidScale.largeFrom`;
   its share is raised so it can be a Normal hull), so the Small-beats-Large counter has something to hit: at 500
-  power about a fifth of the ships are Large (before, none until ~700). Garrisons roll Small, Medium or Large (no Large before Cycle 60, then about 30 %).
+  power about a fifth of the ships are Large (before, none until ~700).
+- **Rarities in raids** (v0.111): each ship's rarity is the one whose stat multiplier fits its share of the power, from
+  Normal up to **Legendary**; escorts stop at **Epic**. Power still missing after that (a large raid hits the Legendary
+  ceiling) is spent on upgrades, commonest ship first, one rarity at a time. **Omega** is never fitted: a raid brings one
+  Omega ship only by a rare roll, **0.01 % per Cycle past Cycle 60, up to 1.5 %** (Cycle 160: 1 %; `DATA.raidOmega`).
+  Before, Omega was both the escorts' cap and the fallback, so about half the raids at 300 power and every raid from
+  ~500 had one. Garrisons roll Small, Medium or Large (no Large before Cycle 60, then about 30 %).
 
 ### 10.3 Pirates — **Decided**
 Pirate dens guard some unclaimed systems from danger 0.3 outward (22 % chance, up to 40 %, `DATA.galaxy.lair*`).

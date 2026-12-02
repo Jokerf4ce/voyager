@@ -2,6 +2,11 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+
+## 0.111.0 — 2026-12-02
+- **Omega ships in raids are rare again.** A raid's rarities are fitted to its power, and Omega was both the escorts' cap and the fallback, so about half the raids at 300 power and every raid from ~500 brought one. Now rarities are fitted from Normal to Legendary only (escorts at most Epic), leftover power goes into upgrading the commonest ships, and Omega only comes from a rare roll: one Omega ship in 0.01 % of raids per Cycle past Cycle 60, up to 1.5 % (Cycle 160: 1 %). `DATA.raidOmega`.
+- Raids lost real strength with their Omega escorts (playtest, 10 games each, 200 Cycles: Commander defences won 39 % → 57 %), so mixed raids are now built to 96 % of the planned power instead of 88 % (`DATA.raidScale.mixed`): Commander back at 41 %, Learning 80 % (71 % before).
+
 ## 0.110.3 — 2026-12-02
 - Added .gitignore for python venv and added fish script for running smoke test locally.
 

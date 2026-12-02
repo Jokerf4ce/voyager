@@ -263,7 +263,11 @@ DATA.raids = { graceColonies: 3, chance: 0.025, cooldown: 12, strength: 0.9 };
 // back slowly when you lose ships (fall). On top of that it creeps up a little every Cycle once raids are possible,
 // so a player who stops growing faces only slowly stronger raids. Each raid is built to threat × the difficulty's
 // raids.strength (±spread), never below floor.
-DATA.raidScale = { rise: 0.15, fall: 0.02, creep: 0.002, floor: 55, spread: 0.15, starterGrace: 25, mixed: 0.88, largeFrom: 400 }; // largeFrom (v0.104): a raid of at least this power always brings a Large ship // starterGrace: Cycles the starting fleet is left out of your strength
+// Omega hulls in raids (v0.111): never fitted to a raid's power, only rolled: a raid brings one Omega ship with a
+// chance of perCycle for every Cycle past `from`, up to `max` (Cycle 160: 1 %, from Cycle 210: 1.5 %). Escorts (the
+// smaller ships of a raid of three or more) are at most escortMax.
+DATA.raidOmega = { from: 60, perCycle: 0.0001, max: 0.015, escortMax: 'epic' };
+DATA.raidScale = { rise: 0.15, fall: 0.02, creep: 0.002, floor: 55, spread: 0.15, starterGrace: 25, mixed: 0.96, largeFrom: 400 }; // largeFrom (v0.104): a raid of at least this power always brings a Large ship // starterGrace: Cycles the starting fleet is left out of your strength
 
 // Difficulty, chosen when a new game starts (G.difficulty; old saves count as 'learning'). It can't be changed later.
 //   costMult   every resource price (buildings, settling, probes, hulls, forge) is multiplied by this; refunds
