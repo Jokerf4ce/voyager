@@ -2,6 +2,10 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.102.3 — 2026-12-02
+- **Scrapping destroys a ship's weapons** (they used to go to the armory). The game says so everywhere you scrap: the ship panel's button reads "Scrap · weapons lost", the confirmation lists the weapons in red ("⚠ Its weapons are destroyed with it") and suggests swapping out any you want to keep, Auto scrap's text and its count ("· 7 weapons lost") and its confirmation warn too, and the Chronicle line says the weapons went with the ship. The armory now fills from wrecks, the Weapon Forge and weapons swapped out of ships. The tutorial and the docs are updated.
+- Tester mode: a new tester game's armory holds every weapon model (all ten guns and the three specials) once for each hull size, at the lowest rarity that rolls it, so any ship can try any weapon.
+
 ## 0.102.2 — 2026-12-02
 - **Hangar screen on phones reworked.** Since v0.98 a fleet was a 10-slot grid that squeezed its ship cards into slivers on narrow screens (the old phone layout no longer applied). Now, up to 820 px wide:
   - A fleet is a list of lanes: one compact row per ship (picture, size, rarity, name, shield and hull bars), the free space as one row ("＋ 3 slots free", or "7 ships: full") and the officer as a row.

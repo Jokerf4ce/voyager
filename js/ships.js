@@ -2,7 +2,7 @@
 //
 // G.ships   { id: ship }          every ship the Covenant owns
 // G.fleets  [{ id, name, ships: [shipId…], mission }]   up to DATA.fleetSlots of space each (Ships.slotsOf: Small 1, Medium/Large 2); ships in no fleet sit in the hangar
-// G.armory  [weapon]               spare weapons (from scrapped ships, wrecks and the forge)
+// G.armory  [weapon]               spare weapons (from wrecks, the forge and weapons swapped out; scrapping destroys a ship's weapons since v0.102.3)
 // Enemy ships (monster lairs, alien garrisons and raids) are the same objects, stored with their owner.
 
 const Ships = {
@@ -302,16 +302,17 @@ const Ships = {
     return Math.min(3, t.slots + (DATA.shipRarities[ship.rarity].extraSlot ? 1 : 0));
   },
 
-  // Scrap a ship: its weapons go to the armory and part of a build cost comes back.
+  // Scrap a ship: it is broken up with its weapons (v0.102.3: they no longer go to the armory), and part of a build
+  // cost comes back.
   scrap(shipId) {
     const ship = G.ships[shipId], f = this.fleetOf(shipId);
     if (!ship || (f && f.mission)) return false;
-    for (const w of ship.weapons) if (w) G.armory.push(w);
+    const lost = this.weaponCount([ship]);
     const cost = this.buildCost(ship.size);
     for (const k in cost) G.res[k] += Math.floor(cost[k] * DATA.scrapRefund);
     delete G.ships[shipId];
     this.cleanup();
-    Log.add(`"${ship.name}" is broken up for parts. Its weapons go to the armory.`);
+    Log.add(`"${ship.name}" is broken up for parts${lost ? `, ${lost === 1 ? 'its weapon' : `its ${lost} weapons`} with it` : ''}.`);
     return true;
   },
 
@@ -331,6 +332,8 @@ const Ships = {
     return true;
   },
   scrapList() { return this.all().filter((s) => this.scrapMatches(s)); },
+  // How many weapons scrapping these ships would destroy.
+  weaponCount(ships) { return ships.reduce((a, s) => a + s.weapons.filter(Boolean).length, 0); },
   // What scrapping these ships would give back.
   scrapRefund(ships) {
     const out = {};
@@ -344,13 +347,12 @@ const Ships = {
     for (const s of ships) {
       const f = this.fleetOf(s.id);
       if (f && f.mission) continue;
-      for (const w of s.weapons) if (w) G.armory.push(w);
-      delete G.ships[s.id];
+      delete G.ships[s.id]; // weapons and all (v0.102.3)
       n++;
     }
     for (const k in refund) G.res[k] += refund[k];
     this.cleanup();
-    if (n) Log.add(`${n} ship${n > 1 ? 's are' : ' is'} broken up for parts (+${Object.entries(refund).map(([k, v]) => `${v} ${DATA.resources[k].name}`).join(', ')}). Their weapons go to the armory.`);
+    if (n) Log.add(`${n} ship${n > 1 ? 's are' : ' is'} broken up for parts, weapons and all (+${Object.entries(refund).map(([k, v]) => `${v} ${DATA.resources[k].name}`).join(', ')}).`);
     return n;
   },
 

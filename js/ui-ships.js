@@ -337,7 +337,7 @@ Object.assign(UI, {
       this.panel(`Armory (${G.armory.length})`, G.armory.length ? ['S', 'M', 'L'].map((z) => {
         const ws = G.armory.filter((w) => w.size === z);
         return ws.length ? `<div class="kv"><span>${DATA.sizes[z].name}</span><span class="wlist">${ws.map((w) => this.weaponChip(w)).join('')}</span></div>` : '';
-      }).join('') : '<p class="muted small">No spare weapons. Scrap ships, salvage wrecks or use the Weapon Forge.</p>');
+      }).join('') : '<p class="muted small">No spare weapons. Salvage wrecks, use the Weapon Forge, or swap a weapon out of a ship. (Scrapping a ship destroys its weapons.)</p>');
     // the ship panel: beside the lists on wide screens; on phones a sheet over the bottom of the screen (✕ closes it)
     return `<div class="fleetscreen"><div>${left}</div><aside class="side ${sel ? 'has-ship' : 'no-ship'}">${sel ? `<button class="icon-btn sheet-close" data-act="selship" data-a="${sel.id}" title="Close">✕</button>${this.shipDetail(sel)}` : this.panel('Ship', '<p class="muted">Select a ship to see its stats, refit its weapons or move it.</p>')}</aside></div>`;
   },
@@ -364,12 +364,12 @@ Object.assign(UI, {
     const f = Ships.scrapFilter(), list = Ships.scrapList(), refund = Ships.scrapRefund(list);
     const opt = (key, val, label, on) => this.btn(label, 'scrapf', `${key}:${val}`, false, 'small' + (on ? ' on' : ''));
     const rars = Object.entries(DATA.shipRarities).filter(([k]) => k !== 'omega');
-    return this.panel('Auto scrap', `<p class="small muted">Break up every ship that matches, at once. Weapons go to the armory; ${Math.round(DATA.scrapRefund * 100)} % of each hull's cost comes back. Omega ships are never scrapped.</p>
+    return this.panel('Auto scrap', `<p class="small muted">Break up every ship that matches, at once: ${Math.round(DATA.scrapRefund * 100)} % of each hull's cost comes back, but <b class="bad">their weapons are destroyed with them</b>. Omega ships are never scrapped.</p>
       <div class="kv"><span>Rarity up to</span><span class="btnrow">${rars.map(([k, r]) => opt('rarity', k, `<span style="color:${r.color}">${r.name}</span>`, f.rarity === k)).join('')}</span></div>
       <div class="kv"><span>Hull</span><span class="btnrow">${['S', 'M', 'L'].map((z) => opt('size', z, DATA.sizes[z].name, f.sizes.includes(z))).join('')}</span></div>
       <div class="kv"><span>Roll quality below</span><span class="btnrow">${[[0, 'Any'], [90, 'Q 90'], [100, 'Q 100'], [110, 'Q 110']].map(([q, l]) => opt('quality', q, l, f.quality === q)).join('')}</span></div>
       <div class="kv"><span>Where</span><span class="btnrow">${opt('fleets', 0, 'Hangar only', !f.fleets)}${opt('fleets', 1, 'Hangar + fleets at home', f.fleets)}</span></div>
-      <div class="kv"><span>Matching</span><b>${list.length} ship${list.length === 1 ? '' : 's'}${list.length ? ` <small class="muted">· back: ${U.costText(refund)}</small>` : ''}</b></div>
+      <div class="kv"><span>Matching</span><b>${list.length} ship${list.length === 1 ? '' : 's'}${list.length ? ` <small class="muted">· back: ${U.costText(refund)}</small> <small class="bad">· ${Ships.weaponCount(list)} weapons lost</small>` : ''}</b></div>
       <div class="btnrow">${this.btn(`Scrap ${list.length} ship${list.length === 1 ? '' : 's'}`, 'autoscrap', '', !list.length, 'danger')}
         ${opt('auto', f.auto ? 0 : 1, f.auto ? '⟳ Auto: on' : '⟳ Auto: off', f.auto)}</div>
       <p class="small muted">${f.auto ? '<b>Auto is on:</b> new ships that match are scrapped as they leave the slipway.' : 'Turn on Auto to scrap new ships that match as soon as they are built.'}</p>`);
@@ -405,7 +405,7 @@ Object.assign(UI, {
         ${G.fleets.filter((x) => x !== f && !x.mission && Ships.fits(x, sh)).map((x) => this.btn('→ ' + U.esc(x.name), 'assign', `${sh.id}|${x.id}`, false, 'small')).join('')}
         ${f ? this.btn('→ Hangar', 'assign', `${sh.id}|hangar`, Ships.hangarFree() <= 0, 'small') : ''}
         ${Ships.canNewFleet() ? this.btn('New fleet with it', 'newfleet', sh.id, false, 'small') : `<button class="btn small" disabled title="Fleets: ${Ships.fleetCount()} of ${Ships.fleetCap()}. You can have one fleet per Orbital Shipyard; build another shipyard for another fleet.">New fleet <small>${Ships.fleetCount()}/${Ships.fleetCap()}</small></button>`}
-        ${this.btn('Scrap', 'scrap', sh.id, false, 'small danger')}</div>`;
+        <button class="btn small danger" data-act="scrap" data-a="${sh.id}" title="Break the ship up: ${Math.round(DATA.scrapRefund * 100)} % of its hull cost back, its weapons destroyed">Scrap <small>weapons lost</small></button></div>`;
     return this.panel('Ship', `${this.shipCard(sh, { cls: 'big' })}
       <p class="small">${t.desc}</p>
       <div class="kv"><span>Class</span><b>${t.name} · ${DATA.sizes[sh.size].name}</b></div>

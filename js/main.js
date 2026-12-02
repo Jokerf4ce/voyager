@@ -145,7 +145,9 @@ const Game = {
     scrap: (a) => {
       const sh = G.ships[a];
       if (!sh) return;
-      UI.modal(`<h2>Scrap "${U.esc(sh.name)}"?</h2><p>The ship is broken up. Its weapons go to the armory and you get back ${Math.round(DATA.scrapRefund * 100)}% of a ${DATA.sizes[sh.size].name} hull's cost.</p>
+      const weps = sh.weapons.filter(Boolean);
+      UI.modal(`<h2>Scrap "${U.esc(sh.name)}"?</h2><p>The ship is broken up and you get back <b>${U.costText(Ships.scrapRefund([sh]))}</b> (${Math.round(DATA.scrapRefund * 100)} % of a ${DATA.sizes[sh.size].name} hull's cost).</p>
+        ${weps.length ? `<p class="bad">⚠ Its weapons are destroyed with it:</p><div class="wlist">${weps.map((w) => UI.weaponChip(w)).join('')}</div><p class="small muted">To keep one, swap it for a weapon from the armory first (the weapon you take out goes to the armory).</p>` : ''}
         <div class="btnrow">${UI.btn('Scrap it', 'scrap-confirm', a, false, 'danger')}${UI.btn('Cancel', 'close')}</div>`);
     },
     'scrap-confirm': (a) => { UI.closeModal(); Ships.scrap(a); if (UI.selShip === a) UI.selShip = null; },
@@ -183,7 +185,7 @@ const Game = {
       if (!list.length) return;
       const names = list.slice(0, 8).map((s) => `<span style="color:${DATA.shipRarities[s.rarity].color}">${U.esc(s.name)}</span> <small class="muted">${DATA.shipTypes[s.type].name}</small>`).join(', ');
       UI.modal(`<h2>Scrap ${list.length} ship${list.length > 1 ? 's' : ''}?</h2><p>${names}${list.length > 8 ? ` and ${list.length - 8} more` : ''}.</p>
-        <p>You get back <b>${U.costText(Ships.scrapRefund(list))}</b>, and their weapons go to the armory. This can't be undone.</p>
+        <p>You get back <b>${U.costText(Ships.scrapRefund(list))}</b>. <span class="bad">⚠ Their ${Ships.weaponCount(list)} weapons are destroyed with them.</span> This can't be undone.</p>
         <div class="btnrow">${UI.btn('Scrap them', 'autoscrap-confirm', '', false, 'danger')}${UI.btn('Cancel', 'close')}</div>`);
     },
     'autoscrap-confirm': () => { UI.closeModal(); Ships.scrapMany(Ships.scrapList().map((s) => s.id)); if (UI.selShip && !G.ships[UI.selShip]) UI.selShip = null; },

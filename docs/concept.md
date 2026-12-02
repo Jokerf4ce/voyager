@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.102.2**.
+Version at the time of writing: **v0.102.3**.
 
 ---
 
@@ -286,7 +286,9 @@ once per battle; Strong or better) and **Virus SLCM** (the target is ☣ **Hacke
 Hacked are **buffs and debuffs** (`DATA.battleEffects`): they last some of the ship's turns and show as a banner on
 its card; the system is made to take more effects.
 
-Weapons come from: the ship roll; **scrapping** a ship (weapons to the armory, 30 % of its hull cost back);
+Weapons come from: the ship roll; swapping one out of a ship (it goes to the armory). **Scrapping** a ship gives 30 % of
+its hull cost back but **destroys its weapons** (since v0.102.3; before, they went to the armory), so swap out a weapon
+to keep it first;
 **wrecks** (30 % chance per destroyed enemy ship, pirates included); the **Weapon Forge** (25 Rare Minerals +
 15 Electronics, rarity rolled like a ship's). **Auto scrap** in the Hangar scraps ships matching a filter, optionally
 as they leave the slipway.
@@ -670,7 +672,7 @@ follows. It can be skipped and replayed from Settings.
   60 Crypto Shards. Since v0.101 it also covers the recent systems: Economy AI and Combat AI researched (Auto building,
   battle Auto and Resolve instantly), four Orbital Shipyards for the Home Guard and three test fleets that show the
   fleet space rules (a mixed fleet with room left, a full one of 10 slots, a 7-ship Small swarm at the limit), ships
-  of every rarity in the hangar, two more officers (one a Legend) leading fleets, special weapons (a Virus SLCM on the Ash Lance, an Overdrive and an EMP in the armory), two ships in the Graveyard, the
+  of every rarity in the hangar, two more officers (one a Legend) leading fleets, a Virus SLCM on the Ash Lance, an armory with every weapon model in every hull size (v0.102.3, to swap in), two ships in the Graveyard, the
   Normal-hull pity one short of its guarantee, two construction sites, a raid on its way built like real raids
   (`AI.composeRaid`), and capacities topped up last so nothing rations. It never earns achievements and never touches
   the real save.
