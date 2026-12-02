@@ -367,7 +367,7 @@ const MusicTracks = [
     chug(M, t, n, accent, vel) {
       const s = M.beat / 4;
       M.crush(t, 40 + n, accent ? s * 1.8 : s * 0.85, vel * (accent ? 1.1 : 1), { drive: 9, bits: 5, from: accent ? 2600 : 1500, to: 380, q: 5 });
-      if (n === 0 || n === 1) M.crush(t, 47 + n, s * 0.85, vel * 0.55, { drive: 9, bits: 5, from: 1400, to: 380, q: 3 });
+      if (!M.lite && (n === 0 || n === 1)) M.crush(t, 47 + n, s * 0.85, vel * 0.55, { drive: 9, bits: 5, from: 1400, to: 380, q: 3 }); // the power chord's fifth (not on phones)
       M.sub(t, 28 + n, s * 0.9, 0.22);
     },
 
@@ -385,7 +385,7 @@ const MusicTracks = [
       }
       if (section === 'riff' || section === 'lead') {
         const riff = this.riffs[k];
-        const vel = section === 'lead' ? 0.075 : 0.11;
+        const vel = section === 'lead' ? 0.047 : 0.068;
         for (const st of steps) {
           const n = riff[st];
           if (n == null) continue;
@@ -409,8 +409,8 @@ const MusicTracks = [
         let beat = 0;
         for (const [n, len] of this.grind[k]) {
           const d = len * M.beat;
-          M.crush(t + beat * M.beat, 40 + n, d * 0.97, 0.1, { drive: 10, bits: 4, from: 500, to: 3000, q: 6, rel: 0.08 });
-          M.crush(t + beat * M.beat, 47 + n, d * 0.97, 0.06, { drive: 10, bits: 4, from: 500, to: 2400, q: 4, rel: 0.08 });
+          M.crush(t + beat * M.beat, 40 + n, d * 0.97, 0.065, { drive: 10, bits: 4, from: 500, to: 3000, q: 6, rel: 0.08 });
+          M.crush(t + beat * M.beat, 47 + n, d * 0.97, 0.04, { drive: 10, bits: 4, from: 500, to: 2400, q: 4, rel: 0.08 });
           M.sub(t + beat * M.beat, 28 + n, d * 0.97, 0.26);
           beat += len;
         }
@@ -480,7 +480,7 @@ const MusicTracks = [
           if (n == null) return;
           let len = 1; while (e + len < line.length && line[e + len] == null) len++;
           const d = len * M.beat / 2 * 0.9;
-          M.crush(t + e * M.beat / 2, 38 + n, d, quiet ? 0.045 : 0.07, { waves: ['sawtooth', 'square'], detune: 6, drive: 6, bits: 4, from: 900, to: 180, q: 6 });
+          M.crush(t + e * M.beat / 2, 38 + n, d, quiet ? 0.04 : 0.062, { waves: ['sawtooth', 'square'], detune: 6, drive: 6, bits: 4, from: 900, to: 180, q: 6 });
           M.sub(t + e * M.beat / 2, 26 + n, d, 0.21);
         });
       }

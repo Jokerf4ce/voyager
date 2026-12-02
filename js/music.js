@@ -15,6 +15,7 @@ const Music = {
   timer: null,
   audioEl: null,         // for recorded tracks
   combatMusic: true,     // v0.106: switch to a battle track (combat: true) while a fight is on, then back
+  perf: 'auto',          // v0.106.1 light audio: 'auto' (on phones and tablets), 'light' or 'full'
   wasFighting: false,    // the fight state at the last bar (switches happen when it changes)
   peaceId: null,         // the track a fight interrupted
   combatTurn: 0,         // which battle track is next
@@ -48,12 +49,13 @@ const Music = {
       if (['order', 'shuffle', 'repeat'].includes(p.mode)) this.mode = p.mode;
       if (this.tracks.some((t) => t.id === p.trackId && !t.combat)) this.trackId = p.trackId;
       if (typeof p.combatMusic === 'boolean') this.combatMusic = p.combatMusic;
+      if (['auto', 'light', 'full'].includes(p.perf)) this.perf = p.perf;
     } catch (e) { /* storage unavailable */ }
     if (!this.trackId) this.trackId = this.tracks[0].id;
   },
   setCombatMusic(on) { this.combatMusic = !!on; this.savePrefs(); },
   savePrefs() {
-    try { localStorage.setItem(this.prefsKey, JSON.stringify({ enabled: this.enabled, volume: this.volume, mode: this.mode, trackId: this.peaceId && this.wasFighting ? this.peaceId : this.trackId, combatMusic: this.combatMusic })); } catch (e) { /* ignore */ }
+    try { localStorage.setItem(this.prefsKey, JSON.stringify({ enabled: this.enabled, volume: this.volume, mode: this.mode, trackId: this.peaceId && this.wasFighting ? this.peaceId : this.trackId, combatMusic: this.combatMusic, perf: this.perf })); } catch (e) { /* ignore */ }
   },
 
   // ---- audio graph ----
@@ -67,7 +69,8 @@ const Music = {
     this.out.connect(comp); comp.connect(makeup); makeup.connect(ctx.destination);
     this.dry = ctx.createGain(); this.dry.gain.value = 0.55; this.dry.connect(this.out);
     this.verb = ctx.createConvolver();
-    this.verb.buffer = this.impulse(ctx, 5.5, 2.6);
+    if (this.lite) { this.verb.channelCount = 1; this.verb.channelCountMode = 'explicit'; } // light audio: one convolution, not two
+    this.verb.buffer = this.impulse(ctx, this.lite ? 3 : 5.5, 2.6, this.lite ? 1 : 2);
     this.wet = ctx.createGain(); this.wet.gain.value = 0.9;
     this.verb.connect(this.wet); this.wet.connect(this.out);
   },
@@ -75,24 +78,35 @@ const Music = {
   gainFor(v) { return Math.pow(v, 1.5); },
 
   // A cathedral-sized reverb: stereo noise with an exponential tail.
-  impulse(ctx, seconds, decay) {
+  impulse(ctx, seconds, decay, channels = 2) {
     const len = Math.floor(ctx.sampleRate * seconds);
-    const buf = ctx.createBuffer(2, len, ctx.sampleRate);
-    for (let ch = 0; ch < 2; ch++) {
+    const buf = ctx.createBuffer(channels, len, ctx.sampleRate);
+    for (let ch = 0; ch < channels; ch++) {
       const d = buf.getChannelData(ch);
       for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
     }
     return buf;
   },
 
+  // Route a note into the mix: `dry` of it straight, `wet` into the reverb. The pair of send gains is made once per
+  // combination and shared by every note (v0.106.1: it used to be two new nodes per note).
   send(node, dry, wet) {
-    const a = this.ctx.createGain(); a.gain.value = dry; node.connect(a); a.connect(this.dry);
-    const b = this.ctx.createGain(); b.gain.value = wet; node.connect(b); b.connect(this.verb);
+    this.sends = this.sends && this.sends.ctx === this.ctx ? this.sends : { ctx: this.ctx };
+    const key = dry + '|' + wet;
+    let s = this.sends[key];
+    if (!s) {
+      s = this.ctx.createGain();
+      const a = this.ctx.createGain(); a.gain.value = dry; s.connect(a); a.connect(this.dry);
+      const b = this.ctx.createGain(); b.gain.value = wet; s.connect(b); b.connect(this.verb);
+      this.sends[key] = s;
+    }
+    node.connect(s);
   },
 
   // ---- instruments ----
   // A choir voice: detuned saws shaped by vowel formant filters, with slow vibrato.
   voice(t, midi, dur, vel, vowel = 'ah', voices = 3) {
+    if (this.lite) voices = Math.min(voices, 2); // light audio: two voices per choir note
     const ctx = this.ctx, f0 = this.midiHz(midi);
     const env = ctx.createGain();
     const att = Math.min(0.9, dur * 0.3), rel = Math.min(1.6, dur * 0.4);
@@ -308,92 +322,120 @@ const Music = {
   },
   shaper(kind, amount) { const s = this.ctx.createWaveShaper(); s.curve = this.curve(kind, amount); s.oversample = 'none'; return s; },
 
+  // Shared effect buses (v0.106.1): every note of a kind plays into one chain (drive → bit crush → filter → the dry and
+  // reverb sends) made once per audio context, instead of building its own. That keeps the battle tracks light enough
+  // for phones (about a third of the audio nodes), and notes that ring together distort together, like an amp.
+  // Notes play into it at full level (so each distorts as it did with its own chain); `level` is their volume,
+  // applied after the distortion. One bus per combination, so a track uses a dozen or so in all.
+  bus(drive, bits, dry, wet, level = 1, lowpass = 0) {
+    level = Math.round(level * 1000) / 1000;
+    const key = [drive, bits, dry, wet, level, lowpass].join('|');
+    this.buses = this.buses && this.buses.ctx === this.ctx ? this.buses : { ctx: this.ctx };
+    if (this.buses[key]) return this.buses[key];
+    const ctx = this.ctx, input = ctx.createGain();
+    let node = input;
+    if (drive) { const d = this.shaper('drive', drive); node.connect(d); node = d; }
+    if (bits) { const b = this.shaper('bits', bits); node.connect(b); node = b; }
+    if (lowpass) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lowpass; node.connect(f); node = f; }
+    const out = ctx.createGain(); out.gain.value = level; node.connect(out);
+    this.send(out, dry, wet);
+    return (this.buses[key] = input);
+  },
+  // Light audio (v0.106.1): on phones and tablets by default (Settings → Music can force it on or off). The audio
+  // runs at 24 kHz instead of 44.1–48 kHz (half the work for every sound), the reverb is mono with a shorter tail,
+  // choir notes use two voices instead of three, and battle-track notes one oscillator and fewer doublings.
+  get lite() {
+    if (this.perf === 'light') return true;
+    if (this.perf === 'full') return false;
+    return typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(max-width: 820px), (pointer: coarse)').matches;
+  },
+  // Switch light audio: the audio context is rebuilt at the new sample rate (music, sound effects and voice share it).
+  setPerf(mode) {
+    this.perf = mode; this.savePrefs();
+    const was = !!this.timer;
+    if (was) { clearInterval(this.timer); this.timer = null; this.stopRecorded(); }
+    if (this.ctx && this.ctx.close) { try { this.ctx.close(); } catch (e) { /* ignore */ } }
+    this.ctx = null; this.buses = null; this.sends = null; this.curves = null; this.noiseBuf = null; this.hatBus = null;
+    if (typeof Voice !== 'undefined') { Voice.ctx = null; Voice.buffers = {}; }
+    if (was) this.start();
+  },
+
   // A distorted, bit-crushed synth (riffs, stabs, leads). o: { waves, detune, drive, bits, from, to, q, att, rel, dry, wet, glide }
+  // Per note: its oscillators, a sweeping filter and an envelope, into the shared bus for its drive and bit depth.
   crush(t, midi, dur, vel, o = {}) {
     const ctx = this.ctx, f0 = this.midiHz(midi);
+    const all = o.waves || ['sawtooth', 'square'], waves = this.lite ? all.slice(0, 1) : all, peak = 1 / waves.length;
     const env = ctx.createGain(), att = o.att ?? 0.004, rel = Math.min(o.rel ?? 0.05, dur * 0.5);
     env.gain.setValueAtTime(0, t);
-    env.gain.linearRampToValueAtTime(vel, t + att);
-    env.gain.setValueAtTime(vel, t + Math.max(att, dur - rel));
+    env.gain.linearRampToValueAtTime(peak, t + att);
+    env.gain.setValueAtTime(peak, t + Math.max(att, dur - rel));
     env.gain.linearRampToValueAtTime(0, t + dur);
-    const mix = ctx.createGain(); mix.gain.value = 0.5;
-    const waves = o.waves || ['sawtooth', 'square'];
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = o.q ?? 4;
+    lp.frequency.setValueAtTime(o.from ?? 2400, t);
+    lp.frequency.exponentialRampToValueAtTime(Math.max(60, o.to ?? 500), t + Math.max(0.03, dur));
     waves.forEach((type, k) => {
       const osc = ctx.createOscillator(); osc.type = type;
       osc.frequency.setValueAtTime(f0, t);
       if (o.glide) osc.frequency.exponentialRampToValueAtTime(this.midiHz(midi + o.glide), t + dur);
       osc.detune.value = (k - (waves.length - 1) / 2) * (o.detune ?? 12);
-      osc.connect(mix); osc.start(t); osc.stop(t + dur + 0.05);
+      osc.connect(lp); osc.start(t); osc.stop(t + dur + 0.05);
     });
-    const drive = this.shaper('drive', o.drive ?? 6), bits = this.shaper('bits', o.bits ?? 5);
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = o.q ?? 4;
-    lp.frequency.setValueAtTime(o.from ?? 2400, t);
-    lp.frequency.exponentialRampToValueAtTime(Math.max(60, o.to ?? 500), t + Math.max(0.03, dur));
-    mix.connect(drive); drive.connect(bits); bits.connect(lp); lp.connect(env);
-    this.send(env, o.dry ?? 0.8, o.wet ?? 0.12);
+    lp.connect(env);
+    env.connect(this.bus(o.drive ?? 6, o.bits ?? 5, o.dry ?? 0.8, o.wet ?? 0.12, vel));
   },
   // A punchy, driven kick.
   kick(t, vel) {
     const ctx = this.ctx, o = ctx.createOscillator(); o.type = 'sine';
     o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
-    const g = ctx.createGain(); g.gain.setValueAtTime(vel, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
-    const d = this.shaper('drive', 3);
-    o.connect(d); d.connect(g); o.start(t); o.stop(t + 0.35);
-    this.send(g, 0.9, 0.05);
+    const g = ctx.createGain(); g.gain.setValueAtTime(1, t); g.gain.exponentialRampToValueAtTime(0.002, t + 0.32);
+    o.connect(g); o.start(t); o.stop(t + 0.35);
+    g.connect(this.bus(1.4, 0, 0.9, 0.05, vel)); // a light drive: it now acts on the fading hit, so more would stretch it
   },
   // A crushed snare: a short tone and a burst of noise through a staircase.
   snare(t, vel, bits = 4) {
     const ctx = this.ctx, g = ctx.createGain();
-    g.gain.setValueAtTime(vel, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+    g.gain.setValueAtTime(0.7, t); g.gain.exponentialRampToValueAtTime(0.002, t + 0.22);
     const n = ctx.createBufferSource(); n.buffer = this.noiseBuffer();
     const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1800; bp.Q.value = 0.8;
     const tone = ctx.createOscillator(); tone.type = 'triangle'; tone.frequency.setValueAtTime(220, t); tone.frequency.exponentialRampToValueAtTime(140, t + 0.08);
     const tg = ctx.createGain(); tg.gain.value = 0.6;
-    const cr = this.shaper('bits', bits);
-    n.connect(bp); bp.connect(cr); tone.connect(tg); tg.connect(cr); cr.connect(g);
+    n.connect(bp); bp.connect(g); tone.connect(tg); tg.connect(g);
     n.start(t, Math.random() * 1.5); n.stop(t + 0.25); tone.start(t); tone.stop(t + 0.12);
-    this.send(g, 0.8, 0.2);
+    g.connect(this.bus(0, bits, 0.8, 0.2, vel / 0.7));
   },
   // A closed hi-hat tick (open = longer).
   hat(t, vel, open = false) {
     const ctx = this.ctx, n = ctx.createBufferSource(); n.buffer = this.noiseBuffer();
-    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 7000;
     const g = ctx.createGain(); g.gain.setValueAtTime(vel, t); g.gain.exponentialRampToValueAtTime(0.001, t + (open ? 0.25 : 0.045));
-    n.connect(hp); hp.connect(g); n.start(t, Math.random() * 1.5); n.stop(t + 0.3);
-    this.send(g, 0.6, 0.1);
+    n.connect(g); n.start(t, Math.random() * 1.5); n.stop(t + 0.3);
+    if (!this.hatBus || this.hatBus.context !== ctx) { const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 7000; this.send(hp, 0.6, 0.1); this.hatBus = hp; }
+    g.connect(this.hatBus);
   },
   // A sub bass under the riffs (lightly driven so it is heard on small speakers).
   sub(t, midi, dur, vel) {
     const ctx = this.ctx, o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = this.midiHz(midi);
-    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + 0.01);
-    g.gain.setValueAtTime(vel, t + Math.max(0.01, dur - 0.04)); g.gain.linearRampToValueAtTime(0, t + dur);
-    const d = this.shaper('drive', 2.2);
-    o.connect(d); d.connect(g); o.start(t); o.stop(t + dur + 0.05);
-    this.send(g, 0.9, 0.02);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.01);
+    g.gain.setValueAtTime(1, t + Math.max(0.01, dur - 0.04)); g.gain.linearRampToValueAtTime(0, t + dur);
+    o.connect(g); o.start(t); o.stop(t + dur + 0.05);
+    g.connect(this.bus(2.2, 0, 0.9, 0.02, vel));
   },
   // A low square beep, like a machine's warning (slightly crushed).
   beep(t, midi, dur, vel, bits = 6) {
     const ctx = this.ctx, o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = this.midiHz(midi);
-    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + 0.003);
-    g.gain.setValueAtTime(vel, t + Math.max(0.004, dur - 0.01)); g.gain.linearRampToValueAtTime(0, t + dur);
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400;
-    const cr = this.shaper('bits', bits);
-    o.connect(cr); cr.connect(lp); lp.connect(g); o.start(t); o.stop(t + dur + 0.02);
-    this.send(g, 0.7, 0.35);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.003);
+    g.gain.setValueAtTime(1, t + Math.max(0.004, dur - 0.01)); g.gain.linearRampToValueAtTime(0, t + dur);
+    o.connect(g); o.start(t); o.stop(t + dur + 0.02);
+    g.connect(this.bus(0, bits, 0.7, 0.35, vel, 1400));
   },
   // An industrial clank: a metal strike that is cut short (a hammer on a pipe), plus a click of noise.
   clank(t, midi, vel) {
     const ctx = this.ctx, f0 = this.midiHz(midi);
     const env = ctx.createGain(); env.gain.setValueAtTime(vel, t); env.gain.exponentialRampToValueAtTime(0.0008, t + 0.35);
-    for (const [ratio, idx] of [[1.414, 3], [3.17, 1.5]]) {
+    for (const [ratio, idx] of (this.lite ? [[1.414, 3]] : [[1.414, 3], [3.17, 1.5]])) {
       const car = ctx.createOscillator(), mod = ctx.createOscillator(), mg = ctx.createGain();
       car.frequency.value = f0; mod.frequency.value = f0 * ratio; mg.gain.setValueAtTime(f0 * idx, t); mg.gain.exponentialRampToValueAtTime(f0 * 0.2, t + 0.3);
       mod.connect(mg); mg.connect(car.frequency); car.connect(env); car.start(t); mod.start(t); car.stop(t + 0.4); mod.stop(t + 0.4);
     }
-    const n = ctx.createBufferSource(); n.buffer = this.noiseBuffer();
-    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 3200; bp.Q.value = 2;
-    const ng = ctx.createGain(); ng.gain.setValueAtTime(vel * 0.6, t); ng.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
-    n.connect(bp); bp.connect(ng); ng.connect(env); n.start(t, Math.random()); n.stop(t + 0.06);
     this.send(env, 0.6, 0.45);
   },
 
@@ -485,7 +527,8 @@ const Music = {
   // larger buffers stop the crackle you get when the audio thread falls behind. Old browsers that don't take
   // options get the default.
   newContext(AC) {
-    try { return new AC({ latencyHint: 'playback' }); } catch (e) { return new AC(); }
+    const opts = this.lite ? { latencyHint: 'playback', sampleRate: 24000 } : { latencyHint: 'playback' };
+    try { return new AC(opts); } catch (e) { try { return new AC({ latencyHint: 'playback' }); } catch (e2) { return new AC(); } }
   },
 
   // ---- playback ----

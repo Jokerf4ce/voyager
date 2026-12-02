@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.106.0**.
+Version at the time of writing: **v0.106.1**.
 
 ---
 
@@ -641,6 +641,13 @@ follows. It can be skipped and replayed from Settings.
   inspired by Frank Klepacki's industrial RTS scores. Both are original compositions. The engine gained hard synths
   for them: `M.crush` (detuned saws/squares through soft clipping and a bit-depth staircase), `M.kick`, `M.snare`,
   `M.hat`, `M.sub`, `M.beep` and `M.clank`.
+- **Light audio** (v0.106.1, against crackling on phones): Settings → Music → *Light audio: Auto / On / Off*. Auto
+  turns it on for phones and tablets (narrow or touch screens). The shared audio context (music, sound effects and
+  the Assistant) runs at **24 kHz** instead of 44.1–48 kHz, the reverb is mono with a 3-second tail (5.5 s, stereo
+  otherwise), choir notes use two voices instead of three, and battle-track notes one oscillator and no doubled
+  fifths. Measured: rendering all eight tracks costs about a sixth of what it did on a phone (5.6 s instead of 37.3 s
+  for 20 s of each). Everywhere, notes share their send gains, and the battle synths share their distortion chains
+  (`Music.bus`, one per sound and level), so far fewer audio nodes are made per second.
 - **Sound effects** (`js/sfx.js`) are synthesised and cached; any effect can be replaced by a recorded file
   (`Sfx.files`, with the synthesised one as fallback): End Cycle (`cycle.mp3`), hull, shield and miss hits
   (`hull.mp3`, `shield.mp3`, `evade.mp3`). Synthesised: star click, new ship (dark chord for Epic+), battle shots,

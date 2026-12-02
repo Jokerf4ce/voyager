@@ -113,7 +113,7 @@ const Game = {
   // and on its practice steps fight the practice battle. Anything else nudges the tutorial panel instead.
   tourSafe: new Set(['screen', 'close', 'selship', 'gofleets', 'gobattle', 'gocolony', 'colsys', 'colopen', 'colback', 'goyard', 'hangarsort', 'statsmetric', 'statsview', 'statsrange', 'statsscale', 'statspreset',
     'bopen', 'bshow', 'selplanet', 'mapsys', 'opensys', 'mapzoom', 'maphome', 'mapcenter', 'splashclose',
-    'rules', 'officerinfo', 'tutorial', 'tutnext', 'tutback', 'tutskip', 'tutmin', 'music', 'musicplay', 'musicskip', 'musiccombat', 'setopen', 'musicmode', 'voice', 'voicetest', 'sfx', 'subtitles']),
+    'rules', 'officerinfo', 'tutorial', 'tutnext', 'tutback', 'tutskip', 'tutmin', 'music', 'musicplay', 'musicskip', 'musiccombat', 'musicperf', 'setopen', 'musicmode', 'voice', 'voicetest', 'sfx', 'subtitles']),
   // Actions that make their own sound (or one that follows right away), so they don't also click.
   ownSound: new Set(['officer', 'buildship', 'forge', 'bfire', 'brestore', 'build', 'project', 'buildauto', 'bauto', 'bplace', 'sfx', 'voicetest', 'difficulty']),
   tourPractice: new Set(['officer', 'bfire', 'bswapnav', 'brestore', 'bswapconfirm', 'battleauto', 'bresolve', 'bretreat', 'bdefend']),
@@ -257,6 +257,7 @@ const Game = {
     musicplay: (a) => { Music.play(a); },
     musicskip: () => { Music.skip(); },
     musiccombat: () => { Music.setCombatMusic(!Music.combatMusic); },
+    musicperf: () => { Music.setPerf({ auto: 'light', light: 'full', full: 'auto' }[Music.perf]); }, // Auto → On → Off
     musicmode: (a) => { Music.setMode(a); },
     voice: () => { Voice.toggle(); },
     voicetest: () => { Voice.enabled = true; Voice.savePrefs(); Voice.failedAt = {}; Voice.trigger('test', true); },

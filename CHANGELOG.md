@@ -2,6 +2,10 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.106.1 — 2026-12-02
+- **Less processing for the music (crackling on phones).** New **Light audio** setting (Settings → Music: Auto / On / Off; Auto = on for phones and tablets): all sound runs at 24 kHz instead of 44.1–48 kHz (half the work for every note), the reverb is mono with a 3-second tail instead of stereo 5.5 s, choir notes use two voices instead of three, and battle-track notes one oscillator without doubled fifths. Switching rebuilds the audio context; music keeps playing. Measured with the whole soundtrack (20 s of each of the eight tracks): 37.3 s of rendering work on a phone before, 5.6 s now, about a sixth (Plasma Burns 0.58× → 0.09× of real time).
+- On every device: notes share their send gains (each note used to make two), and the battle synths share their distortion and bit-crush chains (`Music.bus`), which halves the battle tracks' audio nodes (Plasma Burns 160 → 78 per second). With a fixed random seed, the older tracks render exactly as before in full mode; both battle tracks were levelled back to their previous loudness.
+
 ## 0.106.0 — 2026-12-02
 - **Battle music.** When a fight starts, the music cuts to a battle track at the next bar (the two take turns), and when it is over it goes back to the track it interrupted. Settings → Music has a **⚔ Battle music** on/off switch; battle tracks carry a ⚔ tag in the track list and can be played by hand. Battle tracks are left out of the normal rotation.
 - **Plasma Burns** (new battle track, 150 BPM, E Phrygian): chugging distorted, bit-crushed riffs over a double kick, a half-time breakdown of crushed power chords, a dissonant square lead, and a break of static under a siren. Inspired by Andrew Hulshult's industrial-metal shooter scores (an original piece, not a cover).
