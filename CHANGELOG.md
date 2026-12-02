@@ -2,6 +2,12 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.106.3 — 2026-12-02
+- Fix: on desktop the Settings → Music tile hid its **Tracks** button (so no track could be picked), because tiles had a fixed 150 px height and v0.106 added two rows. Tiles now grow with their content on every screen size, and the Music tile is more compact: Tracks sits next to Next, Battle music and Light audio share a row (their explanations moved into hover cards). The smoke test now checks that no Settings tile cuts off its content and that the track list opens.
+
+## 0.106.2 — 2026-12-02
+- New Assistant voice line: `assets/voice/battle_control.mp3`.
+
 ## 0.106.1 — 2026-12-02
 - **Less processing for the music (crackling on phones).** New **Light audio** setting (Settings → Music: Auto / On / Off; Auto = on for phones and tablets): all sound runs at 24 kHz instead of 44.1–48 kHz (half the work for every note), the reverb is mono with a 3-second tail instead of stereo 5.5 s, choir notes use two voices instead of three, and battle-track notes one oscillator without doubled fifths. Switching rebuilds the audio context; music keeps playing. Measured with the whole soundtrack (20 s of each of the eight tracks): 37.3 s of rendering work on a phone before, 5.6 s now, about a sixth (Plasma Burns 0.58× → 0.09× of real time).
 - On every device: notes share their send gains (each note used to make two), and the battle synths share their distortion and bit-crush chains (`Music.bus`), which halves the battle tracks' audio nodes (Plasma Burns 160 → 78 per second). With a fixed random seed, the older tracks render exactly as before in full mode; both battle tracks were levelled back to their previous loudness.

@@ -16,6 +16,7 @@ On 1920×1080, 1366×768, a 390×844 phone and a 360×740 phone, each in a fresh
 - the real game loads to its welcome, and tester mode generates its game, without a script error;
 - every screen of the side menu renders with content and without a script error; on phones the page may not
   get wider than the screen;
+- **Settings:** no tile cuts off its content (the check that would have caught v0.106's hidden Tracks button), and the music track list opens;
 - **Hangar:** fleet cards are wide enough to read (at least 200 px on phones, 80 px otherwise: the check that would
   have caught the v0.98 phone layout), the ship panel opens (as a bottom sheet on phones), the scrap dialog warns
   that the weapons are destroyed, and a weapon is swapped from the armory;

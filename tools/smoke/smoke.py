@@ -6,6 +6,7 @@ It checks, on a desktop, a laptop and two phone screen sizes:
     with content, and on phones without the page getting wider than the screen
   - a battle: an attack is started and played (a weapon fired, a move planned and confirmed, Auto, Resolve instantly),
     then a defence against a raid; the board fits the screen on desktop and laptop
+  - Settings: no tile cuts off its content, and the music track list opens;
   - the Hangar: fleet cards are wide enough to read; a ship is selected (on phones its panel must open as a sheet), the scrap dialog opens and closes,
     a weapon is swapped from the armory
   - five Cycles are ended, the game is saved and reloaded (the Cycle must survive)
@@ -93,6 +94,15 @@ def test_size(browser, base, size, run, labs):
         run.check(size, f'screen {sc}', not bad and info['text'] > 20 and not wide,
                   '; '.join(bad[:2]) or (f'page {info["sw"]}px wide on a {info["w"]}px screen' if wide else 'empty'))
         run.shot(page, size, f'screen-{sc}')
+
+    # --- settings: no tile may hide its content (v0.106.3: the Music tile hid its Tracks button), and the track list opens
+    page.evaluate("(() => { UI.screen = 'settings'; UI.setOpen = {}; UI.render(); })()")
+    clipped = page.evaluate("[...document.querySelectorAll('.stile')].filter((t) => t.scrollHeight > t.clientHeight + 1).map((t) => t.querySelector('h4').innerText)")
+    run.check(size, 'settings: no tile cut off', not clipped, ', '.join(clipped))
+    page.locator('[data-act=setopen][data-a=tracks]').click()
+    page.wait_for_timeout(150)
+    run.check(size, 'settings: the track list opens', page.evaluate("document.querySelectorAll('.tracks .track').length") == page.evaluate('Music.tracks.length'))
+    page.evaluate("(() => { UI.setOpen = {}; UI.render(); })()")
 
     # --- hangar: select a ship, scrap dialog, swap a weapon
     n = len(errs)
