@@ -987,10 +987,11 @@ const UI = {
       <div class="srow">${onoff(Music.enabled, 'music')}${slider(Music.volume, 'volume', 'Music volume')}</div>
       <div class="srow">${[['order', 'In order'], ['shuffle', 'Shuffle'], ['repeat', 'Repeat one']].map(([m, l]) => this.btn(l, 'musicmode', m, false, 'small' + (Music.mode === m ? ' on' : ''))).join('')}</div>
       <div class="srow"><small class="muted snow">${playing ? `♪ ${U.esc(playing.name)}` : 'Nothing playing'}</small>${this.btn('Next ▸▸', 'musicskip', '', !Music.timer, 'small')}</div>
+      <div class="srow">${this.btn(`⚔ Battle music: ${Music.combatMusic ? 'On' : 'Off'}`, 'musiccombat', '', false, 'small' + (Music.combatMusic ? ' on' : ''))}<small class="muted">a battle track while you fight, then back</small></div>
       <div class="srow">${toggle('tracks', `Tracks (${Music.tracks.length})`)}</div>`);
     const tracks = open.tracks ? `<div class="sdrawer"><div class="tracks">${Music.tracks.map((t) => {
       const now = Music.timer && Music.trackId === t.id;
-      return `<div class="track ${now ? 'now' : ''}"><div><b>${now ? '♪ ' : ''}${U.esc(t.name)}</b><br><small class="muted">${U.esc(t.mood || '')}</small></div>
+      return `<div class="track ${now ? 'now' : ''}"><div><b>${now ? '♪ ' : ''}${U.esc(t.name)}</b>${t.combat ? ' <small class="lvl">⚔ battle</small>' : ''}<br><small class="muted">${U.esc(t.mood || '')}</small></div>
         ${this.btn(now ? 'Playing' : '▶ Play', 'musicplay', t.id, now, 'small ' + (now ? 'on' : ''))}</div>`;
     }).join('')}</div></div>` : '';
 

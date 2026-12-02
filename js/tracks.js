@@ -3,7 +3,9 @@
 // Generative track: { id, name, mood, root (MIDI), scale, bpm, bars, bar(M, t, i) }
 //   bar() is called once per bar with the engine M, the start time t and the bar number i within the track,
 //   and schedules notes with M's instruments: M.voice, M.strings, M.drone, M.drum, M.bell, M.brass,
-//   and for the dark tracks M.noise (wind/static), M.glide (sliding moans), M.metal (struck metal), M.crackle (static ticks).
+//   and for the dark tracks M.noise (wind/static), M.glide (sliding moans), M.metal (struck metal), M.crackle (static ticks),
+//   and for the battle tracks (v0.106) M.crush (distorted, bit-crushed synth), M.kick, M.snare, M.hat, M.sub, M.beep, M.clank.
+// combat: true marks a battle track: played while a fight is on (Music.checkFight), not in the normal rotation.
 //   Use M.degree(d, octave) / M.triad(d, octave) for notes in the track's scale; M.intensity is 0..1 (battles).
 // Recorded track: { id, name, mood, src: 'assets/music/file.mp3' } plays an audio file instead.
 
@@ -329,6 +331,167 @@ const MusicTracks = [
       const dv = (section === 'dread' ? 0.35 : section === 'collapse' ? 0.5 : 0.18) + hot * 0.4;
       if (i % 2 === 0 || section !== 'creak') M.drum(t, 0.5 * dv, 0.7);
       if (section !== 'creak' && Math.random() < 0.6) M.drum(t + M.beat * (2 + (Math.random() < 0.5 ? 0.33 : 0)), 0.35 * dv, 0.75);
+    },
+  },
+
+  // ---------------------------------------------------------------------------
+  // Battle tracks (v0.106): combat: true. They play while a fight is on (Music.checkFight) and are left out of the
+  // normal rotation. Distorted, bit-crushed synths (M.crush), driven drums (M.kick, M.snare, M.hat), sub bass (M.sub).
+  {
+    id: 'plasma',
+    name: 'Plasma Burns',
+    combat: true,
+    mood: 'Battle: chugging bit-crushed riffs, double-kick drums, a dissonant lead screaming over the fire.',
+    root: 28,                              // E1
+    scale: [0, 1, 3, 5, 7, 8, 10],         // E Phrygian: the flat second is the menace
+    bpm: 150,
+    bars: 64,
+    form: ['intro', 'riff', 'riff', 'grind', 'lead', 'riff', 'break', 'lead'],
+    // 16th-note riffs: semitones above E2 (null = rest). Low chugs on the root, accents on the flat 2nd, minor 3rd and tritone.
+    riffs: [
+      [0, 0, null, 0, 0, null, 0, 0, null, 0, 0, null, 1, null, 0, null],
+      [0, 0, null, 0, 0, null, 0, 0, 3, null, 3, null, 1, 1, null, null],
+      [0, 0, null, 0, 0, null, 0, 0, null, 0, 0, null, 6, null, 5, null],
+      [0, null, 0, 0, null, 0, 0, null, 8, null, 7, null, 6, null, 1, null],
+    ],
+    // the breakdown's chords: [semitones, beats]
+    grind: [[[0, 2], [1, 2]], [[0, 2], [6, 2]], [[0, 2], [1, 2]], [[8, 2], [7, 1], [6, 1]]],
+    // the lead: eighth notes, semitones above E4 (null = hold or rest)
+    lead: [
+      [7, null, 8, 7, 5, null, 3, 1],
+      [0, null, null, 1, 3, null, 1, null],
+      [7, null, 8, 10, 12, null, 10, 8],
+      [7, null, 6, null, 1, null, 0, null],
+    ],
+
+    chug(M, t, n, accent, vel) {
+      const s = M.beat / 4;
+      M.crush(t, 40 + n, accent ? s * 1.8 : s * 0.85, vel * (accent ? 1.1 : 1), { drive: 9, bits: 5, from: accent ? 2600 : 1500, to: 380, q: 5 });
+      if (n === 0 || n === 1) M.crush(t, 47 + n, s * 0.85, vel * 0.55, { drive: 9, bits: 5, from: 1400, to: 380, q: 3 });
+      M.sub(t, 28 + n, s * 0.9, 0.22);
+    },
+
+    bar(M, t, i) {
+      const phrase = Math.floor(i / 4), k = i % 4, section = this.form[phrase % this.form.length];
+      const s = M.beat / 4, hot = M.intensity;
+      const steps = [...Array(16).keys()];
+
+      if (section === 'intro') {
+        if (k === 0) M.crush(t, 40, M.barLen * 4, 0.07, { waves: ['sawtooth', 'sawtooth'], detune: 18, drive: 4, bits: 4, from: 180, to: 3200, q: 8, att: M.barLen * 2, rel: 0.4, wet: 0.4 });
+        if (k >= 1) for (const b of [0, 1, 2, 3]) M.kick(t + b * M.beat, 0.5);
+        if (k >= 2) for (let e = 0; e < 8; e++) M.hat(t + e * M.beat / 2, e % 2 ? 0.04 : 0.06);
+        if (k === 3) for (let r = 0; r < 16; r++) M.snare(t + r * s, 0.06 + r * 0.012);
+        return;
+      }
+      if (section === 'riff' || section === 'lead') {
+        const riff = this.riffs[k];
+        const vel = section === 'lead' ? 0.075 : 0.11;
+        for (const st of steps) {
+          const n = riff[st];
+          if (n == null) continue;
+          this.chug(M, t + st * s, n, n !== 0, vel);
+          M.kick(t + st * s, st % 4 === 0 ? 0.55 : 0.32);
+        }
+        M.snare(t + 4 * s, 0.3); M.snare(t + 12 * s, 0.3);
+        if (k === 0) M.hat(t, 0.12, true);
+        for (let e = 0; e < (hot > 0.5 ? 16 : 8); e++) M.hat(t + e * (hot > 0.5 ? s : s * 2), 0.04);
+        if (section === 'lead') {
+          const line = this.lead[k];
+          line.forEach((n, e) => {
+            if (n == null) return;
+            let len = 1; while (e + len < line.length && line[e + len] == null) len++;
+            M.crush(t + e * M.beat / 2, 64 + n, len * M.beat / 2 * 0.95, 0.06, { waves: ['square', 'sawtooth'], detune: 9, drive: 4, bits: 6, from: 3800, to: 1600, q: 2, rel: 0.06, wet: 0.3 });
+          });
+        }
+        return;
+      }
+      if (section === 'grind') { // half-time breakdown: long crushed chords, the filter opening across the bar
+        let beat = 0;
+        for (const [n, len] of this.grind[k]) {
+          const d = len * M.beat;
+          M.crush(t + beat * M.beat, 40 + n, d * 0.97, 0.1, { drive: 10, bits: 4, from: 500, to: 3000, q: 6, rel: 0.08 });
+          M.crush(t + beat * M.beat, 47 + n, d * 0.97, 0.06, { drive: 10, bits: 4, from: 500, to: 2400, q: 4, rel: 0.08 });
+          M.sub(t + beat * M.beat, 28 + n, d * 0.97, 0.26);
+          beat += len;
+        }
+        M.kick(t, 0.6); M.kick(t + 2.5 * M.beat, 0.45); M.snare(t + 2 * M.beat, 0.36);
+        for (let q = 0; q < 4; q++) M.hat(t + q * M.beat, 0.07, q === 2);
+        return;
+      }
+      if (section === 'break') { // the floor drops out: a siren, static, stabs
+        if (k === 0) { M.noise(t, M.barLen * 2, 0.05, 200, 4000, 3); M.glide(t, 76, 70, M.barLen * 2, 0.035, 'sawtooth'); }
+        for (const b of [0, 1, 2, 3]) M.kick(t + b * M.beat, k < 2 ? 0.25 : 0.45);
+        M.crush(t, 40 + (k % 2 ? 1 : 0), s * 2, 0.1, { drive: 10, bits: 3, from: 2000, to: 300 });
+        M.crush(t + 6 * s, 40 + (k === 3 ? 6 : 0), s * 2, 0.09, { drive: 10, bits: 3, from: 2000, to: 300 });
+        for (let c = 0; c < 6; c++) if (Math.random() < 0.5) M.crackle(t + Math.random() * M.barLen, 0.03, 2500 + Math.random() * 2500);
+        if (k === 3) for (let r = 0; r < 8; r++) M.snare(t + (8 + r) * s, 0.08 + r * 0.03);
+      }
+    },
+  },
+  // ---------------------------------------------------------------------------
+  {
+    id: 'mire',
+    name: 'Iron Mire',
+    combat: true,
+    mood: 'Battle: an industrial grind of hammered pipes, a crushed bass and low warning beeps in the dark.',
+    root: 26,                              // D1
+    scale: [0, 2, 3, 5, 6, 8, 10],         // D Locrian-ish: a flat fifth keeps it from ever resolving
+    bpm: 104,
+    bars: 64,
+    form: ['machine', 'machine', 'beeps', 'press', 'beeps', 'press', 'hollow', 'press'],
+    // eighth-note bass lines, semitones above D1
+    bass: [
+      [0, null, 0, 12, null, 0, 1, null],
+      [0, null, 0, 12, null, 0, -2, null],
+      [0, null, 0, 12, null, 3, 1, null],
+      [0, null, 0, 6, null, 5, 1, 0],
+    ],
+    // low beeps: [16th step, semitones above D2, length in 16ths]
+    beeps: [
+      [[0, 12, 1], [2, 12, 1], [3, 8, 2]],
+      [[8, 6, 1], [9, 6, 1], [11, 11, 2]],
+      [[0, 12, 1], [1, 12, 1], [2, 12, 1], [6, 5, 3]],
+      [[4, 8, 1], [6, 8, 1], [12, 1, 3]],
+    ],
+
+    bar(M, t, i) {
+      const phrase = Math.floor(i / 4), k = i % 4, section = this.form[phrase % this.form.length];
+      const s = M.beat / 4, hot = M.intensity;
+      const full = section === 'press', quiet = section === 'hollow';
+
+      if (k === 0) M.drone(t, this.root, M.barLen * 4, quiet ? 0.18 : 0.12);
+      if (k === 0 && !quiet) M.noise(t, M.beat * 1.5, 0.06, 3000, 600, 2); // a hydraulic hiss at each phrase
+
+      // the machine: kick, hammered pipes, a crushed clap
+      if (!quiet) {
+        for (const st of [0, 3, 6, 10]) M.kick(t + st * s, st === 0 ? 0.55 : 0.38);
+        for (const st of [4, 12]) M.clank(t + st * s, 70 + (st === 12 && k === 3 ? 3 : 0) + Math.random() * 0.3, 0.09);
+        if (full || section === 'beeps') { M.snare(t + 4 * s, 0.2, 3); M.snare(t + 12 * s, 0.2, 3); }
+        for (let st = 1; st < 16; st += 2) M.hat(t + st * s, hot > 0.5 ? 0.05 : 0.025);
+      } else {
+        M.kick(t, 0.4);
+        if (k % 2 === 1) M.metal(t + 2 * M.beat, 57, 0.035);
+      }
+
+      // the bass: a crushed saw doubled by a sub
+      if (!quiet || k >= 2) {
+        const line = this.bass[k];
+        line.forEach((n, e) => {
+          if (n == null) return;
+          let len = 1; while (e + len < line.length && line[e + len] == null) len++;
+          const d = len * M.beat / 2 * 0.9;
+          M.crush(t + e * M.beat / 2, 38 + n, d, quiet ? 0.045 : 0.07, { waves: ['sawtooth', 'square'], detune: 6, drive: 6, bits: 4, from: 900, to: 180, q: 6 });
+          M.sub(t + e * M.beat / 2, 26 + n, d, 0.21);
+        });
+      }
+
+      // low warning beeps
+      if (section === 'beeps' || full || (quiet && k % 2 === 0)) {
+        for (const [st, n, len] of this.beeps[k]) M.beep(t + st * s, 38 + n, len * s * 0.8, quiet ? 0.035 : 0.05);
+      }
+
+      // the press: a crushed diminished stab every other bar
+      if (full && k % 2 === 0) for (const n of [0, 3, 6]) M.crush(t, 50 + n, M.beat * 1.5, 0.045, { drive: 7, bits: 4, from: 1800, to: 300, q: 3, wet: 0.35 });
     },
   },
 ];

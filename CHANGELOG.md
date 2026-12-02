@@ -2,6 +2,12 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.106.0 — 2026-12-02
+- **Battle music.** When a fight starts, the music cuts to a battle track at the next bar (the two take turns), and when it is over it goes back to the track it interrupted. Settings → Music has a **⚔ Battle music** on/off switch; battle tracks carry a ⚔ tag in the track list and can be played by hand. Battle tracks are left out of the normal rotation.
+- **Plasma Burns** (new battle track, 150 BPM, E Phrygian): chugging distorted, bit-crushed riffs over a double kick, a half-time breakdown of crushed power chords, a dissonant square lead, and a break of static under a siren. Inspired by Andrew Hulshult's industrial-metal shooter scores (an original piece, not a cover).
+- **Iron Mire** (new battle track, 104 BPM, D with a flat fifth): hammered pipes, a crushed saw bass over a sub, a hydraulic hiss at each phrase, diminished stabs and low warning beeps. Inspired by Frank Klepacki's industrial RTS scores (also original).
+- The music engine gained hard synths for these: `M.crush` (detuned saws and squares through soft clipping and a bit-depth staircase, with a filter sweep), `M.kick`, `M.snare`, `M.hat`, `M.sub`, `M.beep` and `M.clank`. Both tracks sit within ~1 dB of Iron Tide's loudness and never clip.
+
 ## 0.105.0 — 2026-12-02
 - **Interceptor Missile**, a fourth special weapon (Strong or better, recharge 2). It covers one ship of your own side: press it, then pick the ship from a row of buttons, each showing the shot it would stop ("stops ≈23"). The ship gets a **⛊ Intercept** banner, and the next hit on it is shot down and does no damage ("an interceptor shoots it down"), then the cover is used up. It stops weapon hits only. The computer covers its ship under the heaviest fire. It rolls like the other specials, and the tester armory has one in every size. Combat Lab: ~50 % for the fleet that carries it, so a tactical choice like the others.
 - **Special weapons never miss.** The Virus SLCM (the only one that rolled to hit) now always hacks its target; Combat Lab ~55 % for its fleet (was ~53 %).

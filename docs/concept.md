@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.105.0**.
+Version at the time of writing: **v0.106.0**.
 
 ---
 
@@ -630,6 +630,17 @@ follows. It can be skipped and replayed from Settings.
 - **Music** is generated live with Web Audio (`js/music.js`, tracks in `js/tracks.js`), inspired by Halo's choral
   scores; six tracks in a playlist (in order, shuffle, repeat one): Cathedral of Ash, Cold Drift, Iron Tide, The
   Hollow Choir, Signal from Below, Groaning Hull. It swells during battles. Recorded tracks can be added alongside.
+- **Battle music** (v0.106): two battle tracks (`combat: true`), left out of the normal rotation. When a fight starts
+  (a battle being set up or fought) the music cuts to one at the next bar, taking turns between them, and when the
+  fight is over it returns to the track it interrupted (`Music.checkFight`; the labs' simulated battles don't
+  count). Settings → Music: **⚔ Battle music** on/off; battle tracks carry a ⚔ tag in the track list and can be
+  played by hand too. **Plasma Burns** (150 BPM, E Phrygian): chugging distorted, bit-crushed riffs with a double
+  kick, a half-time breakdown of crushed chords, a dissonant square lead, a break of static and a siren; inspired by
+  Andrew Hulshult's fast industrial-metal shooter scores. **Iron Mire** (104 BPM, D with a flat fifth): hammered
+  pipes, a crushed saw bass over a sub, a hydraulic hiss each phrase, diminished stabs and low warning beeps;
+  inspired by Frank Klepacki's industrial RTS scores. Both are original compositions. The engine gained hard synths
+  for them: `M.crush` (detuned saws/squares through soft clipping and a bit-depth staircase), `M.kick`, `M.snare`,
+  `M.hat`, `M.sub`, `M.beep` and `M.clank`.
 - **Sound effects** (`js/sfx.js`) are synthesised and cached; any effect can be replaced by a recorded file
   (`Sfx.files`, with the synthesised one as fallback): End Cycle (`cycle.mp3`), hull, shield and miss hits
   (`hull.mp3`, `shield.mp3`, `evade.mp3`). Synthesised: star click, new ship (dark chord for Epic+), battle shots,
@@ -638,7 +649,7 @@ follows. It can be skipped and replayed from Settings.
   (`assets/voice/<line id>.mp3`), lines and triggers in `js/voicelines.js`, shown as "SHIP AI" transmissions with
   optional subtitles; battle warnings in red. Only one line plays at a time.
 
-**Open:** picking music by situation (for example Iron Tide during wars); more voice triggers.
+**Open:** more situations for music (for example a raid incoming, or victory); more voice triggers.
 
 ## 16. Art
 

@@ -14,6 +14,10 @@ const Music = {
   nextBarTime: 0,
   timer: null,
   audioEl: null,         // for recorded tracks
+  combatMusic: true,     // v0.106: switch to a battle track (combat: true) while a fight is on, then back
+  wasFighting: false,    // the fight state at the last bar (switches happen when it changes)
+  peaceId: null,         // the track a fight interrupted
+  combatTurn: 0,         // which battle track is next
   prefsKey: 'voyager_audio',
 
   vowels: {
@@ -42,12 +46,14 @@ const Music = {
       if (typeof p.enabled === 'boolean') this.enabled = p.enabled;
       if (typeof p.volume === 'number') this.volume = p.volume;
       if (['order', 'shuffle', 'repeat'].includes(p.mode)) this.mode = p.mode;
-      if (this.tracks.some((t) => t.id === p.trackId)) this.trackId = p.trackId;
+      if (this.tracks.some((t) => t.id === p.trackId && !t.combat)) this.trackId = p.trackId;
+      if (typeof p.combatMusic === 'boolean') this.combatMusic = p.combatMusic;
     } catch (e) { /* storage unavailable */ }
     if (!this.trackId) this.trackId = this.tracks[0].id;
   },
+  setCombatMusic(on) { this.combatMusic = !!on; this.savePrefs(); },
   savePrefs() {
-    try { localStorage.setItem(this.prefsKey, JSON.stringify({ enabled: this.enabled, volume: this.volume, mode: this.mode, trackId: this.trackId })); } catch (e) { /* ignore */ }
+    try { localStorage.setItem(this.prefsKey, JSON.stringify({ enabled: this.enabled, volume: this.volume, mode: this.mode, trackId: this.peaceId && this.wasFighting ? this.peaceId : this.trackId, combatMusic: this.combatMusic })); } catch (e) { /* ignore */ }
   },
 
   // ---- audio graph ----
@@ -286,11 +292,126 @@ const Music = {
     this.send(env, 0.7, 0.3);
   },
 
+  // ---- v0.106: hard synths for the battle tracks (distortion and bit crushing, tight, little reverb) ----
+  // Wave-shaper curves, made once per audio context: soft clipping (drive) and a staircase (bits = bit depth).
+  curve(kind, amount) {
+    const key = kind + amount;
+    this.curves = this.curves && this.curves.ctx === this.ctx ? this.curves : { ctx: this.ctx };
+    if (this.curves[key]) return this.curves[key];
+    const n = 2048, c = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const x = i / (n - 1) * 2 - 1;
+      if (kind === 'drive') c[i] = Math.tanh(x * amount) / Math.tanh(amount);
+      else { const steps = Math.pow(2, amount) / 2; c[i] = Math.round(x * steps) / steps; } // 'bits'
+    }
+    return (this.curves[key] = c);
+  },
+  shaper(kind, amount) { const s = this.ctx.createWaveShaper(); s.curve = this.curve(kind, amount); s.oversample = 'none'; return s; },
+
+  // A distorted, bit-crushed synth (riffs, stabs, leads). o: { waves, detune, drive, bits, from, to, q, att, rel, dry, wet, glide }
+  crush(t, midi, dur, vel, o = {}) {
+    const ctx = this.ctx, f0 = this.midiHz(midi);
+    const env = ctx.createGain(), att = o.att ?? 0.004, rel = Math.min(o.rel ?? 0.05, dur * 0.5);
+    env.gain.setValueAtTime(0, t);
+    env.gain.linearRampToValueAtTime(vel, t + att);
+    env.gain.setValueAtTime(vel, t + Math.max(att, dur - rel));
+    env.gain.linearRampToValueAtTime(0, t + dur);
+    const mix = ctx.createGain(); mix.gain.value = 0.5;
+    const waves = o.waves || ['sawtooth', 'square'];
+    waves.forEach((type, k) => {
+      const osc = ctx.createOscillator(); osc.type = type;
+      osc.frequency.setValueAtTime(f0, t);
+      if (o.glide) osc.frequency.exponentialRampToValueAtTime(this.midiHz(midi + o.glide), t + dur);
+      osc.detune.value = (k - (waves.length - 1) / 2) * (o.detune ?? 12);
+      osc.connect(mix); osc.start(t); osc.stop(t + dur + 0.05);
+    });
+    const drive = this.shaper('drive', o.drive ?? 6), bits = this.shaper('bits', o.bits ?? 5);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = o.q ?? 4;
+    lp.frequency.setValueAtTime(o.from ?? 2400, t);
+    lp.frequency.exponentialRampToValueAtTime(Math.max(60, o.to ?? 500), t + Math.max(0.03, dur));
+    mix.connect(drive); drive.connect(bits); bits.connect(lp); lp.connect(env);
+    this.send(env, o.dry ?? 0.8, o.wet ?? 0.12);
+  },
+  // A punchy, driven kick.
+  kick(t, vel) {
+    const ctx = this.ctx, o = ctx.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+    const g = ctx.createGain(); g.gain.setValueAtTime(vel, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+    const d = this.shaper('drive', 3);
+    o.connect(d); d.connect(g); o.start(t); o.stop(t + 0.35);
+    this.send(g, 0.9, 0.05);
+  },
+  // A crushed snare: a short tone and a burst of noise through a staircase.
+  snare(t, vel, bits = 4) {
+    const ctx = this.ctx, g = ctx.createGain();
+    g.gain.setValueAtTime(vel, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+    const n = ctx.createBufferSource(); n.buffer = this.noiseBuffer();
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1800; bp.Q.value = 0.8;
+    const tone = ctx.createOscillator(); tone.type = 'triangle'; tone.frequency.setValueAtTime(220, t); tone.frequency.exponentialRampToValueAtTime(140, t + 0.08);
+    const tg = ctx.createGain(); tg.gain.value = 0.6;
+    const cr = this.shaper('bits', bits);
+    n.connect(bp); bp.connect(cr); tone.connect(tg); tg.connect(cr); cr.connect(g);
+    n.start(t, Math.random() * 1.5); n.stop(t + 0.25); tone.start(t); tone.stop(t + 0.12);
+    this.send(g, 0.8, 0.2);
+  },
+  // A closed hi-hat tick (open = longer).
+  hat(t, vel, open = false) {
+    const ctx = this.ctx, n = ctx.createBufferSource(); n.buffer = this.noiseBuffer();
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 7000;
+    const g = ctx.createGain(); g.gain.setValueAtTime(vel, t); g.gain.exponentialRampToValueAtTime(0.001, t + (open ? 0.25 : 0.045));
+    n.connect(hp); hp.connect(g); n.start(t, Math.random() * 1.5); n.stop(t + 0.3);
+    this.send(g, 0.6, 0.1);
+  },
+  // A sub bass under the riffs (lightly driven so it is heard on small speakers).
+  sub(t, midi, dur, vel) {
+    const ctx = this.ctx, o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = this.midiHz(midi);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + 0.01);
+    g.gain.setValueAtTime(vel, t + Math.max(0.01, dur - 0.04)); g.gain.linearRampToValueAtTime(0, t + dur);
+    const d = this.shaper('drive', 2.2);
+    o.connect(d); d.connect(g); o.start(t); o.stop(t + dur + 0.05);
+    this.send(g, 0.9, 0.02);
+  },
+  // A low square beep, like a machine's warning (slightly crushed).
+  beep(t, midi, dur, vel, bits = 6) {
+    const ctx = this.ctx, o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = this.midiHz(midi);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + 0.003);
+    g.gain.setValueAtTime(vel, t + Math.max(0.004, dur - 0.01)); g.gain.linearRampToValueAtTime(0, t + dur);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400;
+    const cr = this.shaper('bits', bits);
+    o.connect(cr); cr.connect(lp); lp.connect(g); o.start(t); o.stop(t + dur + 0.02);
+    this.send(g, 0.7, 0.35);
+  },
+  // An industrial clank: a metal strike that is cut short (a hammer on a pipe), plus a click of noise.
+  clank(t, midi, vel) {
+    const ctx = this.ctx, f0 = this.midiHz(midi);
+    const env = ctx.createGain(); env.gain.setValueAtTime(vel, t); env.gain.exponentialRampToValueAtTime(0.0008, t + 0.35);
+    for (const [ratio, idx] of [[1.414, 3], [3.17, 1.5]]) {
+      const car = ctx.createOscillator(), mod = ctx.createOscillator(), mg = ctx.createGain();
+      car.frequency.value = f0; mod.frequency.value = f0 * ratio; mg.gain.setValueAtTime(f0 * idx, t); mg.gain.exponentialRampToValueAtTime(f0 * 0.2, t + 0.3);
+      mod.connect(mg); mg.connect(car.frequency); car.connect(env); car.start(t); mod.start(t); car.stop(t + 0.4); mod.stop(t + 0.4);
+    }
+    const n = ctx.createBufferSource(); n.buffer = this.noiseBuffer();
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 3200; bp.Q.value = 2;
+    const ng = ctx.createGain(); ng.gain.setValueAtTime(vel * 0.6, t); ng.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+    n.connect(bp); bp.connect(ng); ng.connect(env); n.start(t, Math.random()); n.stop(t + 0.06);
+    this.send(env, 0.6, 0.45);
+  },
+
   // ---- playlist ----
   find(id) { return this.tracks.find((t) => t.id === id) || this.tracks[0]; },
 
+  // Is a fight on (a battle being set up or fought)? The labs' simulated battles don't count.
+  fighting() {
+    if ((typeof Bot !== 'undefined' && Bot.running) || (typeof CombatLab !== 'undefined' && CombatLab.running)) return this.wasFighting;
+    return typeof G !== 'undefined' && !!G && !!G.battle && G.battle.phase !== 'over';
+  },
+  // The next track: battle tracks while fighting (in turn), the others otherwise; within those, by the play mode.
   nextTrackId() {
-    const list = this.tracks, i = list.findIndex((t) => t.id === this.trackId);
+    const fight = this.combatMusic && this.wasFighting;
+    const pool = this.tracks.filter((t) => !!t.combat === fight);
+    const list = pool.length ? pool : this.tracks, i = list.findIndex((t) => t.id === this.trackId);
+    if (fight) return list[(this.combatTurn++) % list.length].id;
+    if (i < 0) return (this.peaceId && list.some((t) => t.id === this.peaceId) ? this.peaceId : list[0].id); // back from a battle track
     if (this.mode === 'repeat') return this.trackId;
     if (this.mode === 'shuffle' && list.length > 1) {
       let j; do { j = Math.floor(Math.random() * list.length); } while (j === i);
@@ -334,9 +455,20 @@ const Music = {
   },
   stopRecorded() { if (this.audioEl) { this.audioEl.onended = null; this.audioEl.pause(); this.audioEl = null; } },
 
+  // When a fight starts, the music cuts to a battle track at the next bar; when it is over, back to the track it interrupted.
+  checkFight() {
+    const now = this.fighting();
+    if (now === this.wasFighting) return;
+    this.wasFighting = now;
+    if (!this.combatMusic) return;
+    if (now) { if (!this.track || !this.track.combat) this.peaceId = this.trackId; this.load(this.nextTrackId()); }
+    else if (this.track && this.track.combat) this.load(this.peaceId && this.tracks.some((t) => t.id === this.peaceId) ? this.peaceId : this.nextTrackId());
+  },
+
   tick() {
     if (!this.track || this.track.src) return; // recorded tracks run on their own
     while (this.nextBarTime < this.ctx.currentTime + 1.5) {
+      this.checkFight();
       if (this.trackBar >= this.track.bars) {
         this.load(this.nextTrackId());
         this.nextBarTime += this.beat; // a breath between tracks
