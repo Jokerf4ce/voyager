@@ -491,15 +491,29 @@ Object.assign(UI, {
     if (!this.swapPick || this.swapPick.key !== turnKey || !myTurn) this.swapPick = { key: turnKey, lane: null };
     const pick = this.swapPick.lane;
     const enemyOwner = b.kind === 'attack' ? (s.guard && s.guard.owner) || s.owner : b.threat.owner;
+    // v0.109.1: a planned move is shown as the row will look once confirmed: every ship in its new lane, and the
+    // target marker and arrow at the ship the moved ship would aim at
     const planned = new Map(pick != null && cur ? Battle.pushed(cur, pick).map(([x, l]) => [x, l - x.lane]) : []);
+    const planLane = (u) => (pick == null || !cur ? u.lane : u === cur ? pick : u.lane + (planned.get(u) || 0));
+    let planTgt = null;
+    if (pick != null && cur) { const undo = Battle.shift(cur, pick); planTgt = Battle.targetFor(cur); undo(); }
+    this.planTarget = planTgt;
+    // ships that change place between two renders of a plan slide there (UI.planShown: unit → lane last shown)
+    const prevShown = this.planShown && this.planShown.key === turnKey ? this.planShown.lanes : null;
+    const shown = {};
+    b.units.forEach((u, i) => { if (u.side === 'player') shown[i] = planLane(u); });
+    const slid = prevShown ? Object.keys(shown).filter((i) => prevShown[i] != null && prevShown[i] !== shown[i]).map((i) => [+i, prevShown[i] - shown[i]]) : [];
+    if (slid.length) this.planSlide = { t: Date.now(), list: slid };
+    this.planShown = { key: turnKey, lanes: shown };
     const unitCard = (u, i) => {
-      const isT = u === tgt, acting = i === curIdx;
+      const isT = u === (planTgt || tgt), acting = i === curIdx, moving = pick != null && u.side === 'player' && planLane(u) !== u.lane;
       const struck = hit && hit.to === i;
       // v0.109: the ship that just fired (lunges, shows its weapon) and ships that just changed lanes (slide in)
       const beat = b.beat, beatAge = beat ? Date.now() - beat.t : 1e9;
       const firing = beat && beat.from === i && (beat.kind === 'fire' || beat.kind === 'special') && beatAge < 1600;
-      const mv = b.moves && Date.now() - b.moves.t < 1800 ? b.moves.list.find(([k]) => k === i) : null;
-      const cls = [u.dead ? 'dead' : '', acting ? 'acting' : '', firing ? 'firing' : '', mv ? 'moved' : '', struck && !hit.miss && !hit.restore ? 'hit' : '', struck && hit.miss ? 'missed' : '', isT ? 'target' : '', u.side === 'player' && pick === u.lane ? 'swap-dest' : ''].join(' ');
+      const ps = this.planSlide && Date.now() - this.planSlide.t < 700 && pick != null ? this.planSlide.list.find(([k]) => k === i) : null;
+      const mv = ps ? null : b.moves && Date.now() - b.moves.t < 1800 ? b.moves.list.find(([k]) => k === i) : null;
+      const cls = [u.dead ? 'dead' : '', acting ? 'acting' : '', firing ? 'firing' : '', mv ? 'moved' : '', struck && !hit.miss && !hit.restore ? 'hit' : '', struck && hit.miss ? 'missed' : '', isT ? 'target' : '', moving ? 'planned' : '', acting && pick != null ? 'swap-dest' : '', ps ? 'plan-slide' : ''].join(' ');
       // floating labels keep their place in the animation across re-renders (negative delay = already running)
       const fx = (b.fx || []).filter((f) => f.unit === i && Date.now() - f.t < DATA.battleFxMs).pop();
       let extra = '';
@@ -515,16 +529,16 @@ Object.assign(UI, {
       }
       if (firing) extra += `<div class="firetag" style="animation-delay:-${beatAge}ms">${beat.kind === 'special' ? '✦' : '▸'} ${U.esc(beat.w)}</div>`;
       if (u.dead) extra += '<div class="wreck-stamp">✕ DESTROYED</div>';
-      extra += isT ? `<div class="preview">◎ target${cur.lane !== u.lane ? `<i> · across lanes ×${DATA.offLaneHit} hit</i>` : ''}</div>` : '';
+      const fromLane = pick != null ? pick : cur && cur.lane;
+      extra += isT ? `<div class="preview">◎ target${fromLane !== u.lane ? `<i> · across lanes ×${DATA.offLaneHit} hit</i>` : ''}</div>` : '';
+      if (moving) extra += `<div class="plantag">${acting ? `⇄ to lane ${pick + 1}` : `lane ${u.lane + 1} → ${planLane(u) + 1}`}</div>`;
       // the acting ship gets little arrows to pick a lane to swap to
       if (acting && myTurn) {
         extra += `<div class="swapnav"><button class="btn small" data-act="bswapnav" data-a="-1" title="Pick a lane to the left">◀</button><span>swap</span><button class="btn small" data-act="bswapnav" data-a="1" title="Pick a lane to the right">▶</button></div>`;
       }
-      const attrs = `data-unit="${i}"` + (u.side === 'player' ? ` data-droplane="${u.lane}"` : '') + (acting && myTurn ? ' draggable="true" data-drag="1"' : '');
-      // a planned move (arrows) shows the ships that would make room, nudged aside
-      const nudge = planned.get(u);
-      const mvAge = mv ? Date.now() - b.moves.t : 0;
-      const style = [nudge ? `--shift:${nudge * 26}px` : '', mv ? `--dl:${mv[1]};animation-delay:-${mvAge}ms,-${mvAge}ms` : ''].filter(Boolean).join(';');
+      const attrs = `data-unit="${i}"` + (u.side === 'player' ? ` data-droplane="${planLane(u)}"` : '') + (acting && myTurn ? ' draggable="true" data-drag="1"' : '');
+      const mvAge = mv ? Date.now() - b.moves.t : 0, psAge = ps ? Date.now() - this.planSlide.t : 0;
+      const style = [mv ? `--dl:${mv[1]};animation-delay:-${mvAge}ms,-${mvAge}ms` : '', ps ? `--dl:${ps[1]};animation-delay:-${psAge}ms` : ''].filter(Boolean).join(';');
       return this.shipCard(u, { owner: u.side === 'player' ? 'player' : enemyOwner, cls, extra, attrs, style });
     };
     // each side is a row of lanes; lane i faces lane i on the other side
@@ -535,11 +549,11 @@ Object.assign(UI, {
     const side = (name) => {
       const cells = [];
       for (let l = 0; l < lanes; l++) {
-        const i = b.units.findIndex((u) => u.side === name && u.lane === l);
-        const mine = name === 'player' && i >= 0 && cur && cur.side === 'player';
+        const i = b.units.findIndex((u) => u.side === name && (name === 'player' ? planLane(u) : u.lane) === l);
+        const mine = name === 'player' && i >= 0 && cur && cur.side === 'player' && pick == null; // drop slots: from the real order
         if (mine && l < cur.lane) cells.push(gap(l));
         cells.push(i >= 0 ? unitCard(b.units[i], i)
-          : `<div class="lane-empty ${name === 'player' && pick === l ? 'swap-dest' : ''}" ${name === 'player' ? `data-droplane="${l}"` : ''}>${name === 'player' && pick === l ? '⇄ here' : ''}</div>`);
+          : `<div class="lane-empty" ${name === 'player' ? `data-droplane="${l}"` : ''}></div>`);
         if (mine && l > cur.lane) cells.push(gap(l));
       }
       return cells.join('');
@@ -665,7 +679,7 @@ Object.assign(UI, {
     const svg = this.$('barrow'), board = this.$('board');
     const b = G.battle;
     if (!svg || !board || !b || b.phase !== 'fight') return;
-    const cur = Battle.current(), tgt = cur && Battle.targetFor(cur);
+    const cur = Battle.current(), tgt = cur && (this.planTarget && Battle.waiting() ? this.planTarget : Battle.targetFor(cur));
     if (!cur || !tgt) { svg.innerHTML = ''; return; }
     const A = board.querySelector(`[data-unit="${b.units.indexOf(cur)}"]`), T = board.querySelector(`[data-unit="${b.units.indexOf(tgt)}"]`);
     if (!A || !T) { svg.innerHTML = ''; return; }

@@ -1221,3 +1221,10 @@ body.touring [data-dragship] { cursor: not-allowed; }
 .floater.move { color: #f0c860; }
 .bside.enemy .floater.move { color: #ff9a70; }
 @media (prefers-reduced-motion: reduce) { .scard.firing, .bside .scard.moved { animation: none; } }
+
+/* v0.109.1: a planned move (before Confirm) shows the final order: ships that change lane stand in their new lane,
+   level with the others (no lift), dashed gold, with a tag; they slide there when the plan changes */
+.bside .scard.planned, .bside .scard.planned.acting { transform: none; outline: 2px dashed var(--gold); outline-offset: 2px; }
+.bside .scard.plan-slide { animation: lane-slide .35s ease-out both; }
+.plantag { position: absolute; left: 50%; top: -9px; transform: translateX(-50%); z-index: 6; pointer-events: none; white-space: nowrap;
+  font-family: var(--font-head); font-size: 10px; letter-spacing: 1px; padding: 1px 5px; background: #2a2008; border: 1px solid var(--gold); color: #ffe8a0; }
