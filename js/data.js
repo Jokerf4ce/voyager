@@ -207,8 +207,8 @@ DATA.shipRarities = {
 
 // Weapons: physical hits hull hard and bounces off shields; energy strips shields but barely scratches hull.
 DATA.damageTypes = {
-  physical: { name: 'Physical', icon: '▲', shield: 0.5, hull: 1.5, color: '#d09050' },
-  energy: { name: 'Energy', icon: '◆', shield: 1.5, hull: 0.5, color: '#60b0e0' },
+  physical: { name: 'Physical', icon: '▲', shield: 0.8, hull: 1, color: '#d09050' },
+  energy: { name: 'Energy', icon: '◆', shield: 1, hull: 0.8, color: '#60b0e0' },
   // v0.102: special weapons do no damage of their own; each has an effect (DATA.weaponModels[].effect, Battle.special)
   special: { name: 'Special', icon: '✦', shield: 0, hull: 0, color: '#c070e0' },
 };
