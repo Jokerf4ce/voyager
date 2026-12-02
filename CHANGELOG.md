@@ -2,6 +2,9 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.102.1 — 2026-12-02
+- Tester mode: a new tester game has special weapons to try: the Ash Lance's Epic Frigate carries a Virus SLCM, and a Slipspace Overdrive (Large) and an EMP Shock (Medium) wait in the armory.
+
 ## 0.102.0 — 2026-12-02
 - **Special weapons**, a third weapon type (✦, violet). They do no damage but have an effect:
   - **Slipspace Overdrive** (Epic or better, once): this ship and the ship it targets are both destroyed. Never misses. Its button in battle is red and names both ships.

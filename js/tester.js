@@ -65,6 +65,10 @@ const Tester = {
     for (const [t, r] of [['fighter', 'strong'], ['scout', 'normal'], ['heavy', 'epic'], ['fighter', 'normal'], ['heavy', 'strong'], ['scout', 'strong'], ['fighter', 'normal']]) add(t, r, swarm);
     for (const [t, r] of [['carrier', 'strong'], ['frigate', 'normal'], ['fighter', 'epic'], ['scout', 'normal'], ['heavy', 'normal'], ['gunboat', 'strong']]) add(t, r, null);
     for (const z of ['S', 'M', 'L', 'S', 'M']) G.armory.push(Ships.makeWeapon(z, Ships.rollRarity(2)));
+    // special weapons (v0.102): the Ash Lance's Epic Frigate carries a Virus SLCM; an Overdrive and an EMP wait in the armory
+    const frig = Ships.fleetShips(strike).find((s) => s.type === 'frigate');
+    if (frig) frig.weapons[frig.weapons.length - 1] = Ships.makeWeapon('M', frig.rarity, null, 'virus');
+    G.armory.push(Ships.makeWeapon('L', 'epic', null, 'overdrive'), Ships.makeWeapon('M', 'strong', null, 'emp'));
     this.simulate(this.startCycle);
     // the simulated Cycles spend the stores, so the tester starts with full stores again, and with a fresh raid to try a defense battle
     for (const k in G.res) G.res[k] = k === 'crypto' ? 60 : 1500;
@@ -94,7 +98,7 @@ const Tester = {
     this.fixCaps(); // again: the Combat AI's Compute, new fleets and sites can push a capacity over
     G.tester = true;
     G.log = [];
-    Log.add('Tester mode: ' + out.length + ' extra colonies with random buildings; the Home Guard and three fleets (mixed, full, a 7-ship swarm), officers incl. a Legend, the Graveyard, a raid on its way, Economy and Combat AI researched.');
+    Log.add('Tester mode: ' + out.length + ' extra colonies with random buildings; the Home Guard and three fleets (mixed, full, a 7-ship swarm), officers incl. a Legend, special weapons (a Virus on the Ash Lance, an Overdrive and an EMP in the armory), the Graveyard, a raid on its way, Economy and Combat AI researched.');
   },
 
   // Runs n Cycles with the same turn order as Game.endCycle, but without the screen or sounds: production,

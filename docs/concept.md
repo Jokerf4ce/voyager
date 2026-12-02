@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.102.0**.
+Version at the time of writing: **v0.102.1**.
 
 ---
 
@@ -667,7 +667,7 @@ follows. It can be skipped and replayed from Settings.
   60 Crypto Shards. Since v0.101 it also covers the recent systems: Economy AI and Combat AI researched (Auto building,
   battle Auto and Resolve instantly), four Orbital Shipyards for the Home Guard and three test fleets that show the
   fleet space rules (a mixed fleet with room left, a full one of 10 slots, a 7-ship Small swarm at the limit), ships
-  of every rarity in the hangar, two more officers (one a Legend) leading fleets, two ships in the Graveyard, the
+  of every rarity in the hangar, two more officers (one a Legend) leading fleets, special weapons (a Virus SLCM on the Ash Lance, an Overdrive and an EMP in the armory), two ships in the Graveyard, the
   Normal-hull pity one short of its guarantee, two construction sites, a raid on its way built like real raids
   (`AI.composeRaid`), and capacities topped up last so nothing rations. It never earns achievements and never touches
   the real save.
