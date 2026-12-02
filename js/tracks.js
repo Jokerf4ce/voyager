@@ -335,6 +335,86 @@ const MusicTracks = [
   },
 
   // ---------------------------------------------------------------------------
+  {
+    id: 'liturgy',
+    name: 'Dead Star Liturgy',
+    mood: 'A funeral for a sun: low brass chorales in open fifths, a deep bell tolling, a choir answering from far off.',
+    root: 31,                          // G1
+    scale: [0, 2, 3, 5, 7, 8, 10],     // G Aeolian
+    bpm: 52,
+    bars: 48,
+    form: ['toll', 'chorale', 'chorale', 'toll', 'answer', 'requiem'],
+    // the chorale: two chords a bar, as scale degrees of the bass (the brass plays root and fifth over it)
+    chorale: [[0, 5], [3, 4], [0, 2], [5, 4]],
+
+    bar(M, t, i) {
+      const phrase = Math.floor(i / 4), k = i % 4, section = this.form[phrase % this.form.length];
+      const hot = M.intensity;
+
+      if (k === 0) M.drone(t, this.root, M.barLen * 4, section === 'toll' ? 0.2 : 0.14);
+      // wind across a dead hull, now and then
+      if (Math.random() < 0.4) M.noise(t + Math.random() * M.beat, M.barLen * 1.3, 0.025, 200, 700, 4);
+
+      // the bell: once every bar while tolling, every other bar otherwise, a fifth below on the last of a phrase
+      if (section === 'toll' || i % 2 === 0) M.bell(t, M.degree(k === 3 ? -3 : 0, 3), 0.09);
+
+      // the brass chorale in open fifths
+      if (section !== 'toll') {
+        this.chorale[k].forEach((d, h) => {
+          const at = t + h * M.beat * 2, len = M.beat * 2 * 0.98;
+          M.brass(at, M.degree(d, 1), len, 0.065 + 0.03 * hot);
+          M.brass(at, M.degree(d + 4, 1), len, 0.045 + 0.02 * hot);
+          M.strings(at, M.degree(d, 2), len, 0.035);
+        });
+      }
+      // the choir answers each chord from far off, a beat late
+      if (section === 'answer' || section === 'requiem') {
+        this.chorale[k].forEach((d, h) => M.voice(t + h * M.beat * 2 + M.beat, M.degree(d + 2, 3), M.beat * 1.8, 0.045, h ? 'oh' : 'ah', 3));
+      }
+      // timpani at phrase ends, louder as the war comes closer
+      if (k === 3) for (let r = 0; r < 4; r++) M.drum(t + M.beat * (2 + r * 0.5), 0.18 + 0.08 * r + 0.3 * hot, 0.7);
+      if (section === 'requiem' && k === 0) M.drum(t, 0.5 + 0.3 * hot, 0.5);
+    },
+  },
+
+  // ---------------------------------------------------------------------------
+  {
+    id: 'watch',
+    name: 'The Long Watch',
+    mood: 'Night shift on a dying ship: a slow arpeggio on cold strings, a lullaby on a broken music box, metal settling.',
+    root: 33,                          // A1
+    scale: [0, 2, 3, 5, 7, 8, 10],     // A Aeolian
+    bpm: 64,
+    bars: 48,
+    form: ['still', 'lullaby', 'lullaby', 'still', 'lullaby', 'fade'],
+    progression: [0, 5, 3, 4],         // i – VI – iv – v, one chord a bar
+    // the lullaby, in eighth notes (scale degrees above the octave; null = rest)
+    tune: [[4, null, 3, 2, 3, null, null, null], [2, null, 0, 1, 2, null, null, null], [3, null, 2, 1, 2, null, 0, null], [1, null, null, null, -1, null, null, null]],
+
+    bar(M, t, i) {
+      const phrase = Math.floor(i / 4), k = i % 4, section = this.form[phrase % this.form.length];
+      const hot = M.intensity, chord = this.progression[k];
+
+      if (k === 0) M.drone(t, this.root, M.barLen * 4, 0.3);
+      // a slow arpeggio of the chord on cold strings (root, third, fifth, octave)
+      [0, 2, 4, 7].forEach((d, n) => M.strings(t + n * M.beat, M.degree(chord + d, 2), M.beat * 1.9, section === 'still' ? 0.1 : 0.12));
+
+      // the music box: the lullaby, every note a touch flat, now and then one missing
+      if (section !== 'still') {
+        this.tune[k].forEach((d, e) => {
+          if (d == null || (section === 'fade' && Math.random() < 0.3)) return;
+          M.bell(t + e * M.beat / 2, M.degree(d + 7, 3) - 0.18, 0.11);
+        });
+      }
+      // the hull settling: a creak (a slow glide) or a far-off knock of metal
+      if (Math.random() < 0.35) M.glide(t + Math.random() * M.barLen * 0.6, 50 + Math.random() * 6, 47 + Math.random() * 4, M.barLen * 0.7, 0.03, 'sawtooth');
+      if (Math.random() < 0.25) M.metal(t + Math.random() * M.barLen, 62 + Math.floor(Math.random() * 6), 0.04);
+      // a soft heartbeat once raids are near
+      if (hot > 0.2) { M.drum(t, 0.12 + 0.3 * hot, 0.55); M.drum(t + 0.26, 0.08 + 0.2 * hot, 0.5); }
+      if (section === 'fade' && k === 3) M.voice(t, M.degree(0, 3), M.barLen, 0.04, 'oh', 2);
+    },
+  },
+  // ---------------------------------------------------------------------------
   // Battle tracks (v0.106): combat: true. They play while a fight is on (Music.checkFight) and are left out of the
   // normal rotation. Distorted, bit-crushed synths (M.crush), driven drums (M.kick, M.snare, M.hat), sub bass (M.sub).
   {
@@ -492,6 +572,116 @@ const MusicTracks = [
 
       // the press: a crushed diminished stab every other bar
       if (full && k % 2 === 0) for (const n of [0, 3, 6]) M.crush(t, 50 + n, M.beat * 1.5, 0.045, { drive: 7, bits: 4, from: 1800, to: 300, q: 3, wet: 0.35 });
+    },
+  },
+  // ---------------------------------------------------------------------------
+  {
+    id: 'breach',
+    name: 'Void Breach',
+    combat: true,
+    mood: 'Battle: hull breach alarms, a galloping crushed riff, blast beats and a diminished lead spiralling down.',
+    root: 26,                              // D1
+    scale: [0, 1, 3, 5, 6, 8, 10],         // D Locrian: no fifth to stand on
+    bpm: 168,
+    bars: 64,
+    form: ['alarm', 'gallop', 'gallop', 'blast', 'spiral', 'gallop', 'blast', 'spiral'],
+    // gallops: 16th steps that sound (the da-da-DUM of a gallop), and the note of each bar (semitones above D2)
+    gallop: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],
+    roots: [0, 0, 1, 3],
+    // the spiral: a diminished arpeggio falling in 16ths (semitones above D4)
+    spiral: [15, 12, 9, 6, 3, 0, -3, -6],
+
+    bar(M, t, i) {
+      const phrase = Math.floor(i / 4), k = i % 4, section = this.form[phrase % this.form.length];
+      const s = M.beat / 4, hot = M.intensity, r = this.roots[k];
+
+      if (section === 'alarm') { // a breach siren: two-tone beeps, the kick coming in
+        for (let b = 0; b < 4; b++) M.beep(t + b * M.beat, b % 2 ? 57 : 62, M.beat * 0.45, 0.05, 5);
+        if (k >= 1) for (const b of [0, 1, 2, 3]) M.kick(t + b * M.beat, 0.45);
+        if (k >= 2) M.noise(t, M.barLen, 0.04, 300, 3000, 4);
+        if (k === 3) for (let n = 0; n < 16; n++) M.snare(t + n * s, 0.05 + n * 0.014);
+        return;
+      }
+      const vel = section === 'spiral' ? 0.05 : 0.07;
+      if (section === 'gallop' || section === 'spiral') {
+        for (const st of this.gallop) {
+          const accent = st % 4 === 0;
+          M.crush(t + st * s, 38 + r, s * (accent ? 1.6 : 0.8), vel * (accent ? 1.15 : 1), { drive: 9, bits: 5, from: accent ? 2400 : 1500, to: 360, q: 5 });
+          if (!M.lite && accent) M.crush(t + st * s, 44 + r, s * 1.6, vel * 0.5, { drive: 9, bits: 5, from: 1800, to: 360, q: 3 }); // a tritone above: no comfort
+          M.sub(t + st * s, 26 + r, s * 0.9, 0.2);
+          M.kick(t + st * s, accent ? 0.5 : 0.3);
+        }
+        M.snare(t + 4 * s, 0.28); M.snare(t + 12 * s, 0.28);
+        for (let e = 0; e < 8; e++) M.hat(t + e * s * 2, 0.04);
+        if (k === 0) M.hat(t, 0.12, true);
+      }
+      if (section === 'blast') { // blast beat: kick on every 16th, snare on every 8th off-beat, a crushed chord held under it
+        for (let st = 0; st < 16; st++) M.kick(t + st * s, st % 4 === 0 ? 0.45 : 0.28);
+        for (let st = 2; st < 16; st += 4) M.snare(t + st * s, 0.22);
+        M.crush(t, 38 + r, M.barLen * 0.98, 0.075, { drive: 10, bits: 4, from: 600, to: 2800, q: 6, rel: 0.1 });
+        M.crush(t, 41 + r, M.barLen * 0.98, 0.04, { drive: 10, bits: 4, from: 600, to: 2400, q: 4, rel: 0.1 });
+        M.sub(t, 26 + r, M.barLen * 0.98, 0.24);
+        for (let e = 0; e < 4; e++) M.hat(t + e * M.beat, 0.06, e === 0);
+      }
+      if (section === 'spiral') { // the lead spirals down twice a bar, a semitone lower each bar
+        for (const half of [0, 8]) this.spiral.forEach((n, e) => {
+          M.crush(t + (half + e) * s, 62 + n - k, s * 0.9, 0.045, { waves: ['square', 'sawtooth'], detune: 9, drive: 4, bits: 6, from: 3600, to: 1500, q: 2, wet: 0.3 });
+        });
+      }
+      if (hot > 0.5 && Math.random() < 0.5) M.beep(t + 14 * s, 62, s, 0.035, 5); // the alarm never quite stops
+    },
+  },
+  // ---------------------------------------------------------------------------
+  {
+    id: 'psalm',
+    name: 'Steel Psalm',
+    combat: true,
+    mood: 'Battle: a war march for the faithful: crushed bass and hammered steel under a choir and brass that will not yield.',
+    root: 24,                              // C1
+    scale: [0, 2, 3, 5, 7, 8, 11],         // C harmonic minor, like Iron Tide
+    bpm: 92,
+    bars: 64,
+    form: ['muster', 'march', 'march', 'hymn', 'march', 'grind', 'hymn', 'hymn'],
+    progression: [0, 5, 3, 4],             // i – VI – iv – V (scale degrees), one a bar
+    // the march bass in eighths: chord degree offsets (0 = the chord's root an octave up from C2)
+    bass: [0, null, 0, 0, 4, null, 0, null],
+
+    bar(M, t, i) {
+      const phrase = Math.floor(i / 4), k = i % 4, section = this.form[phrase % this.form.length];
+      const s = M.beat / 4, hot = M.intensity, chord = this.progression[k];
+
+      if (section === 'muster') { // the ranks fall in: a snare roll and a pounding kick
+        M.drone(t, this.root + 12, M.barLen, 0.12);
+        for (const b of [0, 1, 2, 3]) M.kick(t + b * M.beat, k ? 0.5 : 0.3);
+        for (let n = 0; n < (k === 3 ? 16 : 8); n++) M.snare(t + n * (k === 3 ? s : s * 2), 0.06 + (k === 3 ? n * 0.015 : 0), 5);
+        if (k >= 2) M.clank(t + 2 * M.beat, 67, 0.07);
+        return;
+      }
+      // the march: kick on every beat, the snare's dotted rhythm, steel hammered on the off-beats
+      for (const b of [0, 1, 2, 3]) M.kick(t + b * M.beat, b === 0 ? 0.55 : 0.4);
+      for (const st of [4, 7, 12, 14, 15]) M.snare(t + st * s, st === 4 || st === 12 ? 0.26 : 0.12, 4);
+      for (const st of [2, 6, 10, 14]) M.clank(t + st * s, 67 + (st === 14 ? 1 : 0), 0.05);
+      for (let e = 0; e < 8; e++) M.hat(t + e * s * 2, hot > 0.5 ? 0.05 : 0.03);
+
+      // the crushed bass, doubled by a sub
+      this.bass.forEach((o, e) => {
+        if (o == null) return;
+        let len = 1; while (e + len < this.bass.length && this.bass[e + len] == null) len++;
+        const m = M.degree(chord + o, 1), d = len * M.beat / 2 * 0.9;
+        M.crush(t + e * M.beat / 2, m, d, section === 'grind' ? 0.075 : 0.06, { waves: ['sawtooth', 'square'], detune: 6, drive: 7, bits: 4, from: 1000, to: 200, q: 5 });
+        M.sub(t + e * M.beat / 2, m - 12, d, 0.22);
+      });
+
+      if (section === 'hymn') { // the choir and brass take the chord, the faithful singing over the guns
+        M.voice(t, M.degree(chord + 2, 3), M.barLen * 0.98, 0.05 + 0.02 * hot, k % 2 ? 'oh' : 'ah', 3);
+        M.voice(t, M.degree(chord + 4, 3), M.barLen * 0.98, 0.04 + 0.02 * hot, 'ah', 2);
+        M.brass(t, M.degree(chord, 2), M.beat * 1.5, 0.06);
+        M.brass(t + M.beat * 2, M.degree(chord + 4, 2), M.beat * 1.5, 0.05);
+      }
+      if (section === 'grind') { // the hymn breaks into crushed brass stabs
+        for (const st of [0, 3, 6, 10]) M.crush(t + st * s, M.degree(chord, 2), s * 2, 0.05, { drive: 8, bits: 4, from: 2400, to: 500, q: 3, wet: 0.25 });
+      }
+      if (section === 'march' && k === 3) M.beep(t + 12 * s, M.degree(chord + 4, 2), s * 2, 0.04, 5); // a signal from the line
     },
   },
 ];

@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.106.1**.
+Version at the time of writing: **v0.107.0**.
 
 ---
 
@@ -628,9 +628,12 @@ follows. It can be skipped and replayed from Settings.
 
 **Decided.**
 - **Music** is generated live with Web Audio (`js/music.js`, tracks in `js/tracks.js`), inspired by Halo's choral
-  scores; six tracks in a playlist (in order, shuffle, repeat one): Cathedral of Ash, Cold Drift, Iron Tide, The
-  Hollow Choir, Signal from Below, Groaning Hull. It swells during battles. Recorded tracks can be added alongside.
-- **Battle music** (v0.106): two battle tracks (`combat: true`), left out of the normal rotation. When a fight starts
+  scores; eight tracks in a playlist (in order, shuffle, repeat one): Cathedral of Ash, Cold Drift, Iron Tide, The
+  Hollow Choir, Signal from Below, Groaning Hull, Dead Star Liturgy, The Long Watch. It swells during battles.
+  (v0.107) **Dead Star Liturgy** (52 BPM, G Aeolian): a low brass chorale in open fifths, a tolling bell, a distant
+  choir answering each chord and timpani rolls at phrase ends. **The Long Watch** (64 BPM, A Aeolian): a slow string
+  arpeggio, a slightly flat music-box lullaby, creaking hull glides and struck metal; a soft heartbeat when raids near. Recorded tracks can be added alongside.
+- **Battle music** (v0.106): four battle tracks (two since v0.107) (`combat: true`), left out of the normal rotation. When a fight starts
   (a battle being set up or fought) the music cuts to one at the next bar, taking turns between them, and when the
   fight is over it returns to the track it interrupted (`Music.checkFight`; the labs' simulated battles don't
   count). Settings → Music: **⚔ Battle music** on/off; battle tracks carry a ⚔ tag in the track list and can be
@@ -638,7 +641,11 @@ follows. It can be skipped and replayed from Settings.
   kick, a half-time breakdown of crushed chords, a dissonant square lead, a break of static and a siren; inspired by
   Andrew Hulshult's fast industrial-metal shooter scores. **Iron Mire** (104 BPM, D with a flat fifth): hammered
   pipes, a crushed saw bass over a sub, a hydraulic hiss each phrase, diminished stabs and low warning beeps;
-  inspired by Frank Klepacki's industrial RTS scores. Both are original compositions. The engine gained hard synths
+  inspired by Frank Klepacki's industrial RTS scores. (v0.107) **Void Breach** (168 BPM, D Locrian): a breach-alarm
+  intro, a galloping crushed riff with a tritone on top, blast beats over held crushed chords and a diminished lead
+  spiralling down a semitone each bar. **Steel Psalm** (92 BPM, C harmonic minor): a war march (kick on every beat,
+  dotted snare, hammered steel) under a crushed bass, with a choir and brass hymn over it and crushed brass stabs.
+  All four are original compositions. The engine gained hard synths
   for them: `M.crush` (detuned saws/squares through soft clipping and a bit-depth staircase), `M.kick`, `M.snare`,
   `M.hat`, `M.sub`, `M.beep` and `M.clank`.
 - **Light audio** (v0.106.1, against crackling on phones): Settings → Music → *Light audio: Auto / On / Off*. Auto

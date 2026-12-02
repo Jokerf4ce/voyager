@@ -2,6 +2,9 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.107.0 — 2026-12-02
+- **Four new music tracks**, made with the same live Web Audio engine. Normal rotation: **Dead Star Liturgy** (slow brass chorale in open fifths, tolling bell, a distant choir answering, timpani) and **The Long Watch** (cold string arpeggio, a slightly flat music-box lullaby, creaking hull, a heartbeat when raids near). Battle (⚔): **Void Breach** (168 BPM: breach alarms, galloping crushed riff, blast beats, a diminished lead spiralling down) and **Steel Psalm** (92 BPM war march: crushed bass, hammered steel, a choir and brass hymn). Fights now rotate through all four battle tracks. Loudness matched to the existing tracks; the new battle tracks cost about as much to play as Plasma Burns (≈77 audio nodes/s, less with Light audio).
+
 ## 0.106.3 — 2026-12-02
 - Fix: on desktop the Settings → Music tile hid its **Tracks** button (so no track could be picked), because tiles had a fixed 150 px height and v0.106 added two rows. Tiles now grow with their content on every screen size, and the Music tile is more compact: Tracks sits next to Next, Battle music and Light audio share a row (their explanations moved into hover cards). The smoke test now checks that no Settings tile cuts off its content and that the track list opens.
 
