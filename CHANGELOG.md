@@ -2,6 +2,11 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.109.0 — 2026-12-02
+- **Battles are easier to follow.** After every action the board now pauses before the next enemy ship (or yours on Auto) acts: 1.7 s after a shot, 2 s after a move, 2.3 s after a special weapon (before: one action every 0.65 s). A ship that fires lunges towards the other side, glows (red for the enemy, gold for yours) and shows the weapon it fires; ships that change lanes slide from their old lane into the new one and glow, and the moving ship shows **⇄ LANE n**. Resolve instantly is unchanged.
+- **Drag and drop in battle:** the drop slots between your ships are now exactly the size of a ship card, and the cards no longer shrink while you drag; if the row gets too wide it scrolls sideways (automatically while you drag near its edge), with the dragged card staying in place.
+- Fix: when an Assistant line ended (or its sound file was missing) while you clicked something in Settings, the screen redrew mid-click and the click was lost (e.g. **Tracks** didn't open). The redraw now waits for the click to finish.
+
 ## 0.108.2 — 2026-12-02
 - Fix: the game didn't load (a stray `}` in `js/voicelines.js` from 0.108.1).
 - Fix: the "Research completed!" line played every Cycle, cutting off any other line; it now plays only when research finishes.

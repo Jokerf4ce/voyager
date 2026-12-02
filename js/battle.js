@@ -155,6 +155,7 @@ const Battle = {
     b.officer.used = true;
     const what = ab.use(b);
     this.say(`${o.rank} ${o.name}: ${o.ability.name}! ${what.charAt(0).toUpperCase() + what.slice(1)}.`, 'player');
+    this.beat('officer');
     if (typeof Sfx !== 'undefined') Sfx.play('officer');
     return true;
   },
@@ -308,7 +309,7 @@ const Battle = {
     if (sw >= 0) { this.swap(u, sw); return true; }
     if (this.restoreWorth(u)) { this.restore(u); return true; }
     const pick = this.choose(u);
-    if (pick) this.fire(u, pick.w, pick.t); else { this.say(`${u.name} holds.`); this.endTurn(); }
+    if (pick) this.fire(u, pick.w, pick.t); else { this.say(`${u.name} holds.`); this.beat('hold', u); this.endTurn(); }
     return true;
   },
 
@@ -342,7 +343,12 @@ const Battle = {
   swap(u, lane) {
     if (!this.canSwapTo(u, lane)) return false;
     const moved = this.pushed(u, lane).filter(([x]) => !x.dead).length;
+    // what the board animates (v0.109): every ship that changes lane slides from its old lane (dl = old − new)
+    const b = G.battle, before = new Map(b.units.filter((x) => x.side === u.side).map((x) => [x, x.lane]));
     this.shift(u, lane);
+    b.moves = { t: Date.now(), list: [...before].filter(([x, l]) => x.lane !== l).map(([x, l]) => [b.units.indexOf(x), l - x.lane]) };
+    this.beat('swap', u);
+    this.fx(b.units.indexOf(u), 'move', { label: `⇄ LANE ${lane + 1}` });
     u.swapped = G.battle.round;
     this.say(`${u.name} moves to lane ${lane + 1}${moved ? `; ${moved === 1 ? 'one ship makes' : moved + ' ships make'} room` : ''}.`, u.side);
     this.endTurn();
@@ -415,6 +421,13 @@ const Battle = {
     }
   },
 
+  // The pause after an action (DATA.battlePace[kind]) before the next computer-controlled ship acts, and what the
+  // board shows meanwhile: the acting ship (from) and its weapon (v0.109). Only the screen's ticker waits for it.
+  beat(kind, a, w) {
+    const b = G.battle;
+    b.beat = { kind, t: Date.now(), ms: DATA.battlePace[kind] || 1000, from: a ? b.units.indexOf(a) : -1, w: w ? w.name : '', side: a ? a.side : '' };
+  },
+
   // ---------- restore ----------
   // Instead of firing: hold position and patch up (DATA.restore of the ship's max shields and hull).
   restoreGain(u) {
@@ -431,6 +444,7 @@ const Battle = {
     u.restoreCd = DATA.restore.cd + 1; // counts down at the start of each of its turns: unavailable for the next cd turns
     G.battle.lastHit = { to: G.battle.units.indexOf(u), t: Date.now(), restore: true };
     this.fx(G.battle.units.indexOf(u), 'restore');
+    this.beat('restore', u);
     this.endTurn();
     return true;
   },
@@ -499,6 +513,7 @@ const Battle = {
 
   fire(a, w, t) {
     const b = G.battle;
+    this.beat(w.kind === 'special' ? 'special' : 'fire', a, w);
     if (w.kind === 'special') return this.special(a, w, t);
     w.cdLeft = w.cd + 1;
     const broadside = a.broadside; a.broadside = false; // Full Broadside lasts one shot, hit or miss

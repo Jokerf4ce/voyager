@@ -495,7 +495,11 @@ Object.assign(UI, {
     const unitCard = (u, i) => {
       const isT = u === tgt, acting = i === curIdx;
       const struck = hit && hit.to === i;
-      const cls = [u.dead ? 'dead' : '', acting ? 'acting' : '', struck && !hit.miss && !hit.restore ? 'hit' : '', struck && hit.miss ? 'missed' : '', isT ? 'target' : '', u.side === 'player' && pick === u.lane ? 'swap-dest' : ''].join(' ');
+      // v0.109: the ship that just fired (lunges, shows its weapon) and ships that just changed lanes (slide in)
+      const beat = b.beat, beatAge = beat ? Date.now() - beat.t : 1e9;
+      const firing = beat && beat.from === i && (beat.kind === 'fire' || beat.kind === 'special') && beatAge < 1600;
+      const mv = b.moves && Date.now() - b.moves.t < 1800 ? b.moves.list.find(([k]) => k === i) : null;
+      const cls = [u.dead ? 'dead' : '', acting ? 'acting' : '', firing ? 'firing' : '', mv ? 'moved' : '', struck && !hit.miss && !hit.restore ? 'hit' : '', struck && hit.miss ? 'missed' : '', isT ? 'target' : '', u.side === 'player' && pick === u.lane ? 'swap-dest' : ''].join(' ');
       // floating labels keep their place in the animation across re-renders (negative delay = already running)
       const fx = (b.fx || []).filter((f) => f.unit === i && Date.now() - f.t < DATA.battleFxMs).pop();
       let extra = '';
@@ -509,6 +513,7 @@ Object.assign(UI, {
           extra += `<div class="floater dmg" style="${timing}">${nums || '<span class="dsh">0</span>'}</div>`;
         } else extra += `<div class="floater ${fx.kind}" style="${timing}">${fx.label ? U.esc(fx.label) : fx.kind === 'miss' ? 'MISS' : '+ RESTORED'}</div>`;
       }
+      if (firing) extra += `<div class="firetag" style="animation-delay:-${beatAge}ms">${beat.kind === 'special' ? '✦' : '▸'} ${U.esc(beat.w)}</div>`;
       if (u.dead) extra += '<div class="wreck-stamp">✕ DESTROYED</div>';
       extra += isT ? `<div class="preview">◎ target${cur.lane !== u.lane ? `<i> · across lanes ×${DATA.offLaneHit} hit</i>` : ''}</div>` : '';
       // the acting ship gets little arrows to pick a lane to swap to
@@ -518,7 +523,9 @@ Object.assign(UI, {
       const attrs = `data-unit="${i}"` + (u.side === 'player' ? ` data-droplane="${u.lane}"` : '') + (acting && myTurn ? ' draggable="true" data-drag="1"' : '');
       // a planned move (arrows) shows the ships that would make room, nudged aside
       const nudge = planned.get(u);
-      return this.shipCard(u, { owner: u.side === 'player' ? 'player' : enemyOwner, cls, extra, attrs, style: nudge ? `--shift:${nudge * 26}px` : '' });
+      const mvAge = mv ? Date.now() - b.moves.t : 0;
+      const style = [nudge ? `--shift:${nudge * 26}px` : '', mv ? `--dl:${mv[1]};animation-delay:-${mvAge}ms,-${mvAge}ms` : ''].filter(Boolean).join(';');
+      return this.shipCard(u, { owner: u.side === 'player' ? 'player' : enemyOwner, cls, extra, attrs, style });
     };
     // each side is a row of lanes; lane i faces lane i on the other side
     // While the acting ship is dragged, your row opens a card-sized drop slot between the ships, one for every lane it

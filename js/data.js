@@ -308,6 +308,10 @@ DATA.graveyard = { minRarity: 'strong', max: 20 };
 // Crypto Shards for a won battle (v0.80): base + perKill for every enemy ship destroyed (a Finance District mines 0.05 per Cycle).
 DATA.battleShards = { base: 0.02, perKill: 0.01 };
 DATA.battleSalvage = 0.5; // a win salvages this share of the hull cost (DATA.sizes, at this game's prices) of every enemy ship destroyed
+// v0.109: how long the battle pauses after an action (ms) before the next computer-controlled ship (an enemy, or
+// yours on Auto) acts, so you can follow every shot and move. Firing ships lunge and show their weapon; ships that
+// change lanes slide into place.
+DATA.battlePace = { fire: 1700, special: 2300, swap: 2000, restore: 1400, officer: 1600, hold: 1000 };
 DATA.battleStartMs = 2000;                 // a battle waits this long before the first ship acts (the warning and music go first)
 DATA.battleFxMs = 2000;                    // how long MISS / RESTORED float over a card
 // Battle effects (v0.102): buffs and debuffs on a ship (Battle.addEffect). An effect lasts a number of the ship's own

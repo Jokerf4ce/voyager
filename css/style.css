@@ -1183,11 +1183,12 @@ body.touring [data-dragship] { cursor: not-allowed; }
 /* v0.102.4 battle: while your acting ship is dragged, your row becomes a strip with a card-sized drop slot between
    the ships (one per lane it can move to); empty lanes step aside meanwhile */
 .dropgap { display: none; }
-.bside.player.dragging-ship { display: flex; justify-content: center; }
-.bside.player.dragging-ship > * { flex: 1 1 0; max-width: 150px; min-width: 0; }
+.bside.player.dragging-ship { display: flex; justify-content: safe center; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+.bside.player.dragging-ship > * { flex: 0 0 var(--slot-w, 120px); width: var(--slot-w, 120px); max-width: none; min-width: 0; }
+.bside.player.dragging-ship > .scard { height: var(--slot-h, auto); box-sizing: border-box; overflow: hidden; }
 .bside.player.dragging-ship > .lane-empty { display: none; }
 .bside.player.dragging-ship .dropgap { display: flex; align-items: center; justify-content: center; border: 2px dashed #8a7a40; background: rgba(240, 200, 80, .05); color: var(--gold);
-  font-family: var(--font-head); font-size: 11px; letter-spacing: 1px; min-height: 120px; text-align: center; }
+  font-family: var(--font-head); font-size: 11px; letter-spacing: 1px; min-height: 0; height: var(--slot-h, 120px); box-sizing: border-box; text-align: center; }
 .bside.player.dragging-ship .dropgap.dragover { border-style: solid; background: #2a2410; }
 .bside.player.dragging-ship .scard.dragging { opacity: .35; }
 .tech.locked { opacity: .6; } .lvl.endless { font-size: 15px; }
@@ -1201,3 +1202,22 @@ body.touring [data-dragship] { cursor: not-allowed; }
   .fleetscreen .sheet-close { display: block; position: sticky; top: 0; margin-left: auto; z-index: 2; font-size: 18px; }
 }
 .bcover { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0; } .bcover > span { color: #e0b0f0; }
+
+/* v0.109 battle pacing: a firing ship lunges towards the enemy and shows its weapon; ships that change lanes slide
+   from their old lane (--dl lanes) and glow; the delays are negative so re-renders don't restart them */
+.scard.firing { animation: lunge-up .55s ease-out; box-shadow: 0 0 0 2px #f0c860, 0 0 18px rgba(255, 200, 80, .55); z-index: 3; }
+.bside.enemy .scard.firing { animation-name: lunge-down; box-shadow: 0 0 0 2px #ff7050, 0 0 18px rgba(255, 90, 60, .6); }
+@keyframes lunge-up { 0% { transform: none; } 30% { transform: translateY(-12px) scale(1.04); } 100% { transform: translateY(-3px); } }
+@keyframes lunge-down { 0% { transform: none; } 30% { transform: translateY(12px) scale(1.04); } 100% { transform: translateY(3px); } }
+.firetag { position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); z-index: 6; pointer-events: none; white-space: nowrap; max-width: 140%; overflow: hidden; text-overflow: ellipsis;
+  font-family: var(--font-head); font-size: 11px; letter-spacing: 1px; padding: 2px 6px; background: #2a2008; border: 1px solid #f0c860; color: #ffe8a0; animation: firetag 1.6s ease-out forwards; }
+.bside.enemy .firetag { bottom: auto; top: -4px; background: #2a0c08; border-color: #ff7050; color: #ffc0a0; }
+@keyframes firetag { 0% { opacity: 0; } 10% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+.bside .scard.moved { animation: lane-slide .7s cubic-bezier(.2, .8, .3, 1) both, moved-glow 1.8s ease-out; z-index: 2; }
+@keyframes lane-slide { from { translate: calc(var(--dl, 0) * (100% + 10px)) 0; } to { translate: 0 0; } }
+@keyframes moved-glow { 0%, 60% { box-shadow: 0 0 0 2px #f0c860, 0 0 16px rgba(240, 200, 96, .5); } 100% { box-shadow: none; } }
+.bside.enemy .scard.moved { animation-name: lane-slide, moved-glow-e; }
+@keyframes moved-glow-e { 0%, 60% { box-shadow: 0 0 0 2px #ff7050, 0 0 16px rgba(255, 90, 60, .55); } 100% { box-shadow: none; } }
+.floater.move { color: #f0c860; }
+.bside.enemy .floater.move { color: #ff9a70; }
+@media (prefers-reduced-motion: reduce) { .scard.firing, .bside .scard.moved { animation: none; } }

@@ -431,7 +431,17 @@ document.addEventListener('dragstart', (ev) => {
   if (card) {
     ev.dataTransfer.setData('text/plain', 'swap'); ev.dataTransfer.effectAllowed = 'move';
     // open the drop slots between your ships (after the browser has taken its drag picture)
-    setTimeout(() => { card.classList.add('dragging'); const row = document.querySelector('.bside.player'); if (row) row.classList.add('dragging-ship'); }, 0);
+    // every drop slot is exactly as big as a ship card, and the cards keep their size (v0.109); if they don't all fit,
+    // the row scrolls sideways (the browser scrolls it while you drag near its edge), the dragged card staying put
+    const row = document.querySelector('.bside.player');
+    const r = card.getBoundingClientRect();
+    if (row) { row.style.setProperty('--slot-w', `${Math.round(r.width)}px`); row.style.setProperty('--slot-h', `${Math.round(r.height)}px`); }
+    setTimeout(() => {
+      card.classList.add('dragging');
+      if (!row) return;
+      row.classList.add('dragging-ship');
+      row.scrollLeft += card.getBoundingClientRect().left - r.left;
+    }, 0);
   }
 });
 document.addEventListener('dragover', (ev) => {
@@ -443,7 +453,7 @@ document.addEventListener('dragover', (ev) => {
   el.classList.add('dragover');
   if (!el.classList.contains('dropgap')) UI.previewMove(+el.dataset.droplane); // a drop slot already shows where it goes
 });
-document.addEventListener('dragend', () => { UI.previewMove(null); document.querySelectorAll('.dragging-ship').forEach((x) => x.classList.remove('dragging-ship')); });
+document.addEventListener('dragend', () => { UI.previewMove(null); document.querySelectorAll('.dragging-ship').forEach((x) => { x.classList.remove('dragging-ship'); x.scrollLeft = 0; }); });
 document.addEventListener('dragleave', (ev) => { const el = ev.target.closest && ev.target.closest('[data-droplane]'); if (el) el.classList.remove('dragover'); });
 document.addEventListener('drop', (ev) => {
   const el = ev.target.closest && ev.target.closest('[data-droplane]');
@@ -521,8 +531,11 @@ window.addEventListener('DOMContentLoaded', () => {
     // a new fight on screen holds for DATA.battleStartMs before the first shot, so it doesn't land on the warning
     if (Battle.heldFor !== G.battle) { Battle.heldFor = G.battle; Battle.holdUntil = Date.now() + DATA.battleStartMs; }
     if (Date.now() < Battle.holdUntil) return;
+    // v0.109: after every action (yours too) the board pauses (DATA.battlePace) so each shot and move can be followed
+    const beat = G.battle.beat;
+    if (beat && Date.now() < beat.t + beat.ms) return;
     if (Battle.step()) { State.save(); UI.render(); }
-  }, 650);
+  }, 150);
   window.addEventListener('beforeunload', () => State.save());
 });
 
