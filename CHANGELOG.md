@@ -2,6 +2,15 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.110.3 — 2026-12-02
+- Added .gitignore for python venv and added fish script for running smoke test locally.
+
+## 0.110.2 — 2026-12-02
+- Modified weapon damage from 1.5 -> 1 and 0.5 -> 0.8 for the "strong" and "weak" weapon type for each defense
+
+## 0.110.1 — 2026-12-02
+- Removed song "Iron Psalm" it did not match the overall tone of the game.
+
 ## 0.110.0 — 2026-12-02
 - **Planetary Defenses on the Star Map.** Systems with Bastions or Defense Platforms show **⛨ ▲n ◆m** under their name (Bastion levels, Platform levels; gold for yours, red for alien systems). The system panel and the map's hover card list the levels and what the Planetary Defenses card fields: shields, hull and the average damage of the Bastion Battery and Orbital Lance.
 - The Bastion and Defense Platform descriptions said "+25 / +15 garrison"; that value hasn't been used for a long time. They now say what they do: a Bastion gives the Planetary Defenses +30 hull and a stronger Bastion Battery (physical) per level, a Platform +18 shields and a stronger Orbital Lance (energy). The raid tutorial step says so too.
