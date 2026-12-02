@@ -2,6 +2,10 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.97.0 — 2026-12-02
+- **Combat Lab** (tester mode, new menu entry ⚔): fights hundreds of battles between generated fleets with the real battle engine, both sides on Auto, without touching the tester game (no research bonuses, rewards, losses or sounds). Six tests: Size triangle, Rarity ladder, Numbers, Weapon kinds, Officers, Raids vs fleets; 50–500 battles per matchup (about 1 s per 600 battles). Each run shows side A's win rate per matchup (▲▼ against the previous run of the same test), draws, rounds, survivors, hull left, fleet power and officer ability use, plus damage per shot, kills and survival by hull size, weapon kind, rarity and ship type. The last 12 runs are kept in the browser.
+- First readings (100–250 battles each, Strong ships): the size triangle holds at equal power (5 Small beat 2 Large 84 %, 3 Large beat 5 Medium 99 %, 3 Medium beat 5 Small 100 %); one rarity step wins 87–95 %; physical beats energy (Large 25 % for energy, 19 % draws); every officer wins 59–81 % on a mirrored fleet (Spymaster strongest, Line Admiral weakest); players' fleets beat raids built for their power 67–79 %.
+
 ## 0.96.1 — 2026-12-02
 - **Raids bring mixed fleets.** A raid's hull sizes used to follow its power alone, so every raid above ~400 power (around Cycle 40 on) was all Large ships. Now a raid of three or more ships always brings smaller escorts (a Medium and a Small in a full fleet), and the rest pick among the sizes that can carry their share, new sizes first. Measured over 200 raids each: at 700 power 26 % Small / 43 % Medium / 31 % Large (was 100 % Large), at 1000+ 20 / 20 / 60 %.
 - Mixed raids fight better for their power, so they are built to 88 % of it (`DATA.raidScale.mixed`). Playtest (4 games each, 150 Cycles), raid defences won before → mixed without the discount → final: Learning 11/14 → 8/12 → 10/14, Commander 14/34 → 9/30 → 19/41.

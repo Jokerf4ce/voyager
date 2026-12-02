@@ -1,0 +1,174 @@
+// Voyager — the Combat Lab (tester mode): fights many battles between generated fleets with the real battle engine
+// (js/battle.js) on Auto for both sides, to measure and balance combat. Nothing in the game changes: G.battle,
+// G.techs and the officers are put back after every battle, and Battle.finish (rewards, losses, maintenance) is
+// replaced by a stub while the lab runs. Results are kept in this browser (the last 12 runs).
+
+const CombatLab = {
+  running: false,
+  cancel: false,
+  histKey: 'voyager-combatlab',
+  last: null,
+
+  // ---- fleets ----
+  // spec: { n: 1–5, size: 'S' | 'M' | 'L' | 'mix', rarity: a DATA.shipRarities key, kind: 'any' | 'energy' | 'physical', officer: an Officers.types key or null }
+  fleet(spec, owner) {
+    const sizes = spec.size === 'mix' ? ['S', 'M', 'L', 'M', 'S'] : Array(5).fill(spec.size);
+    const out = [];
+    for (let i = 0; i < spec.n; i++) {
+      const z = sizes[i % sizes.length];
+      const types = Object.keys(DATA.shipTypes).filter((k) => DATA.shipTypes[k].size === z && !DATA.shipTypes[k].monster && !DATA.shipTypes[k].structure);
+      const sh = Ships.make(U.pick(types), { owner, rarity: spec.rarity, kindBias: spec.kind === 'any' ? null : spec.kind, name: `${owner === 'player' ? 'A' : 'B'}-${i + 1}` });
+      if (spec.kind !== 'any') sh.weapons = sh.weapons.map((w) => { let g = 0; while (w && w.kind !== spec.kind && g++ < 40) w = Ships.makeWeapon(sh.size, sh.rarity, spec.kind); return w; });
+      out.push(sh);
+    }
+    return out;
+  },
+  label(spec) {
+    return `${spec.n}× ${spec.size === 'mix' ? 'mixed' : DATA.sizes[spec.size].name} ${DATA.shipRarities[spec.rarity].name}${spec.kind !== 'any' ? ` (${spec.kind})` : ''}${spec.officer ? ` + ${Officers.types[spec.officer].name}` : ''}`;
+  },
+
+  // ---- the presets: each is a list of matchups, side A against side B ----
+  presets: {
+    sizes: { name: 'Size triangle', desc: 'One hull size against another, same rarity: first at about equal fleet power (Small should beat Large, Large beat Medium, Medium beat Small), then five against five, then mirrors (should be near 50 %).',
+      matchups: () => [[5, 'S', 2, 'L'], [3, 'L', 5, 'M'], [3, 'M', 5, 'S'], [5, 'S', 5, 'L'], [5, 'L', 5, 'M'], [5, 'M', 5, 'S'], [5, 'S', 5, 'S'], [5, 'M', 5, 'M'], [5, 'L', 5, 'L']]
+        .map(([na, a, nb, b]) => [{ n: na, size: a, rarity: 'strong', kind: 'any' }, { n: nb, size: b, rarity: 'strong', kind: 'any' }]) },
+    rarity: { name: 'Rarity ladder', desc: 'Mixed fleets one rarity apart. How much is one step of rarity worth?',
+      matchups: () => { const r = Object.keys(DATA.shipRarities); return r.slice(1).map((x, i) => [{ n: 5, size: 'mix', rarity: x, kind: 'any' }, { n: 5, size: 'mix', rarity: r[i], kind: 'any' }]); } },
+    numbers: { name: 'Numbers', desc: 'Fewer but rarer ships against more common ones.',
+      matchups: () => [[3, 'epic', 5, 'normal'], [3, 'legendary', 5, 'strong'], [2, 'legendary', 5, 'normal'], [4, 'epic', 5, 'strong'], [1, 'omega', 3, 'strong']].map(([na, ra, nb, rb]) => [{ n: na, size: 'mix', rarity: ra, kind: 'any' }, { n: nb, size: 'mix', rarity: rb, kind: 'any' }]) },
+    weapons: { name: 'Weapon kinds', desc: 'Energy against physical weapons, same hulls and rarity.',
+      matchups: () => ['S', 'M', 'L', 'mix'].map((z) => [{ n: 5, size: z, rarity: 'strong', kind: 'energy' }, { n: 5, size: z, rarity: 'strong', kind: 'physical' }]) },
+    officers: { name: 'Officers', desc: 'The same mixed fleet with each officer type (its ability and signature passive) against no officer.',
+      matchups: () => Object.keys(Officers.types).map((t) => [{ n: 5, size: 'mix', rarity: 'strong', kind: 'any', officer: t }, { n: 5, size: 'mix', rarity: 'strong', kind: 'any' }]) },
+    raids: { name: 'Raids vs fleets', desc: 'A fleet built from the shipyard odds (five hulls, mixed) against a raid composed for that fleet\'s power (AI.composeRaid, as the xenos do).',
+      matchups: () => ['normal', 'strong', 'epic', 'legendary'].map((r) => [{ n: 5, size: 'mix', rarity: r, kind: 'any' }, { raidFor: true }]) },
+  },
+
+  // ---- one battle ----
+  // A against B (A plays the 'player' side, B the 'enemy'); both on Auto. Returns the result and the stats.
+  fight(A, B, officer, stats) {
+    const saved = { battle: G.battle, queue: G.battleQueue, techs: G.techs };
+    G.techs = {}; // no research bonuses on either side
+    let okey = null;
+    if (officer) { okey = '__lab'; G.officerDefs[okey] = Officers.generate(1).o1; const d = G.officerDefs[okey], t = Officers.types[officer];
+      d.ability = { key: officer, ...Officers.abilities[officer] }; d.type = t.name;
+      const sig = Officers.passives.find((p) => p[0] === t.passive); d.passives[0] = { stat: sig[0], value: sig[2], text: sig[3](sig[2]) }; }
+    const units = [...A.map((s) => Battle.officerPassives(Battle.unitFrom(s, 'player', s.id), okey)), ...B.map((s, i) => Battle.unitFrom(s, 'enemy', i))];
+    for (const u of units) u.hull0 = u.hull;
+    const b = G.battle = { kind: 'attack', phase: 'fight', units, order: [], turn: 0, round: 0, log: [], result: null, auto: true, officer: okey ? { key: okey, used: false } : null, lab: true };
+    G.battleQueue = [];
+    Battle.lanes();
+    Battle.newRound();
+    let guard = 0;
+    while (b.phase === 'fight' && guard++ < 3000) Battle.step();
+    const res = { result: b.result || 'draw', rounds: b.round,
+      aLeft: units.filter((u) => u.side === 'player' && !u.dead).length, bLeft: units.filter((u) => u.side === 'enemy' && !u.dead).length,
+      aHull: units.filter((u) => u.side === 'player').reduce((a, u) => a + Math.max(0, u.hull), 0) / Math.max(1, units.filter((u) => u.side === 'player').reduce((a, u) => a + u.hullMax, 0)),
+      used: !!(b.officer && b.officer.used) };
+    // survivors by size (for "who lives")
+    for (const u of units) { const k = 'size:' + u.size; stats.fielded[k] = (stats.fielded[k] || 0) + 1; if (!u.dead) stats.survived[k] = (stats.survived[k] || 0) + 1; }
+    if (okey) delete G.officerDefs[okey];
+    G.battle = saved.battle; G.battleQueue = saved.queue; G.techs = saved.techs;
+    return res;
+  },
+
+  // ---- a run ----
+  async run(opts, progress) {
+    if (this.running || Bot.running) return null;
+    const preset = this.presets[opts.preset];
+    if (!preset) return null;
+    this.running = true; this.cancel = false;
+    const t0 = Date.now();
+    const finish = Battle.finish, fire = Battle.fire, sfxQuiet = Sfx.quiet;
+    const stats = { dmg: {}, shots: {}, kills: {}, fielded: {}, survived: {} };
+    const add = (o, k, v) => { o[k] = (o[k] || 0) + v; };
+    // stand-ins while the lab runs: a battle just ends (no rewards, losses or reports); every shot is counted
+    Battle.finish = function (result) { G.battle.phase = 'over'; G.battle.result = result; };
+    Battle.fire = function (a, w, t) {
+      const before = t.shield + Math.max(0, t.hull), alive = !t.dead;
+      const r = fire.call(this, a, w, t);
+      const d = before - (t.shield + Math.max(0, t.hull));
+      for (const k of ['size:' + a.size, 'kind:' + w.kind, 'rarity:' + a.rarity, 'type:' + a.type]) { add(stats.dmg, k, d); add(stats.shots, k, 1); if (alive && t.dead) add(stats.kills, k, 1); }
+      return r;
+    };
+    Sfx.quiet = true;
+    const rows = [];
+    try {
+      const list = preset.matchups();
+      for (let m = 0; m < list.length && !this.cancel; m++) {
+        const [A, B] = list[m];
+        const row = { a: this.label(A), b: B.raidFor ? 'a raid built for it' : this.label(B), n: 0, win: 0, lose: 0, draw: 0, rounds: 0, aLeft: 0, bLeft: 0, aHull: 0, used: 0, powA: 0, powB: 0 };
+        for (let i = 0; i < opts.battles && !this.cancel; i++) {
+          const fa = this.fleet(A, 'player');
+          const fb = B.raidFor ? AI.composeRaid('chorus', Ships.groupPower(fa)) : this.fleet(B, 'chorus');
+          row.powA += Ships.groupPower(fa); row.powB += Ships.groupPower(fb);
+          const r = this.fight(fa, fb, A.officer, stats);
+          row.n++; row[r.result === 'win' ? 'win' : r.result === 'lose' ? 'lose' : 'draw']++;
+          row.rounds += r.rounds; row.aLeft += r.aLeft; row.bLeft += r.bLeft; row.aHull += r.aHull; row.used += r.used ? 1 : 0;
+          if (i % 10 === 9) { if (progress) progress(m, list.length, i + 1); await new Promise((res) => setTimeout(res, 0)); }
+        }
+        for (const k of ['rounds', 'aLeft', 'bLeft', 'aHull', 'powA', 'powB']) row[k] = Math.round(row[k] / Math.max(1, row.n) * 100) / 100;
+        row.winPct = Math.round(row.win / Math.max(1, row.n) * 100);
+        row.usedPct = Math.round(row.used / Math.max(1, row.n) * 100);
+        rows.push(row);
+      }
+    } finally {
+      Battle.finish = finish; Battle.fire = fire; Sfx.quiet = sfxQuiet;
+      this.running = false;
+    }
+    // per group: damage per shot, kills per 100 shots, survival
+    const groups = {};
+    for (const k of Object.keys(stats.shots)) {
+      const [g, key] = k.split(':');
+      (groups[g] = groups[g] || []).push({ key, dps: Math.round(stats.dmg[k] / stats.shots[k] * 10) / 10, shots: stats.shots[k], kills: Math.round((stats.kills[k] || 0) / stats.shots[k] * 1000) / 10,
+        survive: stats.fielded['size:' + key] ? Math.round((stats.survived['size:' + key] || 0) / stats.fielded['size:' + key] * 100) : null });
+    }
+    const run = { at: new Date().toLocaleString(), version: VERSION.number, preset: opts.preset, battles: opts.battles, seconds: Math.round((Date.now() - t0) / 1000), cancelled: this.cancel, rows, groups };
+    this.keep(run);
+    return run;
+  },
+
+  history() { try { return JSON.parse(localStorage.getItem(this.histKey)) || []; } catch (e) { return []; } },
+  keep(run) { const h = [run, ...this.history()].slice(0, 12); try { localStorage.setItem(this.histKey, JSON.stringify(h)); } catch (e) { /* full */ } this.last = run; },
+  clearHistory() { try { localStorage.removeItem(this.histKey); } catch (e) { /* ignore */ } this.last = null; },
+};
+
+Object.assign(UI, {
+  clabOpts: { preset: 'sizes', battles: 100 },
+  screen_combatlab() {
+    if (State.slot !== 'tester') return this.panel('Combat Lab', '<p class="muted">The Combat Lab is part of tester mode.</p>');
+    const o = this.clabOpts, P = CombatLab.presets, hist = CombatLab.history();
+    const presetBtns = Object.entries(P).map(([k, p]) => this.btn(p.name, 'clabpreset', k, false, 'small' + (o.preset === k ? ' on' : ''))).join('');
+    const nBtns = [50, 100, 250, 500].map((n) => this.btn(String(n), 'clabn', n, false, 'small' + (o.battles === n ? ' on' : ''))).join('');
+    const setup = this.panel('⚔ Combat Lab', `<p class="small muted">Fights many battles between generated fleets with the real battle engine, both sides on Auto, without touching your game (no research bonuses on either side, no rewards or losses). Side <b>A</b> is listed first; its win rate is the bar.</p>
+      <div class="kv"><span>Test</span><span class="btnrow">${presetBtns}</span></div>
+      <p class="small">${P[o.preset].desc}</p>
+      <div class="kv"><span>Battles per matchup</span><span class="btnrow">${nBtns}</span></div>
+      <div class="btnrow">${this.btn(`▶ Run ${P[o.preset].matchups().length} matchups × ${o.battles}`, 'clabrun', '', CombatLab.running, 'gold')}${hist.length ? this.btn('Clear history', 'clabclear', '', false, 'small danger') : ''}</div>`);
+    const bar = (v) => `<span class="blbar ${v >= 60 ? 'good' : v >= 40 ? 'warn' : 'bad'}"><i style="width:${v}%"></i></span>`;
+    const card = (run, i) => {
+      const prev = hist.slice(i + 1).find((r) => r.preset === run.preset);
+      const rows = run.rows.map((r, j) => {
+        const p = prev && prev.rows[j] && prev.rows[j].a === r.a && prev.rows[j].b === r.b ? prev.rows[j] : null;
+        const d = p ? r.winPct - p.winPct : null;
+        return `<tr><td>${U.esc(r.a)}</td><td class="muted">vs</td><td>${U.esc(r.b)}</td>
+          <td><b>${r.winPct} %</b> ${bar(r.winPct)}${d != null && Math.abs(d) >= 3 ? ` <small class="${d > 0 ? 'good' : 'bad'}">${d > 0 ? '▲ +' : '▼ '}${d}</small>` : ''}</td>
+          <td>${r.draw ? Math.round(r.draw / r.n * 100) + ' %' : '–'}</td><td>${r.rounds}</td><td>${r.aLeft} / ${r.bLeft}</td><td>${Math.round(r.aHull * 100)} %</td>
+          <td>${Math.round(r.powA)} / ${Math.round(r.powB)}</td>${run.preset === 'officers' ? `<td>${r.usedPct} %</td>` : ''}</tr>`;
+      }).join('');
+      const grp = (g, title) => {
+        const list = (run.groups[g] || []).sort((a, b) => b.dps - a.dps);
+        if (!list.length) return '';
+        const name = (k) => g === 'size' ? DATA.sizes[k].name : g === 'rarity' ? DATA.shipRarities[k].name : g === 'type' ? DATA.shipTypes[k].name : k;
+        return `<div class="clgrp"><h4>${title}</h4><table class="stattable small"><tr><th>${title.split(' ')[0]}</th><th ${this.hint('Average damage (shields and hull) per shot fired', 'Damage per shot')}>Dmg/shot</th><th ${this.hint('Ships destroyed per 100 shots', 'Kills')}>Kills/100</th>${g === 'size' ? `<th ${this.hint('Share of these ships still flying when the battle ended', 'Survival')}>Survive</th>` : ''}<th>Shots</th></tr>
+          ${list.map((x) => `<tr><td>${U.esc(name(x.key))}</td><td>${x.dps}</td><td>${x.kills}</td>${g === 'size' ? `<td>${x.survive == null ? '–' : x.survive + ' %'}</td>` : ''}<td>${U.fmt(x.shots)}</td></tr>`).join('')}</table></div>`;
+      };
+      return this.panel(`${i === 0 ? '<span class="lvl">Latest</span> ' : ''}${P[run.preset] ? P[run.preset].name : run.preset} <small class="muted">v${run.version} · ${run.at} · ${run.battles} battles per matchup · ${run.seconds} s${run.cancelled ? ' · cancelled' : ''}</small>`,
+        `<div class="tablewrap"><table class="stattable small cltable"><tr><th>Side A</th><th></th><th>Side B</th><th ${this.hint('Share of battles side A won', 'A wins')}>A wins</th><th ${this.hint('Battles that hit the round limit', 'Draws')}>Draws</th><th>Rounds</th>
+          <th ${this.hint('Ships still flying at the end, A / B (average)', 'Survivors')}>Left A / B</th><th ${this.hint("Side A's hull left, of its total", 'Hull left')}>A hull</th><th ${this.hint('Fleet power (Ships.groupPower), A / B, average', 'Power')}>Power</th>${run.preset === 'officers' ? `<th ${this.hint('Share of battles in which the officer used its ability', 'Ability used')}>Ability</th>` : ''}</tr>${rows}</table></div>
+        <details class="blgames" ${i === 0 ? 'open' : ''}><summary class="small">Damage and kills</summary><div class="clgrps">${grp('size', 'Hull size')}${grp('kind', 'Weapon kind')}${grp('rarity', 'Rarity')}${grp('type', 'Ship type')}</div></details>
+        ${prev ? '<p class="small muted">▲▼ compare A\'s win rate with the previous run of this test.</p>' : ''}`);
+    };
+    return setup + (hist.length ? hist.map(card).join('') : '<p class="small muted">No runs yet.</p>');
+  },
+});

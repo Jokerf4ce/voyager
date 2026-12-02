@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.96.1**.
+Version at the time of writing: **v0.97.0**.
 
 ---
 
@@ -560,7 +560,7 @@ and **End Cycle**; a side menu (only ☰ opens or closes it; the choice is kept 
 game uses at most **95 % of the screen height**; new screens must fit. The version shows in the bottom-right corner.
 
 **Menu:** Overview, Battle, Star Map, Solar System, Buildings, Colonies, Research, Trade, Hangar,
-Statistics, Achievements, Chronicle, Settings; in tester mode also Bot Lab.
+Statistics, Achievements, Chronicle, Settings; in tester mode also Bot Lab and Combat Lab.
 
 ### 14.2 Screens — **Decided**
 - **Overview:** your commander (portrait, name, *Edit*; §8.4), empire summary, construction sites, raids and battle
@@ -670,3 +670,13 @@ follows. It can be skipped and replayed from Settings.
   blocked per game, stock at the end; the same numbers print in `playtest.py`); ▲▼ marks the change since the
   previous run of the same difficulty; *Each game* lists the games one by one. Balance changes
   are checked with it before and after.
+- **Combat Lab** (`js/combatlab.js`, tester mode only): fights many battles between generated fleets with the real
+  battle engine, both sides on Auto, to measure and balance combat. Nothing in the game changes: no research bonuses
+  on either side, no rewards, losses, sounds or reports. Tests: **Size triangle** (sizes at about equal fleet power,
+  then five against five, then mirrors), **Rarity ladder** (mixed fleets one rarity apart), **Numbers** (fewer rarer
+  ships against more common ones), **Weapon kinds** (energy against physical), **Officers** (each officer type on the
+  same fleet against none) and **Raids vs fleets** (a fleet against a raid composed for its power, as the xenos do);
+  50–500 battles per matchup. Results per matchup: side A's win rate (with a bar and ▲▼ against the previous run of the
+  same test), draws, rounds, ships left on each side, A's hull left, fleet power, and for officers how often the
+  ability was used; plus damage per shot, kills per 100 shots and survival by hull size, weapon kind, rarity and ship
+  type. The last 12 runs are kept in the browser, with their version.

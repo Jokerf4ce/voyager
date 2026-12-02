@@ -320,6 +320,8 @@ The base is then applied to the target's shield first, then its hull:
 
 In practice the computer picks the weapon type that suits the target (energy for shields, physical for hull) and prefers a weapon that would finish the target off.
 
+Combat balance is measured with the **Combat Lab** (tester mode, `js/combatlab.js`): many auto-battles between generated fleets, using exactly these rules (concept §18).
+
 ### 4.8 Planetary Defenses
 
 A system's Bastions (surface) and Defense Platforms (orbit) fight together as **one Medium card** with speed 3 and 0 % evasion.

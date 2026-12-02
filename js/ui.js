@@ -27,6 +27,7 @@ const UI = {
     ['log', '☰', 'Chronicle'],
     ['settings', '⚙', 'Settings'],
     ['botlab', '⚗', 'Bot Lab', 'tester'], // tester mode only
+    ['combatlab', '⚔', 'Combat Lab', 'tester'], // tester mode only (js/combatlab.js)
   ],
 
   $(id) { return document.getElementById(id); },

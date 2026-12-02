@@ -74,6 +74,24 @@ const Game = {
     UI.render();
   },
 
+  // Combat Lab (tester mode): many auto-battles between generated fleets (js/combatlab.js), with a progress box.
+  async clabRun() {
+    if (CombatLab.running || Bot.running || State.slot !== 'tester') return;
+    const ov = document.createElement('div');
+    ov.id = 'botoverlay';
+    ov.innerHTML = `<div class="botbox"><h3>⚔ Combat Lab</h3><p id="botmsg">Starting…</p><div class="ach-bar"><i id="botbar" style="width:0%"></i></div><button class="btn" id="botcancel">Cancel</button></div>`;
+    document.body.appendChild(ov);
+    ov.querySelector('#botcancel').onclick = () => { CombatLab.cancel = true; ov.querySelector('#botmsg').textContent = 'Stopping…'; };
+    const o = UI.clabOpts;
+    await CombatLab.run(o, (m, total, i) => {
+      ov.querySelector('#botmsg').textContent = `Matchup ${m + 1} of ${total} · battle ${i} of ${o.battles}`;
+      ov.querySelector('#botbar').style.width = `${Math.round(((m + i / o.battles) / total) * 100)}%`;
+    });
+    ov.remove();
+    UI.screen = 'combatlab';
+    UI.render();
+  },
+
   // A new real game opens with the tour, then asks for the difficulty when the tour ends or is skipped
   // (Tutorial.finish). The Assistant wakes you; before the first click the browser blocks sound, so the first click plays it.
   welcome() {
@@ -260,6 +278,10 @@ const Game = {
     revive: (a) => { Ships.revive(+a); },
     gravedismiss: (a) => { Ships.dismissGrave(+a); },
     botrun: () => { Game.botRun(); },
+    clabpreset: (a) => { UI.clabOpts.preset = a; },
+    clabn: (a) => { UI.clabOpts.battles = +a; },
+    clabrun: () => { Game.clabRun(); },
+    clabclear: () => { CombatLab.clearHistory(); },
     setopen: (a) => { UI.setOpen = UI.setOpen || {}; UI.setOpen[a] = !UI.setOpen[a]; },
     import: () => {
       try { State.importSave(UI.$('savebox').value); Game.overShown = false; State.save(); Log.add('Save imported.'); }
