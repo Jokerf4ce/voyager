@@ -683,12 +683,21 @@ Object.assign(UI, {
     if (!cur || !tgt) { svg.innerHTML = ''; return; }
     const A = board.querySelector(`[data-unit="${b.units.indexOf(cur)}"]`), T = board.querySelector(`[data-unit="${b.units.indexOf(tgt)}"]`);
     if (!A || !T) { svg.innerHTML = ''; return; }
-    const R = board.getBoundingClientRect(), a = A.getBoundingClientRect(), t = T.getBoundingClientRect();
+    const R = board.getBoundingClientRect();
+    // v0.109.2: where a card sits in the layout, relative to the board, ignoring transforms and animations: a ship
+    // that just moved is still sliding over from its old lane when this runs, and the arrow pointed there
+    const lay = (el) => {
+      let x = 0, y = 0, e = el;
+      while (e && e !== board) { x += e.offsetLeft - (e !== el ? e.scrollLeft : 0); y += e.offsetTop - (e !== el ? e.scrollTop : 0); e = e.offsetParent; }
+      if (e !== board) { const r = el.getBoundingClientRect(); return { left: r.left - R.left, top: r.top - R.top, width: r.width, height: r.height }; }
+      return { left: x, top: y, width: el.offsetWidth, height: el.offsetHeight };
+    };
+    const a = lay(A), t = lay(T);
     svg.setAttribute('width', R.width); svg.setAttribute('height', R.height);
     svg.setAttribute('viewBox', `0 0 ${R.width} ${R.height}`);
     const up = cur.side === 'player'; // your ships fire upward
-    const x1 = a.left + a.width / 2 - R.left, y1 = (up ? a.top : a.bottom) - R.top + (up ? 6 : -6);
-    const x2 = t.left + t.width / 2 - R.left, y2 = (up ? t.bottom : t.top) - R.top + (up ? 4 : -4);
+    const x1 = a.left + a.width / 2, y1 = (up ? a.top : a.top + a.height) + (up ? 6 : -6);
+    const x2 = t.left + t.width / 2, y2 = (up ? t.top + t.height : t.top) + (up ? 4 : -4);
     const mx = (x1 + x2) / 2 + (x1 === x2 ? 0 : 0), my = (y1 + y2) / 2, bend = Math.max(30, Math.abs(x2 - x1) * 0.25);
     const cx = mx + (x2 >= x1 ? -1 : 1) * (x1 === x2 ? 0 : bend * 0.6), cy = my;
     const col = cur.side === 'player' ? '#f0d060' : '#ff5a4a';

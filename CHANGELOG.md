@@ -2,6 +2,9 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.109.2 — 2026-12-02
+- Fix: after ships changed lanes, the target arrow often pointed at where a ship used to be. The arrow was measured while the moved ships were still sliding over from their old lanes (and wasn't redrawn afterwards); it now uses where each card ends up. The targeting itself was right (the ◎ marker showed it); only the arrow was off. Checked with 40 forced moves on both sides: the arrow was wrong after 14 of them before, after none now.
+
 ## 0.109.1 — 2026-12-02
 - Battle: a planned move (◀ ▶ or drag and drop, before **Confirm**) now shows the row exactly as it will be: the moving ship stands in its new lane and the ships making room in theirs, level with the rest (no longer slightly raised or nudged aside), dashed gold with a "lane 2 → 3" tag, sliding into place as you change the plan. The target marker and arrow already point at the ship it will aim at from there.
 
