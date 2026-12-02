@@ -39,6 +39,11 @@ const Tester = {
       Colonies.found(s.id, p.idx, 'player', this.randomLayer(p, 'surface'), this.randomLayer(p, 'orbit'));
       p.colony.founded = 1;
     }
+    // one fleet per Orbital Shipyard: three fleets need three yards (a level-1 yard on two more colonies with orbit room)
+    for (const { p } of [...out, ...Colonies.playerPlanets()]) {
+      if (Colonies.yards().length >= 3) break;
+      if (!p.colony.orbit.shipyard && Colonies.slotsUsed(p, 'orbit') < Colonies.slots(p, 'orbit')) p.colony.orbit.shipyard = 1;
+    }
     this.fixCaps();
 
     // Ships of every size and rarity: two fleets and a full hangar, plus spare weapons and Arks.

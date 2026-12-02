@@ -91,6 +91,11 @@ const Bot = {
     if (caps.infra.free < 2) want.push('dome', 'ring');
     if (caps.compute && caps.compute.free < 1) want.push('cogitator');
     if (!yard) want.push('shipyard');
+    // one fleet per shipyard: when ships wait in the hangar and no fleet can be formed, raise a shipyard on a new colony
+    if (yard && !Ships.canNewFleet() && Ships.hangar().length >= 2) {
+      const spot = Colonies.placements('shipyard').find((x) => !x.lvl && !x.why && afford(x.cost));
+      if (spot) Colonies.build(spot.ref, spot.layer, 'shipyard');
+    }
     if (net.metal < 4) want.push('mine');
     if (net.rare < 1.5) want.push('drill');
     if (net.electronics < 3) want.push('refinery');
@@ -109,7 +114,7 @@ const Bot = {
       for (const z of G.res.rare > 120 ? ['L', 'M', 'S'] : ['M', 'S', 'L']) if (!Ships.blocker(z) && afford(Ships.buildCost(z)) && G.res.metal > 80) { Ships.build(z); break; }
     }
     // fleets: hangar ships fill fleets
-    for (const s of Ships.hangar()) { let f = G.fleets.find((x) => !x.mission && x.ships.length < 5); if (!f) f = Ships.newFleet(); Ships.assign(s.id, f.id); }
+    for (const s of Ships.hangar()) { let f = G.fleets.find((x) => !x.mission && x.ships.length < 5); if (!f) { if (!Ships.canNewFleet()) break; f = Ships.newFleet(); } Ships.assign(s.id, f.id); } // fleets: one per shipyard
     // attack weak targets, but always keep the strongest fleet at home once raids are possible
     const idle = Ships.idleFleets().sort((a, b) => Ships.groupPower(Ships.fleetShips(b)) - Ships.groupPower(Ships.fleetShips(a)));
     const free = raidsSoon ? idle.slice(1) : idle;

@@ -2,6 +2,15 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.95.0 — 2026-12-02
+- **New research: Combat AI** (one level, 60 Research, *Systems*). **Auto** and **Resolve instantly** in battle need it; until then they read *needs Combat AI* and you fight turn by turn. Once researched it **runs on 2 Compute per fleet** with ships (`DATA.combatAI`), shown in the Compute hover card next to the Economy AI. The tutorial's practice fight and the playtest bot always have both buttons.
+- **One fleet per Orbital Shipyard** (`DATA.fleetsPerYard`): you can form as many fleets as you have shipyards (at least one). Fleets you already have are kept; *New fleet* is disabled at the limit and the Hangar shows "Fleets: 2 of 3". The Relief Fleet ignores the limit. The bot raises a shipyard on a new colony when ships wait and no fleet can be formed; tester games get three yards.
+- Tutorial: the fleets, Research and battle steps mention the changes.
+- Playtest (3 games each, 150 Cycles): Learning 3/3, colonies at C100 31–45, defences won 11/13; Commander 3/3, C100 24–47, defences won 17/29.
+
+## 0.94.2 — 2026-12-02
+- Ship names and battle-win voice lines (your changes).
+
 ## 0.94.0 — 2026-12-02
 - **New research: Economy AI** (one level, 60 Research), in a new *Systems* section on the Research screen. **Auto** building on the Buildings screen now needs it; until then the Auto buttons read *needs Economy AI*. Once researched, the Economy AI **runs on Compute**: 5, +1 for every 3 colonies you hold (`DATA.econAI`). It counts like a building's Compute draw (too little Compute rations production) and shows in the Compute hover card. Tester games start with it.
 - Tutorial: the Buildings and Research steps mention it.

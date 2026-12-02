@@ -395,8 +395,13 @@ DATA.shipNames = ['Penitent', 'Ashborn', 'Last Rite', 'Mercy\'s End', 'Grave Hym
 DATA.techMax = 10;
 // The Economy AI's Compute draw once researched: base + 1 per `perColonies` colonies (planets) you hold.
 DATA.econAI = { base: 5, perColonies: 3 };
+// The Combat AI's Compute draw once researched: per fleet with ships (v0.95).
+DATA.combatAI = { perFleet: 2 };
+// Fleets you can command: one per Orbital Shipyard (at least one) (v0.95).
+DATA.fleetsPerYard = 1;
 DATA.techs = {
   // an unlock (v0.94): one level; Auto building needs it, and while it runs it draws Compute (DATA.econAI)
+  combatai:    { group: 'systems',  name: 'Combat AI',                  cost: 60, growth: 1,    max: 1, mods: {},                   desc: 'Unlocks Auto and Resolve instantly in battle. Runs on 2 Compute for every fleet' },
   econai:      { group: 'systems',  name: 'Economy AI',                 cost: 60, growth: 1,    max: 1, mods: {},                   desc: 'Unlocks Auto building. Runs on 5 Compute, +1 for every 3 colonies you hold' },
   scanning:    { group: 'economy',  name: 'Advanced Mineral Scanning',  cost: 20, growth: 1.35, mods: { metal: 0.05       }, desc: '+5 % Metals' },
   lattice:     { group: 'economy',  name: 'Deep Lattice Drilling',      cost: 30, growth: 1.35, mods: { rare: 0.05        }, desc: '+5 % Rare Minerals' },
@@ -547,7 +552,7 @@ DATA.tutorial = [
   },
   {
     screen: 'research', target: '#main .panel', title: 'Research',
-    text: 'Research Labs produce Research. Spend it here on small, lasting advantages: richer yields, cheaper upkeep, stronger ships and defenses. Every project can be researched up to <b>{techmax}</b> times; each level adds its bonus again and costs more. Pick one and it advances every Cycle, level after level.<br><br>One project is a one-time unlock: the <b>Economy AI</b> lets you build with <b>Auto</b>, but it runs on Compute (5, +1 for every 3 colonies).'
+    text: 'Research Labs produce Research. Spend it here on small, lasting advantages: richer yields, cheaper upkeep, stronger ships and defenses. Every project can be researched up to <b>{techmax}</b> times; each level adds its bonus again and costs more. Pick one and it advances every Cycle, level after level.<br><br>Two projects are one-time unlocks: the <b>Economy AI</b> lets you build with <b>Auto</b> (it runs on 5 Compute, +1 for every 3 colonies), and the <b>Combat AI</b> lets battles play on <b>Auto</b> or resolve instantly (2 Compute per fleet).'
   },
   {
     screen: 'fleets', target: '#main .buildtile, #main .panel', title: 'Hangar: the Shipyard',
@@ -555,7 +560,7 @@ DATA.tutorial = [
   },
   {
     screen: 'fleets', target: '#main .fleetrow, #main .panel', title: 'Hangar: fleets',
-    text: 'Ships fight in fleets of up to five, and every ship costs upkeep each Cycle (Metals and a quarter as much Chemicals), the more the rarer and better-rolled it is; drag a ship onto a fleet slot to set its lane, or into the hangar. The hangar holds the ships in no fleet: {hangar} per Orbital Shipyard, +2 per shipyard level, and you can sort it. <b>Auto scrap</b> breaks up the ships you don\'t want, by rarity, hull and roll quality. From the Star Map you send a fleet to clear a guarded system or to strike a xeno world. Keep a fleet at home: when <b style="color:#ff5a4a">! RAID</b> appears on the map, something is coming for one of your colonies.<br><br>Each fleet can be led by an <b>officer</b> (the ＋ Officer slot after the fleet\'s ships). Officers give the fleet\'s ships passive bonuses in battle and have one ★ ability, set by their type (Gunnery Master, Spymaster, War Chaplain and ten more).'
+    text: 'Ships fight in fleets of up to five, and you can have <b>one fleet per Orbital Shipyard</b>; and every ship costs upkeep each Cycle (Metals and a quarter as much Chemicals), the more the rarer and better-rolled it is; drag a ship onto a fleet slot to set its lane, or into the hangar. The hangar holds the ships in no fleet: {hangar} per Orbital Shipyard, +2 per shipyard level, and you can sort it. <b>Auto scrap</b> breaks up the ships you don\'t want, by rarity, hull and roll quality. From the Star Map you send a fleet to clear a guarded system or to strike a xeno world. Keep a fleet at home: when <b style="color:#ff5a4a">! RAID</b> appears on the map, something is coming for one of your colonies.<br><br>Each fleet can be led by an <b>officer</b> (the ＋ Officer slot after the fleet\'s ships). Officers give the fleet\'s ships passive bonuses in battle and have one ★ ability, set by their type (Gunnery Master, Spymaster, War Chaplain and ten more).'
   },
   {
     screen: 'stats', target: '#main .panel', title: 'Statistics',
@@ -583,7 +588,7 @@ DATA.tutorial = [
   },
   {
     screen: 'battle', demo: 'fight', pos: 'side', target: '#board .bhead2 .btnrow', title: 'Auto, and after the fight',
-    text: '<b>Auto</b> fights for you, <b>Resolve instantly</b> skips to the end, <b>Retreat</b> pulls out (in a defense, that loses the system). <b>End Cycle</b> is locked while a fight is on.<br><br>Afterwards, damage stays: fleets at home repair {repair} % of their hull per Cycle, and destroyed ships are gone for good (on Learning, Strong or rarer ones wait in the <b>Graveyard</b> in the Hangar, to be revived for what they first cost). After every fight each surviving ship is <b>in maintenance</b> for 4 to 7 Cycles, the longer the more hull it lost: it can still fight, but <b>fatigued</b> (less damage, half shields), so keep spare ships and a second fleet ready. A victory salvages half the hull cost of every enemy ship destroyed, a few Crypto Shards and sometimes weapons for the armory; a battle report sums it up.<br><br><b>⚖ Rules of engagement</b>, under the battle log, sums all of this up with diagrams.'
+    text: '<b>Auto</b> fights for you, <b>Resolve instantly</b> skips to the end (both once you have researched the <b>Combat AI</b>, which then runs on 2 Compute per fleet; here, in practice, they are free), <b>Retreat</b> pulls out (in a defense, that loses the system). <b>End Cycle</b> is locked while a fight is on.<br><br>Afterwards, damage stays: fleets at home repair {repair} % of their hull per Cycle, and destroyed ships are gone for good (on Learning, Strong or rarer ones wait in the <b>Graveyard</b> in the Hangar, to be revived for what they first cost). After every fight each surviving ship is <b>in maintenance</b> for 4 to 7 Cycles, the longer the more hull it lost: it can still fight, but <b>fatigued</b> (less damage, half shields), so keep spare ships and a second fleet ready. A victory salvages half the hull cost of every enemy ship destroyed, a few Crypto Shards and sometimes weapons for the armory; a battle report sums it up.<br><br><b>⚖ Rules of engagement</b>, under the battle log, sums all of this up with diagrams.'
   },
   {
     target: '.nav-btn[data-a="settings"]', nav: true, title: 'The void is listening',

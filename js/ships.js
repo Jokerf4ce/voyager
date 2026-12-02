@@ -200,6 +200,11 @@ const Ships = {
   },
 
   // ---------- fleets ----------
+  // How many fleets you can command: one per Orbital Shipyard, at least one (DATA.fleetsPerYard). Fleets you
+  // already have are never taken away; only new ones wait for room. The Relief Fleet ignores the limit.
+  fleetCap() { return Math.max(1, Colonies.yards().length * DATA.fleetsPerYard); },
+  fleetCount() { return G.fleets.filter((f) => f.ships.length || f.keep).length; },
+  canNewFleet() { return this.fleetCount() < this.fleetCap(); },
   newFleet(name) {
     const f = { id: G.nextFleetId++, name: name || this.fleetName(), ships: [], mission: null };
     G.fleets.push(f);

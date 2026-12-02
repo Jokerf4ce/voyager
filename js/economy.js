@@ -359,7 +359,7 @@ const Economy = {
       for (const key in s.projects || {}) if (s.projects[key]) out.power.cap += Colonies.projectPower(s, key);
       for (const c of s.projectBuild || []) for (const [k, v] of Object.entries(DATA.construction.cap)) out[k].buildings += v;
     }
-    out.compute.ai = Research.econAICompute(); // the Economy AI runs on Compute (DATA.econAI)
+    out.compute.ai = Research.econAICompute() + Research.combatAICompute(); // the Economy and Combat AIs run on Compute
     let eff = 1;
     for (const k in out) {
       out[k].used = out[k].buildings + out[k].ships + (out[k].ai || 0);
@@ -405,6 +405,7 @@ const Economy = {
       }
       for (const [n, v] of Object.entries(byType)) minus.push([n, v]);
       if (k === 'compute' && Research.econAI()) minus.push(['Economy AI', Research.econAICompute()]);
+      if (k === 'compute' && Research.combatAI()) minus.push(['Combat AI', Research.combatAICompute()]);
     }
     const sort = (a) => a.filter(([, v]) => v > 0.004).sort((a, b) => b[1] - a[1]);
     return { plus: sort(plus), minus: sort(minus) };

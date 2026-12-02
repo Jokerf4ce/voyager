@@ -301,7 +301,7 @@ Object.assign(UI, {
     const hangar = Ships.hangar().sort((a, b) => sortFn(a, b) || a.built - b.built || String(a.id).localeCompare(String(b.id)));
     const cap = Ships.hangarCap(), full = hangar.length >= cap;
     const up = Ships.upkeep();
-    const left = this.shipyardPanel() + this.panel('Fleets', `<p class="small muted">Drag a ship onto a fleet slot or into the hangar (or click it, then click a free slot). A ship's position is its <b>lane in battle</b>: it shoots the enemy opposite first, so put your heaviest guns where they face the biggest threats. Fleets on a mission can't be changed. Up to ${DATA.fleetMax} ships per fleet. Send fleets out from the Star Map.</p>
+    const left = this.shipyardPanel() + this.panel('Fleets', `<p class="small muted">Drag a ship onto a fleet slot or into the hangar (or click it, then click a free slot). A ship's position is its <b>lane in battle</b>: it shoots the enemy opposite first, so put your heaviest guns where they face the biggest threats. Fleets on a mission can't be changed. Up to ${DATA.fleetMax} ships per fleet; fleets: <b>${Ships.fleetCount()} of ${Ships.fleetCap()}</b> (one per Orbital Shipyard${Ships.fleetCount() > Ships.fleetCap() ? '; you keep the ones you have, but no new fleet until you build more shipyards' : ''}). Send fleets out from the Star Map.</p>
         <div class="small">${Ships.all().length} ships · upkeep <b class="res-metal">${U.fmt1(up)}</b> Metals + <b class="res-chemicals">${U.fmt1(up * DATA.upkeep.chemShare)}</b> Chemicals per Cycle${G.unpaid ? ' · <span class="bad">unpaid: no repairs</span>' : ''}</div>
         ${fleets || '<p class="muted">No fleets. Build ships in the Shipyard above.</p>'}`) +
       this.panel(`Hangar <span class="${hangar.length > cap ? 'bad' : full ? 'res-power' : 'muted'}">${hangar.length} / ${cap}</span>`, `
@@ -383,7 +383,7 @@ Object.assign(UI, {
     const moves = busy ? '<p class="small muted">On a mission: no changes until it returns.</p>' : lane + `<div class="btnrow">
         ${G.fleets.filter((x) => x !== f && !x.mission && x.ships.length < DATA.fleetMax).map((x) => this.btn('→ ' + U.esc(x.name), 'assign', `${sh.id}|${x.id}`, false, 'small')).join('')}
         ${f ? this.btn('→ Hangar', 'assign', `${sh.id}|hangar`, Ships.hangarFree() <= 0, 'small') : ''}
-        ${this.btn('New fleet with it', 'newfleet', sh.id, false, 'small')}
+        ${Ships.canNewFleet() ? this.btn('New fleet with it', 'newfleet', sh.id, false, 'small') : `<button class="btn small" disabled title="Fleets: ${Ships.fleetCount()} of ${Ships.fleetCap()}. You can have one fleet per Orbital Shipyard; build another shipyard for another fleet.">New fleet <small>${Ships.fleetCount()}/${Ships.fleetCap()}</small></button>`}
         ${this.btn('Scrap', 'scrap', sh.id, false, 'small danger')}</div>`;
     return this.panel('Ship', `${this.shipCard(sh, { cls: 'big' })}
       <p class="small">${t.desc}</p>
@@ -529,7 +529,8 @@ Object.assign(UI, {
     } else if (cur) {
       controls = `<div class="bprompt muted">${cur.side === 'enemy' ? 'Enemy turn' : 'Auto'}: ${U.esc(cur.name)} → ${tgt ? U.esc(tgt.name) : '…'}</div>`;
     }
-    const tools = b.phase === 'fight' ? `<div class="btnrow">${this.btn(b.auto ? '❚❚ Auto: on' : '▶ Auto', 'battleauto', '', false, b.auto ? 'on' : '')}${this.btn('Resolve instantly', 'bresolve')}${this.btn('Retreat', 'bretreat', '', false, 'danger')}</div>` : '';
+    const ai = Research.canAutoBattle(), lockTip = 'Locked: research the Combat AI (Research) to let it fight for you.';
+    const tools = b.phase === 'fight' ? `<div class="btnrow">${ai ? this.btn(b.auto ? '❚❚ Auto: on' : '▶ Auto', 'battleauto', '', false, b.auto ? 'on' : '') : `<button class="btn" disabled title="${lockTip}">▶ Auto <small>needs Combat AI</small></button>`}${ai ? this.btn('Resolve instantly', 'bresolve') : `<button class="btn" disabled title="${lockTip}">Resolve instantly <small>needs Combat AI</small></button>`}${this.btn('Retreat', 'bretreat', '', false, 'danger')}</div>` : '';
     // fleet power of each side, with a tug-of-war bar
     const pE = Battle.sidePower('enemy'), pP = Battle.sidePower('player'), share = pP + pE ? Math.round(pP / (pP + pE) * 100) : 50;
     const enemyName = b.kind === 'attack' ? ((s.guard && s.guard.name) || (DATA.factions[s.owner] || {}).name || 'Enemy') : b.threat.name;

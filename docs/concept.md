@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.94.0**.
+Version at the time of writing: **v0.95.0**.
 
 ---
 
@@ -230,7 +230,7 @@ See §4.4 and §5.3. Survey probes cost a flat fee; colony expeditions and settl
 expeditions are exempt from the difficulty price multiplier.
 
 ### 6.6 Research — **Decided**
-15 small stacking projects and one unlock (`DATA.techs`), each project up to 10 levels (`DATA.techMax`); level n costs base × 1.35^(n−1).
+15 small stacking projects and two unlocks (`DATA.techs`), each project up to 10 levels (`DATA.techMax`); level n costs base × 1.35^(n−1).
 A project continues level after level; when complete, the cheapest unfinished one is picked.
 - Economy (10): +5 % Metals, Rare Minerals, Organics, Electronics, Chemicals and Research; +4 % Power,
   Infrastructure and Compute; −3 % ship upkeep.
@@ -240,6 +240,9 @@ A project continues level after level; when complete, the cheapest unfinished on
   screen needs it (until then the Auto buttons read *needs Economy AI*). Once researched it **runs on Compute**:
   5, +1 for every 3 colonies (planets) you hold (`DATA.econAI`), counted like a building's draw, so too little
   Compute rations production. The Compute hover card lists it. Tester games have it.
+- **Combat AI** (60 Research, one level, v0.95): **Auto** and **Resolve instantly** in battle need it (until then the
+  buttons read *needs Combat AI*; the tutorial's practice fight and the playtest bot always have them). Once
+  researched it runs on **2 Compute per fleet** with ships (`DATA.combatAI`).
 
 ## 7. Ships and fleets
 
@@ -284,6 +287,9 @@ as they leave the slipway.
 - **One screen for ships:** the **Hangar** (decided v0.82; there is no separate Shipyard screen) opens with the
   **Shipyard** panel (build a hull, the rarity rates, the Weapon Forge), then the fleets, the hangar, Auto scrap, the
   officers and the armory.
+- **One fleet per Orbital Shipyard** (v0.95, `DATA.fleetsPerYard`): you can form as many fleets as you have
+  shipyards (at least one); three yards, three fleets. Fleets you already have are kept when you have more than
+  that, but no new one can be formed until you build another yard. The Relief Fleet (§7.6) ignores the limit.
 - **Fleets are global.** The Hangar lists every fleet (up to **5 ships**, one side of a battle), the
   hangar (ships in no fleet: 10 per Orbital Shipyard, +2 per level above 1, all shipyards added) and the armory.
   Ships move by drag and drop; the hangar sorts by newest, hull, rarity, power, type or name.
@@ -420,7 +426,8 @@ The **Face Workshop** (`tools/faces/index.html`) builds faces from picture tiles
   fastest first. Targeting is automatic (opposite, then right, left, two right…); across lanes the hit chance halves.
 - On its turn a ship **fires** one ready weapon, **moves** to another lane (ships in between slide over), or
   **Restores** (regains 25 % of max shields and 10 % of max hull; then **3 of its turns to recharge**).
-- **Auto**, **Resolve instantly** and **Retreat** are always available. A battle ends when one side is gone, or after
+- **Auto** and **Resolve instantly** need the **Combat AI** research (§6.6; free in the tutorial's practice fight and
+  for the bot); **Retreat** is always available. A battle ends when one side is gone, or after
   25 rounds (an attack withdraws, a defense holds).
 - A battle waits 2 seconds before the first shot, so the warning and music go first. Several battles in one Cycle
   queue up.

@@ -122,7 +122,7 @@ const Game = {
     selship: (a) => { UI.selShip = UI.selShip === a ? null : a; if (UI.selShip && UI.narrow()) UI.scrollToShip = true; },
     shift: (a) => { const [sid, d] = a.split('|'); Ships.shift(sid, +d); },
     assign: (a) => { const [sid, fid] = a.split('|'); Ships.assign(sid, fid === 'hangar' ? null : +fid); },
-    newfleet: (a) => { const f = Ships.newFleet(); f.keep = true; if (a) Ships.assign(a, f.id); delete f.keep; Ships.cleanup(); },
+    newfleet: (a) => { if (!Ships.canNewFleet()) return; const f = Ships.newFleet(); f.keep = true; if (a) Ships.assign(a, f.id); delete f.keep; Ships.cleanup(); },
     fit: (a) => { const [sid, slot, wid] = a.split('|'); Ships.fit(sid, +slot, wid); },
     scrap: (a) => {
       const sh = G.ships[a];
@@ -170,8 +170,8 @@ const Game = {
     },
     'autoscrap-confirm': () => { UI.closeModal(); Ships.scrapMany(Ships.scrapList().map((s) => s.id)); if (UI.selShip && !G.ships[UI.selShip]) UI.selShip = null; },
     bswapconfirm: () => { if (UI.swapPick && UI.swapPick.lane != null) Battle.swapTurn(UI.swapPick.lane); UI.swapPick = null; },
-    battleauto: () => { if (G.battle) G.battle.auto = !G.battle.auto; },
-    bresolve: () => { Battle.resolve(); },
+    battleauto: () => { if (G.battle && Research.canAutoBattle()) G.battle.auto = !G.battle.auto; }, // needs the Combat AI
+    bresolve: () => { if (Research.canAutoBattle()) Battle.resolve(); },
     bretreat: () => { Battle.retreat(); },
     bdefend: (a) => { Battle.defendWith(a ? +a : null); },
     settle: (a) => { const [sid, pi] = a.split(':'); Colonies.settle(+sid, +pi); },

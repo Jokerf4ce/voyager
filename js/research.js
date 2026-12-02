@@ -10,6 +10,11 @@ const Research = {
   available(id) { return !this.maxed(id); },
   // The Economy AI (DATA.techs.econai): Auto building needs it; it draws Compute while it runs.
   econAI() { return this.level('econai') > 0; },
+  // The Combat AI (DATA.techs.combatai): Auto and Resolve instantly in battle need it; 2 Compute per fleet.
+  // The tutorial's practice fight and the bot don't need it.
+  combatAI() { return this.level('combatai') > 0; },
+  combatAICompute() { return this.combatAI() ? DATA.combatAI.perFleet * G.fleets.filter((f) => f.ships.length).length : 0; },
+  canAutoBattle() { return this.combatAI() || (typeof Tutorial !== 'undefined' && !!Tutorial.realG) || (typeof Bot !== 'undefined' && Bot.running); },
   econAICompute() { return this.econAI() ? DATA.econAI.base + Math.floor(Colonies.playerPlanets().length / DATA.econAI.perColonies) : 0; },
 
   select(id) {

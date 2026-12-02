@@ -284,8 +284,8 @@ The base is then applied to the target's shield first, then its hull:
 | **⟲ Restore** | instead of firing, regain 25 % of max shields and 10 % of max hull (shows the amounts); then "recharging 3 / 2 / 1" for the ship's next three turns |
 | **★ ability** (on the officer card) | the officer's ability, once per battle, without using the ship's turn |
 | ◀ ▶ on the acting ship's card, then **Confirm** | the same, by picking the lane with the arrows (works on touch screens too) |
-| **Auto** | the computer plays your side too, one step at a time; press again to take back control |
-| **Resolve instantly** | plays the rest of the battle at once on Auto |
+| **Auto** | the computer plays your side too, one step at a time; press again to take back control (needs the **Combat AI** research) |
+| **Resolve instantly** | plays the rest of the battle at once on Auto (needs the **Combat AI** research) |
 | **Retreat** | ends the battle now; in an attack your ships withdraw, in a defense the system falls |
 
 **On screen:**
