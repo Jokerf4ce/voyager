@@ -371,6 +371,8 @@ A system's Bastions (surface) and Defense Platforms (orbit) fight together as **
 
 - **Strength:** for you, 1 + the *Martyr Walls* research bonus (+6 % per level, up to +60 %). For aliens, 1 + Cycle / 100.
 - **Your capital:** it always counts one extra Bastion level and one extra Platform level, even with none built.
+- **Aliens** found about half their colonies with a level-1 Bastion.
+- **Where to see them** (v0.110): on the Star Map under the system's name, **⛨ ▲n ◆m** (Bastion levels, Platform levels), and in the system panel and hover card with shields, hull and the guns' average damage. Example at strength 1: Bastion 3 + Platform 1 = 28 shields, 110 hull, Battery ≈26 (▲ physical, 90 % hit), Lance ≈18 (◆ energy, 95 % hit).
 
 ---
 

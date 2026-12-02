@@ -134,8 +134,8 @@ DATA.buildings = {
   lab: { name: 'Research Lab', layers: ['surface', 'orbit'], desc: '+2 Research', cost: { metal: 40, electronics: 10, chemicals: 5 }, cap: { power: 1, infra: 1, compute: 2 } },
   shipyard: { name: 'Orbital Shipyard', layers: ['orbit'], desc: 'Builds ships. Holds 10 ships in its hangar, +2 for every level after 1', cost: { metal: 60, electronics: 10 }, cap: { power: 2, infra: 1 } },
   finance: { name: 'Finance District', layers: ['surface'], desc: '+0.05 Crypto Shards', crypto: 0.05, cost: { metal: 80, electronics: 30, rare: 15 }, cap: { power: 2, infra: 2, compute: 1 } },
-  bastion: { name: 'Bastion', layers: ['surface'], desc: '+25 garrison, fires on attackers', cost: { metal: 50, chemicals: 10 }, cap: { power: 1 } },
-  platform: { name: 'Defense Platform', layers: ['orbit'], desc: '+15 garrison, heavy fire on attackers', cost: { metal: 60, electronics: 10, chemicals: 10 }, cap: { power: 2, compute: 1 } },
+  bastion: { name: 'Bastion', layers: ['surface'], desc: 'Planetary Defenses: +30 hull and a stronger Bastion Battery (▲ physical) per level', cost: { metal: 50, chemicals: 10 }, cap: { power: 1 } },
+  platform: { name: 'Defense Platform', layers: ['orbit'], desc: 'Planetary Defenses: +18 shields and a stronger Orbital Lance (◆ energy) per level', cost: { metal: 60, electronics: 10, chemicals: 10 }, cap: { power: 2, compute: 1 } },
 };
 
 // Settling another planet in a system you already hold (no expedition needed). Grows with planets owned.
@@ -616,7 +616,7 @@ DATA.tutorial = [
   },
   {
     screen: 'battle', demo: 'setup', pos: 'side', target: '#main .panel', title: 'A raid arrives',
-    text: 'Choose who meets the raid: a fleet at home, or none. <b>Bastions</b> and <b>Defense Platforms</b> add a <b>Planetary Defenses</b> card that fights alongside.<br><br>Lose, and the whole system falls with every colony in it. Keep a fleet at home once raids begin.<br><br><b>Next</b> sends in your strongest fleet.'
+    text: 'Choose who meets the raid: a fleet at home, or none. <b>Bastions</b> (hull and a physical battery) and <b>Defense Platforms</b> (shields and an energy lance) add a <b>Planetary Defenses</b> card that fights alongside; the Star Map shows their levels under a system\'s name (⛨ ▲ Bastions ◆ Platforms).<br><br>Lose, and the whole system falls with every colony in it. Keep a fleet at home once raids begin.<br><br><b>Next</b> sends in your strongest fleet.'
   },
   {
     screen: 'battle', demo: 'fight', pos: 'side', target: '#board .bside', all: true, title: 'The battlefield',

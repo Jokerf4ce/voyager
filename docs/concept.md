@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.109.2**.
+Version at the time of writing: **v0.110.0**.
 
 ---
 
@@ -207,9 +207,14 @@ planet layer has slots; a slot holds one building type, levelled without limit (
 | Research Lab | both | +2 Research |
 | Orbital Shipyard | orbit | builds ships; hangar space |
 | Finance District | surface | +0.05 Crypto Shards |
-| Bastion | surface | Planetary Defenses (hull, battery) |
-| Defense Platform | orbit | Planetary Defenses (shields, lance) |
+| Bastion | surface | Planetary Defenses: +30 hull and a stronger Bastion Battery per level |
+| Defense Platform | orbit | Planetary Defenses: +18 shields and a stronger Orbital Lance per level |
 
+- **Planetary Defenses** (docs/combat.md §4.8): a system's Bastion and Defense Platform levels (over all its colonies)
+  make one Medium card that joins every battle there. Since v0.110 the Star Map shows them under the system's name
+  (**⛨ ▲2 ◆1** = Bastion levels, Platform levels; gold for yours, red for alien systems), and the system panel and the
+  map's hover card list the levels, shields, hull and average gun damage. (The old "garrison" value, +25 per Bastion and
+  +15 per Platform, is no longer used by anything.)
 - **Costs:** base × layer habitability × level multiplier × difficulty prices. Up to level 5 each level costs 15 % of
   the base more; from level 6 every level doubles (`DATA.levelCost`). This rewards expanding wide.
 - **Construction:** every build or upgrade takes **3 Cycles**, paid up front; the site draws 3 Power and

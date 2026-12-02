@@ -257,7 +257,12 @@ const StarMap = {
       if (sx < -60 || sx > cssW + 60 || sy < -30 || sy > cssH + 30) continue;
       if (s.explored) {
         if (z >= 0.55 || s.owner || s.id === UI.selSys) {
-          text(s.name.toUpperCase(), sx, sy + (detail ? 34 : 22), s.owner ? DATA.factions[s.owner].color : '#b0a490', size, s.id === UI.selSys);
+          const named = text(s.name.toUpperCase(), sx, sy + (detail ? 34 : 22), s.owner ? DATA.factions[s.owner].color : '#b0a490', size, s.id === UI.selSys);
+          // v0.110: Planetary Defenses under the name: ⛨ with Bastion (▲ battery) and Defense Platform (◆ lance) levels
+          const dl = s.owner && Ships.defenseLevels(s);
+          if (named && dl && (dl.bastion || dl.platform)) {
+            text(`⛨ ${[dl.bastion && `▲${dl.bastion}`, dl.platform && `◆${dl.platform}`].filter(Boolean).join(' ')}`, sx, sy + (detail ? 34 : 22) + size, s.owner === 'player' ? '#d8c690' : '#e08a70', size - 2, s.id === UI.selSys);
+          }
         }
       } else text('?', sx, sy - 26, '#8a7c6c', size + 2, false);
       if (G.threats.some((t) => t.target === s.id)) text('! RAID', sx, sy - 52, '#ff5a4a', size, true);

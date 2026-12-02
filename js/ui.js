@@ -416,6 +416,14 @@ const UI = {
     el.style.left = Math.max(0, x) + 'px';
     el.style.top = y + 'px';
   },
+  // A system's Planetary Defenses (v0.110): levels and what they field, for the system panel and the map hover card.
+  defenseNote(s, compact = false) {
+    const d = s.owner && Ships.defenseStats(s);
+    if (!d) return '';
+    const stats = `${d.shield} shields · ${d.hull} hull${d.battery ? ` · ▲ Battery ≈${d.battery}` : ''}${d.lance ? ` · ◆ Lance ≈${d.lance}` : ''}`;
+    if (compact) return `<div class="small" style="color:${s.owner === 'player' ? '#d8c690' : '#e08a70'}">⛨ Defenses: ▲ Bastion ${d.bastion} · ◆ Platform ${d.platform}</div><div class="small muted">${stats}</div>`;
+    return `<div class="tnote" title="Planetary Defenses fight as one Medium card (speed 3) in every battle in this system: Bastions give it hull and a physical Bastion Battery, Defense Platforms shields and an energy Orbital Lance; every level makes both stronger.${s.owner === 'player' ? ' The capital always counts one level of each, and Martyr Walls research makes them stronger.' : ' Alien defenses grow stronger as the Cycles pass.'}">⛨ <b>Planetary Defenses</b>: ▲ Bastion ${d.bastion} · ◆ Platform ${d.platform}<br><small class="muted">${stats}</small></div>`;
+  },
   hoverCard(s) {
     const g = Missions.guard(s), th = G.threats.filter((t) => t.target === s.id), mine = G.fleets.filter((f) => f.mission && f.mission.target === s.id);
     const fleetLine = (g && s.explored ? `<div class="small" style="color:${this.factionColor(g.owner)}">${U.esc(g.name)}: ${g.ships.length} ship${g.ships.length > 1 ? 's' : ''} · power ${Ships.groupPower(g.ships)}</div>` : '')
@@ -426,7 +434,7 @@ const UI = {
     return `<div class="sys-head">${this.starImg(s, 36)}<div><h4>${U.esc(s.name)}</h4><small style="color:${st.color}">${st.name}</small></div></div>
       <div class="small" style="color:${owner ? owner.color : '#8a8070'}">${owner ? owner.name : 'Unclaimed'}</div>
       ${s.planets.map((p) => `<div class="hp-row">${this.planetImg(s, p, 20)}<span>${U.esc(Colonies.planetName(s, p))}</span>${p.colony ? '<span class="lvl">⌂</span>' : ''}<span class="hab-pips" style="color:${DATA.habitability[p.hab].color}">${'●'.repeat(p.hab)}${'○'.repeat(5 - p.hab)}</span></div>`).join('')}
-      ${fleetLine}`;
+      ${this.defenseNote(s, true)}${fleetLine}`;
   },
 
   systemPanel() {
@@ -442,6 +450,7 @@ const UI = {
       <div class="small muted">${st.desc} Starlight ×${st.solar} Power${st.habMod ? ', habitability ' + st.habMod : ''}${st.mult ? ', ' + Object.entries(st.mult).map(([k, v]) => (DATA.capacities[k] || DATA.resources[k]).name + ' ×' + v).join(', ') : ''}.</div>
       <div style="color:${owner ? owner.color : '#8a8070'}">${owner ? owner.name : 'Unclaimed'}</div>
       ${this.missionPanel(s)}
+      ${this.defenseNote(s)}
       ${Trade.at(s.id) ? `<div class="tnote">⚖ <b>${U.esc(Trade.title(Trade.at(s.id)))}</b> ${this.btn('Trade', 'gotrade', Trade.at(s.id).id, false, 'small gold')}</div>` : ''}
       <h4>Planets</h4>`;
     body += s.planets.map((p) => {

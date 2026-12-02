@@ -2,6 +2,13 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.110.0 — 2026-12-02
+- **Planetary Defenses on the Star Map.** Systems with Bastions or Defense Platforms show **⛨ ▲n ◆m** under their name (Bastion levels, Platform levels; gold for yours, red for alien systems). The system panel and the map's hover card list the levels and what the Planetary Defenses card fields: shields, hull and the average damage of the Bastion Battery and Orbital Lance.
+- The Bastion and Defense Platform descriptions said "+25 / +15 garrison"; that value hasn't been used for a long time. They now say what they do: a Bastion gives the Planetary Defenses +30 hull and a stronger Bastion Battery (physical) per level, a Platform +18 shields and a stronger Orbital Lance (energy). The raid tutorial step says so too.
+
+## 0.109.3 — 2026-12-02
+- Added the voice file for the "Research completed!" line (`assets/voice/research.mp3`).
+
 ## 0.109.2 — 2026-12-02
 - Fix: after ships changed lanes, the target arrow often pointed at where a ship used to be. The arrow was measured while the moved ships were still sliding over from their old lanes (and wasn't redrawn afterwards); it now uses where each card ends up. The targeting itself was right (the ◎ marker showed it); only the arrow was off. Checked with 40 forced moves on both sides: the arrow was wrong after 14 of them before, after none now.
 

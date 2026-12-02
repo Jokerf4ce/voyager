@@ -111,13 +111,25 @@ const Ships = {
   },
 
   // Planetary Defenses card for a system (Bastions and Defense Platforms), or null if it has none.
-  defenseCard(s) {
+  // A system's Planetary Defenses: Bastion and Defense Platform levels over all its colonies, and the strength
+  // multiplier m (yours: Martyr Walls research; aliens: 1 + Cycle / 100). The Covenant's capital keeps the guns of the
+  // old Ark-fleet: it always counts one level of each.
+  defenseLevels(s) {
     let bastion = 0, platform = 0;
     for (const p of s.planets) if (p.colony) { bastion += p.colony.surface.bastion || 0; platform += p.colony.orbit.platform || 0; }
-    // the Covenant's capital keeps the guns of the old Ark-fleet: it always counts one level of each
     if (s.owner === 'player' && s.planets.some((p) => p.colony && p.colony.capital)) { bastion++; platform++; }
+    return { bastion, platform, m: s.owner === 'player' ? State.mods().bastion : 1 + G.cycle / 100 };
+  },
+  // What they field (v0.110, for the system panel): shields, hull and the average damage of each gun (rolls vary ±).
+  defenseStats(s) {
+    const { bastion, platform, m } = this.defenseLevels(s);
     if (!bastion && !platform) return null;
-    const m = s.owner === 'player' ? State.mods().bastion : 1 + G.cycle / 100;
+    const gun = (key, lv) => (lv ? Math.round(DATA.sizes.M.weaponDmg * DATA.weaponModels[key].dmg * (0.8 + 0.25 * lv) * m) : 0);
+    return { bastion, platform, shield: Math.round((10 + 18 * platform) * m), hull: Math.round((20 + 30 * bastion) * m), battery: gun('battery', bastion), lance: gun('lance', platform) };
+  },
+  defenseCard(s) {
+    const { bastion, platform, m } = this.defenseLevels(s);
+    if (!bastion && !platform) return null;
     const d = this.make('defense', { rarity: 'normal', owner: s.owner, name: 'Defenses of ' + s.name });
     d.weapons = [];
     d.shield = Math.round((10 + 18 * platform) * m);
