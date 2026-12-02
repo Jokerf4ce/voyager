@@ -57,7 +57,7 @@ const VoiceLines = {
   victorious:     { text: 'We emerge victorious', triggers: ['win'], glitch: 0.35 },
   another:        { text: 'Another battle won!', triggers: ['win'], glitch: 0.35 },
   good_work:      { text: 'Good work, Commander!', triggers: ['win'], glitch: 0.35 },
-  research:       { text: 'Research completed!', triggers: ['research'], glitch: 0.35 },}
+  research:       { text: 'Research completed!', triggers: ['research'], glitch: 0.35 },
 };
 
 // Per-trigger settings: cooldown (seconds) stops the same trigger from repeating too often.

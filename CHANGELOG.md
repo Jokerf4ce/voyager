@@ -2,6 +2,13 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.108.2 — 2026-12-02
+- Fix: the game didn't load (a stray `}` in `js/voicelines.js` from 0.108.1).
+- Fix: the "Research completed!" line played every Cycle, cutting off any other line; it now plays only when research finishes.
+
+## 0.108.1 — 2026-12-02
+- New Assistant voice line for finished research (trigger `research`, replacing the research sound effect).
+
 ## 0.108.0 — 2026-12-02
 - **Trading posts sell weapons.** New service **⚙ Weapons**: 3–4 single rolled weapons per post, delivered to the armory (fit them in a ship's details). Never Normal, rolled much rarer than ships (Epic or better about a third of the time, half at an Arms Dealer), and about 40 % are ✦ special weapons (Overdrive, EMP, Virus, Interceptor). Prices 0.3–4 Crypto Shards by rarity and size, ×1.5 for a special.
 - **New post kind: Arms Dealer**, whose speciality is weapons (prices ×1.1).

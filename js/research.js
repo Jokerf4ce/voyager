@@ -53,7 +53,7 @@ const Research = {
         if (this.maxed(id)) G.researching = this.nextSuggestion(); // otherwise the next level follows
       }
     }
-    Voice.trigger('research', true);
+    if (done.length && typeof Voice !== 'undefined') Voice.trigger('research', true); // once, however many levels finished
     return done;
   },
 
