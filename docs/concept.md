@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.100.0**.
+Version at the time of writing: **v0.101.0**.
 
 ---
 
@@ -656,8 +656,14 @@ follows. It can be skipped and replayed from Settings.
   only changes when that isn't enough.
 - **Tester mode** (Settings, or `#tester` in the address): its own save slot. It simulates **50 Cycles** before
   opening (production, missions, research, raids, battles fought out on the spot), with 3 extra colonies holding
-  random buildings, 10 systems charted, ships of every rarity, a trading post with all three services next door,
-  1,500 of each material and 60 Crypto Shards. It never earns achievements and never touches the real save.
+  random buildings, 10 systems charted, a trading post with all three services next door, 1,500 of each material and
+  60 Crypto Shards. Since v0.101 it also covers the recent systems: Economy AI and Combat AI researched (Auto building,
+  battle Auto and Resolve instantly), four Orbital Shipyards for the Home Guard and three test fleets that show the
+  fleet space rules (a mixed fleet with room left, a full one of 10 slots, a 7-ship Small swarm at the limit), ships
+  of every rarity in the hangar, two more officers (one a Legend) leading fleets, two ships in the Graveyard, the
+  Normal-hull pity one short of its guarantee, two construction sites, a raid on its way built like real raids
+  (`AI.composeRaid`), and capacities topped up last so nothing rations. It never earns achievements and never touches
+  the real save.
 - **Playtest bot** (`js/botlab.js`): a scripted player that expands steadily, balances its economy, builds a fleet
   once raids are near, defends with its most rested fleet, attacks weak targets and fights on auto. It runs two ways:
   headless with `tools/playtest/playtest.py`, and in the game as the **Bot Lab** (tester mode only): pick
@@ -668,12 +674,17 @@ follows. It can be skipped and replayed from Settings.
   won (with a bar), colonies lost, attacks, ships, xeno systems and trades at the end; an **Economy** table per
   material (net per Cycle at Cycle 50/100/200, share of all output, share of Cycles its stock was low, builds it
   blocked per game, stock at the end; the same numbers print in `playtest.py`); ▲▼ marks the change since the
-  previous run of the same difficulty; *Each game* lists the games one by one. Balance changes
-  are checked with it before and after.
+  previous run of the same difficulty; *Each game* lists the games one by one; a **Combat** table (v0.101) splits the
+  raid defences by how strong the raid was against the defending fleet (weaker / about even / stronger / no fleet at
+  home, won of fought), with rounds per battle, hull sizes on both sides and the bot's ships per size at the end (the
+  same line prints in `playtest.py`). The bot builds towards a mixed fleet of 3 Small, 2 Medium and 1 Large
+  (`Bot.fleetMix`). Balance changes are checked with it before and after.
 - **Combat Lab** (`js/combatlab.js`, tester mode only): fights many battles between generated fleets with the real
   battle engine, both sides on Auto, to measure and balance combat. Nothing in the game changes: no research bonuses
   on either side, no rewards, losses, sounds or reports. Tests: **Size triangle** (full fleets of 10 slots and 7 ships, then mixed
-  fleets, then mirrors), **Rarity ladder** (mixed fleets one rarity apart), **Numbers** (fewer rarer
+  fleets, then mirrors), **Round robin** (six typical full fleets each against every other, shown as a table of win
+  rates with each fleet's average), **Custom** (build both fleets: hull sizes in lane order within the fleet limits,
+  rarity, weapon kind, an officer for side A), **Rarity ladder** (mixed fleets one rarity apart), **Numbers** (fewer rarer
   ships against more common ones), **Weapon kinds** (energy against physical), **Officers** (each officer type on the
   same fleet against none) and **Raids vs fleets** (a fleet against a raid composed for its power, as the xenos do);
   50–500 battles per matchup. Results per matchup: side A's win rate (with a bar and ▲▼ against the previous run of the

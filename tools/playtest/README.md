@@ -36,7 +36,8 @@ A run of 10 games × 200 Cycles takes about two minutes.
 - Builds up to two buildings: capacity first (power, habitation, compute), then whatever income is short
   (Metal, Rare, Electronics, Organics, Chemicals), then a fixed order; Bastions once raids are near; an extra Fabrication Center when Rare Minerals pile up.
 - Builds one ship per Cycle while its fleet is below a target that grows with the Cycle, if the economy carries the
-  upkeep (Large hulls first when Rare Minerals pile up); fills fleets from the hangar.
+  upkeep, building towards a mixed fleet of 3 Small, 2 Medium and 1 Large (10 slots; `Bot.fleetMix`, the mix that
+  does best in the Combat Lab); fills fleets from the hangar within their space (10 slots, 7 ships).
 - **Trades** at open trading posts: up to three lots per Cycle, swapping a pile-up (over 600 Metals, 250 Rare,
   400 Organics, 300 Electronics, 400 Chemicals) for the scarcest resource of the same group.
 - Once raids are possible it keeps its strongest fleet at home and sends the others after weak targets.
@@ -52,6 +53,12 @@ at Cycles 50 / 100 / 200, its share of all output, how often its stock was low (
 the rest under 15–20), how many wanted buildings it held back per game, and the stock at the end. The bot spends
 Metals as soon as it has them, so Metals always hold back the most builds; watch the low-stock share and the end
 stocks instead.
+
+Then a **combat** line per difficulty, from the raid defences: the raid's power as a share of the defending
+fleet's (average), defences won when the raid was weaker (under 85 %), about even (85–115 %) or stronger (over 115 %,
+and with no fleet at home, only the Planetary Defenses), rounds per battle, the hull sizes on both sides (ships per size, average) and the bot's ships
+per size at the end. The Bot Lab shows the same as a Combat table. If defences are lost against weaker raids, the
+fight itself is off (check it in the Combat Lab); if only against stronger ones, the raid size is.
 
 One line per game (Cycle reached, result, colonies, ships, raids, colonies lost, defences and attacks won-lost, trades, final
 stores, xeno systems), then a summary per difficulty. With `--json`, each game also has `snaps` (colonies, fleet power, Metal

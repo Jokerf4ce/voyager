@@ -119,7 +119,7 @@ const Ships = {
   fleetShips(f) { return f.ships.map((id) => G.ships[id]).filter(Boolean); },
   // ---- fleet space (DATA.fleetSlots; each size takes DATA.sizes[size].slots) ----
   slotsOf(s) { const z = typeof s === 'string' ? s : s && s.size; return (DATA.sizes[z] && DATA.sizes[z].slots) || 2; },
-  slotsUsed(list) { return list.reduce((a, s) => a + this.slotsOf(typeof s === 'object' && s.size ? s : G.ships[s]), 0); },
+  slotsUsed(list) { return list.reduce((a, s) => a + this.slotsOf(typeof s === 'object' ? s : DATA.sizes[s] ? s : G.ships[s]), 0); }, // ships, ship ids or size letters
   // Is there room in fleet f for a ship (or a ship of this size)? (a ship already in f always fits)
   fits(f, ship) {
     if (!f) return false;

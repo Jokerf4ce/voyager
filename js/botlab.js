@@ -51,10 +51,14 @@ const Bot = {
       if (G.battle.phase === 'setup') {
         const f = Ships.byReadiness(Ships.idleFleets())[0];
         const th = G.battle.threat;
-        T.defLog.push({ c: G.cycle, mine: f ? Math.round(Ships.groupPower(Ships.fleetShips(f))) : 0, raid: th ? Math.round(Ships.groupPower(th.ships)) : null, home: G.battle.sys === G.homeId });
+        const sz = (list) => ['S', 'M', 'L'].map((z) => list.filter((s) => s.size === z).length); // ships per size
+        T.defLog.push(T.pendingDef = { c: G.cycle, mine: f ? Math.round(Ships.groupPower(Ships.fleetShips(f))) : 0, raid: th ? Math.round(Ships.groupPower(th.ships)) : null, home: G.battle.sys === G.homeId,
+          mineSz: f ? sz(Ships.fleetShips(f)) : [0, 0, 0], raidSz: th ? sz(th.ships) : null });
         Battle.defendWith(f ? f.id : null);
       }
       if (G.battle.phase === 'fight') Battle.resolve();
+      const fought = T.pendingDef; // the defence this bot set up, now decided
+      if (fought && G.battle && G.battle.phase === 'over' && G.battle.kind === 'defend') { fought.won = G.battle.result === 'win'; fought.rounds = G.battle.round; T.pendingDef = null; }
       if (G.battle && G.battle.phase === 'over') Battle.close();
     }
     const caps = Economy.caps(), net = Economy.net();
@@ -111,7 +115,13 @@ const Bot = {
     const power = Ships.groupPower(Ships.all());
     const goal = raidsSoon ? 60 + G.cycle * 4 : 30;
     if (yard && power < goal && net.metal > 2 && net.chemicals > 0.3) {
-      for (const z of G.res.rare > 120 ? ['L', 'M', 'S'] : ['M', 'S', 'L']) if (!Ships.blocker(z) && afford(Ships.buildCost(z)) && G.res.metal > 80) { Ships.build(z); break; }
+      // aim for the mixed fleet that does best in the Combat Lab (Bot.fleetMix: 3 Small, 2 Medium, 1 Large per fleet):
+      // build the size furthest below its share, then the others
+      const have = { S: 0, M: 0, L: 0 };
+      for (const s of Ships.all()) have[s.size] = (have[s.size] || 0) + 1;
+      const total = Object.values(this.fleetMix).reduce((a, v) => a + v, 0), all = Ships.all().length + 1;
+      const order = ['S', 'M', 'L'].sort((a, c) => (have[a] - this.fleetMix[a] / total * all) - (have[c] - this.fleetMix[c] / total * all));
+      for (const z of order) if (!Ships.blocker(z) && afford(Ships.buildCost(z)) && G.res.metal > 80) { Ships.build(z); break; }
     }
     // fleets: hangar ships fill fleets
     for (const s of Ships.hangar()) { let f = G.fleets.find((x) => !x.mission && Ships.fits(x, s)); if (!f) { if (!Ships.canNewFleet()) break; f = Ships.newFleet(); } Ships.assign(s.id, f.id); } // fleets: one per shipyard
@@ -153,10 +163,13 @@ const Bot = {
     }
   },
 
+  // The fleet the bot builds towards (per fleet): 3 Small + 2 Medium + 1 Large = 10 slots, 6 ships.
+  fleetMix: { S: 3, M: 2, L: 1 },
+
   summary() {
     const T = this.T;
     return { cycle: G.cycle, over: G.over, planets: Colonies.playerPlanets().length, systems: Colonies.playerSystems().length,
-      ships: Ships.all().length, built: T.built, raids: T.raids, captured: T.captured, defended: T.defended, attacks: T.attacks, snaps: T.snaps,
+      ships: Ships.all().length, sizes: Ships.all().reduce((a, s) => { a[s.size] = (a[s.size] || 0) + 1; return a; }, { S: 0, M: 0, L: 0 }), built: T.built, raids: T.raids, captured: T.captured, defended: T.defended, attacks: T.attacks, snaps: T.snaps,
       defLog: T.defLog, trades: T.trades || 0, econ: T.econ, firstRaid: T.raids.length ? T.raids[0].c : null, stats: G.stats,
       ai: AI.ids.map((id) => G.systems.filter((s) => s.owner === id).length), aiAlive: AI.ids.filter((id) => G.ai[id].alive).length,
       res: Object.fromEntries(Object.entries(G.res).map(([k, v]) => [k, Math.round(v)])) };
@@ -178,7 +191,22 @@ const Bot = {
       defWin: sum((g) => g.defended.win), defAll: sum((g) => g.defended.win + g.defended.lose), attWin: sum((g) => g.attacks.win), attAll: sum((g) => g.attacks.win + g.attacks.lose),
       lostColonies: sum((g) => g.captured.length), ships: Math.round(sum((g) => g.ships) / n), trades: Math.round(sum((g) => g.trades || 0) / n),
       xenos: Math.round(sum((g) => (g.ai || []).reduce((a, v) => a + v, 0)) / n), planets: games.map((g) => g.planets), errors: games.flatMap((g) => g.errors || []).slice(0, 3),
-      econ: this.econDigest(games) };
+      econ: this.econDigest(games), combat: this.combatDigest(games) };
+  },
+  // Raid defences in detail: how strong the raids were against the fleet that met them, how often a defence was won
+  // when the raid was weaker / about even / stronger, rounds per battle, and the hull sizes on both sides (average).
+  combatDigest(games) {
+    const log = games.flatMap((g) => g.defLog || []).filter((x) => x.raid != null && x.won != null);
+    if (!log.length) return null;
+    const avg = (a) => (a.length ? a.reduce((p, v) => p + v, 0) / a.length : null);
+    const ratio = (x) => x.raid / Math.max(1, x.mine);
+    const band = (lo, hi) => { const b = log.filter((x) => x.mine > 0 && ratio(x) >= lo && ratio(x) < hi); return { n: b.length, won: b.filter((x) => x.won).length }; };
+    const mix = (key) => [0, 1, 2].map((i) => Math.round(avg(log.filter((x) => x[key]).map((x) => x[key][i])) * 10) / 10);
+    const sizes = ['S', 'M', 'L'].map((z) => Math.round(avg(games.map((g) => (g.sizes || {})[z] || 0)) * 10) / 10);
+    const fleet = log.filter((x) => x.mine > 0), none = log.filter((x) => !(x.mine > 0));
+    return { n: log.length, ratio: fleet.length ? Math.round(avg(fleet.map(ratio)) * 100) : null, weaker: band(0, 0.85), even: band(0.85, 1.15), stronger: band(1.15, 1e9),
+      nofleet: { n: none.length, won: none.filter((x) => x.won).length },
+      rounds: Math.round(avg(log.map((x) => x.rounds || 0)) * 10) / 10, mine: mix('mineSz'), raid: mix('raidSz'), sizes };
   },
   // Per material, over all games: net per Cycle at Cycle 50 / 100 / 200 (average), the share of Cycles its stock
   // was low (Bot.econLow), how often it was the one a wanted building lacked (per game), its share of everything

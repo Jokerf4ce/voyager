@@ -2,6 +2,13 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.101.0 — 2026-12-02
+- **Tester mode covers the recent systems.** A new tester game now has the Combat AI researched as well as the Economy AI. It has four Orbital Shipyards (a yard replaces another orbit building if no slot is free) for the Home Guard and three test fleets that show the fleet space rules: Ash Lance (mixed, 9 of 10 slots), Grey Vigil (full, 10 slots) and Needle Swarm (7 Small, the ship limit). It also gets two more officers (one a Legend) leading fleets, two Strong-or-better ships in the Graveyard, the Normal-hull pity one short of its guarantee, two construction sites for the "In construction" list, and a raid on its way built like real raids (`AI.composeRaid`, was a fixed team of three). Capacities are topped up last, so the Combat AI's Compute no longer makes it ration. Regenerate the tester game (Settings → New galaxy in tester mode) to get it.
+- **Combat Lab:** two new tests. **Round robin** fights six typical full fleets against each other and shows a win-rate table with each fleet's average (today: pure fleets ~33–35 %, mixed fleets ~65 %). **Custom** lets you build both fleets (hull sizes in lane order within 10 slots and 7 ships, rarity, weapon kind, an officer for side A).
+- **Bot Lab / playtest bot:** the bot builds towards a mixed fleet of 3 Small, 2 Medium and 1 Large (`Bot.fleetMix`; it used to build Large first whenever Rare Minerals piled up). A new **Combat** table per difficulty, also printed by `playtest.py`, splits the raid defences by how strong the raid was against the defending fleet (weaker / about even / stronger / no fleet at home), with rounds per battle, hull sizes on both sides and the bot's ships per size at the end. First reading: raids up to Cycle 150 bring Small and Medium ships but no Large.
+- Fix: `Ships.slotsUsed` counted size letters as 2 slots each (only the Combat Lab's fleet builder passed letters).
+- Playtest (4 games, 150 Cycles), raid defences won: Learning 11/16, Commander 14/38 (within the range of earlier runs).
+
 ## 0.100.0 — 2026-12-02
 - **Seven lanes, not ten.** A fleet still has 10 slots of space but holds at most **7 ships** (`DATA.fleetMax`), and a **Large ship now takes 3 slots** (was 2). A full fleet is five Medium, three Large and a Small, seven Small, or a mix such as two Large and four Small. Battles have five to seven lanes a side.
 - **Small ships rebalanced for it:** a quarter more shields and hull (Scout 10/13, Fighter 13/18, Heavy Fighter 18/25) and 12 base weapon damage (was 10), on top of v0.99's ×1.2 hit chance. Ships already built keep their rolled stats.

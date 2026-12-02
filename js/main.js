@@ -282,6 +282,12 @@ const Game = {
     clabn: (a) => { UI.clabOpts.battles = +a; },
     clabrun: () => { Game.clabRun(); },
     clabclear: () => { CombatLab.clearHistory(); },
+    // Combat Lab, Custom test: build the two fleets (a = 'a|S' etc.)
+    clabadd: (a) => { const [s, z] = a.split('|'), o = UI.clabOpts.custom[s]; if (o.size.length < DATA.fleetMax && Ships.slotsUsed(o.size) + Ships.slotsOf(z) <= DATA.fleetSlots) o.size.push(z); },
+    clabpop: (a) => { UI.clabOpts.custom[a].size.pop(); },
+    clabempty: (a) => { UI.clabOpts.custom[a].size = []; },
+    clabrar: (a) => { const [s, r] = a.split('|'); UI.clabOpts.custom[s].rarity = r; },
+    clabkind: (a) => { const [s, k] = a.split('|'); UI.clabOpts.custom[s].kind = k; },
     setopen: (a) => { UI.setOpen = UI.setOpen || {}; UI.setOpen[a] = !UI.setOpen[a]; },
     import: () => {
       try { State.importSave(UI.$('savebox').value); Game.overShown = false; State.save(); Log.add('Save imported.'); }
@@ -365,6 +371,7 @@ document.addEventListener('input', (ev) => {
   if (el && el.dataset.input === 'volume') Music.setVolume(el.value / 100);
   if (el && el.dataset.input === 'voicevol') Voice.setVolume(el.value / 100);
   if (el && el.dataset.input === 'sfxvol') Sfx.setVolume(el.value / 100);
+  if (el && el.dataset.input === 'claboff') UI.clabOpts.custom.a.officer = el.value || null; // Combat Lab: side A's officer
   if (el && el.dataset.input === 'cmdname' && UI.cmdDraft) UI.cmdDraft.name = el.value.slice(0, Commander.maxName);
   if (el && el.dataset.input === 'shipcolor') {
     Sprites.setPlayerColor(el.dataset.mat, el.value);

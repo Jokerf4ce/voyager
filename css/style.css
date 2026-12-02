@@ -1126,3 +1126,12 @@ body.touring [data-dragship] { cursor: not-allowed; }
 .board.many .ord { font-size: 12px; padding: 0 3px; } .board.many .ord small { font-size: 10px; } .board.many .border { gap: 3px; padding: 4px 6px; }
 .fleetgrid .fslot.capped .scard.empty { opacity: .35; border-style: dotted; }
 .fleetgrid .fslot.capped .scard.empty { opacity: .35; border-style: dotted; }
+/* Combat Lab: Custom fleets and the Round robin table */
+.clcustom { display: flex; gap: 16px; flex-wrap: wrap; margin: 6px 0; }
+.clside { flex: 1 1 380px; border: 1px solid var(--edge); padding: 6px 8px; background: #0e0c0a; }
+.clside h4 { margin: 0 0 4px; color: var(--gold); font-weight: normal; }
+.clside .btnrow { margin-top: 4px; flex-wrap: wrap; }
+.clchips { display: flex; gap: 2px; height: 22px; }
+.clchip { display: flex; align-items: center; justify-content: center; font-size: 11px; color: #000; background: #6a6050; }
+.clchip.zS { background: #8fb870; } .clchip.zM { background: #d0a050; } .clchip.zL { background: #d06a50; } .clchip.free { background: #2a2622; }
+.clmatrix td, .clmatrix th { text-align: center; } .clmatrix td:first-child { text-align: left; }

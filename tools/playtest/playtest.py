@@ -104,6 +104,21 @@ def main():
             short = round(sum(g.get('econ', {}).get('short', {}).get(r, 0) for g in games) / len(games))
             end = avg([g.get('res', {}).get(r) for g in games])
             print(f"  {r:11s} net {net[0]} / {net[1]} / {net[2]} · share {share} % · low {low} % · blocked {short} · end {end}")
+    # raid defences in detail (the same numbers as the Bot Lab's Combat table)
+    for d, games in results.items():
+        log = [x for g in games for x in g.get('defLog', []) if x.get('raid') is not None and x.get('won') is not None]
+        if not log:
+            continue
+        ratio = lambda x: x['raid'] / max(1, x['mine'])
+        def band(lo, hi):
+            b = [x for x in log if x['mine'] > 0 and lo <= ratio(x) < hi]
+            return f"{sum(1 for x in b if x['won'])}/{len(b)}"
+        fleet = [x for x in log if x['mine'] > 0]
+        none = [x for x in log if not x['mine'] > 0]
+        mix = lambda key: ' '.join(f"{round(sum(x[key][i] for x in log if x.get(key)) / max(1, sum(1 for x in log if x.get(key))), 1)}{z}" for i, z in enumerate('SML'))
+        sizes = ' '.join(f"{round(sum(g.get('sizes', {}).get(z, 0) for g in games) / len(games), 1)}{z}" for z in 'SML')
+        print(f"{d} combat: raid power {round(sum(map(ratio, fleet)) / len(fleet) * 100) if fleet else '-'} % of the defending fleet | won vs weaker {band(0, 0.85)}, even {band(0.85, 1.15)}, "
+              f"stronger {band(1.15, 1e9)}, no fleet at home {sum(1 for x in none if x['won'])}/{len(none)} | rounds {round(sum(x.get('rounds', 0) for x in log) / len(log), 1)} | sizes in battle: yours {mix('mineSz')}, raids {mix('raidSz')} | ships at end {sizes}")
     if a.json:
         with open(a.json, 'w') as f:
             json.dump(results, f, indent=1)

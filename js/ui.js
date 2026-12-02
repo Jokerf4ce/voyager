@@ -939,6 +939,19 @@ const UI = {
             return `<tr><td class="res-${r}">${DATA.resources[r].icon} ${DATA.resources[r].name}</td><td>${f(e.net50)}</td><td>${f(e.net100)}</td><td>${f(e.net200)}</td><td>${e.share} %</td>
               <td class="${e.low >= 40 ? 'bad' : e.low >= 15 ? 'warn' : ''}">${e.low} %${p ? delta(e.low, p.low, ' %', -1) : ''}</td><td class="${e.short >= 20 ? 'bad' : ''}">${e.short}</td><td>${e.end == null ? '–' : U.fmt(e.end)}</td></tr>`; }).join('')}
         </table></div><p class="small muted">A healthy economy has no material that is low most of the time or blocks most builds.</p></details>` : ''}
+        ${g.combat ? (() => { const c = g.combat, pc = p && p.combat;
+          const band = (b) => (b.n ? `<b>${b.won} of ${b.n}</b> (${pct(b.won, b.n)} %) ${bar(pct(b.won, b.n), pct(b.won, b.n) >= 60 ? 'good' : pct(b.won, b.n) >= 40 ? 'warn' : 'bad')}` : '<span class="muted">none</span>');
+          const mix = (a) => (a ? `${a[0]} S · ${a[1]} M · ${a[2]} L` : '–');
+          return `<details class="blgames blcombat" open><summary class="small">Combat (raid defences)</summary><table class="bltable small">
+            ${row('Raid power vs your fleet', c.ratio == null ? '<td class="muted">–</td>' : `<td><b>${c.ratio} %</b>${delta(c.ratio, pc && pc.ratio, ' %', -1)}</td>`, 'the raid\'s power as a share of the defending fleet\'s, average')}
+            ${row('Won when the raid was weaker', `<td>${band(c.weaker)}</td>`, 'raid under 85 % of your fleet')}
+            ${row('… about even', `<td>${band(c.even)}</td>`, '85–115 %')}
+            ${row('… stronger', `<td>${band(c.stronger)}</td>`, 'over 115 %')}
+            ${c.nofleet && c.nofleet.n ? row('No fleet at home', `<td>${band(c.nofleet)}</td>`, 'only the Planetary Defenses fought') : ''}
+            ${row('Rounds per battle', `<td><b>${c.rounds}</b></td>`, 'average')}
+            ${row('Hull sizes in battle', `<td>yours ${mix(c.mine)}<br>raids ${mix(c.raid)}</td>`, 'ships per side, average')}
+            ${row('Your ships at the end', `<td>${mix(c.sizes)}</td>`, 'per game; the bot builds towards 3 S, 2 M, 1 L per fleet')}
+          </table><p class="small muted">Pairs with the Combat Lab: if defences are lost against weaker raids, the fight itself is off; if only against stronger ones, the raid size is.</p></details>`; })() : ''}
         ${games ? `<details class="blgames"><summary class="small">Each game</summary><div class="tablewrap"><table class="stattable small"><tr><th>Game</th><th>Result</th><th>Colonies</th><th>Ships</th><th>Raids</th><th>Defences</th><th>Colonies lost</th><th>Attacks</th><th>Xeno systems</th></tr>${games}</table></div></details>` : ''}
       </div>`;
     };
