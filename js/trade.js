@@ -1,7 +1,8 @@
 // Voyager — trading posts (v0.76). Some newly charted systems hold one on a planet: a Black Market, an Exchange Hub or an
-// Independent Station. Each offers 1–3 services: ship contracts for Crypto Shards (built on purchase, limited stock),
-// exchange (gathered↔gathered, crafted↔crafted, anything → Crypto Shards; always at a loss) and
-// officers for Crypto Shards. Trade is remote (no fleet needed) while the system is not held by the xenos.
+// Independent Station or (v0.108) an Arms Dealer. Each offers two services (v0.108; 1–3 before): its speciality and one
+// other, out of ship contracts for Crypto Shards (built on purchase, limited stock), exchange (gathered↔gathered,
+// crafted↔crafted, anything → Crypto Shards; always at a loss), officers for Crypto Shards and (v0.108) weapons
+// for Crypto Shards (rare and special ones, to the armory). Trade is remote (no fleet needed) while the system is not held by the xenos.
 // Posts live in G.trade; their stock is restocked every DATA.trade.restock Cycles.
 
 const Trade = {
@@ -15,16 +16,20 @@ const Trade = {
     const used = new Set(G.trade.map((t) => t.name));
     let name;
     for (let i = 0; i < 20; i++) { name = U.pick(T.names); if (!used.has(name)) break; }
-    // 1–3 services; each kind leans towards its own speciality, which it always offers
-    const n = 1 + (Math.random() < 0.55 ? 1 : 0) + (Math.random() < 0.3 ? 1 : 0);
-    const others = U.shuffle(Object.keys(T.services).filter((k) => k !== T.kinds[kind].special));
-    const services = [T.kinds[kind].special, ...others].slice(0, n);
+    const services = this.pickServices(kind);
     const post = { id: G.nextTradeId = (G.nextTradeId || 1), sys: s.id, planet: U.pick(s.planets).idx, kind, name, services, next: 0 };
     G.nextTradeId++;
     G.trade.push(post);
     this.restock(post);
     Log.add(`⚖ ${s.name} hides a trading post: ${this.title(post)}, on ${Colonies.planetName(s, s.planets[post.planet])}. It offers ${services.map((k) => T.services[k].name.toLowerCase()).join(', ')}. Open Trade to deal with it.`, 'good');
     return post;
+  },
+
+  // Two services (DATA.trade.servicesPerPost): the kind's speciality and one other; keep = services to prefer (migration).
+  pickServices(kind, keep = []) {
+    const T = DATA.trade, sp = T.kinds[kind].special;
+    const others = [...keep.filter((k) => k !== sp && T.services[k]), ...U.shuffle(Object.keys(T.services).filter((k) => k !== sp && !keep.includes(k)))];
+    return [sp, ...others].slice(0, T.servicesPerPost);
   },
 
   title(post) { return `${DATA.trade.kinds[post.kind].name} – ${post.name}`; },
@@ -56,6 +61,7 @@ const Trade = {
       post.rates = [...pairs(T.gathered), ...pairs(T.crafted)];
       post.sell = [...T.gathered, ...T.crafted].map((k) => offer(k, 'crypto'));
     } else { post.rates = []; post.sell = []; }
+    post.weapons = post.services.includes('weapons') ? this.weaponStock(K) : [];
     if (post.services.includes('officers')) {
       const legends = Officers.legendsLeft();
       if (legends.length && Math.random() < T.legendChance) { // a legend (Officers.legends), once per game each
@@ -69,13 +75,42 @@ const Trade = {
     } else post.officer = null;
   },
 
+  // Weapons for sale (v0.108): rolled weapons, one of each, at least Strong; many of them special (✦).
+  weaponStock(K) {
+    const T = DATA.trade, order = Object.keys(DATA.shipRarities);
+    const specials = Object.entries(DATA.weaponModels).filter(([, m]) => m.kind === 'special' && m.weight > 0);
+    return Array.from({ length: U.randInt(T.weaponOffers[0], T.weaponOffers[1]) }, () => {
+      const size = U.pick(['S', 'M', 'M', 'L']);
+      let rarity = Ships.rollRarity(K.weaponBias ?? T.weaponBias);
+      if (rarity === 'normal') rarity = 'strong';
+      let model = null;
+      if (Math.random() < T.specialChance) { // a special weapon, by weight; its rarity is raised to the lowest that rolls it
+        let r = Math.random() * specials.reduce((a, [, m]) => a + m.weight, 0);
+        model = specials[specials.length - 1][0];
+        for (const [k, m] of specials) { r -= m.weight; if (r <= 0) { model = k; break; } }
+        const from = DATA.weaponModels[model].from || 'normal';
+        if (order.indexOf(rarity) < order.indexOf(from)) rarity = from;
+      }
+      const w = Ships.makeWeapon(size, rarity, null, model);
+      const price = T.weaponPrice[rarity] * T.weaponSizePrice[size] * (w.kind === 'special' ? T.specialPrice : 1) * K.priceMult * (0.9 + Math.random() * 0.2);
+      return { w, price: Math.max(0.05, Math.round(price * 100) / 100), sold: false };
+    });
+  },
+
   shipPrice(rarity, size, mult = 1) {
     const T = DATA.trade;
     return Math.round(T.shipPrice[rarity] * T.sizePrice[size] * mult * (0.9 + Math.random() * 0.2) * 100) / 100;
   },
   // Posts saved before v0.76.1 (ship cards for sale, three exchange offers) get the new kind of stock.
+  // v0.108: every post offers exactly two services (its speciality and one other, kept from its old ones if it can).
   migrate() {
     for (const p of G.trade || []) {
+      if (!p.weapons && DATA.trade.kinds[p.kind]) {
+        const old = p.services.join();
+        p.services = this.pickServices(p.kind, p.services);
+        if (p.services.join() !== old) { this.restock(p); continue; }
+        p.weapons = [];
+      }
       if (!p.sell || (p.ships || []).some((x) => x.type)) this.restock(p);
       for (const r of [...(p.rates || []), ...(p.sell || [])]) if (r.stock == null) r.stock = DATA.trade.exchangeStock; // v0.79.2: exchange stock
     }
@@ -129,6 +164,28 @@ const Trade = {
     G.stats.deals = (G.stats.deals || 0) + 1;
     Log.add(`⚖ Traded ${r.give * times} ${DATA.resources[r.from].name} for ${U.amount(r.to, r.get * times)} ${DATA.resources[r.to].name} at ${this.title(post)}.`);
     return true;
+  },
+
+  buyWeaponBlocker(post, i) {
+    const o = (post.weapons || [])[i];
+    if (!o || o.sold) return 'Sold';
+    if (!this.open(post)) return 'Closed';
+    if (G.res.crypto < o.price - 1e-9) return 'Not enough Crypto Shards';
+    return null;
+  },
+  // A weapon goes to the armory; fit it in a ship's details (Hangar).
+  buyWeapon(postId, i) {
+    const post = (G.trade || []).find((t) => t.id === postId);
+    if (!post || this.buyWeaponBlocker(post, i)) return null;
+    const o = post.weapons[i];
+    G.res.crypto = Math.round((G.res.crypto - o.price) * 100) / 100;
+    o.sold = true;
+    const w = Object.assign({}, o.w, { id: 'w' + (G.nextWeaponId++) });
+    G.armory.push(w);
+    G.stats.weaponsBought = (G.stats.weaponsBought || 0) + 1;
+    G.stats.deals = (G.stats.deals || 0) + 1;
+    Log.add(`⚖ Bought a ${DATA.shipRarities[w.rarity].name} ${DATA.sizes[w.size].name} ${w.name} at ${this.title(post)}. It waits in the armory: fit it in a ship's details in the Hangar.`, 'good');
+    return w;
   },
 
   officerBlocker(post) {

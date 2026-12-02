@@ -831,8 +831,8 @@ const UI = {
     const T = DATA.trade, posts = [...(G.trade || [])];
     const cry = (v) => `<b class="res-crypto">${DATA.resources.crypto.icon} ${U.amount('crypto', v)}</b>`;
     if (!posts.length) {
-      return this.panel('Trade', `<p class="muted">No trading posts known yet. Chart new systems with survey probes: about one in ${Math.round(1 / T.chance)} hides a <b>Black Market</b>, an <b>Exchange Hub</b> or an <b>Independent Station</b>.</p>
-        <p class="small muted">They sell ship contracts and hire out officers for Crypto Shards (mined by Finance Districts), swap materials and buy them for shards, always at a loss. You can trade with any post whose system the xenos don't hold.</p>`);
+      return this.panel('Trade', `<p class="muted">No trading posts known yet. Chart new systems with survey probes: about one in ${Math.round(1 / T.chance)} hides a <b>Black Market</b>, an <b>Exchange Hub</b>, an <b>Independent Station</b> or an <b>Arms Dealer</b>.</p>
+        <p class="small muted">Each offers two services: ship contracts, weapons and officers for Crypto Shards (mined by Finance Districts), or a material exchange that swaps materials and buys them for shards, always at a loss. You can trade with any post whose system the xenos don't hold.</p>`);
     }
     if (this.tradeSel != null) posts.sort((a, b) => (b.id === this.tradeSel) - (a.id === this.tradeSel));
     const out = posts.map((post) => {
@@ -861,6 +861,15 @@ const UI = {
           <h5>Sell for Crypto Shards</h5>${(post.sell || []).map((r, i) => row(r, i, 'sell')).join('')}
           <p class="small muted">Every deal takes a cut: the loss against a fair swap. Each offer can be taken ${T.exchangeStock} times; rates and stock renew with the post.</p>`);
       }
+      if (post.services.includes('weapons')) {
+        const tiles = (post.weapons || []).map((o, i) => {
+          const why = Trade.buyWeaponBlocker(post, i), w = o.w, rar = DATA.shipRarities[w.rarity], m = DATA.weaponModels[w.model] || {};
+          return `<div class="toffer ${o.sold ? 'soldout' : ''}" style="--rc:${rar.color}"><div class="toffer-top"><span class="sc-size">${w.size}</span><b style="color:${rar.color}">${rar.name}</b></div>
+            <div class="wlist" title="${U.esc(m.desc || '')}">${this.weaponChip(w)}</div><small class="muted"${m.desc ? ` title="${U.esc(m.desc)}"` : ''}>${w.kind === 'special' ? '✦ special · ' : ''}${DATA.sizes[w.size].name} hulls · ${o.sold ? 'sold' : '1 in stock'}</small>
+            <div class="tprice">${cry(o.price)} ${this.btn('Buy', 'tradeweapon', `${post.id}:${i}`, !!why, 'small gold')}</div>${why && why !== 'Not enough Crypto Shards' && why !== 'Sold' ? `<small class="bad">${why}</small>` : ''}</div>`;
+        }).join('');
+        sec.push(`<h4>${T.services.weapons.icon} Weapons</h4><div class="toffers">${tiles || '<p class="small muted">Sold out until the next stock.</p>'}</div><p class="small muted">Bought weapons go to the armory; fit them in a ship's details in the Hangar (same hull size; a ship carries at most one ✦ special, never in its first slot).</p>`);
+      }
       if (post.services.includes('officers')) {
         const o = post.officer;
         const why = o && Trade.officerBlocker(post);
@@ -868,7 +877,7 @@ const UI = {
       }
       return `<div class="tpost ${open ? '' : 'closed'} ${post.id === this.tradeSel ? 'sel' : ''}">${head}${sec.join('')}</div>`;
     }).join('');
-    return this.panel(`Trade (${posts.length} post${posts.length > 1 ? 's' : ''})`, `<p class="small muted">You hold ${cry(G.res.crypto)} (a Finance District mines ${DATA.resources.crypto.icon} 0.05 per Cycle). Ship contracts and officers cost Crypto Shards; the exchange swaps materials and buys them for shards, always at a loss. New stock every ${T.restock} Cycles.</p>${out}`);
+    return this.panel(`Trade (${posts.length} post${posts.length > 1 ? 's' : ''})`, `<p class="small muted">You hold ${cry(G.res.crypto)} (a Finance District mines ${DATA.resources.crypto.icon} 0.05 per Cycle). Ship contracts, weapons and officers cost Crypto Shards; the exchange swaps materials and buys them for shards, always at a loss. New stock every ${T.restock} Cycles.</p>${out}`);
   },
 
   // Achievements (js/achievements.js): every one, unlocked or with its progress.

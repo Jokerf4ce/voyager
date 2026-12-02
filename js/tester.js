@@ -20,7 +20,7 @@ const Tester = {
     // Chart the nearest systems.
     const byDist = G.systems.slice().sort((a, b) => dH[a.id] - dH[b.id]);
     for (const s of byDist.slice(0, this.explored)) if (!s.explored) { s.explored = true; if (s.id !== G.homeId) G.stats.explored++; }
-    // a trading post with all three services next door, and the usual chance in the other charted systems
+    // a trading post with every service (ships, exchange, officers, weapons) next door, and the usual chance in the other charted systems
     const near = byDist.slice(0, this.explored).filter((s) => s.id !== G.homeId && (!s.owner || s.owner === 'player'));
     near.forEach((s, i) => { const p = Trade.maybeSpawn(s, i === 0); if (p && i === 0) { p.services = Object.keys(DATA.trade.services); Trade.restock(p); } });
     Galaxy.grow();

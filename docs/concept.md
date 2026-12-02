@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.107.0**.
+Version at the time of writing: **v0.108.0**.
 
 ---
 
@@ -165,7 +165,7 @@ buildable surface.
 | **Organics** ❦ | gathered | Bio-Harvesters, Atmospheric Collectors | Chemicals input |
 | **Electronics** ⍯ | refined | Fabrication Center: 2 Metals + 0.5 Rare → 2 | advanced buildings, ships, probes, settling |
 | **Chemicals** ⚗ | refined | Chemical Plant: 2 Organics + 0.5 Rare → 2 | reactors, labs, defenses, ships, settling; ¼ of ship upkeep |
-| **Crypto Shards** ♃ | currency | Finance Districts (+0.05 per level per Cycle), won battles, achievements, selling materials | ship contracts, officers, the Dyson Sphere |
+| **Crypto Shards** ♃ | currency | Finance Districts (+0.05 per level per Cycle), won battles, achievements, selling materials | ship contracts, weapons, officers, the Dyson Sphere |
 | **Research** ✎ | points | Research Labs (+2 each), capital +1 | research projects |
 
 A colony gathers **rating × size × (base + per-level yield × levels of its gathering buildings)** per Cycle
@@ -515,15 +515,17 @@ Pirates don't move; they fight only when attacked. Beating a den clears the syst
 
 **Decided.** `js/trade.js`, `DATA.trade`, posts in `G.trade`.
 - **Where:** charting a new system has an 18 % chance to reveal a **trading post** on one of its planets (never the
-  home system, never a xeno-held system). Kinds: **Black Market**, **Exchange Hub**, **Independent Station**, each with
+  home system, never a xeno-held system). Kinds: **Black Market**, **Exchange Hub**, **Independent Station**, **Arms Dealer** (v0.108), each with
   a name ("Black Market – Rustgate"). Trade is remote (no fleet travel) while the xenos don't hold the system.
-- **Services:** 1–3 per post, always including the kind's speciality:
+- **Services:** exactly **two** per post (v0.108; 1–3 before): the kind's speciality and one other at random. Saves
+  from before keep the speciality and their first other service.
 
 | Kind | Speciality | Character |
 |---|---|---|
 | Black Market | ship contracts | better rarities, prices ×1.15, exchange loss 25–45 % |
 | Exchange Hub | material exchange | exchange loss 10–25 % |
 | Independent Station | officers | prices ×0.9, exchange loss 20–40 % |
+| Arms Dealer | weapons | much rarer weapons (bias 15), prices ×1.1, exchange loss 20–40 % |
 
 - **Ship contracts:** 2–3 contracts per post, each a rarity and hull size with a small stock ("Epic · Medium hull,
   1 in stock", fewer for better rarities). The ship is built when bought (random type of that size). Price in Crypto
@@ -532,7 +534,12 @@ Pirates don't move; they fight only when attacked. Beating a den clears the syst
   Electronics for Chemicals and back, and **every material for Crypto Shards** (fair value 400 Metals per shard). Each
   deal is 50 units and always takes a cut; **each offer can be taken 5 times** per stock.
 - **Officers:** one rolled officer for hire at 0.8–2 shards.
-- **Stock** (contracts, rates, the officer) renews every **12 Cycles**.
+- **Weapons** (v0.108): 3–4 single rolled weapons, one of each, delivered to the **armory** (fit them in a ship's
+  details, same hull size). Never Normal: rarity rolled with bias 8 (Arms Dealer 15; ships use 0–3) and at least Strong; **40 % are
+  ✦ special weapons** (Overdrive, EMP, Virus, Interceptor by their weights, rarity raised to the lowest that rolls
+  them). Price: Strong 0.3, Epic 0.7, Legendary 1.6, Omega 4, × size (S ×0.8, M ×1, L ×1.3), × 1.5 for a special,
+  × the post's prices, ±10 %. Achievement *Gunrunner*: buy one.
+- **Stock** (contracts, rates, weapons, the officer) renews every **12 Cycles**.
 - Prices are sized to the shard economy: one Finance District mines 0.05 per Cycle.
 - Shown on the **Trade** screen, as ⚖ on the Star Map and on the post's planet, and in the system panel.
 
@@ -569,12 +576,12 @@ Pirates don't move; they fight only when attacked. Beating a den clears the syst
 - Each pays a small Crypto Shard reward (0–3) into the game where it's earned.
 - An unlock opens a **popover** (icon, name, reason, reward, "n of 29"); several come one after another. The
   **Achievements** screen shows all of them with progress bars or the Cycle and date earned.
-- **29 achievements:** First Foothold, Spreading Rot (10 colonies), Dominion (25), Empire of Ash (50); Cartographer
+- **30 achievements:** First Foothold, Spreading Rot (10 colonies), Dominion (25), Empire of Ash (50); Cartographer
   (10 systems), Into the Dark (50), Edge of the Shroud (chart at danger ≥ 1.5); Blooded, Veteran Fleet (25 wins),
   Raid Breaker (10 raids repelled), Den Cleaner, Warlord's End, Silence the Choir, Rust to Rust, Not One Lost (beat
   five ships without a loss); Epic Hull, Legend of the Void, Omega, Armada (20 ships) (the starting fleet's Epic
   doesn't count); Industrialist (100 Metals per Cycle), Hoarder (10,000 Metals), Shard Baron (10 shards), Cage the Sun
-  (Dyson Sphere), Archivist (20 research levels); First Deal, Black Marketeer, Hired Gun; Endure (Cycle 100), The Long
+  (Dyson Sphere), Archivist (20 research levels); First Deal, Black Marketeer, Gunrunner, Hired Gun; Endure (Cycle 100), The Long
   Watch (Cycle 300).
 
 ## 14. Interface

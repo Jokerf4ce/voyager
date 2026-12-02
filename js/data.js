@@ -661,11 +661,14 @@ DATA.trade = {
     blackmarket: { name: 'Black Market', special: 'ships', shipBias: 3, priceMult: 1.15, loss: [0.25, 0.45], desc: 'No questions asked. Better hulls, worse rates.' },
     exchange: { name: 'Exchange Hub', special: 'exchange', shipBias: 1, priceMult: 1, loss: [0.10, 0.25], desc: 'A guild hub with the fairest rates in the Shroud.' },
     station: { name: 'Independent Station', special: 'officers', shipBias: 1, priceMult: 0.9, loss: [0.20, 0.40], desc: 'Free spacers, deserters and veterans looking for a berth.' },
+    armsdealer: { name: 'Arms Dealer', special: 'weapons', shipBias: 2, weaponBias: 15, priceMult: 1.1, loss: [0.20, 0.40], desc: 'Guns pulled from wrecks and Covenant depots. Rare ordnance, rarer specials.' },
   },
+  servicesPerPost: 2, // v0.108: every post offers its speciality and one other service
   services: {
     ships: { name: 'Ships', icon: '⚒', desc: 'Hulls for Crypto Shards' },
     exchange: { name: 'Material exchange', icon: '⇄', desc: 'Swap materials, always at a loss' },
     officers: { name: 'Officers', icon: '★', desc: 'Officers for hire, for Crypto Shards' },
+    weapons: { name: 'Weapons', icon: '⚙', desc: 'Rare and special weapons for the armory, for Crypto Shards' },
   },
   names: ['Rustgate', 'The Hollow Coin', 'Saint Ferro\'s Rest', 'Lanternfall', 'Grieving Wheel', 'Ninefold', 'The Gilded Maw', 'Ashmarket', 'Low Choir',
     'Tallow Dock', 'Vesper Ring', 'The Drowned Ledger', 'Brass Reliquary', 'Cinderhold', 'Mercy\'s Toll', 'The Pale Bazaar', 'Salt Anchor', 'Kettle Station',
@@ -677,6 +680,11 @@ DATA.trade = {
   shipPrice: { normal: 0.2, strong: 0.5, epic: 1.2, legendary: 3, omega: 8 }, // × size below, ±10 %
   sizePrice: { S: 1, M: 1.5, L: 2.2 },
   officerPrice: [0.8, 2],
+  // Weapons (v0.108): single rolled weapons, one of each, delivered to the armory. Never Normal: rarity rolled with
+  // weaponBias (the post kind's, else this) and at least Strong; specialChance of them are special weapons (✦).
+  weaponOffers: [3, 4], weaponBias: 8, specialChance: 0.4,
+  weaponPrice: { strong: 0.3, epic: 0.7, legendary: 1.6, omega: 4 }, // × size below, × special, ±10 %
+  weaponSizePrice: { S: 0.8, M: 1, L: 1.3 }, specialPrice: 1.5,
   legendChance: 0.25, legendPrice: 3, // a post that recruits offers one of the ten legends (Officers.legends) this often, for this many shards (× the post's prices); restored in v0.104 (lost in v0.89.1)
   // the exchange: every gathered material for every other gathered one, every crafted for every other crafted,
   // and every material for Crypto Shards; always at a loss

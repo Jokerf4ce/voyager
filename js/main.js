@@ -267,6 +267,7 @@ const Game = {
     export: () => { UI.saveText = State.exportSave(); },
     tradeship: (a) => { const [p, i] = a.split(':').map(Number); const sh = Trade.buyShip(p, i); if (sh) { UI.lastShip = sh.id; UI.splashShip(sh); Achievements.check(); } },
     tradex: (a) => { const [p, i, n, list] = a.split(':'); if (Trade.exchange(+p, +i, +n || 1, list || 'rates')) Achievements.check(); },
+    tradeweapon: (a) => { const [p, i] = a.split(':').map(Number); const w = Trade.buyWeapon(p, i); if (w) { UI.lastWeapon = w.id; Achievements.check(); } },
     tradeofficer: (a) => { const key = Trade.hireOfficer(+a); if (key) { UI.officerModal(key); Achievements.check(); } },
     gotrade: (a) => { UI.tradeSel = a === '' ? null : +a; UI.screen = 'trade'; },
     botdiff: (a) => { const o = UI.botOpts; o.diffs = o.diffs.includes(a) ? o.diffs.filter((d) => d !== a) : ['learning', 'adaptive', 'commander'].filter((d) => d === a || o.diffs.includes(d)); },

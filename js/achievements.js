@@ -38,6 +38,7 @@ const Achievements = {
 
     deal: ['First Deal', '⚖', 'Trade at a trading post.', 0.25, (g) => (g.stats.deals || 0) >= 1],
     contract: ['Black Marketeer', '⚖', 'Buy a ship contract.', 0.25, (g) => (g.stats.shipsBought || 0) >= 1],
+    gunrunner: ['Gunrunner', '⚙', 'Buy a weapon at a trading post.', 0.25, (g) => (g.stats.weaponsBought || 0) >= 1],
     hired: ['Hired Gun', '★', 'Hire an officer.', 0.25, (g) => (g.stats.officersHired || 0) >= 1],
 
     endure: ['Endure', '☩', 'Reach Cycle 100.', 0.5, (g) => g.cycle >= 100, (g) => [g.cycle, 100]],

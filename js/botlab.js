@@ -171,6 +171,8 @@ const Bot = {
       if (!idleOfficers.length) break;
       Ships.assignOfficer(idleOfficers.shift(), f.id);
     }
+    // weapons for sale (v0.108): buy a special one at a post when the shards are spare
+    for (const post of G.trade || []) (post.weapons || []).forEach((o, i) => { if (o.w.kind === 'special' && !Trade.buyWeaponBlocker(post, i) && G.res.crypto >= o.price + 2 && Trade.buyWeapon(post.id, i)) T.boughtWeapons = (T.boughtWeapons || 0) + 1; });
     // special weapons: fit any from the armory onto a ship of the right size at home (not its first slot, one per
     // ship), in place of its weakest gun
     for (const w of G.armory.filter((x) => x.kind === 'special')) {

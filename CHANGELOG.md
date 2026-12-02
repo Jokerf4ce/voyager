@@ -2,6 +2,12 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.108.0 — 2026-12-02
+- **Trading posts sell weapons.** New service **⚙ Weapons**: 3–4 single rolled weapons per post, delivered to the armory (fit them in a ship's details). Never Normal, rolled much rarer than ships (Epic or better about a third of the time, half at an Arms Dealer), and about 40 % are ✦ special weapons (Overdrive, EMP, Virus, Interceptor). Prices 0.3–4 Crypto Shards by rarity and size, ×1.5 for a special.
+- **New post kind: Arms Dealer**, whose speciality is weapons (prices ×1.1).
+- **Every trading post now offers exactly two services**: its speciality and one other (1–3 before). Posts in old saves keep their speciality and their first other service.
+- New achievement **Gunrunner** (buy a weapon, ♃ 0.25). The bot lab's bots buy special weapons when they have shards to spare.
+
 ## 0.107.0 — 2026-12-02
 - **Four new music tracks**, made with the same live Web Audio engine. Normal rotation: **Dead Star Liturgy** (slow brass chorale in open fifths, tolling bell, a distant choir answering, timpani) and **The Long Watch** (cold string arpeggio, a slightly flat music-box lullaby, creaking hull, a heartbeat when raids near). Battle (⚔): **Void Breach** (168 BPM: breach alarms, galloping crushed riff, blast beats, a diminished lead spiralling down) and **Steel Psalm** (92 BPM war march: crushed bass, hammered steel, a choir and brass hymn). Fights now rotate through all four battle tracks. Loudness matched to the existing tracks; the new battle tracks cost about as much to play as Plasma Burns (≈77 audio nodes/s, less with Light audio).
 
