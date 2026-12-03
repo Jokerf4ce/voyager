@@ -8,13 +8,15 @@ const Tester = {
   maxColonies: 12, maxShips: 40,
   // The setup (v0.115): how many extra colonies, and ships per rarity (null = the showcase fleets). Kept in localStorage.
   defaults: { colonies: 3, ships: null },
-  showcaseShips: { normal: 8, strong: 10, epic: 3, legendary: 1, omega: 1 }, // what the showcase fleets hold
+  showcaseShips: { normal: 8, strong: 10, epic: 3, legendary: 1, omega: 1, void: 0 }, // what the showcase fleets hold
   presets: {
     showcase: { label: 'Showcase', ships: null },
-    mixed: { label: 'Mixed', ships: { normal: 10, strong: 8, epic: 4, legendary: 2, omega: 1 } },
-    elite: { label: 'Elite', ships: { normal: 0, strong: 0, epic: 4, legendary: 6, omega: 4 } },
-    none: { label: 'No ships', ships: { normal: 0, strong: 0, epic: 0, legendary: 0, omega: 0 } },
+    mixed: { label: 'Mixed', ships: { normal: 10, strong: 8, epic: 4, legendary: 2, omega: 1, void: 0 } },
+    elite: { label: 'Elite', ships: { normal: 0, strong: 0, epic: 4, legendary: 6, omega: 4, void: 0 } },
+    none: { label: 'No ships', ships: { normal: 0, strong: 0, epic: 0, legendary: 0, omega: 0, void: 0 } },
   },
+  // every rarity the setup offers: the public ones and the hidden Void (not enumerable in DATA.shipRarities)
+  rarities() { return [...Object.keys(DATA.shipRarities), 'void']; },
   loadOpts() {
     let o = null;
     try { o = JSON.parse(localStorage.getItem('voyager_tester_setup')); } catch (e) { o = null; }
@@ -24,7 +26,7 @@ const Tester = {
   cleanOpts(o) {
     const clamp = (v, hi) => Math.max(0, Math.min(hi, Math.round(+v) || 0));
     const out = { colonies: clamp(o && o.colonies !== undefined ? o.colonies : this.defaults.colonies, this.maxColonies), ships: null };
-    if (o && o.ships) { out.ships = {}; for (const r of Object.keys(DATA.shipRarities)) out.ships[r] = clamp(o.ships[r], this.maxShips); }
+    if (o && o.ships) { out.ships = {}; for (const r of this.rarities()) out.ships[r] = clamp(o.ships[r], this.maxShips); }
     return out;
   },
 
@@ -38,7 +40,7 @@ const Tester = {
   showSetup() {
     const d = this.draft, ships = d.ships || this.showcaseShips;
     const step = (key, v, hi) => `<span class="tstep">${UI.btn('−', 'tset', key + ':-1', v <= 0, 'small')}<b>${v}</b>${UI.btn('+', 'tset', key + ':1', v >= hi, 'small')}</span>`;
-    const rows = Object.entries(DATA.shipRarities).map(([r, def]) => `<div class="tsetrow"><span style="color:${def.color}">${def.name}</span>${step(r, ships[r] || 0, this.maxShips)}</div>`).join('');
+    const rows = this.rarities().map((r) => [r, DATA.shipRarities[r]]).map(([r, def]) => `<div class="tsetrow"><span style="color:${def.color}">${def.name}</span>${step(r, ships[r] || 0, this.maxShips)}</div>`).join('');
     const total = Object.values(ships).reduce((a, b) => a + b, 0);
     const presets = Object.entries(this.presets).map(([k, p]) => UI.btn(p.label, 'tpreset', k, false, JSON.stringify(p.ships) === JSON.stringify(d.ships) ? 'small gold' : 'small')).join('');
     UI.modal(`<h2>${this.setupFirst ? 'Set up the tester game' : 'Regenerate the tester game?'}</h2>

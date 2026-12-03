@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.115.0**.
+Version at the time of writing: **v0.116.0**.
 
 ---
 
@@ -732,7 +732,7 @@ follows. It can be skipped and replayed from Settings.
 - Inspired by *Graveyard Keeper* and *Quasimorph*: a limited, desaturated palette (deep blacks, rust, sickly greens,
   bone white) with sharp accents for danger and rarity; low-resolution art scaled up with `image-rendering: pixelated`.
 - **Ship sprites:** a 3/4 view rendered from small low-poly models (`tools/shipart/render.py`): flat shading, panel
-  lines, dark outline, rim light, dithered engine glow; one shared scale. Each type has **twenty-one designs**; a ship
+  lines, dark outline, rim light, dithered engine glow; one shared scale. Each type has **twenty-six designs** (five more in v0.116); a ship
   rolls one and keeps it. The templates are embedded in `js/shipsprites.js` as data URIs (one file, works from
   `file://`, and the pixels can be read for recolouring without a tainted canvas). Sprites are grey templates painted on the fly from `DATA.shipPalettes`: the Covenant
   (bone/rust/cyan, or your own colours from Settings), the Chorus, the Iron Remnant, pirates (rust/red).
@@ -776,7 +776,7 @@ follows. It can be skipped and replayed from Settings.
   (`AI.composeRaid`), and capacities topped up last so nothing rations. It never earns achievements and never touches
   the real save.
   **Setup** (v0.115): a window opens over the first tester game and before every regenerate (Settings → New
-  galaxy): **extra colonies** (0–12, default 3) and **ships per rarity** (Normal to Omega, 0–40 each), with presets
+  galaxy): **extra colonies** (0–12, default 3) and **ships per rarity** (Normal to Omega and the secret one from v0.114, 0–40 each; tester mode only), with presets
   *Showcase* (the fleets above, the default), *Mixed*, *Elite* and *No ships*. Custom ships get random hulls, largest
   first, packed into as few fleets as fit, with an Orbital Shipyard for each fleet as far as the colonies have orbit
   room; what doesn't fit waits in the hangar, and the first Medium hull carries the Virus SLCM. The choice is kept in

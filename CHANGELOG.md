@@ -5,6 +5,9 @@ Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown 
 
 
 
+## 0.116.0 — 2026-12-03
+- **Five more designs for every ship type** (26 each): scouts (dragonfly, hourglass, sickle, lattice, jellyfish), fighters (swallowtail, kestrel, needle trio, leaf, pincer), heavy fighters (ox, lamprey, stacked barge, chevrons, rail rider), corvettes (lancehead, sail runner, tri-drive, keel blade, arc pincer), frigates (terraced wedge, ladder, cathedral prow, drum, skeleton), gunboats (mortar nest, battering ram, twin towers, space tank, mace), destroyers (arrow, double blade, barbed, catamaran, lighthouse), battleships (ring citadel, triple hull, spine of guns, galleon, anchor) and carriers (angled deck, beehive, catapult, whale, nest). New ships roll one of them; ships you already have keep their look.
+- Tester setup: the ship rows also cover the rarity added in v0.114 (tester mode only).
 ## 0.115.0 — 2026-12-03
 - **Tester setup**: tester mode now asks how to build its game, on first open and on every regenerate: the number of extra colonies (0–12) and how many ships of each rarity (0–40 each), with presets Showcase (the old fixed fleets, still the default), Mixed, Elite and No ships. Custom ships get random hulls and are packed into fleets, with a shipyard per fleet where colonies have room; the rest wait in the hangar. The last setup is remembered for the next regenerate.
 ## 0.114.0 — 2026-12-03
