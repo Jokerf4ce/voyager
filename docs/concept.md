@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.112.1**.
+Version at the time of writing: **v0.112.2**.
 
 ---
 
@@ -127,7 +127,11 @@ A building can't be built where its resource is rated 0.
 
 ### 5.2 Habitability — **Decided**
 Habitability 1–5 multiplies building costs per layer (`DATA.habitability`). Extremely Hazardous planets (1) have no
-buildable surface.
+buildable surface. The lower **orbit** rate applies to **orbit-only** buildings (Mining Fleet, Atmospheric Collector,
+Orbital Shipyard, Solar Array, Habitat Ring, Defense Platform, …). A building that can stand on **either layer** (Power
+Plant, Datacenter, Research Lab, Fabrication Center, Chemical Plant, …) costs as much in orbit as on that planet's
+surface (v0.112.2; before, orbit was the cheaper place for it on every planet but the Natural Life Support ones). On a
+planet without a surface the orbit rate applies to everything.
 
 | Habitability | Surface | Orbit |
 |---|---|---|

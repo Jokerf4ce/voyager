@@ -136,7 +136,7 @@ Object.assign(UI, {
         <span class="ck">Produces</span><span class="cyield">${y.out}</span>
         ${y.eats ? `<span class="ck">Refining uses</span><span class="cyield">${y.eats}</span>` : ''}
         <span class="ck">Resources</span><span>${this.planetMods(p)} <small class="muted">· ${Planets.factors(p)}</small></span>
-        <span class="ck">Building costs</span><span>${p.slots.surface ? `×${Colonies.habMult(p, 'surface')} on the surface, ` : 'no surface, '}×${Colonies.habMult(p, 'orbit')} in orbit</span>
+        <span class="ck">Building costs</span><span>${p.slots.surface ? `×${Colonies.habMult(p, 'surface')} on the surface, ` : 'no surface, '}×${Colonies.habMult(p, 'orbit')} in orbit${p.slots.surface && Colonies.habMult(p, 'surface') > Colonies.habMult(p, 'orbit') ? ` <small class="muted">(orbit-only buildings; the rest ×${Colonies.habMult(p, 'surface')} in orbit too)</small>` : ''}</span>
         <span class="ck">Capacity here</span><span>${Object.entries(Economy.planetCaps(p)).map(([k, v]) => `<span class="res-${k}">${DATA.capacities[k].icon} ${U.fmt1(v.use)}/${U.fmt1(v.give)}</span>`).join(' · ')} <small class="muted">used / provided</small></span>
       </div>`;
     const nav = `<div class="btnrow cvnav">${this.btn('◂ Colonies', 'colback', ref, false, 'small')}${this.btn('All buildings', 'screen', 'buildings', false, 'small')}

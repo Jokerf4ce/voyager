@@ -54,9 +54,13 @@ const Colonies = {
     return p;
   },
 
-  // Habitability cost multiplier for a layer of a planet.
-  habMult(p, layer = 'surface') {
-    return DATA.habitability[p.hab][layer];
+  // Habitability cost multiplier for a layer of a planet. With a building key: a building that can stand on both layers
+  // costs in orbit at least what it costs on this planet's surface (v0.112.2; orbit was cheaper on every planet but the
+  // best ones). Orbit-only buildings keep the orbit rate, and so does everything on planets without a surface.
+  habMult(p, layer = 'surface', key = null) {
+    const h = DATA.habitability[p.hab], d = key && DATA.buildings[key];
+    if (layer === 'orbit' && d && d.layers.includes('surface') && p.slots.surface) return Math.max(h.orbit, h.surface);
+    return h[layer];
   },
 
   // Settling another planet in a system you hold: base × habitability factor × distance from the capital
@@ -117,7 +121,7 @@ const Colonies = {
     const def = DATA.buildings[key];
     const out = {};
     const next = (p.colony && p.colony[layer] && p.colony[layer][key] || 0) + 1;
-    const m = this.habMult(p, layer) * this.levelMult(next) * State.diff().costMult;
+    const m = this.habMult(p, layer, key) * this.levelMult(next) * State.diff().costMult;
     for (const k in def.cost) out[k] = Math.ceil(def.cost[k] * m);
     return out;
   },
@@ -174,7 +178,7 @@ const Colonies = {
   // ---- demolishing ----
   // Everything paid for a building so far: the price of each level from 1 up to its current level.
   invested(p, layer, key) {
-    const def = DATA.buildings[key], lvl = (p.colony && p.colony[layer][key]) || 0, h = this.habMult(p, layer) * State.diff().costMult, out = {};
+    const def = DATA.buildings[key], lvl = (p.colony && p.colony[layer][key]) || 0, h = this.habMult(p, layer, key) * State.diff().costMult, out = {};
     for (let i = 1; i <= lvl; i++) for (const k in def.cost) out[k] = (out[k] || 0) + Math.ceil(def.cost[k] * h * this.levelMult(i));
     return out;
   },

@@ -31,7 +31,8 @@ DATA.minEfficiency = 0.25;
 
 // Habitability 1–5: 1 Extremely Hazardous (Venus, Jupiter) … 5 Natural Life Support (old Earth).
 // surface / orbit multiply the cost of building on that layer. Settling uses the surface rate
-// (the orbit rate for planets without a surface).
+// (the orbit rate for planets without a surface). The orbit rate is for orbit-only buildings: one that can also stand
+// on the surface costs as much in orbit as on the surface (v0.112.2, Colonies.habMult).
 DATA.habitability = {
   1: { name: 'Extremely Hazardous', surface: 7.5, orbit: 2.5, color: '#c04030' },
   2: { name: 'Hazardous', surface: 5, orbit: 2, color: '#c07030' },
@@ -598,7 +599,7 @@ DATA.tutorial = [
   },
   {
     screen: 'colonies', target: '#main .csys', title: 'Colonies',
-    text: 'Every colony in every system you hold. Click a colony to open its buildings: the Buildings screen then shows just that colony, layer by layer, with ◂ Previous / Next ▸ to step through your colonies. Unsettled planets in your own systems can be settled right here, with no travel needed.<br><br>Each planet has a <b>surface</b> and an <b>orbit</b> layer, each with its own building slots. The more habitable a planet, the cheaper it is to build there.<br><br>Each system also has a <b>System project</b> slot for a megastructure built around its star, such as the <b>Dyson Sphere</b>: hugely expensive, but it powers your whole empire.'
+    text: 'Every colony in every system you hold. Click a colony to open its buildings: the Buildings screen then shows just that colony, layer by layer, with ◂ Previous / Next ▸ to step through your colonies. Unsettled planets in your own systems can be settled right here, with no travel needed.<br><br>Each planet has a <b>surface</b> and an <b>orbit</b> layer, each with its own building slots. The more habitable a planet, the cheaper it is to build there; orbit-only buildings (mining fleets, shipyards, defense platforms…) are cheaper still, but anything that could stand on the surface costs as much in orbit.<br><br>Each system also has a <b>System project</b> slot for a megastructure built around its star, such as the <b>Dyson Sphere</b>: hugely expensive, but it powers your whole empire.'
   },
   {
     screen: 'buildings', target: '#main .brow', title: 'Buildings',
