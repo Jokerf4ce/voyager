@@ -34,7 +34,7 @@ Object.assign(UI, {
     return this.panel('Shipyard', `<p class="small muted">Choose a size and pay; the type, rarity, stats and weapons are rolled. Every stat is drawn from a normal distribution around the type's average, so no two ships are alike; Q on a card shows how well it rolled (100 = average). Rarity shifts the average up. Rates: ${this.rarityRates()}.</p>${this.pityLine()}
         <div class="buildtiles">${['S', 'M', 'L'].map(tile).join('')}</div>
         <h4>Weapon Forge</h4><p class="small muted">${DATA.forge.desc} Forged weapons go to the armory; fit them in a ship's details.</p>
-        <div class="btnrow">${['S', 'M', 'L'].map((z) => this.btn(`${DATA.sizes[z].name} weapon <small>${U.costText(State.cost(DATA.forge.cost))}</small>`, 'forge', z, !Ships.unlocked(z) || !Colonies.canAfford(State.cost(DATA.forge.cost)))).join('')}</div>
+        <div class="forgegrps">${['S', 'M', 'L'].map((z) => `<div class="btnrow">${this.btn(`${DATA.sizes[z].name} weapon <small>${U.costText(State.cost(DATA.forge.cost))}</small>`, 'forge', z, !Ships.unlocked(z) || !Colonies.canAfford(State.cost(DATA.forge.cost)))}${this.forgeBatchBtns(z)}</div>`).join('')}</div>
         ${lw ? `<div class="forged">New: ${this.weaponChip(lw)} <small class="muted">(${DATA.sizes[lw.size].name})</small></div>` : this.lastWeaponScrapped ? `<div class="forged">New: ${this.weaponChip(this.lastWeaponScrapped)} <small class="bad">auto-scrapped</small></div>` : ''}`);
   },
 
@@ -44,6 +44,14 @@ Object.assign(UI, {
     const times = (n) => U.costText(Object.fromEntries(Object.entries(cost).map(([k, v]) => [k, v * n])));
     return DATA.buildBatches.map((n) => this.btn(`×${n}`, 'buildmany', `${size}:${n}`, max < n, 'small', `Build ${n} at once: ${times(n).replace(/<[^>]+>/g, '')}`)).join('')
       + this.btn(`Max${max > 1 ? ` ×${max}` : ''}`, 'buildmany', `${size}:${max}`, max < 2, 'small', max > 1 ? `As many as you can pay for and house now: ${max}` : 'Not enough for two');
+  },
+
+  // Batch forging (v0.125): ×5, ×10 and Max, each only when that many can be paid for now.
+  forgeBatchBtns(size) {
+    const max = Ships.maxForge(size), cost = State.cost(DATA.forge.cost);
+    const times = (n) => U.costText(Object.fromEntries(Object.entries(cost).map(([k, v]) => [k, v * n]))).replace(/<[^>]+>/g, '');
+    return DATA.buildBatches.map((n) => this.btn(`×${n}`, 'forgemany', `${size}:${n}`, max < n, 'small', `Forge ${n} at once: ${times(n)}`)).join('')
+      + this.btn(`Max${max > 1 ? ` ×${max}` : ''}`, 'forgemany', `${size}:${max}`, max < 2, 'small', max > 1 ? `As many as you can pay for now: ${max}` : 'Not enough for two');
   },
 
   // The shipyard's odds right now (with the pity bias of Normal hulls in a row, DATA.pity).
@@ -314,6 +322,40 @@ Object.assign(UI, {
     if (typeof Sfx !== 'undefined') {
       Sfx.play('reveal');
       if (rare) setTimeout(() => Sfx.play('rare', { rate: best.rarity === 'void' ? 0.6 : best.rarity === 'omega' ? 0.84 : best.rarity === 'legendary' ? 1.12 : 1 }), 380);
+    }
+  },
+
+  // The batch forge splash (v0.125): every weapon of the order, best first, with a tally by rarity.
+  splashWeapons(list, size) {
+    const el = this.$('splash');
+    if (!el || !list.length) return;
+    const rank = (w) => Ships.rarityRank(w.rarity);
+    const sorted = list.slice().sort((a, b) => rank(b) - rank(a) || (b.dmg || 0) - (a.dmg || 0));
+    const best = sorted[0], rar = DATA.shipRarities[best.rarity] || DATA.shipRarities.normal;
+    const glow = best.rarity === 'void' ? '#b090ff' : best.rarity === 'omega' ? '#ff4040' : best.rarity === 'normal' ? '#d8d0c0' : rar.color;
+    const rare = ['epic', 'legendary', 'omega', 'void'].includes(best.rarity);
+    this.splash = null;
+    const tally = [...Object.keys(DATA.shipRarities), 'void'].map((k) => [k, list.filter((w) => w.rarity === k).length]).filter(([, n]) => n)
+      .reverse().map(([k, n]) => `<span style="color:${DATA.shipRarities[k].color}">${n} ${DATA.shipRarities[k].name}</span>`).join(' · ');
+    const scrapped = list.filter((w) => w.scrapped).length, n = list.length;
+    const chips = sorted.map((w, i) => `<div class="sp-wep ${w.scrapped ? 'scrapped' : ''}" style="animation-delay:${0.25 + Math.min(i, 30) * 0.04}s">${this.weaponChip(w)}${w.scrapped ? '<i class="sp-gone">scrapped</i>' : ''}</div>`).join('');
+    const total = U.costText(Object.fromEntries(Object.entries(State.cost(DATA.forge.cost)).map(([k, v]) => [k, v * n])));
+    el.innerHTML = `<div class="splash multi weps r-${best.rarity} ${rare ? 'rare' : ''}" style="--rc:${rar.color};--glow:${glow}" role="dialog" aria-label="New weapons">
+      ${rare ? '<div class="sp-rays"></div>' : ''}<div class="sp-flash"></div>
+      <div class="sp-box">
+        <div class="sp-kicker">◆ ${n} ${DATA.sizes[size].name} weapons forged ◆</div>
+        <div class="sp-rarity">${n} NEW WEAPONS</div>
+        <div class="sp-tally">${tally}</div>
+        <div class="sp-grid">${chips}</div>
+        <div class="sp-where small">${n < this.forgeAsked ? `<span class="bad">Stopped after ${n}: not enough resources.</span> ` : ''}${scrapped ? `<span class="bad">${scrapped} auto-scrapped.</span> ` : ''}The rest wait in the armory; fit them in a ship's details.</div>
+        <div class="btnrow">${this.btn(`Forge ${n} more <small>${total}</small>`, 'forgemany', `${size}:${n}`, Ships.maxForge(size) < n)}${this.btn('Close', 'splashclose', '', false, 'gold')}</div>
+      </div></div>`;
+    el.classList.add('show');
+    document.body.classList.add('splashing');
+    this.splashAt = Date.now();
+    if (typeof Sfx !== 'undefined') {
+      Sfx.play('forge');
+      if (rare) setTimeout(() => Sfx.play('rare', { rate: best.rarity === 'void' ? 0.6 : best.rarity === 'omega' ? 0.84 : 1 }), 450);
     }
   },
 

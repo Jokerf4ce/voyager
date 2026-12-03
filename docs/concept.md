@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.124.0**.
+Version at the time of writing: **v0.125.0**.
 
 ---
 
@@ -327,7 +327,8 @@ Weapons come from: the ship roll; swapping one out of a ship (it goes to the arm
 its hull cost back but **destroys its weapons** (since v0.102.3; before, they went to the armory), so swap out a weapon
 to keep it first;
 **wrecks** (30 % chance per destroyed enemy ship, pirates included); the **Weapon Forge** (25 Rare Minerals +
-15 Electronics, rarity rolled like a ship's). **Auto scrap** in the Hangar scraps ships matching a filter, optionally
+15 Electronics, rarity rolled like a ship's; **×5, ×10 and Max ×n** per size since v0.125 forge several at once, Max
+being as many as you can pay for, at most 50, and a batch splash shows every new weapon, best rarity first). **Auto scrap** in the Hangar scraps ships matching a filter, optionally
 as they leave the slipway. **Auto scrap: weapons** (v0.112) melts down spare armory weapons matching a filter (rarity up
 to Legendary, size, kind: physical / energy / special; never Omega, never fitted weapons) for 30 % of the forge's price
 each; with Auto on, matching weapons from the forge and battle salvage are melted down as they arrive (bought weapons

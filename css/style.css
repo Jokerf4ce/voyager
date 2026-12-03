@@ -627,6 +627,12 @@ body.splashing #comms { bottom: auto; top: 8px; } /* Assistant subtitles move up
 .base-rate { opacity: .55; text-decoration-thickness: 1px; }
 .sp-card { position: relative; animation: sp-fade .35s steps(4) both; }
 .sp-card .scard { cursor: pointer; }
+.forgegrps { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.forgegrps .btnrow { margin: 2px 0; }
+.sp-wep { position: relative; animation: sp-fade .35s steps(4) both; }
+.sp-wep .wchip { font-size: 15px; padding: 4px 8px; }
+.sp-wep.scrapped .wchip { opacity: .35; filter: grayscale(1); }
+.splash.weps .sp-grid { gap: 8px; }
 .sp-card.scrapped .scard { opacity: .35; filter: grayscale(1); cursor: default; }
 .sp-gone { position: absolute; left: 0; right: 0; top: 45%; font-style: normal; color: #c07060; font-family: var(--font-head); font-size: 11px; letter-spacing: 2px; text-transform: uppercase; text-shadow: 1px 1px 0 #000; }
 @keyframes sp-in { from { opacity: 0; } }

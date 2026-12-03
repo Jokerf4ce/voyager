@@ -2,6 +2,8 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.125.0 — 2026-12-03
+- **Forge several weapons at once**: each size in the Weapon Forge now has **×5**, **×10** and **Max ×n** (as many as you can pay for, up to 50), like the ship batch orders. Each weapon is rolled as usual (auto scrap included). Afterwards a splash shows every new weapon, best rarity first, with a tally by rarity, and *Forge n more* repeats the order.
 ## 0.124.0 — 2026-12-03
 - **Alien headquarters**: both empires' home systems did spawn (far out, in two directions), but their garrison was an ordinary one. Each now holds a **Citadel Guard**: one fleet's space (2 Large, a Medium, 2 Small) of **at least 1,000 power**, and always **10 % stronger than your best possible fleet**. When you build better ships it is rebuilt to stay ahead (at the end of the Cycle, never mid-battle); past all-Omega its hulls, shields and guns grow. Your officers, research and the system's own defenses are not part of the comparison. Running games get their Citadel Guards at the end of the next Cycle.
 ## 0.123.0 — 2026-12-03

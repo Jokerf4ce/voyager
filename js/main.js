@@ -116,7 +116,7 @@ const Game = {
     'bopen', 'bshow', 'selplanet', 'mapsys', 'opensys', 'mapzoom', 'maphome', 'mapcenter', 'splashclose',
     'rules', 'officerinfo', 'tutorial', 'tutnext', 'tutback', 'tutskip', 'tutmin', 'music', 'musicplay', 'musicskip', 'musiccombat', 'musicperf', 'setopen', 'musicmode', 'voice', 'voicetest', 'sfx', 'subtitles']),
   // Actions that make their own sound (or one that follows right away), so they don't also click.
-  ownSound: new Set(['officer', 'buildship', 'buildmany', 'bpbuild', 'bptrade', 'forge', 'bfire', 'brestore', 'build', 'project', 'buildauto', 'bauto', 'bauto5', 'bplace', 'sfx', 'voicetest', 'difficulty']),
+  ownSound: new Set(['officer', 'buildship', 'buildmany', 'forgemany', 'bpbuild', 'bptrade', 'forge', 'bfire', 'brestore', 'build', 'project', 'buildauto', 'bauto', 'bauto5', 'bplace', 'sfx', 'voicetest', 'difficulty']),
   tourPractice: new Set(['officer', 'bfire', 'bswapnav', 'brestore', 'bswapconfirm', 'battleauto', 'bresolve', 'bretreat', 'bdefend']),
   lockedByTour(act) {
     if (!Tutorial.active || this.tourSafe.has(act)) return false;
@@ -254,6 +254,7 @@ const Game = {
     build: (a) => { const [sid, pi, layer, k] = a.split(':'); Colonies.build(sid + ':' + pi, layer, k); },
     buildship: (a) => { const s = Ships.build(a); if (s) { UI.lastShip = s.id; UI.lastScrapped = s.scrapped ? s : null; UI.lastWeapon = null; UI.splashShip(s); } },
     buildmany: (a) => { const [z, n] = a.split(':'); const r = Ships.buildMany(z, Math.max(1, +n || 1)); if (r.ships.length) { const last = r.ships[r.ships.length - 1]; UI.lastShip = last.id; UI.lastScrapped = null; UI.lastWeapon = null; UI.splashShips(r.ships, z, r.stop); Achievements.check(); } },
+    forgemany: (a) => { const [z, n] = a.split(':'); UI.forgeAsked = Math.max(1, +n || 1); const ws = Ships.forgeMany(z, UI.forgeAsked); if (ws.length) { const last = ws[ws.length - 1]; UI.lastWeapon = last.scrapped ? null : last.id; UI.lastWeaponScrapped = last.scrapped ? last : null; UI.lastShip = null; UI.splashWeapons(ws, z); } },
     splashpick: (a) => { UI.closeSplash(); UI.screen = 'fleets'; if (G.ships[a]) { UI.selShip = a; UI.scrollToShip = true; } },
     splashclose: () => { UI.closeSplash(); },
     rules: () => { UI.rulesModal(); },

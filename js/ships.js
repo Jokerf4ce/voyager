@@ -284,6 +284,20 @@ const Ships = {
     return w;
   },
 
+  // Several weapons at once (v0.125): forges up to n, stopping when the next can't be paid for.
+  forgeMany(size, n) {
+    const out = [];
+    for (let i = 0; i < n; i++) { const w = this.forge(size); if (!w) break; out.push(w); }
+    return out;
+  },
+  // How many weapons of a size you could forge now (at most DATA.buildMax).
+  maxForge(size) {
+    if (!this.unlocked(size)) return 0;
+    let pay = Infinity;
+    for (const [k, v] of Object.entries(State.cost(DATA.forge.cost))) if (v > 0) pay = Math.min(pay, Math.floor(G.res[k] / v));
+    return Math.max(0, Math.min(DATA.buildMax, pay));
+  },
+
   // ---------- fleets ----------
   // How many fleets you can command: one per Orbital Shipyard, at least one (DATA.fleetsPerYard). Fleets you
   // already have are never taken away; only new ones wait for room. The Relief Fleet ignores the limit.
