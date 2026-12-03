@@ -486,7 +486,7 @@ DATA.techs = {
   martyr:      { group: 'military', name: 'Martyr Walls',               cost: 35, growth: 1.35, mods: { bastion: 0.06     }, desc: '+6 % Planetary Defenses strength' },
   reliquary:   { group: 'military', name: 'Field Reliquaries',          cost: 30, growth: 1.35, mods: { repair: 0.1       }, desc: '+10 % repair speed at home' },
   // late game (v0.103): no level cap (max: Infinity); needs other research first (req: { tech: level })
-  advfab:      { group: 'military', name: 'Advanced Ship Fabrication',  cost: 100, growth: 1.15, max: Infinity, req: { plasmaweave: 3, bonehulls: 3 }, mods: { rarity: 0.05 }, desc: '+5 % more Strong or better hulls' },
+  advfab:      { group: 'military', name: 'Advanced Ship Fabrication',  cost: 100, growth: 1.15, max: Infinity, req: { plasmaweave: 3, bonehulls: 3 }, mods: { rarity: 0.05 }, desc: 'Strong or better hulls +5 % of their base rate per level (level 10: ×1.5)' },
 };
 
 

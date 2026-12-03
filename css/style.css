@@ -624,6 +624,7 @@ body.splashing #comms { bottom: auto; top: 8px; } /* Assistant subtitles move up
 .splash.multi .sp-box { width: min(980px, 96vw); }
 .sp-tally { margin: 2px 0 8px; font-size: 15px; animation: sp-fade .4s steps(4) both .2s; }
 .sp-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-height: 56vh; overflow: auto; padding: 4px; margin-bottom: 6px; }
+.base-rate { opacity: .55; text-decoration-thickness: 1px; }
 .sp-card { position: relative; animation: sp-fade .35s steps(4) both; }
 .sp-card .scard { cursor: pointer; }
 .sp-card.scrapped .scard { opacity: .35; filter: grayscale(1); cursor: default; }
