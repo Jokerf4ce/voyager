@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.125.1**.
+Version at the time of writing: **v0.126.0**.
 
 ---
 
@@ -170,7 +170,7 @@ orbit at the old rate noted (`colony.cheapOrbit`), so demolishing those refunds 
 | **Organics** ❦ | gathered | Bio-Harvesters, Atmospheric Collectors | Chemicals input |
 | **Electronics** ⍯ | refined | Fabrication Center: 2 Metals + 0.5 Rare → 2 | advanced buildings, ships, probes, settling |
 | **Chemicals** ⚗ | refined | Chemical Plant: 2 Organics + 0.5 Rare → 2 | reactors, labs, defenses, ships, settling; ¼ of ship upkeep |
-| **Crypto Shards** ♃ | currency | Finance Districts (+0.05 per level per Cycle), won battles, achievements, selling materials | ship contracts, weapons, officers, the Dyson Sphere |
+| **Crypto Shards** ♃ | currency | Finance Districts (+0.05 per level per Cycle), Crypto Mining Platforms (+0.6), won battles, achievements, selling materials | ship contracts, weapons, officers, the Dyson Sphere |
 | **Research** ✎ | points | Research Labs (+2 each), capital +1 | research projects |
 
 A colony gathers **rating × size × (base + per-level yield × levels of its gathering buildings)** per Cycle
@@ -235,6 +235,15 @@ Colonies screen under the system's star.
 - **Dyson Sphere:** +80 Power × the star's starlight for the whole empire. Costs 2,500 Metals, 600 Rare Minerals,
   900 Electronics, 400 Chemicals and 2 Crypto Shards (× difficulty prices), takes 12 Cycles. If xenos take the
   system, a half-built project is lost; a finished one goes dark until you retake it.
+- **Research Space Station** (v0.126): **+30 Research per Cycle** (× research bonuses), uses 8 Power and 6 Compute.
+  1,400 Metals, 350 Rare Minerals, 700 Electronics, 300 Chemicals, 1 Crypto Shard; 10 Cycles.
+- **AI Supercomputer** (v0.126): **+50 Compute** × the star's Compute multiplier (×2 at a pulsar, ×2.5 at a black hole),
+  uses 14 Power. 1,600 Metals, 500 Rare Minerals, 900 Electronics, 150 Chemicals, 1 Crypto Shard; 10 Cycles.
+- **Crypto Mining Platform** (v0.126): **+0.6 Crypto Shards per Cycle** (about twelve Finance District levels), uses
+  12 Power and 10 Compute. 1,800 Metals, 450 Rare Minerals, 800 Electronics, 250 Chemicals, 3 Crypto Shards; 12 Cycles.
+- What a project uses counts like a building's draw (too little Power or Compute rations production, the projects'
+  Research and Crypto included); the hover cards list each project. Still one slot per system, so each system holds one
+  of the four.
 
 **Open:** more projects (a stellar forge, a listening array, a shipyard ring), drawing the sphere on the map.
 

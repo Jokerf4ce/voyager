@@ -49,9 +49,10 @@ Object.assign(UI, {
     const used = Colonies.projectSlotsUsed(s), st = DATA.starClasses[s.star];
     const row = (key) => {
       const d = DATA.systemProjects[key], built = (s.projects || {})[key], c = (s.projectBuild || []).find((x) => x.key === key);
-      const pw = Colonies.projectPower(s, key), why = Colonies.projectBlocker(s, key);
-      const head = `${this.bIcon(key, 28)}<div class="grow"><b>${d.name}</b> <span class="res-power">${DATA.capacities.power.icon} +${U.fmt1(pw)} Power</span>
-        <br><small class="muted">${d.desc}</small><br><small class="muted">Here: ${st.name}, starlight ×${st.solar}.</small></div>`;
+      const why = Colonies.projectBlocker(s, key);
+      const here = d.power ? `starlight ×${st.solar}` : d.compute ? `Compute ×${(st.mult || {}).compute || 1}` : '';
+      const head = `${this.bIcon(key, 28)}<div class="grow"><b>${d.name}</b> <small>${Colonies.projectEffectText(s, key)}</small>
+        <br><small class="muted">${d.desc}</small>${here ? `<br><small class="muted">Here: ${st.name}, ${here}.</small>` : ''}</div>`;
       if (built) return `<div class="bld proj done-proj">${head}<div class="right"><span class="lvl">Online</span></div></div>`;
       if (c) return `<div class="bld proj building">${head}<div class="right"><small>${this.cycles(c.eta)} left</small>${this.buildBar(c)}<small class="muted">site draws ${this.capText(DATA.construction.cap, false)}</small></div></div>`;
       if (used >= DATA.systemSlots) return '';

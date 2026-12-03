@@ -2,6 +2,8 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.126.0 — 2026-12-04
+- **Three new system projects** (megastructures for a whole system, on the Colonies screen under the system's star): **Research Space Station** (+30 Research per Cycle, raised by research bonuses; uses 8 Power, 6 Compute), **AI Supercomputer** (+50 Compute, ×2 at a pulsar and ×2.5 at a black hole; uses 14 Power) and **Crypto Mining Platform** (+0.6 Crypto Shards per Cycle; uses 12 Power, 10 Compute). Each costs about two-thirds of a Dyson Sphere and takes 10–12 Cycles. A system still holds one project, so you choose per system. Their output and draw show in the resource and capacity hover cards.
 ## 0.125.1 — 2026-12-03
 - Fix: Auto survey stopped completely whenever the full flat fee couldn't be paid, which early on (scarce Electronics) happened after a few Cycles, so it looked like it didn't work. It now launches as many probes as you can pay for that Cycle (the fee per probe) and only pauses when not even one can be paid. The panel and the Chronicle say when fewer were paid for.
 ## 0.125.0 — 2026-12-03

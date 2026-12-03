@@ -35,7 +35,7 @@ const Colonies = {
       if (--c.eta > 0) continue;
       s.projectBuild.splice(s.projectBuild.indexOf(c), 1);
       (s.projects = s.projects || {})[c.key] = 1;
-      Log.add(`${DATA.systemProjects[c.key].name} completed around ${s.name}: +${U.fmt1(this.projectPower(s, c.key))} Power for the empire.`, 'good');
+      Log.add(`${DATA.systemProjects[c.key].name} completed around ${s.name}: ${this.projectEffectText(s, c.key, false)}.`, 'good');
       done++;
     }
     if (done && !silent && typeof Voice !== 'undefined') Voice.trigger('construction'); // once per Cycle, however many finished
@@ -294,6 +294,20 @@ const Colonies = {
 
   // ---- system projects (DATA.systemProjects): one per system, built at star-system level ----
   projectPower(s, key) { const d = DATA.systemProjects[key]; return (d.power || 0) * DATA.starClasses[s.star].solar * (State.mods().power || 1); },
+  // v0.126: Compute (× the star's Compute multiplier), and what a project gives per Cycle before rationing
+  projectCompute(s, key) { const d = DATA.systemProjects[key]; return (d.compute || 0) * ((DATA.starClasses[s.star].mult || {}).compute || 1) * (State.mods().compute || 1); },
+  projectYield(s, key) { const d = DATA.systemProjects[key]; return { research: (d.research || 0) * (State.mods().research || 1), crypto: d.crypto || 0 }; },
+  // What a project does, as short text (the panel and the completion line).
+  projectEffectText(s, key, html = true) {
+    const d = DATA.systemProjects[key], y = this.projectYield(s, key), parts = [];
+    const c = (k, t) => (html ? `<span class="res-${k}">${t}</span>` : t);
+    if (d.power) parts.push(c('power', `${DATA.capacities.power.icon} +${U.fmt1(this.projectPower(s, key))} Power`));
+    if (d.compute) parts.push(c('compute', `${DATA.capacities.compute.icon} +${U.fmt1(this.projectCompute(s, key))} Compute`));
+    if (y.research) parts.push(c('research', `${DATA.resources.research.icon} +${U.fmt1(y.research)} Research/Cycle`));
+    if (y.crypto) parts.push(c('crypto', `${DATA.resources.crypto.icon} +${y.crypto} Crypto/Cycle`));
+    for (const [k, v] of Object.entries(d.draws || {})) parts.push(html ? `<span class="muted">uses ${v} ${DATA.capacities[k].icon}</span>` : `uses ${v} ${DATA.capacities[k].name}`);
+    return parts.join(html ? ' · ' : ', ');
+  },
   projectCost(key) { return State.cost(DATA.systemProjects[key].cost); },
   projectSlotsUsed(s) { return Object.values(s.projects || {}).filter(Boolean).length + (s.projectBuild || []).length; },
   projectBlocker(s, key) {
@@ -363,7 +377,11 @@ const Economy = {
     }
     // system projects give Power; their construction sites draw like any other
     for (const s of Colonies.playerSystems()) {
-      for (const key in s.projects || {}) if (s.projects[key]) out.power.cap += Colonies.projectPower(s, key);
+      for (const key in s.projects || {}) if (s.projects[key]) {
+        out.power.cap += Colonies.projectPower(s, key);
+        out.compute.cap += Colonies.projectCompute(s, key);
+        for (const [k, v] of Object.entries(DATA.systemProjects[key].draws || {})) out[k].buildings += v;
+      }
       for (const c of s.projectBuild || []) for (const [k, v] of Object.entries(DATA.construction.cap)) out[k].buildings += v;
     }
     out.compute.ai = Research.econAICompute() + Research.combatAICompute(); // the Economy and Combat AIs run on Compute
@@ -392,6 +410,10 @@ const Economy = {
       const up = Ships.upkeep();
       if (k === 'metal' && up) minus.push(['Fleet upkeep', up]);
       if (k === 'chemicals' && up) minus.push(['Fleet upkeep', up * DATA.upkeep.chemShare]);
+      for (const s of Colonies.playerSystems()) for (const key in s.projects || {}) if (s.projects[key] && (k === 'research' || k === 'crypto')) {
+        const v = Colonies.projectYield(s, key)[k] * eff;
+        if (v > 0) plus.push([`${DATA.systemProjects[key].name} · ${s.name}`, v]);
+      }
       if (k === 'research' && G.researching && DATA.techs[G.researching]) {
         const left = Research.cost(G.researching) - G.researchProgress;
         minus.push([`Project: ${DATA.techs[G.researching].name}`, Math.min(left, this.net().research + G.res.research)]);
@@ -407,7 +429,13 @@ const Economy = {
         for (const c of p.colony.build || []) if (DATA.construction.cap[k]) byType['Construction sites'] = (byType['Construction sites'] || 0) + DATA.construction.cap[k];
       }
       for (const s of Colonies.playerSystems()) {
-        for (const key in s.projects || {}) if (s.projects[key] && k === 'power') plus.push([`${DATA.systemProjects[key].name} · ${s.name}`, Colonies.projectPower(s, key)]);
+        for (const key in s.projects || {}) if (s.projects[key]) {
+          const name = `${DATA.systemProjects[key].name} · ${s.name}`;
+          if (k === 'power' && DATA.systemProjects[key].power) plus.push([name, Colonies.projectPower(s, key)]);
+          if (k === 'compute' && DATA.systemProjects[key].compute) plus.push([name, Colonies.projectCompute(s, key)]);
+          const dr = (DATA.systemProjects[key].draws || {})[k];
+          if (dr) byType['System projects'] = (byType['System projects'] || 0) + dr;
+        }
         for (const c of s.projectBuild || []) if (DATA.construction.cap[k]) byType['Construction sites'] = (byType['Construction sites'] || 0) + DATA.construction.cap[k];
       }
       for (const [n, v] of Object.entries(byType)) minus.push([n, v]);
@@ -460,6 +488,11 @@ const Economy = {
       const y = this.planetYield(p, caps.eff);
       for (const k of ['metal', 'rare', 'organics', 'electronics', 'chemicals', 'research', 'crypto']) out[k] += y[k];
       for (const k in y.inputs) out.inputs[k] += y.inputs[k];
+    }
+    // system projects that make Research or Crypto Shards (v0.126), rationed like buildings
+    for (const s of Colonies.playerSystems()) for (const key in s.projects || {}) if (s.projects[key]) {
+      const y = Colonies.projectYield(s, key);
+      out.research += y.research * caps.eff; out.crypto += y.crypto * caps.eff;
     }
     return out;
   },

@@ -391,12 +391,31 @@ DATA.repairPerCycle = 0.2;   // fraction of max hull repaired per Cycle for flee
 // DATA.systemSlots project slots; a project is built once per system and stays dormant while xenos hold it.
 //   cost      paid once (× difficulty price), cycles: construction time (draws DATA.construction.cap meanwhile)
 //   power     Power capacity it provides, × the star's starlight (DATA.starClasses solar)
+//   compute   Compute capacity it provides (v0.126), × the star's Compute multiplier (pulsars, black holes)
+//   research, crypto   per Cycle for the empire (v0.126), × research bonuses and × rationing like a building's output
+//   draws     capacity it uses while online (v0.126), like a building
 DATA.systemSlots = 1;
 DATA.systemProjects = {
   dyson: {
     name: 'Dyson Sphere', cycles: 12, power: 80,
     cost: { metal: 2500, rare: 600, electronics: 900, chemicals: 400, crypto: 2 },
     desc: 'A shell of collectors around the star, drinking its light. Enormous Power for the whole empire, scaled by the star\'s starlight; a dim remnant gives little, a blue giant or the hypergiant a flood.'
+  },
+  // v0.126
+  researchstation: {
+    name: 'Research Space Station', cycles: 10, research: 30, draws: { power: 8, compute: 6 },
+    cost: { metal: 1400, rare: 350, electronics: 700, chemicals: 300, crypto: 1 },
+    desc: 'A ring of laboratories in deep orbit, staffed by a thousand scholar-priests. +30 Research every Cycle for the whole empire, raised by your research bonuses.'
+  },
+  supercomputer: {
+    name: 'AI Supercomputer', cycles: 10, compute: 50, draws: { power: 14 },
+    cost: { metal: 1600, rare: 500, electronics: 900, chemicals: 150, crypto: 1 },
+    desc: 'A sealed vault of thinking machines, older than the doctrine against them. +50 Compute for the whole empire, more around a pulsar or a black hole (the star\'s Compute multiplier).'
+  },
+  cryptoplatform: {
+    name: 'Crypto Mining Platform', cycles: 12, crypto: 0.6, draws: { power: 12, compute: 10 },
+    cost: { metal: 1800, rare: 450, electronics: 800, chemicals: 250, crypto: 3 },
+    desc: 'A swarm of hashing engines bolted to a cold rock, chasing a currency nobody can hold. +0.6 Crypto Shards every Cycle, about as much as twelve Finance District levels.'
   },
 };
 // Officers (v0.66): a card that leads a fleet. One officer per fleet (fleet.officer), owned officers in G.officers.
@@ -637,7 +656,7 @@ DATA.tutorial = [
   },
   {
     screen: 'colonies', target: '#main .csys', title: 'Colonies',
-    text: 'Every colony in every system you hold. Click a colony to open its buildings: the Buildings screen then shows just that colony, layer by layer, with ◂ Previous / Next ▸ to step through your colonies. Unsettled planets in your own systems can be settled right here, with no travel needed.<br><br>Each planet has a <b>surface</b> and an <b>orbit</b> layer, each with its own building slots. The more habitable a planet, the cheaper it is to build there; orbit-only buildings (mining fleets, shipyards, defense platforms…) are cheaper still, but anything that could stand on the surface costs as much in orbit.<br><br>Each system also has a <b>System project</b> slot for a megastructure built around its star, such as the <b>Dyson Sphere</b>: hugely expensive, but it powers your whole empire.'
+    text: 'Every colony in every system you hold. Click a colony to open its buildings: the Buildings screen then shows just that colony, layer by layer, with ◂ Previous / Next ▸ to step through your colonies. Unsettled planets in your own systems can be settled right here, with no travel needed.<br><br>Each planet has a <b>surface</b> and an <b>orbit</b> layer, each with its own building slots. The more habitable a planet, the cheaper it is to build there; orbit-only buildings (mining fleets, shipyards, defense platforms…) are cheaper still, but anything that could stand on the surface costs as much in orbit.<br><br>Each system also has a <b>System project</b> slot for a megastructure built around its star, such as the <b>Dyson Sphere</b> (Power), the <b>Research Space Station</b>, the <b>AI Supercomputer</b> (Compute) or the <b>Crypto Mining Platform</b>: hugely expensive, but each works for your whole empire.'
   },
   {
     screen: 'buildings', target: '#main .brow', title: 'Buildings',

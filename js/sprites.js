@@ -295,6 +295,10 @@ const Sprites = {
     finance: ['.yyy....kk..', 'yywyy..k==k.', '.yyy...k=yk.', '..kk...k==k.', '.k==k..k=yk.', '.k=yk.kk==k.', '.k==kk=k=yk.', '.k=yk=yk==k.', '.k==k==k=yk.', 'kk=yk=yk==kk', '############', '............'],
     bastion: ['.k.k.k.k.k..', '.kkkkkkkkk..', '.k=======k..', '.k=kk=kk=k..', '.k=======k..', '.k==rrr==k..', '.k=r###r=k..', '.k=r###r=k..', 'kk=======kk.', 'k#########k.', 'kkkkkkkkkkk.', '............'],
     dyson: ['...k=#=#k...', '..#k.kk.k#..', '.=.kyyyyk.=.', 'k.kyywwyyk.k', '=kyywwwwyyk=', '#kywwwwwwyk#', '#kywwwwwwyk#', '=kyywwwwyyk=', 'k.kyywwyyk.k', '.=.kyyyyk.=.', '..#k.kk.k#..', '...k=#=#k...'],
+    // v0.126 system projects
+    researchstation: ['....kkkk....', '..kk=bb=kk..', '.k=kkkkkk=k.', 'k=k.kppk.k=k', 'kbk.kwpk.kbk', 'kbk.kppk.kbk', 'k=k.kkkk.k=k', '.k=kkkkkk=k.', '..kk=bb=kk..', '....kkkk....', '.....kk.....', '....k==k....'],
+    supercomputer: ['kkkkkkkkkkkk', 'k=g=g=g=g==k', 'k==========k', 'kkkkkkkkkkkk', 'k=b=b=b=b==k', 'k==========k', 'kkkkkkkkkkkk', 'k=g=g=g=g==k', 'k==========k', 'kkkkkkkkkkkk', 'k#kkk##kkk#k', '.kk......kk.'],
+    cryptoplatform: ['.....kk.....', '....kppk....', '...kpwppk...', '....kppk....', '.k...kk...k.', 'kpk..kk..kpk', '.k.kk==kk.k.', '..k=y==y=k..', '.k=========k', 'k#=#=#=#=#=#', 'kkkkkkkkkkkk', '............'],
     platform: ['............', '........kk..', '.......kwk..', '......k=k...', '...kkk=k....', '..k===kk....', '.k=rr===k...', '.k=rr====kkk', '..k========k', '...kkkkkkkk.', '....k....k..', '............'],
   },
   buildingPal: { k: '#14100c', '=': '#9a8c78', '#': '#4e443a', o: '#e07030', y: '#f0d060', w: '#f4ecd8', b: '#4f8fb8', g: '#6f9a3c', p: '#9a6cc8', r: '#b03030' },
