@@ -252,6 +252,21 @@ const Colonies = {
     return this.build(b.ref, b.layer, key);
   },
 
+  // Auto ×n (v0.122): Auto up to n times in a row, each at the best spot left (a spot under construction drops out),
+  // until the money or the spots run out. One construction sound. Returns how many were started.
+  buildAutoMany(key, n) {
+    let done = 0;
+    const quiet = typeof Sfx !== 'undefined' && Sfx.quiet;
+    for (let i = 0; i < n; i++) {
+      if (!this.buildAuto(key)) break;
+      done++;
+      if (typeof Sfx !== 'undefined') Sfx.quiet = true;
+    }
+    if (typeof Sfx !== 'undefined') Sfx.quiet = quiet;
+    if (done > 1) Log.add(`Auto ×${n}: ${done} ${DATA.buildings[key].name} construction${done > 1 ? 's' : ''} started.`);
+    return done;
+  },
+
   // Where a building type stands: total levels and the colonies it is on.
   holdings(key) {
     const list = [];

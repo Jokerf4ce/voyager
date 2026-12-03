@@ -198,6 +198,8 @@ DATA.statSpread = { shield: 0.15, hull: 0.15, speed: 0.15, maneuver: 0.2, dmg: 0
 DATA.shipQuality = { spread: 0.16, min: 0.55, max: 1.5 };
 // Building several hulls at once (v0.120, Shipyard): the batch buttons, and the most one "Max" order builds.
 DATA.buildBatches = [5, 10]; DATA.buildMax = 50;
+// Auto ×n on the Buildings screen (v0.122): Auto that many times in a row.
+DATA.autoBatch = 5;
 
 // Rarity of a ship (and of a forged weapon). mult shifts the mean of every stat roll and of weapon damage.
 // Ship upkeep (Metals per Cycle, plus chemShare × that in Chemicals): the type's upkeep × scale, × the rarity's
@@ -629,7 +631,7 @@ DATA.tutorial = [
   },
   {
     screen: 'buildings', target: '#main .brow', title: 'Buildings',
-    text: 'Every building type in one list, with everything <b>in construction</b> at the top. <b>Auto</b> builds where it gives the most for the price, once you have researched the <b>Economy AI</b> (it then runs on Compute); click a row to choose the colony yourself.<br><br>Each level costs more, and from level 6 the price doubles every level. Every build or upgrade takes <b>{build} Cycles</b>, and the construction site draws 3 Power and 3 Infrastructure until it is done. The red <b>✕</b> demolishes a building and gives back a quarter of what it cost.'
+    text: 'Every building type in one list, with everything <b>in construction</b> at the top. <b>Auto</b> builds where it gives the most for the price, once you have researched the <b>Economy AI</b> (it then runs on Compute), and <b>×5</b> does that five times in a row; click a row to choose the colony yourself.<br><br>Each level costs more, and from level 6 the price doubles every level. Every build or upgrade takes <b>{build} Cycles</b>, and the construction site draws 3 Power and 3 Infrastructure until it is done. The red <b>✕</b> demolishes a building and gives back a quarter of what it cost.'
   },
   {
     screen: 'research', target: '#main .panel', title: 'Research',

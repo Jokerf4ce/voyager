@@ -115,7 +115,7 @@ const Game = {
     'bopen', 'bshow', 'selplanet', 'mapsys', 'opensys', 'mapzoom', 'maphome', 'mapcenter', 'splashclose',
     'rules', 'officerinfo', 'tutorial', 'tutnext', 'tutback', 'tutskip', 'tutmin', 'music', 'musicplay', 'musicskip', 'musiccombat', 'musicperf', 'setopen', 'musicmode', 'voice', 'voicetest', 'sfx', 'subtitles']),
   // Actions that make their own sound (or one that follows right away), so they don't also click.
-  ownSound: new Set(['officer', 'buildship', 'buildmany', 'bpbuild', 'bptrade', 'forge', 'bfire', 'brestore', 'build', 'project', 'buildauto', 'bauto', 'bplace', 'sfx', 'voicetest', 'difficulty']),
+  ownSound: new Set(['officer', 'buildship', 'buildmany', 'bpbuild', 'bptrade', 'forge', 'bfire', 'brestore', 'build', 'project', 'buildauto', 'bauto', 'bauto5', 'bplace', 'sfx', 'voicetest', 'difficulty']),
   tourPractice: new Set(['officer', 'bfire', 'bswapnav', 'brestore', 'bswapconfirm', 'battleauto', 'bresolve', 'bretreat', 'bdefend']),
   lockedByTour(act) {
     if (!Tutorial.active || this.tourSafe.has(act)) return false;
@@ -267,6 +267,7 @@ const Game = {
     bopen: (a) => { UI.bOpen = UI.bOpen === a ? null : a; },
     bshow: (a) => { UI.bOpen = a; UI.screen = 'buildings'; },
     bauto: (a) => { Colonies.buildAuto(a); },
+    bauto5: (a) => { Colonies.buildAutoMany(a, DATA.autoBatch); },
     bplace: (a) => { const [sid, pi, layer, k] = a.split(':'); Colonies.build(sid + ':' + pi, layer, k); },
     selplanet: (a) => { UI.selPlanet = UI.selPlanet === +a ? null : +a; },
     mapsys: (a) => { UI.selSys = +a; UI.screen = 'map'; StarMap.centerOn(G.systems[+a]); },

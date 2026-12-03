@@ -2,6 +2,8 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.122.0 — 2026-12-03
+- **Auto ×5** on the Buildings screen: next to every Auto button, **×5** runs Auto five times in a row, each time at the best spot left (a spot under construction drops out), until the resources or the free spots run out. One construction sound, and a Chronicle line with how many were started. Needs the Economy AI, like Auto.
 ## 0.121.0 — 2026-12-03
 - **25 new officer types** (38 in all), each with its own once-per-battle ability and signature passive: Field Marshal (*Rally the Fleet*), Aegis Keeper (*Aegis*), Illusionist (*Decoy Flares*), Tactician (*Crossfire*), Saboteur (*Sabotage*), Executioner (*Execution Order*), Inquisitor (*Purge*), Siege Master (*Breaching Charges*), Navigator (*Slipstream*), Iron Martyr (*Last Stand*), Flak Commander (*Flak Screen*), Dread Lord (*Terror Broadcast*), Minelayer (*Minefield*), Storm Caller (*Lightning Arc*), Drone Mother (*Repair Drones*), Shadow Captain (*Vanish*), Sharpshooter (*Precision Lock*), Quartermaster (*Ammunition Run*), Warp Seer (*Foresight*), Wrecker (*Ramming Speed*), Frost Admiral (*Stasis Field*), Fleet Surgeon (*Triage*), Warlord (*Blood Oath*), Shield Architect (*Shield Transfer*) and Gambler (*Double or Nothing*). Eleven new battle effects come with them (Crossfire, Slipstream, Last Stand, Terrified, Drones, Vanished, Locked On, Foresight, Stasis, Blood Oath, Judged). New games and officers for hire roll from all 38; officers you already have keep their type. Combat Lab: each new type wins 62–80 % against the same fleet without an officer (the first thirteen: 62–86 %).
 ## 0.120.1 — 2026-12-03

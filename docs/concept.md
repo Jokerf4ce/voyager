@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.121.0**.
+Version at the time of writing: **v0.122.0**.
 
 ---
 
@@ -190,7 +190,9 @@ and the playtest bot found Metals blocking most builds while Organics and Rare p
 ### 6.3 Buildings — **Decided**
 Managed in one empire-wide list (Buildings screen), not colony by colony. Each building type shows its total level
 and its colonies; you build at a colony you pick, or with **Auto**, which picks the best output per cost (Auto needs the
-Economy AI research, §6.6). Every row has its Auto button at the right edge, all the same size;
+Economy AI research, §6.6). Every row has its Auto button at the right edge, all the same size, and next to it
+**×5** (v0.122, `DATA.autoBatch`): Auto five times in a row, each at the best spot left (a spot under construction
+drops out), until the resources or the free spots run out; the Chronicle says how many were started;
 an opened row lists each colony and each place to build as where · level or cost · buttons, the buttons one size
 and right-aligned. Each
 planet layer has slots; a slot holds one building type, levelled without limit (`DATA.buildings`).

@@ -974,6 +974,7 @@ body.touring [data-dragship] { cursor: not-allowed; }
    detail lines = where · cost/level · buttons of one size, right-aligned */
 .bldrow .bhead .grow { flex: 1 1 auto; min-width: 0; }
 .bldrow .bauto { margin-left: auto; width: 150px; }
+.bauto5 { flex-shrink: 0; min-height: 40px; padding: 0 8px; margin-left: 4px; }
 .bldrow .bcaret { width: 12px; text-align: center; flex-shrink: 0; }
 .bline { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 4px 12px; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,.04); }
 .bline.best { background: rgba(208, 160, 32, .06); }

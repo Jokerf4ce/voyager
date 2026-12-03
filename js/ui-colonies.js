@@ -96,7 +96,8 @@ Object.assign(UI, {
     const best = Colonies.best(k);
     if (!Research.econAI()) return `<button class="btn small bauto" disabled title="Locked: research the Economy AI (Research) to build automatically.">Auto <small>needs Economy AI</small></button>`;
     if (!best) return `<button class="btn small bauto" disabled title="No colony has room">Auto <small>no room</small></button>`;
-    return `<button class="btn gold small bauto" data-act="bauto" data-a="${k}" ${best.why ? 'disabled' : ''} title="${best.lvl ? 'Upgrade' : 'Build'} at ${U.esc(Colonies.planetName(best.s, best.p))}${best.layer === 'orbit' ? ' (orbit)' : ''}${best.why ? ': ' + U.esc(best.why) : ''}">Auto <small>${U.costText(best.cost)}</small></button>`;
+    return `<button class="btn gold small bauto" data-act="bauto" data-a="${k}" ${best.why ? 'disabled' : ''} title="${best.lvl ? 'Upgrade' : 'Build'} at ${U.esc(Colonies.planetName(best.s, best.p))}${best.layer === 'orbit' ? ' (orbit)' : ''}${best.why ? ': ' + U.esc(best.why) : ''}">Auto <small>${U.costText(best.cost)}</small></button>`
+      + `<button class="btn small bauto5" data-act="bauto5" data-a="${k}" ${best.why ? 'disabled' : ''} title="Auto ${DATA.autoBatch} times in a row: each at the best spot left, until the resources or the free spots run out (each one usually costs a bit more than the last)">×${DATA.autoBatch}</button>`;
   },
 
   // An expanded building type: the colonies that have it (open, demolish) and every place it could be built.
