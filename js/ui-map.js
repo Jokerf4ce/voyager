@@ -41,7 +41,7 @@ Object.assign(UI, {
     const rate = G.autoSurvey || 0, left = Missions.surveyTargets().length, fee = Missions.autoSurveyFee(rate);
     const opts = [[0, 'Off'], ...DATA.exploreAI.rates.map((n) => [n, String(n), `${n} per Cycle: ${U.costText(Missions.autoSurveyFee(n)).replace(/<[^>]+>/g, '')} every Cycle`])];
     return this.panel('⌖ Auto survey', `<div class="btnrow">${this.seg('autosurvey', opts, rate)}</div>
-      <small class="${G.autoSurveyBroke ? 'bad' : 'muted'}">${rate ? `${G.autoSurveyBroke ? 'Paused, the fee can\'t be paid: ' : 'Flat fee '}${U.costText(fee)} per Cycle for up to ${rate} probe${rate > 1 ? 's' : ''} · ${left ? `${left} system${left > 1 ? 's' : ''} in sight to chart` : 'nothing in sight to chart (no fee)'}` : 'Probes per Cycle. The Exploration AI launches them at the nearest uncharted systems for a flat fee per Cycle, in place of each probe\'s cost.'}</small>`, 'autosurvey');
+      <small class="${G.autoSurveyBroke ? 'bad' : 'muted'}">${rate ? `${G.autoSurveyBroke ? 'Paused, not even one probe\'s share can be paid. ' : ''}Flat fee ${U.costText(fee)} per Cycle for up to ${rate} probe${rate > 1 ? 's' : ''}${G.autoSurveyShort ? ` <span class="bad">(last Cycle only ${G.autoSurveyShort} paid for)</span>` : ''} · ${left ? `${left} system${left > 1 ? 's' : ''} in sight to chart` : 'nothing in sight to chart (no fee)'}` : 'Probes per Cycle. The Exploration AI launches them at the nearest uncharted systems for a flat fee per Cycle, in place of each probe\'s cost.'}</small>`, 'autosurvey');
   },
 
   // The selected system up close: star and planets, with the same panel beside it.

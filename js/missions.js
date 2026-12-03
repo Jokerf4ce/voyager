@@ -91,14 +91,22 @@ const Missions = {
   autoSurvey() {
     const rate = G.autoSurvey || 0;
     if (!rate || !Research.exploreAI()) return 0;
-    const targets = this.surveyTargets().slice(0, rate);
-    if (!targets.length) return 0;
-    const fee = this.autoSurveyFee(rate);
-    if (!Colonies.canAfford(fee)) { if (!G.autoSurveyBroke) Log.add(`Auto survey is paused: its fee (${U.costText(fee).replace(/<[^>]+>/g, '')}) can't be paid this Cycle.`, 'bad'); G.autoSurveyBroke = true; return 0; }
+    let targets = this.surveyTargets().slice(0, rate);
+    if (!targets.length) { G.autoSurveyShort = 0; return 0; }
+    // v0.125.1: when the full fee can't be paid, fly as many as the stores pay for (the fee per probe), rather than none
+    let n = rate;
+    while (n > 0 && !Colonies.canAfford(this.autoSurveyFee(n))) n--;
+    if (!n) {
+      if (!G.autoSurveyWarned) Log.add(`Auto survey is paused: not even one probe's share of the fee (${U.costText(this.autoSurveyFee(1)).replace(/<[^>]+>/g, '')}) can be paid this Cycle.`, 'bad');
+      G.autoSurveyBroke = true; G.autoSurveyWarned = true; G.autoSurveyShort = rate; return 0; // warned once until a full Cycle is paid again
+    }
     G.autoSurveyBroke = false;
-    Colonies.pay(fee);
+    G.autoSurveyShort = n < rate ? n : 0;
+    if (n === rate) G.autoSurveyWarned = false;
+    targets = targets.slice(0, n);
+    Colonies.pay(this.autoSurveyFee(n));
     for (const s of targets) { const eta = this.distance(s.id); G.surveys.push({ target: s.id, eta, total: eta, auto: true }); }
-    Log.add(`Auto survey: ${targets.length} probe${targets.length > 1 ? 's' : ''} launched (${targets.map((s) => s.name).join(', ')}).`);
+    Log.add(`Auto survey: ${targets.length} probe${targets.length > 1 ? 's' : ''} launched (${targets.map((s) => s.name).join(', ')})${n < rate ? `; only ${n} of ${rate} paid for this Cycle` : ''}.`);
     return targets.length;
   },
 

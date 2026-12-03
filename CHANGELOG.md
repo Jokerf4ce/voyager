@@ -2,6 +2,8 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.125.1 — 2026-12-03
+- Fix: Auto survey stopped completely whenever the full flat fee couldn't be paid, which early on (scarce Electronics) happened after a few Cycles, so it looked like it didn't work. It now launches as many probes as you can pay for that Cycle (the fee per probe) and only pauses when not even one can be paid. The panel and the Chronicle say when fewer were paid for.
 ## 0.125.0 — 2026-12-03
 - **Forge several weapons at once**: each size in the Weapon Forge now has **×5**, **×10** and **Max ×n** (as many as you can pay for, up to 50), like the ship batch orders. Each weapon is rolled as usual (auto scrap included). Afterwards a splash shows every new weapon, best rarity first, with a tally by rarity, and *Forge n more* repeats the order.
 ## 0.124.0 — 2026-12-03

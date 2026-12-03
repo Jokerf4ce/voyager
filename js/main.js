@@ -156,7 +156,7 @@ const Game = {
     mission: (a) => { const [fid, kind, sid] = a.split('|'); Missions.launch(+fid, kind, +sid); },
     recall: (a) => { Missions.recall(+a); },
     survey: (a) => { Missions.survey(+a); },
-    autosurvey: (a) => { if (Research.exploreAI()) { G.autoSurvey = +a || 0; G.autoSurveyBroke = false; } },
+    autosurvey: (a) => { if (Research.exploreAI()) { G.autoSurvey = +a || 0; G.autoSurveyBroke = false; G.autoSurveyWarned = false; G.autoSurveyShort = 0; } },
     colonize: (a) => { const [sid, pi] = a.split(':').map(Number); Missions.colonize(sid, pi); },
     resetcolors: () => { Sprites.resetPlayerColors(); },
     gofleets: (a) => { UI.screen = 'fleets'; if (a) UI.selShip = null; },

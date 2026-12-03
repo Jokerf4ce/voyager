@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.125.0**.
+Version at the time of writing: **v0.125.1**.
 
 ---
 
@@ -267,8 +267,9 @@ A project continues level after level; when complete, the cheapest unfinished on
   it launches up to that many probes at the nearest uncharted systems in sight (not already targeted), for a **flat fee**
   of 16 Metals + 4 Electronics per probe of the rate (× difficulty price; 3 per Cycle: 48 + 12), in place of each
   probe's own 20 + 5. The fee is the same however many of the rate actually fly, and is not paid in a Cycle with
-  nothing in sight to chart. If the fee can't be paid, Auto survey pauses (the panel and the Chronicle say so) and
-  resumes once it can. No Compute. Tester games have it.
+  nothing in sight to chart. If the full fee can't be paid, it launches as many as the stores pay for at the fee per
+  probe (v0.125.1; before, it paused); only when not even one probe's share can be paid does it pause (the panel and
+  the Chronicle say so) until it can. No Compute. Tester games have it.
 - **Combat AI** (60 Research, one level, v0.95): **Auto** and **Resolve instantly** in battle need it (until then the
   buttons read *needs Combat AI*; the tutorial's practice fight and the playtest bot always have them). Once
   researched it runs on **2 Compute per fleet** with ships (`DATA.combatAI`).
