@@ -293,6 +293,206 @@ def maw(m):
         m.block(sd * 0.15 - 0.045, sd * 0.15 + 0.045, 0.1, 0.18, 0.34, 0.42, 'glass')
     for z in (-0.55, -0.3, -0.05, 0.2): m.spike(0, 0.2, z, 0.055, 0.22, 'metal', 0.17, 0)
 
+# ---------------------------------------------------------------- the Void (v0.128): tentacle-infested ships and the Arbiter
+# hull = dark flesh-plated hull, metal = pale bone-steel, accent = veins and tentacles, glass = eyes, glow = rift light
+def tentacle(m, x, y, z, length, cx=0.0, cy=0.0, n=6, w=0.045, mat='accent', fwd=False):
+    """a tapering, curling tentacle: n segments from (x, y, z) backward (or forward), bending by cx/cy at the tip"""
+    sgn = 1 if fwd else -1
+    px, py, pz = x, y, z
+    for i in range(n):
+        t0, t1 = i / n, (i + 1) / n
+        nx, ny = x + cx * t1 * t1, y + cy * t1 * t1
+        nz = z + sgn * length * t1
+        w0, w1 = w * (1 - 0.75 * t0), w * (1 - 0.75 * t1)
+        m.block(px - w0, px + w0, py - w0, py + w0, pz, nz, mat, (w1 / w0, w1 / w0), (nx - px, ny - py))
+        px, py, pz = nx, ny, nz
+
+def vspawn(m):     # Spawnling: a fleshy seed pod trailing a knot of tentacles
+    m.egg(0.16, 0.13, -0.25, 0.45, 'hull', taper=0.45, mid=0.55)
+    m.block(-0.07, 0.07, 0.05, 0.12, 0.3, 0.4, 'glass')
+    for k, (dx, dy) in enumerate(((-0.25, 0.1), (0.25, 0.08), (-0.1, -0.2), (0.12, -0.18), (0, 0.22))):
+        tentacle(m, dx * 0.3, dy * 0.3, -0.2, 0.45 + 0.05 * k, dx, dy, w=0.04)
+
+def vlash(m):      # Lasher: an infested fighter, two whip tentacles reaching forward past its nose
+    m.block(-0.1, 0.1, -0.05, 0.06, -0.4, 0.25)
+    m.block(-0.1, 0.1, -0.05, 0.06, 0.25, 0.5, 'hull', (0.2, 0.3))
+    for sd in (-1, 1):
+        m.plate(sd, 0.09, -0.3, 0.0, 0.42, -0.4, -0.25, 0.0, 0.016)
+        tentacle(m, sd * 0.3, 0.0, -0.25, 0.95, -sd * 0.18, 0.1, n=7, w=0.035, fwd=True)
+    m.egg(0.06, 0.05, -0.05, 0.2, 'glass', y=0.07)
+    tentacle(m, 0, 0, -0.4, 0.3, 0, -0.1, w=0.05)
+
+def vleech(m):     # Leech: a segmented body with a round sucker mouth and a ring of teeth
+    for i, z in enumerate((-0.45, -0.25, -0.05, 0.15)):
+        r = 0.1 + 0.025 * i
+        m.egg(r, r * 0.9, z, z + 0.22, 'hull' if i % 2 else 'accent', taper=0.7)
+    m.block(-0.12, 0.12, -0.11, 0.11, 0.37, 0.4, 'void')
+    m.ring(0.38, 0.13, 0.025, 8, 'metal', 0.03)
+    for sd in (-1, 1): m.block(sd * 0.09 - 0.025, sd * 0.09 + 0.025, 0.09, 0.14, 0.2, 0.26, 'glass')
+    tentacle(m, 0, 0, -0.45, 0.3, 0, 0.12, w=0.05)
+
+def vwisp(m):      # Wisp: a drifting eye inside a cage of bone, its tendrils hanging below
+    m.egg(0.12, 0.12, -0.1, 0.2, 'glass', taper=0.6)
+    m.block(-0.05, 0.05, -0.04, 0.04, 0.17, 0.21, 'void')
+    for k in range(6):
+        a = 2 * math.pi * k / 6
+        m.block(0.17 * math.cos(a) - 0.015, 0.17 * math.cos(a) + 0.015, 0.17 * math.sin(a) - 0.015, 0.17 * math.sin(a) + 0.015, -0.2, 0.3, 'metal', (0.2, 0.2), (-0.12 * math.cos(a), -0.12 * math.sin(a)))
+    for dx in (-0.08, 0, 0.08): tentacle(m, dx, -0.1, -0.05, 0.5, dx * 2, -0.3, w=0.03)
+
+def vhusk(m):      # Husk-skiff: a dead scout hull split open, a tentacle mass bursting from the wound
+    m.block(-0.11, 0.11, -0.06, 0.06, -0.45, 0.2, 'metal')
+    m.block(-0.11, 0.11, -0.06, 0.06, 0.2, 0.45, 'metal', (0.2, 0.3))
+    m.egg(0.13, 0.12, -0.2, 0.15, 'hull', y=0.08, taper=0.5)
+    for sd in (-1, 1):
+        m.plate(sd, 0.1, -0.35, -0.05, 0.35, -0.42, -0.3, 0.0, 0.014, 'metal')
+        tentacle(m, sd * 0.08, 0.12, 0.0, 0.5, sd * 0.3, 0.25, w=0.04)
+    tentacle(m, 0, 0.15, -0.1, 0.45, 0, 0.35, w=0.045)
+    m.block(-0.04, 0.04, 0.14, 0.2, 0.05, 0.1, 'glass')
+
+def vreaver(m):    # Reaver: an infested corvette, its armour peeled back like petals, tentacles spilling out the bow
+    m.block(-0.16, 0.16, -0.09, 0.08, -0.8, 0.35, 'metal')
+    m.egg(0.2, 0.15, -0.3, 0.6, 'hull', y=0.03, taper=0.5)
+    for sd in (-1, 1):
+        m.plate(sd, 0.14, -0.1, 0.25, 0.38, 0.35, 0.55, 0.05, 0.015, 'metal', 0.2)              # peeled armour
+        tentacle(m, sd * 0.08, 0.0, 0.5, 0.6, sd * 0.25, -0.05, n=7, w=0.05, fwd=True)
+        m.engine(sd * 0.09, 0, -0.8, 0.06, 0.06, 0.12)
+    tentacle(m, 0, 0.05, 0.55, 0.55, 0, 0.2, n=7, w=0.05, fwd=True)
+    for z in (-0.1, 0.15): m.block(-0.05, 0.05, 0.14, 0.2, z, z + 0.06, 'glass')
+
+def vbloom(m):     # Bloom: a flower of flesh opening around a glowing rift, petals edged with teeth
+    m.egg(0.2, 0.2, -0.7, 0.0, 'hull', taper=0.5)
+    m.egg(0.1, 0.1, -0.05, 0.25, 'glow')
+    for k in range(6):
+        a = 2 * math.pi * k / 6
+        c, s = math.cos(a), math.sin(a)
+        m.block(c * 0.12 - 0.07, c * 0.12 + 0.07, s * 0.12 - 0.07, s * 0.12 + 0.07, -0.1, 0.45, 'accent', (0.3, 0.3), (c * 0.3, s * 0.3))
+        m.spike(c * 0.38, s * 0.38, 0.42, 0.02, 0.12, 'metal', s * 0.05, c * 0.05)
+    tentacle(m, 0, 0, -0.7, 0.4, 0, -0.15, w=0.06)
+
+def vgrasp(m):     # Grasper: a hull carried in a cage of four great curling arms
+    m.egg(0.17, 0.14, -0.6, 0.45, 'hull', taper=0.55)
+    m.block(-0.08, 0.08, 0.1, 0.16, 0.15, 0.35, 'glass', (0.6, 0.6))
+    for sx, sy in ((-1, 1), (1, 1), (-1, -1), (1, -1)):
+        tentacle(m, sx * 0.14, sy * 0.1, -0.3, 0.95, -sx * 0.25, -sy * 0.2, n=8, w=0.05, fwd=True)
+    m.ring(-0.2, 0.18, 0.03, 8, 'metal', 0.04)
+    m.engine(0, 0, -0.6, 0.07, 0.06, 0.1)
+
+def vhive(m):      # Hive-hulk: a bloated sac studded with pores, bone struts holding it together
+    m.egg(0.3, 0.25, -0.7, 0.6, 'hull', taper=0.6, mid=0.5)
+    for z in (-0.4, -0.1, 0.2):
+        for k in range(6):
+            a = 2 * math.pi * k / 6 + z
+            m.block(0.27 * math.cos(a) - 0.035, 0.27 * math.cos(a) + 0.035, 0.22 * math.sin(a) - 0.03, 0.22 * math.sin(a) + 0.03, z - 0.04, z + 0.04, 'void')
+    for z in (-0.55, 0.45): m.ring(z, 0.24, 0.025, 10, 'metal', 0.025)
+    for sd in (-1, 1): tentacle(m, sd * 0.15, -0.15, -0.6, 0.45, sd * 0.2, -0.2, w=0.05)
+    m.block(-0.08, 0.08, 0.15, 0.22, 0.45, 0.55, 'glass')
+
+def vcorrupt(m):   # Corrupted Frigate: a Covenant-style frigate taken over, veins over its plates, a tumour bridge
+    m.block(-0.22, 0.22, -0.12, 0.08, -0.95, 0.45, 'metal')
+    m.block(-0.22, 0.22, -0.12, 0.08, 0.45, 0.95, 'metal', (0.2, 0.5))
+    for z in (-0.7, -0.35, 0.0, 0.35):
+        for sd in (-1, 1): m.block(sd * 0.22 - 0.02, sd * 0.22 + 0.02, -0.1, 0.06, z - 0.15, z + 0.15, 'accent', (1, 1), (0, 0.03))
+    m.egg(0.18, 0.16, -0.6, 0.0, 'hull', y=0.14, taper=0.5)
+    m.block(-0.05, 0.05, 0.25, 0.3, -0.25, -0.15, 'glass')
+    for sd in (-1, 1): tentacle(m, sd * 0.15, 0.15, -0.5, 0.6, sd * 0.3, 0.15, n=7, w=0.045)
+    for x in (-0.12, 0.12): m.engine(x, -0.02, -0.95, 0.07, 0.07, 0.12)
+
+def vdread(m):     # Dread Hulk: a battleship wreck dragged back to life by a parasite wrapped around its spine
+    m.block(-0.36, 0.36, -0.18, 0.1, -1.5, 0.8, 'metal')
+    m.block(-0.36, 0.36, -0.18, 0.1, 0.8, 1.4, 'metal', (0.3, 0.5))
+    for i in range(9):
+        z = -1.3 + i * 0.28; a = i * 1.1
+        m.block(0.38 * math.cos(a) - 0.08, 0.38 * math.cos(a) + 0.08, 0.2 * math.sin(a) - 0.06 - 0.04, 0.2 * math.sin(a) + 0.06 - 0.04, z, z + 0.3, 'accent', (0.9, 0.9), (-0.25 * math.sin(a), 0.12 * math.cos(a)))
+    m.egg(0.22, 0.2, -0.9, -0.1, 'hull', y=0.2, taper=0.5)
+    for sd in (-1, 1): tentacle(m, sd * 0.2, 0.0, 1.2, 0.8, sd * 0.4, -0.1, n=8, w=0.07, fwd=True)
+    for z in (-0.6, -0.3): m.block(-0.06, 0.06, 0.36, 0.42, z, z + 0.08, 'glass')
+
+def vbehemoth(m):  # Behemoth: a vast flesh-ship, armoured scutes down its back, a fringe of tentacles at the stern
+    m.egg(0.48, 0.32, -1.4, 1.2, 'hull', taper=0.5, mid=0.55)
+    for i, z in enumerate((-0.9, -0.5, -0.1, 0.3, 0.7)):
+        m.block(-0.2 + 0.02 * i, 0.2 - 0.02 * i, 0.26, 0.4, z - 0.16, z + 0.16, 'metal', (0.6, 1), (0, -0.04))
+    for sd in (-1, 1):
+        for z in (0.0, 0.6): m.block(sd * 0.36 - 0.05, sd * 0.36 + 0.05, 0.05, 0.13, z, z + 0.1, 'glass')
+    for k in range(7):
+        a = math.pi * (k / 6) - math.pi
+        tentacle(m, 0.3 * math.cos(a), 0.2 * math.sin(a), -1.3, 0.8, 0.45 * math.cos(a), 0.3 * math.sin(a) - 0.1, n=7, w=0.06)
+    m.block(-0.25, 0.25, -0.15, 0.05, 1.15, 1.22, 'void')
+
+def vcathedral(m): # Flesh Cathedral: spires of bone over a pulsing nave, an eye in its rose window
+    m.block(-0.4, 0.4, -0.2, 0.1, -1.4, 1.0, 'hull')
+    m.block(-0.4, 0.4, -0.2, 0.1, 1.0, 1.35, 'hull', (0.2, 0.6))
+    for z, h in ((-1.1, 0.7), (-0.6, 0.9), (-0.1, 0.65), (0.4, 0.5)):
+        m.block(-0.07, 0.07, 0.1, h, z, z + 0.15, 'metal', (0.2, 1), (0, 0))
+        for sd in (-1, 1): m.spike(sd * 0.28, 0.1, z, 0.04, 0.4, 'metal', 0.3, sd * 0.05)
+    m.egg(0.16, 0.16, 0.85, 1.05, 'glass', y=0.15)
+    m.block(-0.06, 0.06, 0.09, 0.21, 1.03, 1.06, 'void')
+    for sd in (-1, 1): tentacle(m, sd * 0.35, -0.15, -1.2, 0.9, sd * 0.5, -0.3, n=8, w=0.06)
+
+def vkraken(m):    # Kraken: a great mantle with eight arms trailing behind and a hooked beak
+    m.egg(0.42, 0.36, -0.4, 1.3, 'hull', taper=0.35, mid=0.35)
+    m.spike(0, -0.05, 1.25, 0.09, 0.3, 'metal', -0.12, 0)
+    for sd in (-1, 1): m.egg(0.08, 0.07, 0.85, 1.05, 'glass', x=sd * 0.3, y=0.12)
+    for k in range(8):
+        a = 2 * math.pi * k / 8
+        tentacle(m, 0.3 * math.cos(a), 0.25 * math.sin(a), -0.35, 1.3, 0.55 * math.cos(a), 0.45 * math.sin(a), n=9, w=0.07)
+
+def vgulf(m):      # Gulf Maw: a mouth wider than a battleship, rows of teeth, a throat lit by the rift beyond
+    m.egg(0.5, 0.36, -1.3, 0.9, 'hull', taper=0.75, mid=0.6)
+    m.block(-0.38, 0.38, -0.26, 0.26, 0.86, 0.9, 'void')
+    m.egg(0.12, 0.1, 0.7, 0.88, 'glow')
+    for ring_r in (0.42, 0.33):
+        for k in range(12):
+            a = 2 * math.pi * k / 12
+            m.spike(ring_r * math.cos(a), ring_r * 0.7 * math.sin(a), 0.82, 0.03, 0.22, 'metal', -0.12 * math.sin(a), -0.12 * math.cos(a))
+    for sd in (-1, 1): tentacle(m, sd * 0.3, -0.1, -1.2, 0.7, sd * 0.4, 0.2, n=7, w=0.07)
+
+# The Arbiter: three forms, each fought in turn (phase 1 → 2 → 3); gold = metal, obsidian = hull, rift = accent/glow
+def arbiter1(m):   # the Arbiter, enthroned: a vast obsidian lance with a gilded halo and an all-seeing eye
+    m.block(-0.3, 0.3, -0.2, 0.2, -1.6, 0.9, 'hull', (0.7, 0.7))
+    m.block(-0.21, 0.21, -0.14, 0.14, 0.9, 1.75, 'hull', (0.05, 0.05))
+    m.ring(-0.2, 0.62, 0.05, 20, 'metal', 0.05)                                                    # the halo
+    for k in range(4):
+        a = math.pi / 4 + k * math.pi / 2
+        m.block(0.62 * math.cos(a) * 0.5 - 0.03, 0.62 * math.cos(a) * 0.5 + 0.03, 0.62 * math.sin(a) * 0.5 - 0.03, 0.62 * math.sin(a) * 0.5 + 0.03, -0.25, -0.15, 'metal', (1, 1), (0.31 * math.cos(a), 0.31 * math.sin(a)))
+    for sd in (-1, 1):
+        m.plate(sd, 0.28, -1.4, -0.4, 0.95, -1.7, -1.1, 0.0, 0.03, 'metal')                         # gilded wings
+        m.plate(sd, 0.28, -0.5, 0.2, 0.6, -0.6, -0.2, 0.08, 0.025, 'hull')
+    m.egg(0.14, 0.12, 0.45, 0.75, 'glass', y=0.17)
+    m.block(-0.05, 0.05, 0.25, 0.32, 0.72, 0.76, 'void')
+    for z in (-1.2, -0.8, -0.4, 0.0): m.block(-0.31, 0.31, -0.02, 0.02, z, z + 0.08, 'metal')
+    m.engine(0, 0, -1.6, 0.14, 0.14, 0.2)
+
+def arbiter2(m):   # the Arbiter, cracked open: the shell splits along its length and the rift pours out between the halves
+    for sd in (-1, 1):
+        m.block(sd * 0.22 - 0.13, sd * 0.22 + 0.13, -0.2, 0.2, -1.5, 0.8, 'hull', (0.7, 0.7), (sd * 0.08, 0))
+        m.block(sd * 0.25 - 0.1, sd * 0.25 + 0.1, -0.14, 0.14, 0.8, 1.5, 'hull', (0.1, 0.1), (-sd * 0.15, 0))
+        m.plate(sd, 0.34, -1.3, -0.4, 0.9, -1.6, -1.0, 0.0, 0.03, 'metal', -0.25)                  # broken wings
+        tentacle(m, sd * 0.1, 0.0, 0.6, 0.9, sd * 0.35, 0.15, n=8, w=0.07, fwd=True)
+        tentacle(m, sd * 0.12, 0.1, -1.3, 0.8, sd * 0.4, 0.35, n=7, w=0.06)
+    m.block(-0.09, 0.09, -0.15, 0.15, -1.4, 1.2, 'glow', (0.5, 0.5))                                 # the rift between
+    m.ring(-0.3, 0.6, 0.045, 14, 'metal', 0.05)
+    m.egg(0.16, 0.14, 0.2, 0.55, 'glass', y=0.05)
+    m.block(-0.06, 0.06, 0.12, 0.2, 0.52, 0.56, 'void')
+
+def arbiter3(m):   # the Arbiter unbound: no ship left, an eye the size of a moon in a crown of tentacles and broken gold
+    m.egg(0.55, 0.5, -0.6, 0.6, 'accent', taper=0.35)
+    m.egg(0.42, 0.62, -0.4, 0.4, 'hull', taper=0.3)                                                  # the lids
+    m.egg(0.36, 0.33, 0.25, 0.7, 'glass', taper=0.35)
+    m.block(-0.12, 0.12, -0.22, 0.22, 0.66, 0.72, 'void')                                            # the pupil
+    for k in range(10):
+        a = 2 * math.pi * k / 10
+        tentacle(m, 0.42 * math.cos(a), 0.38 * math.sin(a), -0.3, 1.3, 0.7 * math.cos(a), 0.6 * math.sin(a), n=9, w=0.08)
+    for k in range(8):
+        a = 2 * math.pi * k / 8 + 0.2
+        m.spike(0.5 * math.cos(a), 0.46 * math.sin(a), 0.2, 0.05, 0.45, 'metal', 0.35 * math.sin(a), 0.35 * math.cos(a))
+    m.ring(0.0, 0.75, 0.04, 16, 'metal', 0.04)
+    m.egg(0.2, 0.2, -0.75, -0.4, 'glow')
+
+VOID_MODELS = {'vspawn': vspawn, 'vlash': vlash, 'vleech': vleech, 'vwisp': vwisp, 'vhusk': vhusk,
+               'vreaver': vreaver, 'vbloom': vbloom, 'vgrasp': vgrasp, 'vhive': vhive, 'vcorrupt': vcorrupt,
+               'vdread': vdread, 'vbehemoth': vbehemoth, 'vcathedral': vcathedral, 'vkraken': vkraken, 'vgulf': vgulf,
+               'arbiter1': arbiter1, 'arbiter2': arbiter2, 'arbiter3': arbiter3}
+
 def defense(m):
     # an orbital bastion: a squat hub, four armoured arms, guns on top, a central spire
     m.block(-0.3, 0.3, -0.18, 0.12, -0.3, 0.3)
@@ -3188,7 +3388,7 @@ VARIANTS = {t: [globals()[f'{t}_{c}'] for c in 'bcdefghijklmnopqrstuvwxyz'] for 
 
 MODELS = {'scout': scout, 'fighter': fighter, 'heavy': heavy, 'corvette': corvette, 'frigate': frigate,
           'gunboat': gunboat, 'destroyer': destroyer, 'battleship': battleship, 'carrier': carrier,
-          'lurker': lurker, 'maw': maw, 'defense': defense}
+          'lurker': lurker, 'maw': maw, 'defense': defense, **VOID_MODELS}
 
 # ---------------------------------------------------------------- rendering
 def render(model_fn, pal, yaw_deg):

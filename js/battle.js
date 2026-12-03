@@ -39,7 +39,7 @@ const Battle = {
       speed: ship.speed, maneuver: ship.maneuver, dmgMult: m.atk,
       weapons: ship.weapons.filter(Boolean).map((w) => Object.assign({}, w, { cdLeft: 0, usesLeft: (DATA.weaponModels[w.model] || {}).uses ?? null })),
       effects: [], // buffs and debuffs (DATA.battleEffects, Battle.addEffect)
-      dead: false,
+      dead: false, boss: ship.boss || 0, // v0.128: the Arbiter's form (1–3)
     };
   },
 
@@ -134,6 +134,7 @@ const Battle = {
         Battle.fx(b.units.indexOf(t), 'hit', { sh: 0, hu: Math.round(d) });
         if (t.hull <= 0) {
           t.dead = true;
+          Battle.bossCheck();
           if (!Battle.alive('enemy').length) { Battle.say(`Marines take ${t.name}; it is destroyed!`, 'player'); Battle.finish('win'); return `${t.name} is taken`; }
           return `marines gut ${t.name}; it is destroyed`;
         }
@@ -310,6 +311,7 @@ const Battle = {
     if (t.hull <= 0 && !t.dead) {
       t.dead = true; out += ` (${t.name} is destroyed)`;
       if (typeof Sfx !== 'undefined') Sfx.play('explode', { delay: 0.12, rate: 0.9 + Math.random() * 0.2 });
+      if (t.side === 'enemy') this.bossCheck();
       if (t.side === 'enemy' && !this.alive('enemy').length && b.phase === 'fight') { this.say(`${t.name} is destroyed!`, 'player'); this.finish('win'); }
     }
     return out;
@@ -459,8 +461,17 @@ const Battle = {
     if (!u.weapons.some((w) => this.ready(w))) { this.say(`${u.name} recharges its weapons.`); return this.endTurn(); }
   },
 
+  // v0.128: the Arbiter does not stay down until its last form (Void.rise). Returns true if it rose.
+  bossCheck() {
+    const b = G.battle;
+    if (!b || b.lab || typeof Void === 'undefined') return false;
+    let rose = false;
+    for (const u of b.units) if (u.side === 'enemy' && u.dead && u.boss && u.boss < 3) rose = Void.rise(b, u) || rose;
+    return rose;
+  },
   endTurn() {
     const b = G.battle;
+    this.bossCheck();
     if (!this.alive('enemy').length) return this.finish('win');
     if (!this.alive('player').length) return this.finish('lose');
     b.turn++;
@@ -931,6 +942,7 @@ const Battle = {
           s.guard = null;
           outcome += ` ${s.name} is clear.`;
         }
+        if (typeof Void !== 'undefined') outcome += Void.afterBattle(b, s, true); // v0.128: the Arbiter slain
       } else outcome += ` ${s.name} holds.`;
     } else {
       G.stats.battlesLost++;
@@ -940,6 +952,7 @@ const Battle = {
         s.guard = { owner: att, name: DATA.factions[att].short + ' Garrison', ships: Ships.fitFleet(survivors) };
         outcome = `Defeat. ☠ ${s.name} has fallen to ${DATA.factions[att].name}. Its people will not be seen again.`;
       } else outcome = result === 'retreat' ? 'Your ships withdraw.' : result === 'draw' ? 'Neither side breaks. Your ships withdraw.' : 'Defeat. Your ships are gone, and so are their crews.';
+      if (b.kind === 'attack' && typeof Void !== 'undefined') outcome += Void.afterBattle(b, s, false); // v0.128: the Arbiter keeps its form
     }
     if (Object.keys(blueprints).length) outcome += ` Blueprints recovered: ${Ships.bpText(blueprints)}.`;
     this.say(outcome);
@@ -978,6 +991,9 @@ const Battle = {
       Log.add(`${DATA.factions[id].name} is extinguished. Its last ships drift dark and silent.`, 'good');
     }
     if (!G.systems.some((s) => s.owner === 'player')) G.over = 'lose';
-    else if (!G.ai.chorus.alive && !G.ai.remnant.alive) G.over = 'win';
+    // v0.128: no victory by conquest any more. Both headquarters taken wakes the Void (js/void.js); only the Arbiter's
+    // death wins (G.arbiterSlain).
+    else if (G.arbiterSlain) G.over = 'win';
+    else if (typeof Void !== 'undefined') Void.check();
   },
 };

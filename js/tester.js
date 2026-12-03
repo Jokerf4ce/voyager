@@ -25,7 +25,7 @@ const Tester = {
   saveOpts(o) { try { localStorage.setItem('voyager_tester_setup', JSON.stringify(o)); } catch (e) { /* private mode */ } },
   cleanOpts(o) {
     const clamp = (v, hi) => Math.max(0, Math.min(hi, Math.round(+v) || 0));
-    const out = { colonies: clamp(o && o.colonies !== undefined ? o.colonies : this.defaults.colonies, this.maxColonies), ships: null };
+    const out = { colonies: clamp(o && o.colonies !== undefined ? o.colonies : this.defaults.colonies, this.maxColonies), ships: null, voidMode: !!(o && o.voidMode) };
     if (o && o.ships) { out.ships = {}; for (const r of this.rarities()) out.ships[r] = clamp(o.ships[r], this.maxShips); }
     return out;
   },
@@ -46,6 +46,7 @@ const Tester = {
     UI.modal(`<h2>${this.setupFirst ? 'Set up the tester game' : 'Regenerate the tester game?'}</h2>
       <p>A new random test galaxy${this.setupFirst ? ' (the one behind this window uses the last setup)' : ' replaces this one'}. Your real game is not touched.</p>
       <div class="tsetrow"><span>Extra colonies</span>${step('colonies', d.colonies, this.maxColonies)}</div>
+      <div class="tsetrow"><span>Endgame</span><span class="btnrow">${UI.seg('tvoid', [[0, 'Normal'], [1, '☠ Void attack', 'Start with both alien headquarters fallen: the Void attacks, the Arbiter waits somewhere uncharted']], d.voidMode ? 1 : 0)}</span></div>
       <h3>Ships</h3><div class="btnrow">${presets}</div>
       ${rows}
       <p class="muted">${d.ships ? `${total} ship${total === 1 ? '' : 's'} of random hulls, packed into fleets (one per Orbital Shipyard); the rest wait in the hangar.` : 'Showcase: three fleets (mixed, full, a 7-ship swarm) and a hangar of every size and rarity.'}</p>
@@ -61,6 +62,7 @@ const Tester = {
     }
     this.showSetup();
   },
+  setVoid(a) { this.draft.voidMode = +a === 1; this.showSetup(); },
   preset(k) { const p = this.presets[k]; if (!p) return; this.draft.ships = p.ships ? Object.assign({}, p.ships) : null; this.showSetup(); },
   generate() {
     const o = this.cleanOpts(this.draft || this.defaults);
@@ -193,7 +195,12 @@ const Tester = {
     G.log = [];
     const shipNote = opts.ships ? Object.values(opts.ships).reduce((a, b) => a + b, 0) + ' test ships (' + Object.entries(opts.ships).filter(([, n]) => n).map(([r, n]) => n + ' ' + DATA.shipRarities[r].name).join(', ') + ') in ' + testFleets.length + ' fleets and the hangar'
       : 'the Home Guard and three fleets (mixed, full, a 7-ship swarm)';
-    Log.add('Tester mode: ' + out.length + ' extra colonies with random buildings; ' + shipNote + ', officers incl. a Legend, special weapons (a Virus SLCM), every weapon model in every size in the armory, the Graveyard, a raid on its way, Economy, Combat and Exploration AI researched.');
+    // v0.128: start in the Void endgame (both headquarters fallen, the Void awake, the Arbiter placed)
+    if (opts.voidMode) {
+      for (const id of AI.ids) { G.ai[id].hqFallen = true; G.ai[id].fallenAt = G.cycle; }
+      Void.begin(true);
+    }
+    Log.add('Tester mode: ' + (opts.voidMode ? '☠ the Void endgame (both headquarters fallen); ' : '') + out.length + ' extra colonies with random buildings; ' + shipNote + ', officers incl. a Legend, special weapons (a Virus SLCM), every weapon model in every size in the armory, the Graveyard, a raid on its way, Economy, Combat and Exploration AI researched.');
   },
 
   // Hull types the shipyards build (no monsters or structures).

@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.127.0**.
+Version at the time of writing: **v0.128.0**.
 
 ---
 
@@ -586,8 +586,9 @@ going ends it. A broken empire never gets a headquarters again, even if it retak
 about as the old home garrison did (60 per rebuild, now and then a ship's price in upkeep), so raids are paid for as
 before (playtest, Commander, 8 games each: raids defended 45/102 against 44/107 without it).
 Taking a system captures it (each building there loses one level). An empire with no systems left is extinguished.
-**Winning and losing:** when both empires are extinguished the game is won (a victory message; End Cycle locks).
-When your last system falls the game is lost (§14.2, Game over).
+**Winning and losing:** since v0.128 conquest alone does not win: taking both headquarters wakes the Void (§10.3), and
+only slaying the Arbiter wins (a victory message; End Cycle locks). When your last system falls the game is lost
+(§14.2, Game over).
 
 ### 10.2 Raids — **Decided**
 - Raids appear as threats with a countdown (at least 2 Cycles), shown on the Star Map and the Overview. When one
@@ -636,6 +637,35 @@ Pirates don't move; they fight only when attacked. Beating a den clears the syst
 The Leviathan Brood (v0.113–v0.117), a growing late-game monster nest that paid an Omega blueprint when slain, was
 cut: `js/hunt.js`, `DATA.hunt`, its faction, palette, achievements and the Leviathan hull are gone. Saves drop
 `G.hunt`; a living brood's system is left empty, and a battle against one is called off with the fleet sent home.
+### 10.3 The Void and the Arbiter — **Decided** (v0.128, `js/void.js`, `DATA.voidPhase`)
+The endgame. **Trigger:** once both alien empires are broken (headquarters taken, §10.1) or gone (`Void.check`, with
+every faction check), the Void comes through: a window announces it (none in tester mode), every alien world left goes
+over to it (corrupted, colonies kept) and it takes three empty systems around them. The empires are extinguished.
+- **The Void** (faction `voidspawn`, purple) never makes peace and is never extinguished. Its ships are fifteen
+  tentacle-infested hulls of its own (`DATA.shipTypes` with `void: true`, palette `voidspawn`): Spawnling, Lasher,
+  Leech, Wisp, Husk-skiff (Small); Reaver, Bloom, Grasper, Hive-hulk, Corrupted Frigate (Medium); Dread Hulk, Behemoth,
+  Flesh Cathedral, Kraken, Gulf Maw (Large), armed with Rending Tendrils (physical) and Rift Beams (energy). They are
+  monsters: never built, never a blueprint, never salvaged.
+- **Raids** every **5–8 Cycles** (one at a time), built to **1.15–1.35 × your best possible fleet** (at least 300):
+  always stronger than you, so only Planetary Defenses, officers and research hold them. They hit your outer worlds
+  first, the capital last; a lost defence hands the system to the Void.
+- **The spread:** each Cycle a **45 %** chance that the Void takes a system next to one it holds (empty or alien;
+  never yours, which only fall to raids; never the Arbiter's), with a **Void Garrison** of 0.8–1.0 × your best fleet.
+  It cannot be outlasted: it slowly takes the galaxy. You can retake its systems by attack.
+- **The Arbiter** waits in an **uncharted system** about 260 map units beyond the farthest system you have charted, in a
+  random direction (space is generated to reach it; never a trading post). The Overview's Xenos panel gives its
+  bearing and jumps until it is charted; then the Star Map marks it **☠ THE ARBITER** (and the minimap ☠). Its guard
+  is the Arbiter plus three Void escorts (Large, Medium, Small), **0.55 / 0.65 / 0.75 × your best fleet** for forms
+  1 / 2 / 3 (at least 500 / 600 / 700), the Arbiter half of it. Rebuilt each Cycle to keep pace with you.
+- **Three forms in one battle:** *The Arbiter* (enthroned obsidian and gold), *Unsealed* (the shell split, the rift
+  between) and *Unbound* (an eye in a crown of tentacles), each with its own sprite. When a form falls the next rises in
+  its lane at full strength and fresh escorts fill the wrecked lanes (`Battle.bossCheck`, `Void.rise`). If you withdraw
+  or the battle runs out of rounds, it **keeps the form you drove it to** for the next attack. Killing the third form
+  wins the game: the Void's raids end. Combat check (a tester fleet with an officer, 16 battles): each attack usually
+  drives it one form further; from the third form most attacks win, so expect about three attacks.
+- **Tester mode:** the setup window's *Endgame* row starts a test game in the Void attack (both headquarters fallen,
+  the Void awake, the Arbiter placed).
+
 ## 11. Trade
 
 **Decided.** `js/trade.js`, `DATA.trade`, posts in `G.trade`.
@@ -707,7 +737,7 @@ cut: `js/hunt.js`, `DATA.hunt`, its faction, palette, achievements and the Levia
   five ships without a loss); Epic Hull, Legend of the Void, Omega, Armada (20 ships) (the starting fleet's Epic
   doesn't count); Industrialist (100 Metals per Cycle), Hoarder (10,000 Metals), Shard Baron (10 shards), Cage the Sun
   (Dyson Sphere), Archivist (20 research levels); First Deal, Black Marketeer, Gunrunner, Hired Gun; Endure (Cycle 100), The Long
-  Watch (Cycle 300).
+  Watch (Cycle 300); since v0.128 The Void Answers (wake the Void, 2 shards) and Unmaker (slay the Arbiter, 10 shards).
 
 ## 14. Interface
 

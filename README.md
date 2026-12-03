@@ -48,6 +48,7 @@ js/missions.js    fleet attacks, survey probes, colony expeditions and incoming 
 js/explore.js     exploration, fog of war, trading-post discovery (the event dialog is kept but no longer triggered)
 js/battle.js      turn-based card battles
 js/ai.js          alien empire AI: garrisons, expansion, raids
+js/void.js        the endgame: the Void (raids, spread) and the Arbiter boss fight
 js/trade.js       trading posts: ship contracts, material exchange, officers for hire
 js/commander.js    your commander's name and portrait (editor, Overview card)
 js/officers.js    officers rolled per game (name, portrait, passives, ability)

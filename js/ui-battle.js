@@ -105,7 +105,7 @@ Object.assign(UI, {
     const firing = beat && beat.from === i && (beat.kind === 'fire' || beat.kind === 'special') && beatAge < 1600;
     const ps = this.planSlide && Date.now() - this.planSlide.t < 700 && pick != null ? this.planSlide.list.find(([k]) => k === i) : null;
     const mv = ps ? null : b.moves && Date.now() - b.moves.t < 1800 ? b.moves.list.find(([k]) => k === i) : null;
-    const cls = [u.dead ? 'dead' : '', acting ? 'acting' : '', firing ? 'firing' : '', mv ? 'moved' : '', struck && !hit.miss && !hit.restore ? 'hit' : '', struck && hit.miss ? 'missed' : '', isT ? 'target' : '', moving ? 'planned' : '', acting && pick != null ? 'swap-dest' : '', ps ? 'plan-slide' : ''].join(' ');
+    const cls = [u.dead ? 'dead' : '', acting ? 'acting' : '', firing ? 'firing' : '', mv ? 'moved' : '', struck && !hit.miss && !hit.restore ? 'hit' : '', struck && hit.miss ? 'missed' : '', isT ? 'target' : '', moving ? 'planned' : '', acting && pick != null ? 'swap-dest' : '', ps ? 'plan-slide' : '', u.boss ? 'boss boss' + u.boss : ''].join(' ');
     let extra = this.battleFx(b, i);
     if (firing) extra += `<div class="firetag" style="animation-delay:-${beatAge}ms">${beat.kind === 'special' ? '✦' : '▸'} ${U.esc(beat.w)}</div>`;
     if (u.dead) extra += '<div class="wreck-stamp">✕ DESTROYED</div>';

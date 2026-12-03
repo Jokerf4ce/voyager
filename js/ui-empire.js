@@ -9,7 +9,7 @@ Object.assign(UI, {
       ${this.panel('Per Cycle', this.overviewIncome())}
       ${this.panel('Construction', this.constructionList())}
       ${this.panel('Buildings', this.buildingSummary())}
-      ${this.panel('Xenos', ['chorus', 'remnant'].map((id) => this.overviewFaction(id)).join('') + `<p class="muted small">Destroy every alien world to win. Lose all your colonies and the Covenant ends.</p>`)}
+      ${this.panel('Xenos', ['chorus', 'remnant'].map((id) => this.overviewFaction(id)).join('') + this.overviewVoid() + `<p class="muted small">${Void.active() ? 'The Void cannot be outlasted. Find and destroy the Arbiter to win.' : 'Take both alien headquarters to break the empires. Lose all your colonies and the Covenant ends.'}</p>`)}
       ${this.panel('Threats & Missions', this.overviewThreats(), 'threats')}
       ${this.panel('Battle Reports', this.reportList(5))}
     </div>`;
@@ -65,6 +65,18 @@ Object.assign(UI, {
       : `<div class="small muted" style="margin-left:18px">♛ Headquarters not charted yet. The augurs place it to the <b>${hq.dir}</b> of the Ark-Home${hq.jumps ? `, about ${hq.jumps} jumps out` : ''}.</div>`;
     return `<div class="row"><span class="dot" style="background:${f.color}"></span><b style="color:${f.color}">${known ? f.name : 'Unknown signal'}</b>
         <span class="muted">${!ai.alive ? 'EXTINCT' : known ? `${n} known worlds` : 'not yet found'}</span></div>${hqLine}`;
+  },
+
+  // The Void (v0.128): how much it holds, and where the Arbiter is (its bearing until charted) and in which form.
+  overviewVoid() {
+    if (!Void.active()) return '';
+    const f = DATA.factions.voidspawn, n = G.systems.filter((s) => s.owner === 'voidspawn').length, h = Void.hint();
+    const form = ['', 'enthroned', 'unsealed (second form)', 'unbound (last form)'][G.voidPhase.phase] || '';
+    const arb = G.arbiterSlain ? '<span class="good">✦ The Arbiter is dead.</span>'
+      : !h ? '' : h.found ? `☠ The Arbiter: <b>${U.esc(h.s.name)}</b>, ${form} ${this.btn('Star Map', 'mapsys', h.s.id, false, 'small')}`
+      : `☠ The Arbiter waits beyond charted space, to the <b>${h.dir}</b> of the Ark-Home${h.jumps ? `, about ${h.jumps} jumps out` : ''}.`;
+    return `<div class="row"><span class="dot" style="background:${f.color}"></span><b style="color:${f.color}">${f.name}</b> <span class="muted">${n} worlds · next raid ${G.voidPhase.nextRaid > G.cycle ? `in ${this.cycles(G.voidPhase.nextRaid - G.cycle)}` : 'soon'}</span></div>
+      <div class="small" style="margin-left:18px">${arb}</div>`;
   },
 
   // Raids on their way (or when they will start), then the fleets away on missions.

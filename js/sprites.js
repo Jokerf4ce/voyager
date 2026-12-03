@@ -223,6 +223,7 @@ const Sprites = {
     return out;
   },
   shipPaletteKey(type, owner) {
+    if (DATA.shipTypes[type] && DATA.shipTypes[type].palette) return DATA.shipTypes[type].palette; // v0.128: the Void and the Arbiter
     if (DATA.shipTypes[type] && DATA.shipTypes[type].monster) return 'monster';
     return DATA.shipPalettes[owner] ? owner : 'player';
   },

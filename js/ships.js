@@ -106,7 +106,8 @@ const Ships = {
       upkeepRoll: Math.max(0.7, Math.min(1.3, U.gauss(1, DATA.upkeep.spread))),   // its personal share of the randomness
     };
     ship.hullNow = ship.hull;
-    if (t.monster) for (let i = 0; i < slots; i++) ship.weapons.push(this.makeWeapon(t.size, rarity, null, i % 2 ? 'spit' : 'claws'));
+    if (t.boss) ship.boss = t.boss; // v0.128: the Arbiter's form
+    if (t.monster) for (let i = 0; i < slots; i++) ship.weapons.push(this.makeWeapon(t.size, rarity, null, t.weapons ? t.weapons[i % t.weapons.length] : i % 2 ? 'spit' : 'claws'));
     else for (let i = 0; i < slots; i++) {
       // special weapons (v0.102): at most one per ship, and never in the first slot, so every ship has a gun
       let w = this.makeWeapon(t.size, rarity, opts.kindBias), guard = 0;

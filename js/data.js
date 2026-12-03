@@ -183,6 +183,26 @@ DATA.shipTypes = {
   carrier: { name: 'Carrier', size: 'L', shield: 70, hull: 90, speed: 3, maneuver: 3, slots: 2, upkeep: 2.2, desc: 'A mothership; its hangars are still dark.' },
   // monsters: never built, only met
   lurker: { name: 'Lurker', size: 'S', shield: 0, hull: 26, speed: 7, maneuver: 22, slots: 1, upkeep: 0, monster: true, desc: 'Something from the dark.' },
+  // The Void (v0.128): tentacle-infested ships of the endgame, and the Arbiter's three forms. Never built, never a
+  // blueprint, never salvaged; their palette is their own (palette), their weapons tendrils and rift beams (weapons).
+  vspawn:     { name: 'Spawnling',         size: 'S', shield: 4,  hull: 30,  speed: 7, maneuver: 18, slots: 1, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['tendril'], desc: 'A seed of the Void, trailing a knot of feelers.' },
+  vlash:      { name: 'Lasher',            size: 'S', shield: 6,  hull: 28,  speed: 8, maneuver: 20, slots: 2, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['tendril', 'riftbeam'], desc: 'A fighter that was ours once. Two whips reach past its nose.' },
+  vleech:     { name: 'Leech',             size: 'S', shield: 2,  hull: 36,  speed: 6, maneuver: 14, slots: 1, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['tendril'], desc: 'A ringed mouth that latches on and drinks.' },
+  vwisp:      { name: 'Wisp',              size: 'S', shield: 10, hull: 20,  speed: 9, maneuver: 26, slots: 1, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['riftbeam'], desc: 'An eye in a cage of bone, drifting where it pleases.' },
+  vhusk:      { name: 'Husk-skiff',        size: 'S', shield: 4,  hull: 32,  speed: 7, maneuver: 16, slots: 2, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['tendril', 'tendril'], desc: 'A dead scout split open. Something wears it now.' },
+  vreaver:    { name: 'Reaver',            size: 'M', shield: 18, hull: 72,  speed: 5, maneuver: 9,  slots: 2, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['tendril', 'riftbeam'], desc: 'An infested corvette, its armour peeled back like petals.' },
+  vbloom:     { name: 'Bloom',             size: 'M', shield: 26, hull: 60,  speed: 4, maneuver: 8,  slots: 2, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['riftbeam', 'riftbeam'], desc: 'A flower of flesh opening around a rift.' },
+  vgrasp:     { name: 'Grasper',           size: 'M', shield: 16, hull: 80,  speed: 4, maneuver: 7,  slots: 2, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['tendril', 'tendril'], desc: 'Four great arms, and a hull carried in them like prey.' },
+  vhive:      { name: 'Hive-hulk',         size: 'M', shield: 22, hull: 90,  speed: 3, maneuver: 5,  slots: 2, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['tendril', 'riftbeam'], desc: 'A bloated sac of pores. Things climb out of them.' },
+  vcorrupt:   { name: 'Corrupted Frigate', size: 'M', shield: 24, hull: 76,  speed: 4, maneuver: 8,  slots: 2, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['riftbeam', 'tendril'], desc: 'A frigate of the Covenant pattern. The crew is still aboard.' },
+  vdread:     { name: 'Dread Hulk',        size: 'L', shield: 40, hull: 170, speed: 3, maneuver: 3,  slots: 3, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['riftbeam', 'tendril', 'tendril'], desc: 'A battleship wreck, dragged back to war by what is wrapped around its spine.' },
+  vbehemoth:  { name: 'Behemoth',          size: 'L', shield: 36, hull: 190, speed: 2, maneuver: 2,  slots: 3, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['tendril', 'tendril', 'riftbeam'], desc: 'A flesh-ship the size of a moonlet, armoured in scutes.' },
+  vcathedral: { name: 'Flesh Cathedral',   size: 'L', shield: 50, hull: 150, speed: 3, maneuver: 3,  slots: 3, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['riftbeam', 'riftbeam', 'tendril'], desc: 'Spires of bone over a pulsing nave. It sings.' },
+  vkraken:    { name: 'Kraken',            size: 'L', shield: 34, hull: 180, speed: 3, maneuver: 4,  slots: 3, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['tendril', 'tendril', 'tendril'], desc: 'Eight arms and a hooked beak.' },
+  vgulf:      { name: 'Gulf Maw',          size: 'L', shield: 44, hull: 200, speed: 2, maneuver: 2,  slots: 3, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['riftbeam', 'tendril', 'riftbeam'], desc: 'A mouth wider than a battleship, lit from inside by the rift.' },
+  arbiter1:   { name: 'The Arbiter',          size: 'L', shield: 120, hull: 360, speed: 4, maneuver: 6,  slots: 3, upkeep: 0, monster: true, void: true, boss: 1, palette: 'arbiter', weapons: ['judgement', 'riftbeam', 'judgement'], desc: 'Enthroned in obsidian and gold. It has been waiting for whoever won.' },
+  arbiter2:   { name: 'The Arbiter, Unsealed', size: 'L', shield: 60, hull: 440, speed: 5, maneuver: 8, slots: 3, upkeep: 0, monster: true, void: true, boss: 2, palette: 'arbiter', weapons: ['judgement', 'tendril', 'judgement'], desc: 'The shell splits. The rift pours out between the halves.' },
+  arbiter3:   { name: 'The Arbiter, Unbound', size: 'L', shield: 0, hull: 560, speed: 6, maneuver: 10, slots: 3, upkeep: 0, monster: true, void: true, boss: 3, palette: 'arbiter', weapons: ['judgement', 'judgement', 'tendril'], desc: 'No ship is left. Only the eye, and what it has decided.' },
   maw: { name: 'Maw', size: 'M', shield: 0, hull: 70, speed: 4, maneuver: 8, slots: 2, upkeep: 0, monster: true, desc: 'All teeth, no eyes.' },
   // a colony's Bastions and Defense Platforms fight as one card
   defense: { name: 'Planetary Defenses', size: 'M', shield: 20, hull: 30, speed: 3, maneuver: 0, slots: 2, upkeep: 0, structure: true, desc: 'Bastions and Defense Platforms of the system.' },
@@ -260,6 +280,10 @@ DATA.weaponModels = {
   // monster and structure weapons
   claws: { name: 'Rending Claws', kind: 'physical', dmg: 1.3, cd: 0, acc: 90, weight: 0 },
   spit: { name: 'Acid Spit', kind: 'energy', dmg: 1.8, cd: 1, acc: 85, weight: 0 },
+  // v0.128: the Void's weapons (never forged, never salvaged)
+  tendril: { name: 'Rending Tendril', kind: 'physical', dmg: 1.35, cd: 0, acc: 90, weight: 0 },
+  riftbeam: { name: 'Rift Beam', kind: 'energy', dmg: 2.0, cd: 1, acc: 88, weight: 0 },
+  judgement: { name: 'Judgement', kind: 'energy', dmg: 2.4, cd: 1, acc: 95, weight: 0 },
   battery: { name: 'Bastion Battery', kind: 'physical', dmg: 1.4, cd: 0, acc: 90, weight: 0 },
   lance: { name: 'Orbital Lance', kind: 'energy', dmg: 1.4, cd: 0, acc: 95, weight: 0 },
 };
@@ -493,6 +517,8 @@ DATA.shipPalettes = {
   chorus: { hull: '#a8b89c', metal: '#3e4a36', accent: '#6ca832', glass: '#c0a830', glow: '#a0ff60', halo: '#90e050' },
   remnant: { hull: '#a0a0a4', metal: '#3a3a42', accent: '#d05030', glass: '#d03020', glow: '#ff6030', halo: '#ff5020' },
   monster: { hull: '#b84850', metal: '#b4a688', accent: '#7a4070', glass: '#f0e040', glow: '#f0e040', halo: '#d0c030' },
+  voidspawn: { hull: '#4a3458', metal: '#9a90a8', accent: '#8a2ab0', glass: '#ff4ae0', glow: '#c060ff', halo: '#9030ff' }, // v0.128
+  arbiter: { hull: '#2c2834', metal: '#d8b860', accent: '#9040d0', glass: '#f8f0ff', glow: '#e0a0ff', halo: '#b060ff' },
   pirate: { hull: '#5a5048', metal: '#2e2a28', accent: '#b03a30', glass: '#d0b040', glow: '#ff8040', halo: '#e04020' },
 };
 
@@ -549,7 +575,16 @@ DATA.factions = {
   remnant:  { name: 'Iron Remnant',      color: '#d06030', short: 'Remnant', desc: 'Ancient war-machines still following orders from a dead empire.' },
   pirate:   { name: 'Pirates',           color: '#c04848', short: 'Pirates', desc: 'Deserters, corsairs and scavengers. The farther from home, the better armed.' },
   monster:  { name: 'Lurkers',           color: '#8a2a3a', short: 'Lurkers' },
+  voidspawn: { name: 'The Void', color: '#b060ff', short: 'Void', desc: 'What came through when the empires fell. It does not want worlds. It wants the space between them.' },
 };
+
+// The Void (v0.128, js/void.js): the endgame once both alien headquarters have fallen. Raids `raidLead` × your best
+// fleet every `raidEvery` Cycles; it spreads to a neighbouring system with `spread` chance per Cycle (empty or alien
+// worlds; yours only by raids); its garrisons `garrison` × your best fleet. Only slaying the Arbiter wins: it waits
+// `arbiterDist` beyond your charted space in an uncharted system, three forms of `arbiterLead` × your best fleet each
+// (with `escorts` Void ships), and remembers the form you drove it to.
+DATA.voidPhase = { raidEvery: [5, 8], raidLead: [1.15, 1.35], raidMin: 300, spread: 0.45, garrison: [0.8, 1.0],
+  arbiterDist: 260, arbiterLead: [0.55, 0.65, 0.75], arbiterMin: [500, 600, 700], arbiterShare: 0.5, escorts: 3 };
 
 // Exploration events. effect(G, ctx) mutates the game and returns a log line.
 DATA.events = {
@@ -688,7 +723,7 @@ DATA.tutorial = [
   },
   {
     screen: 'overview', demo: 'raid', pos: 'left', target: '#main .panel.threats', title: 'Raids',
-    text: 'Sooner or later the xenos come for your worlds. {raids}<br><br>A raid is spotted a few Cycles before it arrives: it shows here with its size and arrival time, and as <b style="color:#ff5a4a">! RAID</b> on the Star Map. Raids hit your <b>outlying colonies</b> first; the capital only when nothing else is in reach.<br><br>This raid is staged for practice. Let\'s play it out.'
+    text: 'Sooner or later the xenos come for your worlds. {raids}<br><br>A raid is spotted a few Cycles before it arrives: it shows here with its size and arrival time, and as <b style="color:#ff5a4a">! RAID</b> on the Star Map. Raids hit your <b>outlying colonies</b> first; the capital only when nothing else is in reach.<br><br>Take both alien <b>headquarters</b> and something worse wakes: the <b>Void</b>, whose raids are always stronger than you. Then only the <b>Arbiter</b>, hidden far beyond charted space, can be killed to win.<br><br>This raid is staged for practice. Let\'s play it out.'
   },
   {
     screen: 'battle', demo: 'setup', pos: 'side', target: '#main .panel', title: 'A raid arrives',

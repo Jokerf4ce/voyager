@@ -121,7 +121,7 @@ const StarMap = {
     }
   },
   // A faction's seat (v0.126.4): your Ark-Home, or an alien headquarters you have charted. Returns the faction or null.
-  seatOf(s) { return s.id === G.homeId && s.owner === 'player' ? 'player' : s.explored && typeof AI !== 'undefined' ? AI.hqOf(s) : null; },
+  seatOf(s) { return s.id === G.homeId && s.owner === 'player' ? 'player' : s.explored && s.arbiter ? 'voidspawn' : s.explored && typeof AI !== 'undefined' ? AI.hqOf(s) : null; },
   // The seat's sigil on the pixel layer: a ring with four spikes in the faction colour.
   seatMark(ctx, p, color) {
     const r = 15;
@@ -278,7 +278,7 @@ const StarMap = {
         }
       } else text('?', sx, sy - 26, '#8a7c6c', size + 2, false);
       const seat = this.seatOf(s); // v0.126.4: every faction's seat, bigger and always labelled
-      if (seat) text(seat === 'player' ? '♛ HOME' : `♛ ${DATA.factions[seat].short.toUpperCase()} HQ`, sx, sy - 76, DATA.factions[seat].color, size + 4, true);
+      if (seat) text(seat === 'player' ? '♛ HOME' : seat === 'voidspawn' ? '☠ THE ARBITER' : `♛ ${DATA.factions[seat].short.toUpperCase()} HQ`, sx, sy - 76, DATA.factions[seat].color, size + 4, true);
       if (G.threats.some((t) => t.target === s.id)) text('! RAID', sx, sy - 52, '#ff5a4a', size, true);
       else if (s.explored && Trade.at(s.id)) text('⚖', sx, sy - 30, '#e0c070', size + 2, false); // a trading post
     }
@@ -319,7 +319,8 @@ const StarMap = {
       out.strokeStyle = col; out.lineWidth = 1; out.strokeRect(x - 3.5, y - 3.5, 8, 8);
       out.fillStyle = col; out.fillRect(x - 1, y - 1, 3, 3);
       out.font = "11px VT323, 'Courier New', monospace"; out.textAlign = 'center'; out.textBaseline = 'bottom';
-      out.strokeStyle = 'rgba(5, 4, 4, 0.9)'; out.lineWidth = 3; out.strokeText('♛', x + 0.5, y - 4); out.fillText('♛', x + 0.5, y - 4);
+      const glyph = seat === 'voidspawn' ? '☠' : '♛';
+      out.strokeStyle = 'rgba(5, 4, 4, 0.9)'; out.lineWidth = 3; out.strokeText(glyph, x + 0.5, y - 4); out.fillText(glyph, x + 0.5, y - 4);
     }
     out.strokeStyle = '#f0e8d0';
     out.strokeRect(Math.round(ox + (c.x - vw / 2 - x0) * k) + 0.5, Math.round(oy + (c.y - vh / 2 - y0) * k) + 0.5, Math.max(4, vw * k), Math.max(4, vh * k));

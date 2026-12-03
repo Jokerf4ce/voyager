@@ -18,6 +18,7 @@ const Game = {
     Ships.repair();
     Research.tick();
     AI.tick();
+    Void.tick(); // v0.128: the endgame
     Battle.checkFactions();
     G.cycle++;
     Achievements.check();
@@ -36,9 +37,9 @@ const Game = {
     if (G.over && !this.overShown) {
       this.overShown = true;
       const win = G.over === 'win';
-      UI.modal(`<h2>${win ? 'The Shroud is Silent' : 'The Covenant Ends'}</h2>
+      UI.modal(`<h2>${win ? (G.arbiterSlain ? 'The Arbiter Is Dead' : 'The Shroud is Silent') : 'The Covenant Ends'}</h2>
         <p class="flavor">${win
-          ? 'The xenos are dead and their worlds are yours, along with the graves. The Covenant has survived, for now. The void keeps listening.'
+          ? (G.arbiterSlain ? 'The eye closes. Across the galaxy the Void ships go still and drift apart like ash on water. The empires are broken, the dark is quiet, and the frozen faithful in the Ark-holds will wake to a sky that belongs to them. The Covenant has won.' : 'The xenos are dead and their worlds are yours, along with the graves. The Covenant has survived, for now. The void keeps listening.')
           : 'The last colony falls. The frozen souls in the Ark-holds will never wake. Something in the dark sings over the ruins.'}</p>
         <p class="small muted">Cycle ${G.cycle} · ${G.stats.explored} systems charted · ${G.stats.battlesWon} battles won · ${G.stats.coloniesTaken} worlds taken.</p>
         <div class="btnrow">${UI.btn('New galaxy', 'newgame-confirm', '', false, 'gold')}${UI.btn('Look around', 'close')}</div>`);
@@ -339,6 +340,7 @@ const Game = {
     // tester setup (v0.115): colonies and ships per rarity
     tset: (a) => { Tester.setStep(a); },
     tpreset: (a) => { Tester.preset(a); },
+    tvoid: (a) => { Tester.setVoid(a); },
     tgen: () => { Tester.generate(); },
     'newgame-confirm': () => { UI.modalOpen = false; UI.$('modal').classList.remove('show'); Game.newGame(); },
   },

@@ -2,6 +2,13 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.128.0 — 2026-12-04
+- **The Void endgame.** Taking both alien headquarters no longer wins. Instead the **Void** comes through: every alien world left is corrupted, its **raids come every 5–8 Cycles and are always stronger than your best fleet**, and it spreads system by system over the galaxy (your worlds fall only to its raids). It cannot be outlasted.
+- **The Arbiter**, the final boss, waits in an uncharted system beyond your charted space (the Overview gives its bearing until you chart it; then the map marks ☠ THE ARBITER). It fights in **three forms in one battle** (enthroned, unsealed, unbound), each rising at full strength when the last falls, with fresh escorts. Withdraw and it keeps the form you drove it to. **Killing its last form wins the game.**
+- **New art:** 15 tentacle-infested Void ships (5 Small, 5 Medium, 5 Large) and 3 sprites for the Arbiter's forms, with their own palettes; boss cards glow.
+- **Tester mode:** the setup window has an *Endgame* row to start a test game in the Void attack.
+- Two achievements: *The Void Answers* (wake the Void) and *Unmaker* (slay the Arbiter).
+- No trading post ever appears at the Arbiter's system.
 ## 0.127.0 — 2026-12-04
 - **Taking an enemy headquarters breaks the empire.** You get its vaults, rolled at random: 500–1,500 each of Metals, Rare Minerals, Organics, Electronics and Chemicals, 6–15 Crypto Shards, 0–2 Omega, 2–4 Legendary and 3–6 Epic blueprints, and 2–4 Legendary or Omega weapons, all in the battle report. From then on the empire stops expanding, its raids are 40 % weaker, and every 3 Cycles one of its worlds breaks away and stands empty, until nothing is left.
 - Fix: a battle report after capturing a system named the enemy as "The Last Covenant" (it read the name after the system had changed hands).

@@ -33,6 +33,8 @@ const Achievements = {
     industry: ['Industrialist', '⬡', 'Make 100 Metals per Cycle after upkeep.', 0.5, () => Economy.net().metal >= 100, () => [Math.floor(Economy.net().metal), 100]],
     hoard: ['Hoarder', '⬡', 'Hold 10,000 Metals.', 0.5, (g) => g.res.metal >= 10000, (g) => [Math.floor(g.res.metal), 10000]],
     baron: ['Shard Baron', '♃', 'Hold 10 Crypto Shards.', 0, (g) => g.res.crypto >= 10, (g) => [Math.floor(g.res.crypto), 10]],
+    voidcome: ['The Void Answers', '☠', 'Break both alien empires and wake the Void.', 2, (g) => !!g.voidPhase],
+    unmaker: ['Unmaker', '✦', 'Slay the Arbiter in its last form.', 10, (g) => !!g.arbiterSlain],
     dyson: ['Cage the Sun', '☀', 'Complete a Dyson Sphere.', 2, (g) => g.systems.some((s) => (s.projects || {}).dyson)],
     archivist: ['Archivist', '☍', 'Research 20 levels in the Archives.', 1, (g) => Object.values(g.techs || {}).reduce((a, b) => a + b, 0) >= 20, (g) => [Object.values(g.techs || {}).reduce((a, b) => a + b, 0), 20]],
 

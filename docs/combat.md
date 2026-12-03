@@ -376,6 +376,8 @@ Battle effects (`DATA.battleEffects`) sit on a ship and show as a banner on its 
 | ⚖ Judged | debuff | +15 % damage taken | the battle | Purge (all enemies) |
 | ⛨ Braced | | (also) | the round | Aegis (the active ship) |
 
+**The Arbiter** (v0.128, concept §10.3): the final boss fights in three forms within one battle. When its unit is destroyed in form 1 or 2 it rises at once in the next form in the same lane, at full strength (shields, hull, guns of the new form), and fresh Void escorts replace the wrecked enemy ships (`Battle.bossCheck` after every action, `Void.rise`). Only the third form's death counts as destroyed; then the battle ends as a victory once its escorts are gone. Its cards glow purple (pink in the last form).
+
 ### 4.8 Planetary Defenses
 
 A system's Bastions (surface) and Defense Platforms (orbit) fight together as **one Medium card** with speed 3 and 0 % evasion.
