@@ -1245,7 +1245,7 @@ body.touring [data-dragship] { cursor: not-allowed; }
 
 /* the hidden rarity (v0.114): a slow violet pulse, darker than anything else */
 .r-void { box-shadow: 0 0 0 2px #000, 0 0 20px #12082c, inset 0 0 18px rgb(40, 29, 61); animation: voidpulse 2.4s ease-in-out infinite; }
-@keyframes voidpulse { 50% { box-shadow: 0 0 0 2px #000, 0 0 30px #12082c, inset 0 0 26px #201f22; } }
+@keyframes voidpulse { 50% { box-shadow: 0 0 0 2px #000, 0 0 30px #6953a2, inset 0 0 26px #6034b9; } }
 .board .scard.r-void { animation: none; }
 .reveal.r-void { background: radial-gradient(circle at 20% 40%, #1a0e30, #08060e 70%); }
 .splash.r-void .sp-rarity { animation: sp-word .9s steps(8) both .2s, sp-glitch 2.2s steps(1) infinite 1.2s; color: #b090ff; }
