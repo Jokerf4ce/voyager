@@ -2,6 +2,8 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.126.4 — 2026-12-04
+- **Home systems stand out**: every faction's seat (your Ark-Home and each alien headquarters you have charted) now has a ring with four spikes around its star in the faction's colour and a larger label (**♛ HOME**, **♛ CHORUS HQ**, **♛ REMNANT HQ**), and shows on the minimap as a crowned, outlined square.
 ## 0.126.3 — 2026-12-04
 - **A lost headquarters moves to you**: once you have charted 60 systems and an alien empire's headquarters is still uncharted, the empire moves its seat of power (once) to one of its worlds you have already charted, the one nearest the old seat. That world gets the Citadel Guard and the ♛ HQ mark; the old seat keeps an ordinary garrison. Existing saves get this as soon as they load.
 ## 0.126.2 — 2026-12-04

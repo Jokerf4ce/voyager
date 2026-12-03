@@ -120,6 +120,16 @@ const StarMap = {
       if (e2 <= dx) { err += dx; y0 += sy; }
     }
   },
+  // A faction's seat (v0.126.4): your Ark-Home, or an alien headquarters you have charted. Returns the faction or null.
+  seatOf(s) { return s.id === G.homeId && s.owner === 'player' ? 'player' : s.explored && typeof AI !== 'undefined' ? AI.hqOf(s) : null; },
+  // The seat's sigil on the pixel layer: a ring with four spikes in the faction colour.
+  seatMark(ctx, p, color) {
+    const r = 15;
+    ctx.fillStyle = color;
+    for (let a = 0; a < 64; a++) { const t = (a / 64) * Math.PI * 2; ctx.fillRect(Math.round(p.x + Math.cos(t) * r), Math.round(p.y + Math.sin(t) * r), 1, 1); }
+    for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) for (let i = 0; i < 4; i++) ctx.fillRect(p.x + dx * (r + 1 + i), p.y + dy * (r + 1 + i), 1, 1);
+    for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) { ctx.fillRect(p.x + dx * (r + 2) - Math.abs(dy), p.y + dy * (r + 2) - Math.abs(dx), 1 + 2 * Math.abs(dy), 1 + 2 * Math.abs(dx)); }
+  },
   brackets(ctx, p, r, color) {
     ctx.fillStyle = color;
     const L = 3;
@@ -212,6 +222,8 @@ const StarMap = {
       if (s.explored) {
         this.drawSystem(ctx, s, p, detail);
         if (s.owner) this.brackets(ctx, p, 8, DATA.factions[s.owner].color);
+        const seat = this.seatOf(s);
+        if (seat) this.seatMark(ctx, p, DATA.factions[seat].color);
       } else {
         ctx.fillStyle = '#3a3430'; ctx.fillRect(p.x - 1, p.y - 1, 3, 3);
       }
@@ -265,7 +277,8 @@ const StarMap = {
           }
         }
       } else text('?', sx, sy - 26, '#8a7c6c', size + 2, false);
-      if (s.explored && AI.hqOf(s)) text('♛ HQ', sx, sy - (detail ? 54 : 40), DATA.factions[s.owner].color, size + 2, true); // v0.126.2: alien headquarters
+      const seat = this.seatOf(s); // v0.126.4: every faction's seat, bigger and always labelled
+      if (seat) text(seat === 'player' ? '♛ HOME' : `♛ ${DATA.factions[seat].short.toUpperCase()} HQ`, sx, sy - 76, DATA.factions[seat].color, size + 4, true);
       if (G.threats.some((t) => t.target === s.id)) text('! RAID', sx, sy - 52, '#ff5a4a', size, true);
       else if (s.explored && Trade.at(s.id)) text('⚖', sx, sy - 30, '#e0c070', size + 2, false); // a trading post
     }
@@ -296,6 +309,17 @@ const StarMap = {
       out.fillStyle = s.owner ? DATA.factions[s.owner].color : s.explored ? '#8a8070' : '#3a3430';
       const r = s.owner ? 3 : 2;
       out.fillRect(Math.round(ox + (s.x - x0) * k) - 1, Math.round(oy + (s.y - y0) * k) - 1, r, r);
+    }
+    // v0.126.4: faction seats stand out: a ringed square and a crown
+    for (const s of shown) {
+      const seat = this.seatOf(s);
+      if (!seat) continue;
+      const x = Math.round(ox + (s.x - x0) * k), y = Math.round(oy + (s.y - y0) * k), col = DATA.factions[seat].color;
+      out.fillStyle = '#000'; out.fillRect(x - 4, y - 4, 9, 9);
+      out.strokeStyle = col; out.lineWidth = 1; out.strokeRect(x - 3.5, y - 3.5, 8, 8);
+      out.fillStyle = col; out.fillRect(x - 1, y - 1, 3, 3);
+      out.font = "11px VT323, 'Courier New', monospace"; out.textAlign = 'center'; out.textBaseline = 'bottom';
+      out.strokeStyle = 'rgba(5, 4, 4, 0.9)'; out.lineWidth = 3; out.strokeText('♛', x + 0.5, y - 4); out.fillText('♛', x + 0.5, y - 4);
     }
     out.strokeStyle = '#f0e8d0';
     out.strokeRect(Math.round(ox + (c.x - vw / 2 - x0) * k) + 0.5, Math.round(oy + (c.y - vh / 2 - y0) * k) + 0.5, Math.max(4, vw * k), Math.max(4, vh * k));
