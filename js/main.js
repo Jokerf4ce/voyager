@@ -45,15 +45,15 @@ const Game = {
     }
   },
 
-  newGame() {
+  newGame(opts) {
     this.overShown = false;
     UI.selSys = null; UI.selShip = null; UI.lastShip = null; UI.lastWeapon = null; UI.closeSplash();
-    if (State.slot === 'tester') Tester.newTestGame(); else State.newGame();
+    if (State.slot === 'tester') Tester.newTestGame(opts); else State.newGame();
     UI.selSys = G.homeId;
     UI.screen = 'map';
     State.save();
     UI.render();
-    if (State.slot === 'tester') return;
+    if (State.slot === 'tester') { if (!opts) Tester.setup(true); return; } // first open: offer the setup over the default game
     this.welcome();
   },
 
@@ -324,11 +324,15 @@ const Game = {
       catch (e) { alertLog('Import failed: ' + e.message); }
     },
     newgame: () => {
-      UI.modal(State.slot === 'tester' ? `<h2>Regenerate the tester game?</h2><p>A new random test galaxy replaces this one. Your real game is not touched.</p>
-        <div class="btnrow">${UI.btn('Regenerate', 'newgame-confirm', '', false, 'danger')}${UI.btn('Cancel', 'close')}</div>` : `<h2>Abandon this galaxy?</h2><p>Your current game will be lost.</p>
+      if (State.slot === 'tester') return Tester.setup(false);
+      UI.modal(`<h2>Abandon this galaxy?</h2><p>Your current game will be lost.</p>
         <div class="btnrow">${UI.btn('Yes, start over', 'newgame-confirm', '', false, 'danger')}${UI.btn('Cancel', 'close')}</div>`);
     },
     difficulty: (a) => { Game.startWith(a); },
+    // tester setup (v0.115): colonies and ships per rarity
+    tset: (a) => { Tester.setStep(a); },
+    tpreset: (a) => { Tester.preset(a); },
+    tgen: () => { Tester.generate(); },
     'newgame-confirm': () => { UI.modalOpen = false; UI.$('modal').classList.remove('show'); Game.newGame(); },
   },
 };

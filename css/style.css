@@ -75,6 +75,11 @@ small, .small { font-size: 16px; }
 .btnrow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .btnrow.col { flex-direction: column; }
 .btnrow.big .btn { font-size: 13px; padding: 10px 16px; }
+/* tester setup (v0.115) */
+.tsetrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.tstep { display: inline-flex; align-items: center; gap: 6px; }
+.tstep b { min-width: 2.2em; text-align: center; }
+.tstep .btn.small { font-size: 12px; padding: 3px 9px; }
 
 /* layout */
 #body { flex: 1; display: flex; min-height: 0; }

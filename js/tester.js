@@ -5,9 +5,72 @@ const Tester = {
   extraColonies: 3,
   explored: 10,
   startCycle: 50, // the tester game opens at this Cycle, after simulating the Cycles before it
+  maxColonies: 12, maxShips: 40,
+  // The setup (v0.115): how many extra colonies, and ships per rarity (null = the showcase fleets). Kept in localStorage.
+  defaults: { colonies: 3, ships: null },
+  showcaseShips: { normal: 8, strong: 10, epic: 3, legendary: 1, omega: 1 }, // what the showcase fleets hold
+  presets: {
+    showcase: { label: 'Showcase', ships: null },
+    mixed: { label: 'Mixed', ships: { normal: 10, strong: 8, epic: 4, legendary: 2, omega: 1 } },
+    elite: { label: 'Elite', ships: { normal: 0, strong: 0, epic: 4, legendary: 6, omega: 4 } },
+    none: { label: 'No ships', ships: { normal: 0, strong: 0, epic: 0, legendary: 0, omega: 0 } },
+  },
+  loadOpts() {
+    let o = null;
+    try { o = JSON.parse(localStorage.getItem('voyager_tester_setup')); } catch (e) { o = null; }
+    return this.cleanOpts(o || this.defaults);
+  },
+  saveOpts(o) { try { localStorage.setItem('voyager_tester_setup', JSON.stringify(o)); } catch (e) { /* private mode */ } },
+  cleanOpts(o) {
+    const clamp = (v, hi) => Math.max(0, Math.min(hi, Math.round(+v) || 0));
+    const out = { colonies: clamp(o && o.colonies !== undefined ? o.colonies : this.defaults.colonies, this.maxColonies), ships: null };
+    if (o && o.ships) { out.ships = {}; for (const r of Object.keys(DATA.shipRarities)) out.ships[r] = clamp(o.ships[r], this.maxShips); }
+    return out;
+  },
+
+  // The setup window: shown over a fresh tester game (first open) or before regenerating one.
+  draft: null,
+  setup(first) {
+    this.draft = this.loadOpts();
+    this.setupFirst = !!first;
+    this.showSetup();
+  },
+  showSetup() {
+    const d = this.draft, ships = d.ships || this.showcaseShips;
+    const step = (key, v, hi) => `<span class="tstep">${UI.btn('−', 'tset', key + ':-1', v <= 0, 'small')}<b>${v}</b>${UI.btn('+', 'tset', key + ':1', v >= hi, 'small')}</span>`;
+    const rows = Object.entries(DATA.shipRarities).map(([r, def]) => `<div class="tsetrow"><span style="color:${def.color}">${def.name}</span>${step(r, ships[r] || 0, this.maxShips)}</div>`).join('');
+    const total = Object.values(ships).reduce((a, b) => a + b, 0);
+    const presets = Object.entries(this.presets).map(([k, p]) => UI.btn(p.label, 'tpreset', k, false, JSON.stringify(p.ships) === JSON.stringify(d.ships) ? 'small gold' : 'small')).join('');
+    UI.modal(`<h2>${this.setupFirst ? 'Set up the tester game' : 'Regenerate the tester game?'}</h2>
+      <p>A new random test galaxy${this.setupFirst ? ' (the one behind this window uses the last setup)' : ' replaces this one'}. Your real game is not touched.</p>
+      <div class="tsetrow"><span>Extra colonies</span>${step('colonies', d.colonies, this.maxColonies)}</div>
+      <h3>Ships</h3><div class="btnrow">${presets}</div>
+      ${rows}
+      <p class="muted">${d.ships ? `${total} ship${total === 1 ? '' : 's'} of random hulls, packed into fleets (one per Orbital Shipyard); the rest wait in the hangar.` : 'Showcase: three fleets (mixed, full, a 7-ship swarm) and a hangar of every size and rarity.'}</p>
+      <div class="btnrow">${UI.btn(this.setupFirst ? 'Generate' : 'Regenerate', 'tgen', '', false, this.setupFirst ? 'gold' : 'danger')}${UI.btn(this.setupFirst ? 'Keep this one' : 'Cancel', 'close')}</div>`);
+  },
+  setStep(a) {
+    const [key, dv] = a.split(':');
+    const d = this.draft;
+    if (key === 'colonies') d.colonies = Math.max(0, Math.min(this.maxColonies, d.colonies + +dv));
+    else {
+      if (!d.ships) d.ships = Object.assign({}, this.showcaseShips); // editing the showcase turns it into a custom setup
+      d.ships[key] = Math.max(0, Math.min(this.maxShips, (d.ships[key] || 0) + +dv));
+    }
+    this.showSetup();
+  },
+  preset(k) { const p = this.presets[k]; if (!p) return; this.draft.ships = p.ships ? Object.assign({}, p.ships) : null; this.showSetup(); },
+  generate() {
+    const o = this.cleanOpts(this.draft || this.defaults);
+    this.saveOpts(o);
+    UI.modalOpen = false; UI.$('modal').classList.remove('show'); UI.$('modal').innerHTML = '';
+    Game.newGame(o);
+  },
 
   // A fresh galaxy, then: more systems charted, three extra colonies with random buildings, and full stores.
-  newTestGame() {
+  newTestGame(opts) {
+    opts = this.cleanOpts(opts || this.loadOpts());
+    const nCol = opts.colonies;
     State.newGame();
     G.difficulty = 'learning';
     G.commander = Commander.random();
@@ -27,10 +90,10 @@ const Tester = {
 
     // Candidate planets: other worlds at home first, then free worlds in charted neighbouring systems.
     const free = (s) => s.planets.filter((p) => !p.colony && (p.slots.surface || p.slots.orbit));
-    const picks = U.shuffle(free(home)).slice(0, 2);
+    const picks = U.shuffle(free(home)).slice(0, Math.min(2, nCol));
     const out = picks.map((p) => ({ s: home, p }));
     for (const s of byDist) {
-      if (out.length >= this.extraColonies) break;
+      if (out.length >= nCol) break;
       if (s.id === home.id || !s.explored || s.owner || aiHomes.includes(s.id) || Missions.guard(s)) continue;
       const ps = free(s);
       if (ps.length) out.push({ s, p: ps[Math.floor(Math.random() * ps.length)] });
@@ -40,14 +103,20 @@ const Tester = {
       Colonies.found(s.id, p.idx, 'player', this.randomLayer(p, 'surface'), this.randomLayer(p, 'orbit'));
       p.colony.founded = 1;
     }
-    // one fleet per Orbital Shipyard: the Home Guard and three test fleets need four yards (level 1, on colonies with orbit room)
+    // Ships of the custom setup: random hulls of each rarity, largest first, packed into as few fleets as fit
+    const custom = [];
+    if (opts.ships) for (const [r, n] of Object.entries(opts.ships)) for (let i = 0; i < n; i++) custom.push([U.pick(this.hullTypes()), r]);
+    custom.sort((a, b) => DATA.sizes[DATA.shipTypes[b[0]].size].slots - DATA.sizes[DATA.shipTypes[a[0]].size].slots);
+    const packs = this.pack(custom.map(([t]) => DATA.sizes[DATA.shipTypes[t].size].slots));
+    // one fleet per Orbital Shipyard: the Home Guard and the test fleets need a yard each (level 1, on colonies with orbit room)
+    const wantYards = Math.ceil((1 + (opts.ships ? packs : 3)) / DATA.fleetsPerYard);
     for (const { p } of [...out, ...Colonies.playerPlanets()]) {
-      if (Colonies.yards().length >= 4) break;
+      if (Colonies.yards().length >= wantYards) break;
       if (!p.colony.orbit.shipyard && Colonies.slotsUsed(p, 'orbit') < Colonies.slots(p, 'orbit')) p.colony.orbit.shipyard = 1;
     }
     // not enough free orbit slots: a yard replaces another orbit building (fixCaps below makes up for lost capacity)
     for (const { p } of Colonies.playerPlanets()) {
-      if (Colonies.yards().length >= 4) break;
+      if (Colonies.yards().length >= wantYards) break;
       const o = p.colony.orbit, other = Object.keys(o).find((k) => k !== 'shipyard' && o[k] > 0);
       if (!o.shipyard && other && Colonies.slots(p, 'orbit') > 0) { delete o[other]; o.shipyard = 1; }
     }
@@ -57,20 +126,38 @@ const Tester = {
     // DATA.fleetMax): a mixed fleet with room left, a full one (10 slots) and a swarm at the ship limit (7 Small);
     // plus a hangar, spare weapons and the Graveyard.
     const add = (type, rarity, fleet) => { const sh = Ships.make(type, { rarity }); sh.paid = Ships.buildCost(sh.size); G.ships[sh.id] = sh; if (fleet) fleet.ships.push(sh.id); return sh; };
-    const strike = Ships.newFleet('Ash Lance'); // 9 of 10 slots
-    add('destroyer', 'legendary', strike); add('frigate', 'epic', strike); add('corvette', 'strong', strike); add('heavy', 'strong', strike); add('fighter', 'normal', strike);
-    const wolves = Ships.newFleet('Grey Vigil'); // 10 of 10 slots
-    add('battleship', 'omega', wolves); add('carrier', 'strong', wolves); add('gunboat', 'normal', wolves); add('scout', 'strong', wolves); add('fighter', 'strong', wolves);
-    const swarm = Ships.newFleet('Needle Swarm'); // 7 ships, the limit
-    for (const [t, r] of [['fighter', 'strong'], ['scout', 'normal'], ['heavy', 'epic'], ['fighter', 'normal'], ['heavy', 'strong'], ['scout', 'strong'], ['fighter', 'normal']]) add(t, r, swarm);
-    for (const [t, r] of [['carrier', 'strong'], ['frigate', 'normal'], ['fighter', 'epic'], ['scout', 'normal'], ['heavy', 'normal'], ['gunboat', 'strong']]) add(t, r, null);
-    // the armory: every weapon model (guns and specials) once for each hull size, at the lowest rarity that rolls it, to swap in
-    for (const z of ['S', 'M', 'L']) for (const [k, m] of Object.entries(DATA.weaponModels)) if (m.weight > 0) G.armory.push(Ships.makeWeapon(z, m.from || 'normal', null, k));
-    // blueprints (v0.112): enough of each rarity to build and to trade up
-    G.blueprints = { normal: 120, strong: 12, epic: 3, legendary: 10, omega: 2 };
-    // special weapons (v0.102): the Ash Lance's Epic Frigate carries a Virus SLCM (the others are in the armory)
-    const frig = Ships.fleetShips(strike).find((s) => s.type === 'frigate');
-    if (frig) frig.weapons[frig.weapons.length - 1] = Ships.makeWeapon('M', frig.rarity, null, 'virus');
+    const testFleets = [];
+    if (opts.ships) {
+      // the custom setup: fleets as long as the yards allow, the rest in the hangar
+      let f = null;
+      for (const [t, r] of custom) {
+        const size = DATA.shipTypes[t].size;
+        if (!f || !Ships.fits(f, size)) {
+          f = testFleets.find((x) => Ships.fits(x, size)) || null;
+          if (!f && Ships.canNewFleet()) { f = Ships.newFleet(); testFleets.push(f); }
+        }
+        add(t, r, f);
+      }
+      // the Virus SLCM on the first Medium hull
+      const m = testFleets.flatMap((x) => Ships.fleetShips(x)).find((s) => s.size === 'M');
+      if (m) m.weapons[m.weapons.length - 1] = Ships.makeWeapon('M', m.rarity, null, 'virus');
+    } else {
+      const strike = Ships.newFleet('Ash Lance'); // 9 of 10 slots
+      add('destroyer', 'legendary', strike); add('frigate', 'epic', strike); add('corvette', 'strong', strike); add('heavy', 'strong', strike); add('fighter', 'normal', strike);
+      const wolves = Ships.newFleet('Grey Vigil'); // 10 of 10 slots
+      add('battleship', 'omega', wolves); add('carrier', 'strong', wolves); add('gunboat', 'normal', wolves); add('scout', 'strong', wolves); add('fighter', 'strong', wolves);
+      const swarm = Ships.newFleet('Needle Swarm'); // 7 ships, the limit
+      for (const [t, r] of [['fighter', 'strong'], ['scout', 'normal'], ['heavy', 'epic'], ['fighter', 'normal'], ['heavy', 'strong'], ['scout', 'strong'], ['fighter', 'normal']]) add(t, r, swarm);
+      for (const [t, r] of [['carrier', 'strong'], ['frigate', 'normal'], ['fighter', 'epic'], ['scout', 'normal'], ['heavy', 'normal'], ['gunboat', 'strong']]) add(t, r, null);
+      testFleets.push(strike, wolves, swarm);
+      // the armory: every weapon model (guns and specials) once for each hull size, at the lowest rarity that rolls it, to swap in
+      for (const z of ['S', 'M', 'L']) for (const [k, m] of Object.entries(DATA.weaponModels)) if (m.weight > 0) G.armory.push(Ships.makeWeapon(z, m.from || 'normal', null, k));
+      // blueprints (v0.112): enough of each rarity to build and to trade up
+      G.blueprints = { normal: 120, strong: 12, epic: 3, legendary: 10, omega: 2 };
+      // special weapons (v0.102): the Ash Lance's Epic Frigate carries a Virus SLCM (the others are in the armory)
+      const frig = Ships.fleetShips(strike).find((s) => s.type === 'frigate');
+      if (frig) frig.weapons[frig.weapons.length - 1] = Ships.makeWeapon('M', frig.rarity, null, 'virus');
+    }
 
     this.simulate(this.startCycle);
     // the simulated Cycles spend the stores, so the tester starts with full stores again, and with a fresh raid to try a defense battle
@@ -86,7 +173,7 @@ const Tester = {
     const legends = Officers.legendsLeft();
     hire(fresh.o1); hire(legends.length ? Officers.legendDef(U.pick(legends)) : fresh.o2);
     const idleOfficers = Object.keys(G.officers).filter((k) => !Ships.officerFleet(k));
-    for (const f of [strike, wolves, swarm]) if (G.fleets.includes(f) && !f.officer && idleOfficers.length) f.officer = idleOfficers.shift();
+    for (const f of testFleets) if (G.fleets.includes(f) && !f.officer && idleOfficers.length) f.officer = idleOfficers.shift();
     // the Graveyard (Learning): two fallen ships to revive
     for (const [t, r] of [['frigate', 'epic'], ['destroyer', 'strong']]) { const sh = Ships.make(t, { rarity: r }); sh.paid = Ships.buildCost(sh.size); Ships.bury(sh, 'a test battle'); }
     // pity: one Normal hull short of the guaranteed Strong one (DATA.pity.hard)
@@ -101,7 +188,18 @@ const Tester = {
     this.fixCaps(); // again: the Combat AI's Compute, new fleets and sites can push a capacity over
     G.tester = true;
     G.log = [];
-    Log.add('Tester mode: ' + out.length + ' extra colonies with random buildings; the Home Guard and three fleets (mixed, full, a 7-ship swarm), officers incl. a Legend, special weapons (a Virus on the Ash Lance), every weapon model in every size in the armory, the Graveyard, a raid on its way, Economy and Combat AI researched.');
+    const shipNote = opts.ships ? Object.values(opts.ships).reduce((a, b) => a + b, 0) + ' test ships (' + Object.entries(opts.ships).filter(([, n]) => n).map(([r, n]) => n + ' ' + DATA.shipRarities[r].name).join(', ') + ') in ' + testFleets.length + ' fleets and the hangar'
+      : 'the Home Guard and three fleets (mixed, full, a 7-ship swarm)';
+    Log.add('Tester mode: ' + out.length + ' extra colonies with random buildings; ' + shipNote + ', officers incl. a Legend, special weapons (a Virus SLCM), every weapon model in every size in the armory, the Graveyard, a raid on its way, Economy and Combat AI researched.');
+  },
+
+  // Hull types the shipyards build (no monsters or structures).
+  hullTypes() { return Object.keys(DATA.shipTypes).filter((k) => !DATA.shipTypes[k].monster && !DATA.shipTypes[k].structure); },
+  // How many fleets a list of ship sizes (in slots, largest first) fills, first fit.
+  pack(sizes) {
+    const bins = [];
+    for (const k of sizes) { const b = bins.find((x) => x.n < DATA.fleetMax && x.used + k <= DATA.fleetSlots); if (b) { b.n++; b.used += k; } else bins.push({ n: 1, used: k }); }
+    return bins.length;
   },
 
   // Runs n Cycles with the same turn order as Game.endCycle, but without the screen or sounds: production,

@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.114.0**.
+Version at the time of writing: **v0.115.0**.
 
 ---
 
@@ -775,6 +775,12 @@ follows. It can be skipped and replayed from Settings.
   Normal-hull pity one short of its guarantee, two construction sites, a raid on its way built like real raids
   (`AI.composeRaid`), and capacities topped up last so nothing rations. It never earns achievements and never touches
   the real save.
+  **Setup** (v0.115): a window opens over the first tester game and before every regenerate (Settings → New
+  galaxy): **extra colonies** (0–12, default 3) and **ships per rarity** (Normal to Omega, 0–40 each), with presets
+  *Showcase* (the fleets above, the default), *Mixed*, *Elite* and *No ships*. Custom ships get random hulls, largest
+  first, packed into as few fleets as fit, with an Orbital Shipyard for each fleet as far as the colonies have orbit
+  room; what doesn't fit waits in the hangar, and the first Medium hull carries the Virus SLCM. The choice is kept in
+  the browser (`voyager_tester_setup`) for the next regenerate.
 - **Playtest bot** (`js/botlab.js`): a scripted player that expands steadily, balances its economy, builds a fleet
   once raids are near, defends with its most rested fleet, attacks weak targets and fights on auto. It runs two ways:
   headless with `tools/playtest/playtest.py`, and in the game as the **Bot Lab** (tester mode only): pick

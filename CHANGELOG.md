@@ -5,6 +5,8 @@ Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown 
 
 
 
+## 0.115.0 — 2026-12-03
+- **Tester setup**: tester mode now asks how to build its game, on first open and on every regenerate: the number of extra colonies (0–12) and how many ships of each rarity (0–40 each), with presets Showcase (the old fixed fleets, still the default), Mixed, Elite and No ships. Custom ships get random hulls and are packed into fleets, with a shipyard per fleet where colonies have room; the rest wait in the hangar. The last setup is remembered for the next regenerate.
 ## 0.114.0 — 2026-12-03
 - Something new in the Shipyard and the Weapon Forge. Secret by design: the game doesn't mention it anywhere (details with the data, `DATA.shipRarities`).
 ## 0.113.0 — 2026-12-03
