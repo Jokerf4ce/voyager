@@ -3,7 +3,8 @@
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
 
-
+## 0.116.0 — 2026-12-03
+- Changed coloring for void in `js/data.js`, `css/style.css`
 
 ## 0.116.0 — 2026-12-03
 - **Five more designs for every ship type** (26 each): scouts (dragonfly, hourglass, sickle, lattice, jellyfish), fighters (swallowtail, kestrel, needle trio, leaf, pincer), heavy fighters (ox, lamprey, stacked barge, chevrons, rail rider), corvettes (lancehead, sail runner, tri-drive, keel blade, arc pincer), frigates (terraced wedge, ladder, cathedral prow, drum, skeleton), gunboats (mortar nest, battering ram, twin towers, space tank, mace), destroyers (arrow, double blade, barbed, catamaran, lighthouse), battleships (ring citadel, triple hull, spine of guns, galleon, anchor) and carriers (angled deck, beehive, catapult, whale, nest). New ships roll one of them; ships you already have keep their look.

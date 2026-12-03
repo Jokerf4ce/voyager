@@ -11,7 +11,7 @@
   --gold: #d0a020;
   --blood: #a02a2a;
   --toxic: #7fbf3f;
-  --void: #a35ad9;
+  --void: #12082c;
   --font-head: 'Silkscreen', 'Courier New', monospace;
   --font-body: 'VT323', 'Courier New', monospace;
 }
@@ -1244,8 +1244,8 @@ body.touring [data-dragship] { cursor: not-allowed; }
 @media (max-width: 600px) { .bprow { grid-template-columns: 1fr; } .bprow .bpname { grid-row: auto; } }
 
 /* the hidden rarity (v0.114): a slow violet pulse, darker than anything else */
-.r-void { box-shadow: 0 0 0 2px #000, 0 0 20px #7a4cff, inset 0 0 18px #2a1060; animation: voidpulse 2.4s ease-in-out infinite; }
-@keyframes voidpulse { 50% { box-shadow: 0 0 0 2px #000, 0 0 30px #a080ff, inset 0 0 26px #3a1880; } }
+.r-void { box-shadow: 0 0 0 2px #000, 0 0 20px #12082c, inset 0 0 18px rgb(40, 29, 61); animation: voidpulse 2.4s ease-in-out infinite; }
+@keyframes voidpulse { 50% { box-shadow: 0 0 0 2px #000, 0 0 30px #12082c, inset 0 0 26px #201f22; } }
 .board .scard.r-void { animation: none; }
 .reveal.r-void { background: radial-gradient(circle at 20% 40%, #1a0e30, #08060e 70%); }
 .splash.r-void .sp-rarity { animation: sp-word .9s steps(8) both .2s, sp-glitch 2.2s steps(1) infinite 1.2s; color: #b090ff; }

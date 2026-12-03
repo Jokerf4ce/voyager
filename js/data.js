@@ -210,7 +210,7 @@ DATA.shipRarities = {
 // (DATA.shipRarities.void) still works for a ship or weapon that has it. Only your own shipyard and Weapon Forge roll
 // it (Ships.voidChance): base 0.01 %, +perAdvfab for every level of Advanced Ship Fabrication. Never traded, never a
 // blueprint, never on an enemy. Don't name it in the game's texts or the tutorial.
-Object.defineProperty(DATA.shipRarities, 'void', { enumerable: false, value: { name: 'Void', rate: 0, mult: 3.6, color: '#8a5cff', extraSlot: true, secret: true } });
+Object.defineProperty(DATA.shipRarities, 'void', { enumerable: false, value: { name: 'Void', rate: 0, mult: 3.6, color: '#12082c', extraSlot: true, secret: true } });
 DATA.voidRarity = { base: 0.0001, perAdvfab: 0.00005 };
 
 // Weapons: physical hits hull hard and bounces off shields; energy strips shields but barely scratches hull.
