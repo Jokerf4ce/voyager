@@ -149,7 +149,15 @@ def test_size(browser, base, size, run, labs):
     if started:
         page.wait_for_timeout(300)
         if not phone:
-            fit = page.evaluate("(() => { const b = document.getElementById('board'); return b ? b.scrollHeight <= b.clientHeight + 2 : false; })()")
+            # re-checked for up to 1.5 s (fonts and the first animation frame can still be settling), and the sizes are
+            # printed when it fails, so an occasional miss shows what overflowed
+            sizes = None
+            for _ in range(6):
+                sizes = page.evaluate("(() => { const b = document.getElementById('board'); return b ? [b.scrollHeight, b.clientHeight] : null; })()")
+                if sizes and sizes[0] <= sizes[1] + 2: break
+                page.wait_for_timeout(250)
+            fit = bool(sizes) and sizes[0] <= sizes[1] + 2
+            if not fit: print(f'    board scrollHeight/clientHeight: {sizes}')
             run.check(size, 'battle: board fits the screen', fit)
         run.shot(page, size, 'battle')
         # play until it is your turn, then fire, then plan and confirm a move on a later turn
