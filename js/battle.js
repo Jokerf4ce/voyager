@@ -880,6 +880,8 @@ const Battle = {
     if (b.kind === 'attack' && s.guard) s.guard.ships = survivors;
     if (b.kind === 'defend') b.threat.ships = survivors;
 
+    // the enemy's name, read before a capture changes the system's owner (it read "The Last Covenant" after a capture)
+    const enemyName = b.kind === 'attack' ? (s.guard && s.guard.name) || (DATA.factions[s.owner] || {}).name || 'Pirates' : b.threat.name;
     const won = result === 'win';
     let outcome = '', gains = { res: {}, weapons: [], blueprints };
     if (won) {
@@ -917,6 +919,14 @@ const Battle = {
           G.stats.coloniesTaken++;
           Explore.reveal(s.id);
           outcome += ` ${s.name} falls to the Covenant. Survivors of ${DATA.factions[old].name} are put to work.`;
+          // v0.127: an empire's headquarters: the spoils, and the empire is broken
+          if (G.ai[old] && G.ai[old].homeId === s.id && !G.ai[old].hqFallen) {
+            const f = AI.hqFall(old, s);
+            outcome += f.text;
+            for (const [k, v] of Object.entries(f.res)) gains.res[k] = (gains.res[k] || 0) + v;
+            for (const [r, n] of Object.entries(f.bp)) blueprints[r] = (blueprints[r] || 0) + n;
+            gains.weapons = [...(gains.weapons || []), ...f.weapons];
+          }
         } else {
           s.guard = null;
           outcome += ` ${s.name} is clear.`;
@@ -931,7 +941,6 @@ const Battle = {
         outcome = `Defeat. ☠ ${s.name} has fallen to ${DATA.factions[att].name}. Its people will not be seen again.`;
       } else outcome = result === 'retreat' ? 'Your ships withdraw.' : result === 'draw' ? 'Neither side breaks. Your ships withdraw.' : 'Defeat. Your ships are gone, and so are their crews.';
     }
-    const enemyName = b.kind === 'attack' ? (s.guard && s.guard.name) || (DATA.factions[s.owner] || {}).name || 'Pirates' : b.threat.name;
     if (Object.keys(blueprints).length) outcome += ` Blueprints recovered: ${Ships.bpText(blueprints)}.`;
     this.say(outcome);
     const rep = { c: G.cycle, sys: s.name, enemy: enemyName, myLost, theirLost, outcome, won, lost: !won, gains: gains.res, blueprints };

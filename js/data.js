@@ -294,7 +294,11 @@ DATA.raidOmega = { from: 60, perCycle: 0.0001, max: 0.015, escortMax: 'epic' };
 DATA.hq = { min: 1000, lead: 1.1, slack: 0.03, sizes: ['L', 'L', 'M', 'S', 'S'],
   // v0.126.3: once you have charted `relocateAfter` systems and an empire's headquarters is still uncharted, it moves its
   // seat of power to one of its worlds you have charted (once per empire), so a long game always gets to the endgame.
-  relocateAfter: 60 };
+  relocateAfter: 60,
+  // v0.127: when you take an empire's headquarters: a randomized spoils haul (each a [min, max] roll), its raids
+  // weaker (× raid power) for the rest of the game, and one of its worlds breaking away every `loseEvery` Cycles.
+  fallen: { raid: 0.6, loseEvery: 3,
+    spoils: { res: [500, 1500], crypto: [6, 15], weapons: [2, 4], bp: { omega: [0, 2], legendary: [2, 4], epic: [3, 6] } } } };
 DATA.raidScale = { rise: 0.15, fall: 0.02, creep: 0.002, floor: 55, spread: 0.15, starterGrace: 25, mixed: 0.96, largeFrom: 400 }; // largeFrom (v0.104): a raid of at least this power always brings a Large ship // starterGrace: Cycles the starting fleet is left out of your strength
 
 // Difficulty, chosen when a new game starts (G.difficulty; old saves count as 'learning'). It can't be changed later.

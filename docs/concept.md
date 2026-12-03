@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.126.4**.
+Version at the time of writing: **v0.127.0**.
 
 ---
 
@@ -574,7 +574,14 @@ the Overview's Xenos panel gives the augurs' bearing on it from the Ark-Home (co
 lane), and once charted its name with a Star Map button. **Moving the seat** (v0.126.3, `DATA.hq.relocateAfter`):
 once you have charted 60 systems and an empire's headquarters is still uncharted, it moves (once per empire) to the
 empire's charted colony nearest the old seat, which gets the Citadel Guard; the old seat keeps an ordinary garrison.
-Checked on every load too, so long-running saves get it at once. Generation check: in 30 new galaxies both headquarters were
+Checked on every load too, so long-running saves get it at once.
+**Taking a headquarters** (v0.127, `DATA.hq.fallen`, `AI.hqFall`): besides the usual capture and salvage, its vaults
+are yours, rolled at random: **500–1,500 each of Metals, Rare Minerals, Organics, Electronics and Chemicals**,
+**6–15 Crypto Shards**, **0–2 Omega, 2–4 Legendary and 3–6 Epic blueprints** and **2–4 weapons** (Legendary, or Omega
+three times in ten, any size), all listed in the battle report. The empire is **broken** for the rest of the game: it
+no longer expands, its raids are built to **×0.6** the usual power, and **every 3 Cycles one of its worlds breaks
+away** (the colony scatters, the system stands empty and can be settled; never a system in a battle). Its last world
+going ends it. A broken empire never gets a headquarters again, even if it retakes the old seat. Generation check: in 30 new galaxies both headquarters were
 7–15 jumps from home and always reachable. It costs the empire ore
 about as the old home garrison did (60 per rebuild, now and then a ship's price in upkeep), so raids are paid for as
 before (playtest, Commander, 8 games each: raids defended 45/102 against 44/107 without it).

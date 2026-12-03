@@ -29,7 +29,41 @@ const AI = {
 
   // ---------- headquarters (v0.124, DATA.hq) ----------
   // The empire whose headquarters this system is (still held by it), or null (v0.126.2).
-  hqOf(s) { return this.ids.find((id) => G.ai[id] && G.ai[id].alive && G.ai[id].homeId === s.id && s.owner === id) || null; },
+  hqOf(s) { return this.ids.find((id) => G.ai[id] && G.ai[id].alive && !G.ai[id].hqFallen && G.ai[id].homeId === s.id && s.owner === id) || null; },
+
+  // ---------- a fallen headquarters (v0.127, DATA.hq.fallen) ----------
+  // You took an empire's headquarters: the spoils (randomized), and the empire is broken for good. Returns
+  // { text, res, bp, weapons } for the battle report.
+  hqFall(id, s) {
+    const ai = G.ai[id], F = DATA.hq.fallen.spoils, roll = ([a, b]) => U.randInt(a, b);
+    ai.hqFallen = true; ai.fallenAt = G.cycle;
+    const res = {};
+    for (const k of ['metal', 'rare', 'organics', 'electronics', 'chemicals']) { res[k] = roll(F.res); G.res[k] += res[k]; }
+    res.crypto = roll(F.crypto); G.res.crypto = Math.round((G.res.crypto + res.crypto) * 100) / 100;
+    const bp = {}, store = Ships.bp();
+    for (const [r, span] of Object.entries(F.bp)) { const n = roll(span); if (n) { bp[r] = n; store[r] = (store[r] || 0) + n; } }
+    const weapons = [];
+    for (let i = roll(F.weapons); i > 0; i--) {
+      const w = Ships.makeWeapon(U.pick(['S', 'M', 'L']), Math.random() < 0.3 ? 'omega' : 'legendary');
+      weapons.push(`${DATA.shipRarities[w.rarity].name} ${w.name}${Ships.armoryAdd(w) ? '' : ' (auto-scrapped)'}`);
+    }
+    Log.add(`♛ The headquarters of ${DATA.factions[id].name} has fallen at ${s.name}! Its vaults are yours, its raids will be weaker, and its worlds will break away one by one.`, 'mythic');
+    const text = ` ♛ The headquarters of ${DATA.factions[id].name} has fallen! Spoils: ${Object.entries(res).map(([k, v]) => `${v} ${DATA.resources[k].name}`).join(', ')}; ${Ships.bpText(bp)} blueprints; ${weapons.join(', ')}. Its raids are weaker from now on (×${DATA.hq.fallen.raid}), and every ${DATA.hq.fallen.loseEvery} Cycles one of its worlds breaks away.`;
+    return { text, res, bp, weapons };
+  },
+  // Each Cycle, a broken empire loses one of its worlds every DATA.hq.fallen.loseEvery Cycles: the colonists scatter and
+  // the system stands empty (never one you are fighting over right now). Its last world going ends the empire.
+  hqCollapse(id) {
+    const ai = G.ai[id];
+    if (!ai || !ai.alive || !ai.hqFallen || (G.cycle - ai.fallenAt) <= 0 || (G.cycle - ai.fallenAt) % DATA.hq.fallen.loseEvery) return null;
+    const owned = G.systems.filter((s) => s.owner === id && !(G.battle && G.battle.sys === s.id) && !G.fleets.some((f) => f.mission && f.mission.target === s.id && f.mission.phase === 'battle'));
+    if (!owned.length) return null;
+    const s = U.pick(owned);
+    for (const p of s.planets) if (p.colony) p.colony = null;
+    s.owner = null; s.guard = null; s.projectBuild = [];
+    if (s.explored || Explore.isSeen(s.id)) Log.add(`${s.name} breaks away from ${DATA.factions[id].name}: with its headquarters gone, the colony scatters and the system stands empty.`, 'good');
+    return s;
+  },
   // Where an empire's headquarters lies seen from the Ark-Home: a compass direction and the jumps along every lane.
   hqHint(id) {
     const h = G.systems[G.ai[id].homeId], home = G.systems[G.homeId];
@@ -132,7 +166,7 @@ const AI = {
       for (const s of owned) if (s.guard) for (const sh of s.guard.ships) sh.hullNow = Math.min(sh.hull, sh.hullNow + Math.ceil(sh.hull * 0.1));
 
       // Expand to neighbouring empty, unguarded systems.
-      if (ai.ore >= 55 && Math.random() < 0.2) {
+      if (!ai.hqFallen && ai.ore >= 55 && Math.random() < 0.2) { // a broken empire (v0.127) no longer expands
         const targets = new Set();
         for (const s of owned) for (const n of s.lanes) { const t = G.systems[n]; if (!t.owner && !Missions.guard(t)) targets.add(n); }
         if (targets.size) {
@@ -147,6 +181,7 @@ const AI = {
       // The headquarters keeps its Citadel Guard ahead of your best fleet (v0.124, DATA.hq). It still costs ore, about
       // what the old home garrison's reinforcements and refits did, so raids are paid for as before: a rebuild takes up
       // to 60, and the Citadel's upkeep a ship's price now and then.
+      this.hqCollapse(id); // v0.127: a broken empire loses a world every few Cycles
       this.hqRelocate(id); // v0.126.3
       if (this.hqGuard(id)) ai.ore = Math.max(0, ai.ore - 60);
       if (ai.ore > 90 && Math.random() < 0.2) ai.ore -= this.shipCost[this.pickSize()];
@@ -169,7 +204,7 @@ const AI = {
       const R = this.raids();
       if (this.raidsOpen() && !G.threats.some((t) => t.owner === id) && G.cycle - (ai.lastRaid || -999) >= R.cooldown
           && Math.random() < R.chance * (ai.aggro + aggro)) {
-        const ships = this.composeRaid(id, this.raidPower()), n = ships.length;
+        const ships = this.composeRaid(id, this.raidPower() * (ai.hqFallen ? DATA.hq.fallen.raid : 1)), n = ships.length; // v0.127: a broken empire raids weaker
         const cost = Math.round(Ships.groupPower(ships) / 5);
         const target = this.pickTarget(id);
         if (target && ai.ore >= cost) {

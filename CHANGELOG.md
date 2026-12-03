@@ -2,6 +2,9 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.127.0 — 2026-12-04
+- **Taking an enemy headquarters breaks the empire.** You get its vaults, rolled at random: 500–1,500 each of Metals, Rare Minerals, Organics, Electronics and Chemicals, 6–15 Crypto Shards, 0–2 Omega, 2–4 Legendary and 3–6 Epic blueprints, and 2–4 Legendary or Omega weapons, all in the battle report. From then on the empire stops expanding, its raids are 40 % weaker, and every 3 Cycles one of its worlds breaks away and stands empty, until nothing is left.
+- Fix: a battle report after capturing a system named the enemy as "The Last Covenant" (it read the name after the system had changed hands).
 ## 0.126.4 — 2026-12-04
 - **Home systems stand out**: every faction's seat (your Ark-Home and each alien headquarters you have charted) now has a ring with four spikes around its star in the faction's colour and a larger label (**♛ HOME**, **♛ CHORUS HQ**, **♛ REMNANT HQ**), and shows on the minimap as a crowned, outlined square.
 ## 0.126.3 — 2026-12-04
