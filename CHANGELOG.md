@@ -2,8 +2,9 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.112.2 — 2026-12-03
 
-
+- rearrange panels `js/ui-ships.js`
 
 ## 0.112.1 — 2026-12-03
 - **Code cleanup: `js/ui.js` split into modules** (no change to what you see). The 1,090-line file held the UI state, the render loop, tooltips, generic widgets, game display pieces and ten screens. Now: `ui.js` is the core (state, screen registry, render loop, top bar, menu, modal), `ui-widgets.js` holds generic building blocks, `ui-parts.js` the game display pieces, and the screens live in `ui-map.js`, `ui-colonies.js`, `ui-empire.js`, `ui-stats.js`, `ui-trade.js`, `ui-settings.js` and `ui-botlab.js`, each extending `UI` like `ui-ships.js` already did.

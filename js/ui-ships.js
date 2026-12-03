@@ -326,7 +326,7 @@ Object.assign(UI, {
     const hangar = Ships.hangar().sort((a, b) => sortFn(a, b) || a.built - b.built || String(a.id).localeCompare(String(b.id)));
     const cap = Ships.hangarCap(), full = hangar.length >= cap;
     const up = Ships.upkeep();
-    const left = this.shipyardPanel() + this.blueprintPanel() + this.panel('Fleets', `<p class="small muted">Drag a ship onto a fleet slot or into the hangar (or click it, then click a free slot). A ship's position is its <b>lane in battle</b>: it shoots the enemy opposite first, so put your heaviest guns where they face the biggest threats. Fleets on a mission can't be changed. A fleet has ${this.fleetRule()}, so five Medium ships fit, or three Large and a Small, or seven Small, or a mix. Fleets: <b>${Ships.fleetCount()} of ${Ships.fleetCap()}</b> (one per Orbital Shipyard${Ships.fleetCount() > Ships.fleetCap() ? '; you keep the ones you have, but no new fleet until you build more shipyards' : ''}). Send fleets out from the Star Map.</p>
+    const left = this.shipyardPanel() + this.panel('Fleets', `<p class="small muted">Drag a ship onto a fleet slot or into the hangar (or click it, then click a free slot). A ship's position is its <b>lane in battle</b>: it shoots the enemy opposite first, so put your heaviest guns where they face the biggest threats. Fleets on a mission can't be changed. A fleet has ${this.fleetRule()}, so five Medium ships fit, or three Large and a Small, or seven Small, or a mix. Fleets: <b>${Ships.fleetCount()} of ${Ships.fleetCap()}</b> (one per Orbital Shipyard${Ships.fleetCount() > Ships.fleetCap() ? '; you keep the ones you have, but no new fleet until you build more shipyards' : ''}). Send fleets out from the Star Map.</p>
         <div class="small">${Ships.all().length} ships · upkeep <b class="res-metal">${U.fmt1(up)}</b> Metals + <b class="res-chemicals">${U.fmt1(up * DATA.upkeep.chemShare)}</b> Chemicals per Cycle${G.unpaid ? ' · <span class="bad">unpaid: no repairs</span>' : ''}</div>
         ${fleets || '<p class="muted">No fleets. Build ships in the Shipyard above.</p>'}`) +
       this.panel(`Hangar <span class="${hangar.length > cap ? 'bad' : full ? 'res-power' : 'muted'}">${hangar.length} / ${cap}</span>`, `
@@ -335,15 +335,16 @@ Object.assign(UI, {
         <div class="cardrow wrap hangar-drop" data-dropship="hangar">${hangar.map((sh) => cardOf(sh)).join('')}
         ${sel && selFleet && !selFleet.mission && !full ? this.emptySlot('assign', `${sel.id}|hangar`, '＋ to hangar') : ''}</div>
         ${hangar.length ? '' : '<p class="muted small">Empty. New ships join a fleet at home with room, or wait here. Drop a ship here to take it out of its fleet.</p>'}`) +
-      this.graveyardPanel() +
       this.autoScrapPanel() +
-      this.weaponScrapPanel() +
-      this.panel(`Officers (${Ships.officers().length})`, `<p class="small muted">Each fleet can be led by one officer (＋ Officer on the fleet). Passives apply to its ships in battle; the ★ ability is used once per battle.</p>
-        <div class="ocards">${Ships.officers().map((k) => { const f = Ships.officerFleet(k); return this.officerCard(k, { foot: `<small class="${f ? 'good' : 'muted'}">${f ? `Leads ${U.esc(f.name)}` : 'Not leading a fleet'}</small>` }); }).join('')}</div>`) +
+      this.blueprintPanel() +
+      this.graveyardPanel() +
       this.panel(`Armory (${G.armory.length})`, G.armory.length ? ['S', 'M', 'L'].map((z) => {
         const ws = G.armory.filter((w) => w.size === z);
         return ws.length ? `<div class="kv"><span>${DATA.sizes[z].name}</span><span class="wlist">${ws.map((w) => this.weaponChip(w)).join('')}</span></div>` : '';
-      }).join('') : '<p class="muted small">No spare weapons. Salvage wrecks, use the Weapon Forge, or swap a weapon out of a ship. (Scrapping a ship destroys its weapons.)</p>');
+      }).join('') : '<p class="muted small">No spare weapons. Salvage wrecks, use the Weapon Forge, or swap a weapon out of a ship. (Scrapping a ship destroys its weapons.)</p>') +
+      this.weaponScrapPanel() +
+      this.panel(`Officers (${Ships.officers().length})`, `<p class="small muted">Each fleet can be led by one officer (＋ Officer on the fleet). Passives apply to its ships in battle; the ★ ability is used once per battle.</p>
+        <div class="ocards">${Ships.officers().map((k) => { const f = Ships.officerFleet(k); return this.officerCard(k, { foot: `<small class="${f ? 'good' : 'muted'}">${f ? `Leads ${U.esc(f.name)}` : 'Not leading a fleet'}</small>` }); }).join('')}</div>`);
     // the ship panel: beside the lists on wide screens; on phones a sheet over the bottom of the screen (✕ closes it)
     return `<div class="fleetscreen"><div>${left}</div><aside class="side ${sel ? 'has-ship' : 'no-ship'}">${sel ? `<button class="icon-btn sheet-close" data-act="selship" data-a="${sel.id}" title="Close">✕</button>${this.shipDetail(sel)}` : this.panel('Ship', '<p class="muted">Select a ship to see its stats, refit its weapons or move it.</p>')}</aside></div>`;
   },
