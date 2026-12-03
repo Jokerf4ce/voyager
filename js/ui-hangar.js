@@ -192,7 +192,7 @@ Object.assign(UI, {
     return {
       built:  { label: 'Newest', fn: (a, b) => b.built - a.built },
       hull:   { label: 'Hull', fn: (a, b) => size[b.size] - size[a.size] || DATA.shipTypes[a.type].name.localeCompare(DATA.shipTypes[b.type].name) },
-      rarity: { label: 'Rarity', fn: (a, b) => rar.indexOf(b.rarity) - rar.indexOf(a.rarity) },
+      rarity: { label: 'Rarity', fn: (a, b) => Ships.rarityRank(b.rarity) - Ships.rarityRank(a.rarity) },
       power:  { label: 'Power', fn: (a, b) => Ships.groupPower([b]) - Ships.groupPower([a]) },
       type:   { label: 'Type', fn: (a, b) => DATA.shipTypes[a.type].name.localeCompare(DATA.shipTypes[b.type].name) },
       name:   { label: 'Name', fn: (a, b) => a.name.localeCompare(b.name) },
@@ -239,14 +239,14 @@ Object.assign(UI, {
     if (!el || !ship) return;
     this.splash = ship.id;
     const t = DATA.shipTypes[ship.type], rar = DATA.shipRarities[ship.rarity] || DATA.shipRarities.normal;
-    const glow = ship.rarity === 'omega' ? '#ff4040' : ship.rarity === 'normal' ? '#d8d0c0' : rar.color;
+    const glow = ship.rarity === 'void' ? '#b090ff' : ship.rarity === 'omega' ? '#ff4040' : ship.rarity === 'normal' ? '#d8d0c0' : rar.color;
     const fleet = !ship.scrapped && Ships.fleetOf(ship.id);
     const where = ship.scrapped ? '<span class="bad">Auto scrap: broken up for parts right away.</span>'
       : fleet ? `Joined <b>${U.esc(fleet.name)}</b>.` : 'Waiting in the hangar.';
     const why = Ships.blocker(ship.size);
     const qc = ship.quality >= 110 ? 'hi' : ship.quality <= 90 ? 'lo' : '';
     const stat = (icon, val, label) => `<span title="${label}"><i>${icon}</i>${val}</span>`;
-    const rare = ['epic', 'legendary', 'omega'].includes(ship.rarity);
+    const rare = ['epic', 'legendary', 'omega', 'void'].includes(ship.rarity);
     el.innerHTML = `<div class="splash r-${ship.rarity} ${rare ? 'rare' : ''}" style="--rc:${rar.color};--glow:${glow}" role="dialog" aria-label="New ship">
       ${rare ? '<div class="sp-rays"></div>' : ''}<div class="sp-flash"></div>
       <div class="sp-box">
@@ -267,7 +267,7 @@ Object.assign(UI, {
     this.splashAt = Date.now();
     if (typeof Sfx !== 'undefined') {
       Sfx.play('reveal');
-      if (rare) setTimeout(() => Sfx.play('rare', { rate: ship.rarity === 'omega' ? 0.84 : ship.rarity === 'legendary' ? 1.12 : 1 }), 380);
+      if (rare) setTimeout(() => Sfx.play('rare', { rate: ship.rarity === 'void' ? 0.6 : ship.rarity === 'omega' ? 0.84 : ship.rarity === 'legendary' ? 1.12 : 1 }), 380);
     }
   },
 

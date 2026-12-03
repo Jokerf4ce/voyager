@@ -25,8 +25,8 @@ const Achievements = {
     flawless: ['Not One Lost', '✠', 'Beat five enemy ships in one battle without losing a ship.', 1, (g) => (g.stats.flawless || 0) >= 1],
 
     // (the starting fleet's Epic doesn't count)
-    epic: ['Epic Hull', '◆', 'Build or buy an Epic ship.', 0.25, () => Ships.all().some((s) => !s.starter && ['epic', 'legendary', 'omega'].includes(s.rarity))],
-    legend: ['Legend of the Void', '◆', 'Own a Legendary ship.', 1, () => Ships.all().some((s) => !s.starter && ['legendary', 'omega'].includes(s.rarity))],
+    epic: ['Epic Hull', '◆', 'Build or buy an Epic ship.', 0.25, () => Ships.all().some((s) => !s.starter && ['epic', 'legendary', 'omega', 'void'].includes(s.rarity))],
+    legend: ['Legend of the Void', '◆', 'Own a Legendary ship.', 1, () => Ships.all().some((s) => !s.starter && ['legendary', 'omega', 'void'].includes(s.rarity))],
     omega: ['Omega', 'Ω', 'Own an Omega ship.', 3, () => Ships.all().some((s) => !s.starter && s.rarity === 'omega')],
     armada: ['Armada', '➤', 'Own 20 ships.', 1, () => Ships.all().length >= 20, () => [Ships.all().length, 20]],
 

@@ -205,6 +205,13 @@ DATA.shipRarities = {
   legendary: { name: 'Legendary', rate: 0.01,   mult: 1.75, color: '#db8432',   extraSlot: true },
   omega:     { name: 'Omega',     rate: 0.001,  mult: 2.2,  color: '#440b11',   extraSlot: true },
 };
+// SECRET (v0.114): Void, far above Omega. Hidden from every list on purpose: it is not enumerable, so the rarity rates,
+// Blueprints, scrap filters, trading posts, raids, pirates, the Hunt and the Combat Lab never see it, while a lookup
+// (DATA.shipRarities.void) still works for a ship or weapon that has it. Only your own shipyard and Weapon Forge roll
+// it (Ships.voidChance): base 0.01 %, +perAdvfab for every level of Advanced Ship Fabrication. Never traded, never a
+// blueprint, never on an enemy. Don't name it in the game's texts or the tutorial.
+Object.defineProperty(DATA.shipRarities, 'void', { enumerable: false, value: { name: 'Void', rate: 0, mult: 3.6, color: '#8a5cff', extraSlot: true, secret: true } });
+DATA.voidRarity = { base: 0.0001, perAdvfab: 0.00005 };
 
 // Weapons: physical hits hull hard and bounces off shields; energy strips shields but barely scratches hull.
 DATA.damageTypes = {

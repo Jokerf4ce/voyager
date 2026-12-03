@@ -20,6 +20,11 @@ const Ships = {
     out.normal += Math.max(0, 1 - Math.min(1, acc)); // rounding: whatever the rates leave goes to Normal
     return out;
   },
+  // A rarity's rank for comparisons: its place in DATA.shipRarities, and the hidden Void above them all.
+  rarityRank(r) { return r === 'void' ? Object.keys(DATA.shipRarities).length : Object.keys(DATA.shipRarities).indexOf(r); },
+  // The chance that a hull from your shipyard or a weapon from your forge comes out Void (secret, DATA.voidRarity).
+  voidChance() { return DATA.voidRarity.base + DATA.voidRarity.perAdvfab * Research.level('advfab'); },
+
   rollRarity(bias = 0) {
     // bias > 0 shifts the odds toward better rarities (used for alien ships late in the game)
     const list = Object.entries(DATA.shipRarities).reverse(); // omega first
@@ -41,8 +46,8 @@ const Ships = {
   makeWeapon(size, rarity = 'normal', kindBias = null, modelKey = null) {
     if (!modelKey) {
       // only models this rarity may carry (DATA.weaponModels[].from), then the faction's kind bias
-      const order = Object.keys(DATA.shipRarities), ri = order.indexOf(rarity);
-      const allowed = Object.entries(DATA.weaponModels).filter(([, m]) => m.weight > 0 && order.indexOf(m.from || 'normal') <= ri);
+      const ri = this.rarityRank(rarity);
+      const allowed = Object.entries(DATA.weaponModels).filter(([, m]) => m.weight > 0 && this.rarityRank(m.from || 'normal') <= ri);
       let pool = allowed.filter(([, m]) => !kindBias || Math.random() < 0.25 || m.kind === kindBias);
       if (!pool.length) pool = allowed;
       const total = pool.reduce((a, [, m]) => a + m.weight, 0);
@@ -222,6 +227,7 @@ const Ships = {
     // pity (DATA.pity): Normal hulls in a row raise the odds; at the hard limit the hull is at least Strong
     const pity = G.pity || (G.pity = { normals: 0, reliefUsed: false });
     let rarity = this.rollRarity(this.buildBias());
+    if (Math.random() < this.voidChance()) rarity = 'void';
     const forced = rarity === 'normal' && pity.normals + 1 >= DATA.pity.hard;
     if (forced) rarity = 'strong';
     pity.normals = rarity === 'normal' ? pity.normals + 1 : 0;
@@ -243,7 +249,7 @@ const Ships = {
   forge(size) {
     if (!this.unlocked(size) || !Colonies.canAfford(State.cost(DATA.forge.cost))) return null;
     Colonies.pay(State.cost(DATA.forge.cost));
-    const w = this.makeWeapon(size, this.rollRarity());
+    const w = this.makeWeapon(size, Math.random() < this.voidChance() ? 'void' : this.rollRarity());
     Log.add(`The forge spits out a ${DATA.shipRarities[w.rarity].name} ${w.name} (${DATA.sizes[size].name}).`, w.rarity === 'normal' ? '' : 'good');
     this.armoryAdd(w);
     return w;
@@ -351,7 +357,7 @@ const Ships = {
   },
   scrapMatches(ship, f = this.scrapFilter()) {
     const order = Object.keys(DATA.shipRarities), fl = this.fleetOf(ship.id);
-    if (ship.rarity === 'omega' || order.indexOf(ship.rarity) > order.indexOf(f.rarity)) return false;
+    if (ship.rarity === 'omega' || ship.rarity === 'void' || order.indexOf(ship.rarity) > order.indexOf(f.rarity)) return false;
     if (!f.sizes.includes(ship.size)) return false;
     if (f.quality && !(ship.quality < f.quality)) return false;
     if (fl && (!f.fleets || fl.mission)) return false;
@@ -393,7 +399,7 @@ const Ships = {
   },
   weaponScrapMatches(w, f = this.weaponScrapFilter()) {
     const order = Object.keys(DATA.shipRarities);
-    if (w.rarity === 'omega' || order.indexOf(w.rarity) > order.indexOf(f.rarity)) return false;
+    if (w.rarity === 'omega' || w.rarity === 'void' || order.indexOf(w.rarity) > order.indexOf(f.rarity)) return false;
     return f.sizes.includes(w.size) && f.kinds.includes(w.kind);
   },
   weaponScrapList() { return G.armory.filter((w) => this.weaponScrapMatches(w)); },
@@ -434,7 +440,7 @@ const Ships = {
   // A ship (yours lost or scrapped, or an enemy destroyed) may leave a blueprint of its rarity. Returns the rarity or null.
   blueprintRoll(ship, chance) {
     const t = ship && DATA.shipTypes[ship.type];
-    if (!t || t.monster || t.structure || !DATA.shipRarities[ship.rarity] || Math.random() >= chance) return null;
+    if (!t || t.monster || t.structure || !DATA.shipRarities[ship.rarity] || ship.rarity === 'void' || Math.random() >= chance) return null; // never a Void blueprint
     this.bp()[ship.rarity]++;
     G.stats.blueprints = (G.stats.blueprints || 0) + 1;
     return ship.rarity;
@@ -503,8 +509,7 @@ const Ships = {
   // A destroyed ship of Strong rarity or better is laid to rest, weapons and all, to be revived later.
   bury(ship, where) {
     if (!ship || !this.graveyardOn()) return false;
-    const order = Object.keys(DATA.shipRarities);
-    if (order.indexOf(ship.rarity) < order.indexOf(DATA.graveyard.minRarity)) return false;
+    if (this.rarityRank(ship.rarity) < this.rarityRank(DATA.graveyard.minRarity)) return false;
     G.graveyard = G.graveyard || [];
     G.graveyard.unshift({ ship: JSON.parse(JSON.stringify(ship)), died: G.cycle, where: where || '' });
     if (G.graveyard.length > DATA.graveyard.max) G.graveyard.length = DATA.graveyard.max;

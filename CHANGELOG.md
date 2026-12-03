@@ -4,6 +4,9 @@ Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown 
 
 
 
+
+## 0.114.0 — 2026-12-03
+- Something new in the Shipyard and the Weapon Forge. Secret by design: the game doesn't mention it anywhere (details with the data, `DATA.shipRarities`).
 ## 0.113.0 — 2026-12-03
 - **The Hunt** (late game, never runs out): from Cycle 100 a **Leviathan Brood** wakes in an unclaimed system at the edge of your space: a Leviathan with Maws and Lurkers, 700 power for the first, ×1.35 for each one slain, and +0.8 % for every Cycle it lives (it "feeds" every 10 Cycles; past ~1400 it becomes an Elder brood). Destroy it for **1 Omega blueprint, 2 Legendary blueprints and 5 Crypto Shards**; the next wakes 60 Cycles later. The Overview's Threats panel shows where it is and how strong. New achievements *Leviathan Hunter* and *Apex Predator*. (`js/hunt.js`, `DATA.hunt`.)
 - **Battle music transitions**: a fight no longer cuts the music. What's playing dips away, the battle track swells in on the next bar with an impact on its first beat, and afterwards the old track comes back slowly. During a fight the music's intensity follows it, climbing as either side's hulls run out.

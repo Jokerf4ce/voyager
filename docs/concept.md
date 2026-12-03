@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.113.0**.
+Version at the time of writing: **v0.114.0**.
 
 ---
 
@@ -316,6 +316,13 @@ as they leave the slipway. **Auto scrap: weapons** (v0.112) melts down spare arm
 to Legendary, size, kind: physical / energy / special; never Omega, never fitted weapons) for 30 % of the forge's price
 each; with Auto on, matching weapons from the forge and battle salvage are melted down as they arrive (bought weapons
 are always kept). `G.weaponScrap`.
+
+### 7.2.0 Hidden rarity — **Decided** (v0.114, secret)
+There is one rarity above Omega that the game never mentions: not in the rarity rates, the Shipyard, Blueprints, scrap
+filters, trading posts or the tutorial. Only your own Shipyard and Weapon Forge can roll it, rarely, a bit more often
+with Advanced Ship Fabrication; it is never traded, never a blueprint, never on an enemy ship, and Auto scrap never
+takes it. The details are with the data (`DATA.shipRarities`, `DATA.voidRarity`, `Ships.voidChance`). Keep it out of
+every text players read.
 
 ### 7.2.1 Blueprints — **Decided** (v0.112)
 `DATA.blueprints`, `G.blueprints` (a count per rarity), the **Blueprints** panel in the Hangar under the Shipyard.
