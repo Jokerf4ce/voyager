@@ -196,6 +196,7 @@ const Galaxy = {
       G.ai[id].homeId = h.id;
       AI.setGuard(h, id, 4);
       homes.push(h);
+      AI.hqGuard(id); // v0.124: the Citadel Guard (DATA.hq), at least 1000 power
     }
 
     // Starting fleet, random each game: two small ships, one medium and one large, of random types; one of the four is an Epic card.

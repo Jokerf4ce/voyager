@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.123.0**.
+Version at the time of writing: **v0.124.0**.
 
 ---
 
@@ -547,6 +547,16 @@ formations.
 **The Chorus** (a hive that sings across the void; energy weapons, aggression 1.0) and the **Iron Remnant** (ancient
 war-machines of a dead empire; physical weapons, aggression 0.8) expand, build and attack (`js/ai.js`). Their worlds
 are guarded by garrisons plus Planetary Defenses; their ships get bigger hulls and better rarities as the Cycles pass.
+**Headquarters** (v0.124, `DATA.hq`, `AI.hqGuard`): each empire's home system (placed far out at the start, in two
+different directions) holds a **Citadel Guard** instead of an ordinary garrison: one fleet's space (two Large, a Medium,
+two Small) of at least **1,000 power**, and always **×1.1 the power of your best possible fleet** (your strongest ships
+that fit one fleet, as `Ships.bestFleet`). Whenever it falls more than 3 % below that target (you built better ships),
+it is rebuilt at full strength at the end of the Cycle: Normal hulls raised a rarity at a time, the weakest first, and
+past all-Omega its hull, shields and guns grow to match. It is never rebuilt during a battle there, and damage it
+takes stays (it repairs 10 % a Cycle like any garrison) until the next rebuild. Officers, research and fleet order are
+not in the comparison, so they are your edge; the system's Planetary Defenses fight on top. It costs the empire ore
+about as the old home garrison did (60 per rebuild, now and then a ship's price in upkeep), so raids are paid for as
+before (playtest, Commander, 8 games each: raids defended 45/102 against 44/107 without it).
 Taking a system captures it (each building there loses one level). An empire with no systems left is extinguished.
 **Winning and losing:** when both empires are extinguished the game is won (a victory message; End Cycle locks).
 When your last system falls the game is lost (§14.2, Game over).

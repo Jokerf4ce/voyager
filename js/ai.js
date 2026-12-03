@@ -27,6 +27,46 @@ const AI = {
   },
   setGuard(s, id, n) { s.guard = { owner: id, name: DATA.factions[id].short + ' Garrison', ships: this.team(id, n) }; },
 
+  // ---------- headquarters (v0.124, DATA.hq) ----------
+  // The power an empire's home system guard is held to: at least DATA.hq.min, and DATA.hq.lead × your best fleet.
+  hqTarget() { const H = DATA.hq; return Math.round(Math.max(H.min, Ships.groupPower(Ships.bestFleet(Ships.all())) * H.lead)); },
+  // A Citadel Guard of about `power`: DATA.hq.sizes hulls, all Normal, raised a rarity at a time (weakest first),
+  // then grown past Omega if still short.
+  hqFleet(id, power) {
+    const order = Object.keys(DATA.shipRarities);
+    const make = (size, r) => {
+      const types = Object.keys(DATA.shipTypes).filter((k) => DATA.shipTypes[k].size === size && !DATA.shipTypes[k].monster && !DATA.shipTypes[k].structure && k !== 'scout');
+      const type = U.pick(types);
+      return Ships.make(type, { owner: id, kindBias: this.weapons[id], rarity: order[r], name: `${DATA.factions[id].short} Citadel ${DATA.shipTypes[type].name}` });
+    };
+    const ships = DATA.hq.sizes.map((z) => make(z, 0));
+    for (let guard = 0; guard < 60 && Ships.groupPower(ships) < power; guard++) {
+      const k = ships.map((x, i) => i).filter((i) => order.indexOf(ships[i].rarity) < order.length - 1)
+        .sort((a, c) => order.indexOf(ships[a].rarity) - order.indexOf(ships[c].rarity) || Ships.power(ships[a]) - Ships.power(ships[c]))[0];
+      if (k == null) break;
+      ships[k] = make(ships[k].size, order.indexOf(ships[k].rarity) + 1);
+    }
+    for (let step = 0; step < 6; step++) { // all Omega and still short: grow hull, shields and guns to match
+      const have = Ships.groupPower(ships);
+      if (have >= power) break;
+      const m = power / have;
+      for (const x of ships) {
+        x.hull = Math.round(x.hull * m); x.shield = Math.round(x.shield * m); x.hullNow = x.hull;
+        for (const w of x.weapons) if (w) w.dmg = Math.round(w.dmg * m * 10) / 10;
+      }
+    }
+    return ships;
+  },
+  // Each Cycle (and at the start): rebuild an empire's home guard when it has fallen behind (never during a battle there).
+  hqGuard(id) {
+    const ai = G.ai[id], s = ai && G.systems[ai.homeId];
+    if (!s || s.owner !== id || (G.battle && G.battle.sys === s.id)) return false;
+    const target = this.hqTarget(), have = s.guard ? Ships.groupPower(s.guard.ships) : 0;
+    if (have >= target * (1 - DATA.hq.slack)) return false;
+    s.guard = { owner: id, name: DATA.factions[id].short + ' Citadel Guard', ships: this.hqFleet(id, target), hq: true };
+    return true;
+  },
+
   // Colonies the player founded besides the capital (the grace period lasts until raids().graceColonies).
   foundedColonies() { return Colonies.playerPlanets().filter(({ p }) => !p.colony.capital).length; },
   // This game's raid settings (they depend on the difficulty, see DATA.difficulty).
@@ -77,8 +117,13 @@ const AI = {
         }
       }
 
-      // Reinforce garrisons: the home system up to a full five, other worlds up to two or three.
-      const order = owned.slice().sort((a, b) => (b.id === ai.homeId) - (a.id === ai.homeId));
+      // The headquarters keeps its Citadel Guard ahead of your best fleet (v0.124, DATA.hq). It still costs ore, about
+      // what the old home garrison's reinforcements and refits did, so raids are paid for as before: a rebuild takes up
+      // to 60, and the Citadel's upkeep a ship's price now and then.
+      if (this.hqGuard(id)) ai.ore = Math.max(0, ai.ore - 60);
+      if (ai.ore > 90 && Math.random() < 0.2) ai.ore -= this.shipCost[this.pickSize()];
+      // Reinforce garrisons: other worlds up to two or three ships' space (the home system has its Citadel Guard).
+      const order = owned.filter((s) => s.id !== ai.homeId);
       for (const s of order) {
         if (!s.guard) s.guard = { owner: id, name: DATA.factions[id].short + ' Garrison', ships: [] };
         const want = s.id === ai.homeId ? DATA.fleetSlots : (G.cycle > 40 ? 3 : 2) * 2; // fleet space (Small 1, Medium/Large 2)
@@ -90,16 +135,6 @@ const AI = {
           ai.ore -= this.shipCost[size];
           s.guard.ships.push(this.makeShip(id, size));
         }
-      }
-      // A full home garrison gets refitted: the weakest ship is replaced.
-      const home = G.systems[ai.homeId];
-      if (home.owner === id && home.guard && Ships.slotsUsed(home.guard.ships) >= DATA.fleetSlots - 1 && ai.ore > 90 && Math.random() < 0.2) {
-        const weakest = home.guard.ships.reduce((a, b) => (Ships.power(a) < Ships.power(b) ? a : b));
-        const room = DATA.fleetSlots - Ships.slotsUsed(home.guard.ships) + Ships.slotsOf(weakest);
-        let size = this.pickSize(); // the replacement must fit the space the weakest ship leaves
-        if (Ships.slotsOf(size) > room) size = Ships.slotsOf('M') <= room ? 'M' : 'S';
-        ai.ore -= this.shipCost[size];
-        home.guard.ships[home.guard.ships.indexOf(weakest)] = this.makeShip(id, size);
       }
 
       // Raids on the Covenant (after the grace period; see DATA.raids and DATA.difficulty).

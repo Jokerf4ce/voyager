@@ -2,6 +2,8 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.124.0 — 2026-12-03
+- **Alien headquarters**: both empires' home systems did spawn (far out, in two directions), but their garrison was an ordinary one. Each now holds a **Citadel Guard**: one fleet's space (2 Large, a Medium, 2 Small) of **at least 1,000 power**, and always **10 % stronger than your best possible fleet**. When you build better ships it is rebuilt to stay ahead (at the end of the Cycle, never mid-battle); past all-Omega its hulls, shields and guns grow. Your officers, research and the system's own defenses are not part of the comparison. Running games get their Citadel Guards at the end of the next Cycle.
 ## 0.123.0 — 2026-12-03
 - **Exploration AI** (new Systems research, 60 Research): unlocks **Auto survey** on the Star Map. Pick **Off, 1, 3, 5 or 10** probes per Cycle; every Cycle it launches that many at the nearest uncharted systems in sight for a **flat fee** (16 Metals + 4 Electronics per probe of the rate, a bit less than launching them by hand). No fee in a Cycle with nothing in sight to chart; if the fee can't be paid, it pauses until it can. Tester games have it researched.
 ## 0.122.0 — 2026-12-03
