@@ -70,14 +70,7 @@ Object.assign(UI, {
     const quiet = G.raidsOpen ? '<p class="muted small">No raids detected.</p>'
       : R.graceColonies ? `<p class="muted small">The xenos have not noticed you yet. Raids begin once you have founded ${R.graceColonies} colonies besides your capital (${Math.min(AI.foundedColonies(), R.graceColonies)}/${R.graceColonies}).</p>`
       : `<p class="muted small bad">No grace period on ${State.diff().name}: raids can come from Cycle ${R.fromCycle || 1}.</p>`;
-    return (threats || quiet) + this.huntNote() + (away || '<p class="muted small">All fleets are home.</p>');
-  },
-
-  // The Hunt (v0.113): where the Leviathan Brood is, or when the next one wakes (once it is close).
-  huntNote() {
-    const h = Hunt.status();
-    if (h.s) return `<div class="report bad"><b>☠ The Leviathan Brood</b> at ${U.esc(h.s.name)} ${this.btn('Star Map', 'mapsys', h.s.id, false, 'small')}<br><small>power ${h.power} · grows every Cycle · destroy it for an Omega blueprint, ${DATA.hunt.reward.legendary} Legendary and ${DATA.hunt.reward.crypto} Crypto Shards</small></div>`;
-    return h.next <= 10 && G.cycle >= DATA.hunt.from - 10 ? `<p class="small muted">☠ Something stirs between the stars. A Leviathan Brood wakes in ${this.cycles(Math.max(1, h.next))}.</p>` : '';
+    return (threats || quiet) + (away || '<p class="muted small">All fleets are home.</p>');
   },
 
   // The end: every colony is lost. Shows what the Covenant achieved and offers a new start.

@@ -17,7 +17,6 @@ const Game = {
     Ships.repair();
     Research.tick();
     AI.tick();
-    Hunt.tick(); // v0.113: the Leviathan Brood
     Battle.checkFactions();
     G.cycle++;
     Achievements.check();

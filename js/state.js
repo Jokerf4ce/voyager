@@ -170,6 +170,17 @@ const State = {
       G = data;
       Trade.migrate(); // v0.76.1: ship contracts and the full exchange
       for (const s of G.systems || []) if (s.guard && s.guard.owner === 'monster') s.guard = Galaxy.pirates(Galaxy.danger(s.x, s.y)); // v0.77: Lurkers → pirates
+      // v0.118: the Hunt is gone. Its brood leaves its system empty, and a battle against it is called off (fleet home).
+      for (const s of G.systems || []) if (s.guard && s.guard.owner === 'leviathan') s.guard = null;
+      const gone = (u) => u && !DATA.shipTypes[u.type];
+      if (G.battle && (G.battle.units || []).some(gone)) {
+        const fid = G.battle.fleetId;
+        G.battle = null;
+        if (fid != null && Ships.fleet(fid)) Missions.sendHome(fid);
+      }
+      for (const s of G.systems || []) if (s.guard && s.guard.ships) s.guard.ships = s.guard.ships.filter((x) => !gone(x));
+      delete G.hunt;
+      if (G.stats) delete G.stats.hunts;
       return true;
     } catch (e) { return false; }
   },

@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.117.0**.
+Version at the time of writing: **v0.118.0**.
 
 ---
 
@@ -551,18 +551,10 @@ Pirates don't move; they fight only when attacked. Beating a den clears the syst
 **Open:** pirates raiding outer colonies; pirates near trading posts.
 
 
-### The Hunt — **Decided** (v0.113)
-A late-game goal that never runs out (`js/hunt.js`, `DATA.hunt`, `G.hunt`).
-- From **Cycle 100** a **Leviathan Brood** wakes in an unclaimed, unguarded system without a trading post, in the
-  farthest third of the charted systems (by hyperlane distance from yours). The log says so, the Overview's Threats
-  panel shows where it is and how strong, and it guards its system like a pirate den (faction "The Leviathan Brood").
-- **The brood:** a Leviathan, 2 Maws and 3 Lurkers (exactly one fleet's space), built to **700 power × 1.35 per brood
-  slain**, **+0.8 % per Cycle it lives** (rebuilt every 10 Cycles: "it has fed"). Its Leviathan is Epic, then
-  Legendary, then Omega; the rest start Normal and are raised a rarity at a time. Past what an all-Omega brood can
-  be (~1400) it is an **Elder** brood: hull, shields and claws grow to match.
-- **Destroying it** (an attack, won): **1 Omega blueprint, 2 Legendary blueprints and 5 Crypto Shards** (on top of the
-  usual salvage; monsters leave no blueprints or weapons of their own). The next brood wakes **60 Cycles** later.
-- Achievements: *Leviathan Hunter* (one brood), *Apex Predator* (five).
+### The Hunt — **Removed** (v0.118)
+The Leviathan Brood (v0.113–v0.117), a growing late-game monster nest that paid an Omega blueprint when slain, was
+cut: `js/hunt.js`, `DATA.hunt`, its faction, palette, achievements and the Leviathan hull are gone. Saves drop
+`G.hunt`; a living brood's system is left empty, and a battle against one is called off with the fleet sent home.
 ## 11. Trade
 
 **Decided.** `js/trade.js`, `DATA.trade`, posts in `G.trade`.

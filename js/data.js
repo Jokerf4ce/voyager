@@ -184,7 +184,6 @@ DATA.shipTypes = {
   // monsters: never built, only met
   lurker: { name: 'Lurker', size: 'S', shield: 0, hull: 26, speed: 7, maneuver: 22, slots: 1, upkeep: 0, monster: true, desc: 'Something from the dark.' },
   maw: { name: 'Maw', size: 'M', shield: 0, hull: 70, speed: 4, maneuver: 8, slots: 2, upkeep: 0, monster: true, desc: 'All teeth, no eyes.' },
-  leviathan: { name: 'Leviathan', size: 'L', shield: 20, hull: 160, speed: 2, maneuver: 1, slots: 3, upkeep: 0, monster: true, desc: 'It has been asleep between the stars for a very long time.' },
   // a colony's Bastions and Defense Platforms fight as one card
   defense: { name: 'Planetary Defenses', size: 'M', shield: 20, hull: 30, speed: 3, maneuver: 0, slots: 2, upkeep: 0, structure: true, desc: 'Bastions and Defense Platforms of the system.' },
 };
@@ -211,7 +210,7 @@ DATA.shipRarities = {
   omega:     { name: 'Omega',     rate: 0.001,  mult: 2.2,  color: '#440b11',   extraSlot: true },
 };
 // SECRET (v0.114): Void, far above Omega. Hidden from every list on purpose: it is not enumerable, so the rarity rates,
-// Blueprints, scrap filters, trading posts, raids, pirates, the Hunt and the Combat Lab never see it, while a lookup
+// Blueprints, scrap filters, trading posts, raids, pirates and the Combat Lab never see it, while a lookup
 // (DATA.shipRarities.void) still works for a ship or weapon that has it. Only your own shipyard and Weapon Forge roll
 // it (Ships.voidChance): base 0.01 %, +perAdvfab for every level of Advanced Ship Fabrication. Never traded, never a
 // blueprint, never on an enemy. Don't name it in the game's texts or the tutorial.
@@ -443,7 +442,6 @@ DATA.shipPalettes = {
   chorus: { hull: '#a8b89c', metal: '#3e4a36', accent: '#6ca832', glass: '#c0a830', glow: '#a0ff60', halo: '#90e050' },
   remnant: { hull: '#a0a0a4', metal: '#3a3a42', accent: '#d05030', glass: '#d03020', glow: '#ff6030', halo: '#ff5020' },
   monster: { hull: '#b84850', metal: '#b4a688', accent: '#7a4070', glass: '#f0e040', glow: '#f0e040', halo: '#d0c030' },
-  leviathan: { hull: '#b84850', metal: '#b4a688', accent: '#7a4070', glass: '#f0e040', glow: '#f0e040', halo: '#d0c030' },
   pirate: { hull: '#5a5048', metal: '#2e2a28', accent: '#b03a30', glass: '#d0b040', glow: '#ff8040', halo: '#e04020' },
 };
 
@@ -498,13 +496,7 @@ DATA.factions = {
   remnant:  { name: 'Iron Remnant',      color: '#d06030', short: 'Remnant', desc: 'Ancient war-machines still following orders from a dead empire.' },
   pirate:   { name: 'Pirates',           color: '#c04848', short: 'Pirates', desc: 'Deserters, corsairs and scavengers. The farther from home, the better armed.' },
   monster:  { name: 'Lurkers',           color: '#8a2a3a', short: 'Lurkers' },
-  leviathan: { name: 'The Leviathan Brood', color: '#c85060', short: 'Brood', desc: 'Something that has slept between the stars since before the homeworld. It wakes hungry.' },
 };
-
-// The Hunt (v0.113, js/hunt.js): from Cycle `from` a Leviathan Brood wakes at the edge of your space, built to
-// base × perHunt^(broods slain) power, + growth per Cycle it lives (rebuilt every `regrow` Cycles). Destroying it
-// gives `reward`; the next wakes `every` Cycles later.
-DATA.hunt = { from: 100, every: 60, base: 700, perHunt: 1.35, growth: 0.008, regrow: 10, reward: { omega: 1, legendary: 2, crypto: 5 } };
 
 // Exploration events. effect(G, ctx) mutates the game and returns a log line.
 DATA.events = {
@@ -643,7 +635,7 @@ DATA.tutorial = [
   },
   {
     screen: 'overview', demo: 'raid', pos: 'left', target: '#main .panel.threats', title: 'Raids',
-    text: 'Sooner or later the xenos come for your worlds. {raids}<br><br>A raid is spotted a few Cycles before it arrives: it shows here with its size and arrival time, and as <b style="color:#ff5a4a">! RAID</b> on the Star Map. Raids hit your <b>outlying colonies</b> first; the capital only when nothing else is in reach.<br><br>Later, from Cycle 100, this panel also shows the <b>Leviathan Brood</b>: a monster nest that wakes at the edge of your space and grows every Cycle. Hunt it down for an Omega blueprint.<br><br>This raid is staged for practice. Let\'s play it out.'
+    text: 'Sooner or later the xenos come for your worlds. {raids}<br><br>A raid is spotted a few Cycles before it arrives: it shows here with its size and arrival time, and as <b style="color:#ff5a4a">! RAID</b> on the Star Map. Raids hit your <b>outlying colonies</b> first; the capital only when nothing else is in reach.<br><br>This raid is staged for practice. Let\'s play it out.'
   },
   {
     screen: 'battle', demo: 'setup', pos: 'side', target: '#main .panel', title: 'A raid arrives',

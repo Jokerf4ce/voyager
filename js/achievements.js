@@ -38,8 +38,6 @@ const Achievements = {
 
     deal: ['First Deal', '⚖', 'Trade at a trading post.', 0.25, (g) => (g.stats.deals || 0) >= 1],
     contract: ['Black Marketeer', '⚖', 'Buy a ship contract.', 0.25, (g) => (g.stats.shipsBought || 0) >= 1],
-    hunter: ['Leviathan Hunter', '☠', 'Destroy a Leviathan Brood.', 1, (g) => (g.stats.hunts || 0) >= 1],
-    apex: ['Apex Predator', '☠', 'Destroy 5 Leviathan Broods.', 3, (g) => (g.stats.hunts || 0) >= 5, (g) => [g.stats.hunts || 0, 5]],
     gunrunner: ['Gunrunner', '⚙', 'Buy a weapon at a trading post.', 0.25, (g) => (g.stats.weaponsBought || 0) >= 1],
     hired: ['Hired Gun', '★', 'Hire an officer.', 0.25, (g) => (g.stats.officersHired || 0) >= 1],
 
@@ -76,7 +74,7 @@ const Achievements = {
   showNext() {
     if (typeof UI === 'undefined' || UI.modalOpen || !this.pending.length) return false;
     const id = this.pending.shift(), a = this.list[id];
-    const n = Object.keys(this.load()).length, all = Object.keys(this.list).length;
+    const n = Object.keys(this.load()).filter((id) => this.list[id]).length, all = Object.keys(this.list).length;
     UI.modal(`<div class="achpop"><div class="achpop-i">${a[1]}</div><small class="achpop-k">✠ Achievement unlocked</small>
       <h2>${U.esc(a[0])}</h2><p>${U.esc(a[2])}</p>
       ${a[3] ? `<p class="res-crypto">${DATA.resources.crypto.icon} +${a[3]} Crypto Shards</p>` : ''}

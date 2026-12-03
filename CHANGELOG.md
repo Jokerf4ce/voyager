@@ -2,6 +2,8 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.118.0 — 2026-12-03
+- **The Hunt is removed**: no more Leviathan Brood. Gone with it: its Overview panel and tutorial line, the *Leviathan Hunter* and *Apex Predator* achievements, its faction and colours, and the Leviathan hull and sprite. In a running game a living brood simply vanishes and leaves its system empty; a battle against one is called off and the fleet flies home. Achievements already earned stay in the browser but no longer count.
 ## 0.117.0 — 2026-12-03
 - **Ship quality spreads much wider**: every hull now also rolls one shared build quality that scales all its stats together, so a ship is good or bad as a whole. Q used to land within about 92–108 for almost every ship; now about two in three land within 82–118, one in ten below 72 or above 132, and the extremes reach about 50 and 155. Roughly 30 % of new ships show a green Q (110+) and 30 % a red one (90 and below). Averages are unchanged; upkeep still follows Q, so great hulls cost more to fly. Ships you already have keep their rolls. (`DATA.shipQuality`.)
 ## 0.116.2 — 2026-12-03

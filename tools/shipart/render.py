@@ -293,21 +293,6 @@ def maw(m):
         m.block(sd * 0.15 - 0.045, sd * 0.15 + 0.045, 0.1, 0.18, 0.34, 0.42, 'glass')
     for z in (-0.55, -0.3, -0.05, 0.2): m.spike(0, 0.2, z, 0.055, 0.22, 'metal', 0.17, 0)
 
-def leviathan(m):
-    # a segmented serpent: a great head, then rounded segments shrinking toward the tail
-    zs = [(0.45, 1.1, 0.42), (-0.15, 0.55, 0.38), (-0.7, -0.05, 0.31), (-1.15, -0.6, 0.24), (-1.5, -1.05, 0.17)]
-    for i, (z0, z1, r) in enumerate(zs):
-        m.egg(r, r * 0.62, z0, z1, 'hull', taper=0.7)
-        m.egg(r * 0.45, r * 0.2, z0 + 0.05, z1 - 0.05, 'accent', y=r * 0.5, taper=0.5)
-        m.spike(0, r * 0.55, z0 + 0.12, 0.05, 0.3, 'metal', r * 0.55, 0)
-        for sd in (-1, 1): m.spike(sd * r * 0.85, 0, (z0 + z1) / 2, 0.04, 0.3, 'metal', -0.05, sd * 0.28)
-    m.egg(0.36, 0.22, 1.0, 1.45, 'hull', taper=0.55, mid=0.4)
-    m.block(-0.2, 0.2, -0.1, 0.04, 1.38, 1.42, 'void')
-    for sd in (-1, 1):
-        m.spike(sd * 0.26, -0.05, 1.2, 0.07, 0.55, 'metal', -0.06, -sd * 0.06)                        # tusks
-        m.block(sd * 0.17 - 0.05, sd * 0.17 + 0.05, 0.1, 0.18, 1.18, 1.28, 'glass')
-    m.spike(0, 0, -1.45, 0.08, -0.45, 'accent', 0, 0)
-
 def defense(m):
     # an orbital bastion: a squat hub, four armoured arms, guns on top, a central spire
     m.block(-0.3, 0.3, -0.18, 0.12, -0.3, 0.3)
@@ -3203,7 +3188,7 @@ VARIANTS = {t: [globals()[f'{t}_{c}'] for c in 'bcdefghijklmnopqrstuvwxyz'] for 
 
 MODELS = {'scout': scout, 'fighter': fighter, 'heavy': heavy, 'corvette': corvette, 'frigate': frigate,
           'gunboat': gunboat, 'destroyer': destroyer, 'battleship': battleship, 'carrier': carrier,
-          'lurker': lurker, 'maw': maw, 'leviathan': leviathan, 'defense': defense}
+          'lurker': lurker, 'maw': maw, 'defense': defense}
 
 # ---------------------------------------------------------------- rendering
 def render(model_fn, pal, yaw_deg):
