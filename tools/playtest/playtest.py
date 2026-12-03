@@ -122,7 +122,7 @@ def main():
     # late-game systems the bot uses (v0.104): averages per game at the end
     for d, games in results.items():
         late = lambda k: round(sum((g.get('late') or {}).get(k, 0) for g in games) / len(games), 1)
-        print(f"{d} late game: Ship Fabrication level {late('advfab')} | officers {late('officers')} ({late('hired')} hired) | ships with a special weapon {late('specials')} ({late('fitted')} fitted)")
+        print(f"{d} late game: Ship Fabrication level {late('advfab')} | officers {late('officers')} ({late('hired')} hired) | ships with a special weapon {late('specials')} ({late('fitted')} fitted) | blueprints gained {late('blueprints')}, ships built from them {late('bpBuilt')}, trade-ups {late('bpTrades')}")
     if a.json:
         with open(a.json, 'w') as f:
             json.dump(results, f, indent=1)

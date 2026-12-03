@@ -744,8 +744,10 @@ const Battle = {
           Explore.reveal(s.id);
           outcome += ` ${s.name} falls to the Covenant. Survivors of ${DATA.factions[old].name} are put to work.`;
         } else {
+          const brood = s.guard && s.guard.owner === 'leviathan';
           s.guard = null;
           outcome += ` ${s.name} is clear.`;
+          if (brood) outcome += Hunt.slain(s); // v0.113: the Hunt's reward
         }
       } else outcome += ` ${s.name} holds.`;
     } else {

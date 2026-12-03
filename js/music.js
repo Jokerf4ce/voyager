@@ -67,12 +67,14 @@ const Music = {
     comp.threshold.value = -14; comp.ratio.value = 3; comp.attack.value = 0.02; comp.release.value = 0.4;
     const makeup = ctx.createGain(); makeup.gain.value = 1.8;
     this.out.connect(comp); comp.connect(makeup); makeup.connect(ctx.destination);
-    this.dry = ctx.createGain(); this.dry.gain.value = 0.55; this.dry.connect(this.out);
+    // everything a track plays passes through `fade` (transitions between peace and battle, v0.113); `out` is the volume
+    this.fade = ctx.createGain(); this.fade.connect(this.out);
+    this.dry = ctx.createGain(); this.dry.gain.value = 0.55; this.dry.connect(this.fade);
     this.verb = ctx.createConvolver();
     if (this.lite) { this.verb.channelCount = 1; this.verb.channelCountMode = 'explicit'; } // light audio: one convolution, not two
     this.verb.buffer = this.impulse(ctx, this.lite ? 3 : 5.5, 2.6, this.lite ? 1 : 2);
     this.wet = ctx.createGain(); this.wet.gain.value = 0.9;
-    this.verb.connect(this.wet); this.wet.connect(this.out);
+    this.verb.connect(this.wet); this.wet.connect(this.fade);
   },
 
   gainFor(v) { return Math.pow(v, 1.5); },
@@ -490,21 +492,58 @@ const Music = {
       const a = new Audio(track.src);
       a.onended = () => { if (this.audioEl === a && this.timer) { this.load(this.nextTrackId()); this.nextBarTime = this.ctx.currentTime + 0.3; } };
       const src = this.ctx.createMediaElementSource(a);
-      src.connect(this.out);
+      src.connect(this.fade);
       this.audioEl = a;
       a.play().catch(() => {});
     } catch (e) { this.audioEl = null; }
   },
   stopRecorded() { if (this.audioEl) { this.audioEl.onended = null; this.audioEl.pause(); this.audioEl = null; } },
 
-  // When a fight starts, the music cuts to a battle track at the next bar; when it is over, back to the track it interrupted.
+  // When a fight starts, the music switches to a battle track; when it is over, back to the track it interrupted.
+  // v0.113: not a cut but a transition: what is already scheduled dips away, the new track starts on the next bar and
+  // swells in (fast into a battle, with an impact on its first beat; slowly back to peace).
   checkFight() {
     const now = this.fighting();
     if (now === this.wasFighting) return;
     this.wasFighting = now;
     if (!this.combatMusic) return;
-    if (now) { if (!this.track || !this.track.combat) this.peaceId = this.trackId; this.load(this.nextTrackId()); }
-    else if (this.track && this.track.combat) this.load(this.peaceId && this.tracks.some((t) => t.id === this.peaceId) ? this.peaceId : this.nextTrackId());
+    let id = null;
+    if (now) { if (!this.track || !this.track.combat) this.peaceId = this.trackId; id = this.nextTrackId(); }
+    else if (this.track && this.track.combat) id = this.peaceId && this.tracks.some((t) => t.id === this.peaceId) ? this.peaceId : this.nextTrackId();
+    if (!id) return;
+    this.transition(now);
+    this.load(id);
+    if (now) this.stinger(this.nextBarTime);
+  },
+  // Dip the music that is already scheduled, then bring it back from the next bar (nextBarTime, at least 0.6 s away).
+  transition(toBattle) {
+    const ctx = this.ctx, g = this.fade && this.fade.gain;
+    if (!ctx || !g) return;
+    const t0 = ctx.currentTime;
+    this.nextBarTime = Math.max(this.nextBarTime, t0 + 0.6);
+    const at = this.nextBarTime, rise = toBattle ? 1.2 : 4;
+    g.cancelScheduledValues(t0);
+    g.setValueAtTime(g.value, t0);
+    g.linearRampToValueAtTime(0.06, at - 0.05);
+    g.linearRampToValueAtTime(toBattle ? 0.8 : 0.5, at + 0.15);
+    g.linearRampToValueAtTime(1, at + rise);
+  },
+  // A battle's first beat: a low boom, a falling noise sweep and a brass stab on the new track's root.
+  stinger(t) {
+    const root = this.track && this.track.root ? this.track.root + 12 : 36;
+    this.kick(t, 0.9);
+    this.drum(t, 0.7, 0.6);
+    this.noise(t, 1.6, 0.05, 2400, 200, 3);
+    this.brass(t, root, 0.9, 0.09);
+    if (!this.lite) this.brass(t, root + 7, 0.9, 0.06);
+  },
+  // How hot the fight is (0.35 … 1): it climbs as either side's hull runs out, so the music swells towards the end.
+  fightHeat() {
+    const b = typeof G !== 'undefined' && G && G.battle;
+    if (!b || b.phase !== 'fight' || !b.units) return 0;
+    const share = (side) => { const us = b.units.filter((u) => u.side === side), max = us.reduce((a, u) => a + (u.hullMax || u.hull || 0), 0);
+      return max ? us.reduce((a, u) => a + (u.dead ? 0 : Math.max(0, u.hull)), 0) / max : 1; };
+    return Math.min(1, 0.35 + 0.65 * (1 - Math.min(share('player'), share('enemy'))));
   },
 
   tick() {
@@ -516,6 +555,7 @@ const Music = {
         this.nextBarTime += this.beat; // a breath between tracks
         if (this.track.src) return;
       }
+      if (this.wasFighting) this.intensity = Math.max(this.intensity, this.fightHeat()); // the fight keeps it up
       this.track.bar(this, this.nextBarTime, this.trackBar);
       this.trackBar++;
       this.intensity *= 0.85;
@@ -580,7 +620,7 @@ const Music = {
   // Render part of a generative track offline (for testing or exporting a sample).
   async render(seconds = 30, trackId = this.tracks[0].id, sampleRate = 44100) {
     const off = new OfflineAudioContext(2, Math.floor(seconds * sampleRate), sampleRate);
-    const keep = { ctx: this.ctx, out: this.out, dry: this.dry, verb: this.verb, wet: this.wet, track: this.track, trackBar: this.trackBar };
+    const keep = { ctx: this.ctx, out: this.out, fade: this.fade, dry: this.dry, verb: this.verb, wet: this.wet, track: this.track, trackBar: this.trackBar };
     this.build(off);
     this.track = this.find(trackId);
     let i = 0;

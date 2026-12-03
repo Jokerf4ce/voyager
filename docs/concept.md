@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.112.3**.
+Version at the time of writing: **v0.113.0**.
 
 ---
 
@@ -131,7 +131,8 @@ buildable surface. The lower **orbit** rate applies to **orbit-only** buildings 
 Orbital Shipyard, Solar Array, Habitat Ring, Defense Platform, …). A building that can stand on **either layer** (Power
 Plant, Datacenter, Research Lab, Fabrication Center, Chemical Plant, …) costs as much in orbit as on that planet's
 surface (v0.112.3; before, orbit was the cheaper place for it on every planet but the Natural Life Support ones). On a
-planet without a surface the orbit rate applies to everything.
+planet without a surface the orbit rate applies to everything. Saves from before v0.112.3 keep the levels they built in
+orbit at the old rate noted (`colony.cheapOrbit`), so demolishing those refunds what was paid, not the new price.
 
 | Habitability | Surface | Orbit |
 |---|---|---|
@@ -218,7 +219,7 @@ planet layer has slots; a slot holds one building type, levelled without limit (
   make one Medium card that joins every battle there. Since v0.110 the Star Map shows them under the system's name
   (**⛨ ▲2 ◆1** = Bastion levels, Platform levels; gold for yours, red for alien systems), and the system panel and the
   map's hover card list the levels, shields, hull and average gun damage. (The old "garrison" value, +25 per Bastion and
-  +15 per Platform, is no longer used by anything.)
+  +15 per Platform, was no longer used by anything and was removed in v0.113.)
 - **Costs:** base × layer habitability × level multiplier × difficulty prices. Up to level 5 each level costs 15 % of
   the base more; from level 6 every level doubles (`DATA.levelCost`). This rewards expanding wide.
 - **Construction:** every build or upgrade takes **3 Cycles**, paid up front; the site draws 3 Power and
@@ -541,6 +542,19 @@ Pirates don't move; they fight only when attacked. Beating a den clears the syst
 
 **Open:** pirates raiding outer colonies; pirates near trading posts.
 
+
+### The Hunt — **Decided** (v0.113)
+A late-game goal that never runs out (`js/hunt.js`, `DATA.hunt`, `G.hunt`).
+- From **Cycle 100** a **Leviathan Brood** wakes in an unclaimed, unguarded system without a trading post, in the
+  farthest third of the charted systems (by hyperlane distance from yours). The log says so, the Overview's Threats
+  panel shows where it is and how strong, and it guards its system like a pirate den (faction "The Leviathan Brood").
+- **The brood:** a Leviathan, 2 Maws and 3 Lurkers (exactly one fleet's space), built to **700 power × 1.35 per brood
+  slain**, **+0.8 % per Cycle it lives** (rebuilt every 10 Cycles: "it has fed"). Its Leviathan is Epic, then
+  Legendary, then Omega; the rest start Normal and are raised a rarity at a time. Past what an all-Omega brood can
+  be (~1400) it is an **Elder** brood: hull, shields and claws grow to match.
+- **Destroying it** (an attack, won): **1 Omega blueprint, 2 Legendary blueprints and 5 Crypto Shards** (on top of the
+  usual salvage; monsters leave no blueprints or weapons of their own). The next brood wakes **60 Cycles** later.
+- Achievements: *Leviathan Hunter* (one brood), *Apex Predator* (five).
 ## 11. Trade
 
 **Decided.** `js/trade.js`, `DATA.trade`, posts in `G.trade`.
@@ -586,7 +600,7 @@ Pirates don't move; they fight only when attacked. Beating a den clears the syst
 | Xeno income / ship rolls | ×1 / +0 | ×1 → ×1.4 / +0 → +1 | ×1.4 / +1 |
 | Xeno starting ore | 40 | 40 | 100 |
 | Maintenance time | −1 Cycle | −1 → +1 | +1 Cycle |
-| Prices | ×1 | ×1 | ×1.25 (colony expeditions excepted) |
+| Prices | **×0.85** (v0.113; ×1 before) | ×1 | ×1.25 (colony expeditions excepted) |
 | Achievements | no | no | **yes** |
 | Graveyard (§7.5) | **yes** | no | no |
 
@@ -594,9 +608,9 @@ Pirates don't move; they fight only when attacked. Beating a den clears the syst
   arriving at 15 (`adapt.colonies`). Settings shows how far it has hardened.
 - Commander is "the way the game is meant to be played".
 
-**Open** (the difficulty cards promise more than the rules do):
-- The Learning card says "Cheaper prices" and the Commander card "Standard prices"; in the rules Learning is ×1 and
-  Commander ×1.25. Either the cards or the prices should change.
+- Learning's prices are ×0.85 since v0.113: the card promised "Cheaper prices" while they were ×1, and the orbit
+  price fix of v0.112.3 had slowed Learning's growth by about a fifth (playtest bot: colonies at Cycle 100, 34 → 27).
+  The Commander card still says "Standard prices" for ×1.25.
 
 ## 13. Achievements
 
@@ -671,9 +685,12 @@ follows. It can be skipped and replayed from Settings.
   choir answering each chord and timpani rolls at phrase ends. **The Long Watch** (64 BPM, A Aeolian): a slow string
   arpeggio, a slightly flat music-box lullaby, creaking hull glides and struck metal; a soft heartbeat when raids near. Recorded tracks can be added alongside.
 - **Battle music** (v0.106): four battle tracks (two since v0.107) (`combat: true`), left out of the normal rotation. When a fight starts
-  (a battle being set up or fought) the music cuts to one at the next bar, taking turns between them, and when the
-  fight is over it returns to the track it interrupted (`Music.checkFight`; the labs' simulated battles don't
-  count). Settings → Music: **⚔ Battle music** on/off; battle tracks carry a ⚔ tag in the track list and can be
+  (a battle being set up or fought) the music switches to one, taking turns between them, and when the fight is over
+  it returns to the track it interrupted (`Music.checkFight`; the labs' simulated battles don't count). Since v0.113
+  the switch is a transition, not a cut: what is already playing dips away, the new track starts on the next bar and
+  swells in (1.2 s into a battle, with an impact on its first beat: a low boom, a falling sweep and a brass stab;
+  4 s back to peace; `Music.transition`, `Music.stinger`). During a fight the **intensity** follows it: at least
+  0.35, climbing to 1 as either side's hull runs out (`Music.fightHeat`). Settings → Music: **⚔ Battle music** on/off; battle tracks carry a ⚔ tag in the track list and can be
   played by hand too. **Plasma Burns** (150 BPM, E Phrygian): chugging distorted, bit-crushed riffs with a double
   kick, a half-time breakdown of crushed chords, a dissonant square lead, a break of static and a siren; inspired by
   Andrew Hulshult's fast industrial-metal shooter scores. **Iron Mire** (104 BPM, D with a flat fifth): hammered

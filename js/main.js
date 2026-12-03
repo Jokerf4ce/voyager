@@ -17,6 +17,7 @@ const Game = {
     Ships.repair();
     Research.tick();
     AI.tick();
+    Hunt.tick(); // v0.113: the Leviathan Brood
     Battle.checkFactions();
     G.cycle++;
     Achievements.check();
@@ -388,6 +389,10 @@ document.addEventListener('pointerout', (ev) => {
   if (el && !(ev.relatedTarget && el.contains(ev.relatedTarget)) && (ev.target === el || el.contains(ev.target))) UI.hideHint();
 });
 document.addEventListener('pointerdown', () => UI.hideHint(), true);
+// a click in progress: UI.render waits for it (see UI.pressStart)
+document.addEventListener('pointerdown', () => UI.pressStart(), true);
+for (const ev of ['pointerup', 'pointercancel']) document.addEventListener(ev, () => UI.pressEnd(), true);
+window.addEventListener('blur', () => UI.pressEnd());
 document.addEventListener('scroll', () => UI.hideHint(), true);
 document.addEventListener('focusin', (ev) => { const el = ev.target.closest && ev.target.closest('[data-hint], [title]'); if (el && !el.closest('#top-res')) UI.showHint(el); });
 document.addEventListener('focusout', () => UI.hideHint());

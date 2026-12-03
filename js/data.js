@@ -299,7 +299,8 @@ DATA.difficulty = {
     name: 'Learning', tag: 'A relaxed start',
     desc: 'Learn the game. The xenos leave you alone until you have founded {grace} colonies besides your capital, and raids stay rare.',
     points: ['Achievements disabled', 'Grace period before raids', 'Rare, small raids', 'Destroyed Strong+ ships can be revived', 'Cheaper prices', ],
-    costMult: 1, raids: DATA.raids, ai: { income: 1, bias: 0, startOre: 40 }, achievements: false, graveyard: true
+    // prices ×0.85 since v0.113 (×1 before; the orbit price fix of v0.112.3 had slowed Learning's growth by about a fifth)
+    costMult: 0.85, raids: DATA.raids, ai: { income: 1, bias: 0, startOre: 40 }, achievements: false, graveyard: true
   },
 };
 // Pity (v0.87). Rarity: every Normal ship from the shipyard in a row adds perNormal to the bias toward better
@@ -430,6 +431,7 @@ DATA.shipPalettes = {
   chorus: { hull: '#a8b89c', metal: '#3e4a36', accent: '#6ca832', glass: '#c0a830', glow: '#a0ff60', halo: '#90e050' },
   remnant: { hull: '#a0a0a4', metal: '#3a3a42', accent: '#d05030', glass: '#d03020', glow: '#ff6030', halo: '#ff5020' },
   monster: { hull: '#b84850', metal: '#b4a688', accent: '#7a4070', glass: '#f0e040', glow: '#f0e040', halo: '#d0c030' },
+  leviathan: { hull: '#b84850', metal: '#b4a688', accent: '#7a4070', glass: '#f0e040', glow: '#f0e040', halo: '#d0c030' },
   pirate: { hull: '#5a5048', metal: '#2e2a28', accent: '#b03a30', glass: '#d0b040', glow: '#ff8040', halo: '#e04020' },
 };
 
@@ -484,7 +486,13 @@ DATA.factions = {
   remnant:  { name: 'Iron Remnant',      color: '#d06030', short: 'Remnant', desc: 'Ancient war-machines still following orders from a dead empire.' },
   pirate:   { name: 'Pirates',           color: '#c04848', short: 'Pirates', desc: 'Deserters, corsairs and scavengers. The farther from home, the better armed.' },
   monster:  { name: 'Lurkers',           color: '#8a2a3a', short: 'Lurkers' },
+  leviathan: { name: 'The Leviathan Brood', color: '#c85060', short: 'Brood', desc: 'Something that has slept between the stars since before the homeworld. It wakes hungry.' },
 };
+
+// The Hunt (v0.113, js/hunt.js): from Cycle `from` a Leviathan Brood wakes at the edge of your space, built to
+// base × perHunt^(broods slain) power, + growth per Cycle it lives (rebuilt every `regrow` Cycles). Destroying it
+// gives `reward`; the next wakes `every` Cycles later.
+DATA.hunt = { from: 100, every: 60, base: 700, perHunt: 1.35, growth: 0.008, regrow: 10, reward: { omega: 1, legendary: 2, crypto: 5 } };
 
 // Exploration events. effect(G, ctx) mutates the game and returns a log line.
 DATA.events = {
@@ -623,7 +631,7 @@ DATA.tutorial = [
   },
   {
     screen: 'overview', demo: 'raid', pos: 'left', target: '#main .panel.threats', title: 'Raids',
-    text: 'Sooner or later the xenos come for your worlds. {raids}<br><br>A raid is spotted a few Cycles before it arrives: it shows here with its size and arrival time, and as <b style="color:#ff5a4a">! RAID</b> on the Star Map. Raids hit your <b>outlying colonies</b> first; the capital only when nothing else is in reach.<br><br>This raid is staged for practice. Let\'s play it out.'
+    text: 'Sooner or later the xenos come for your worlds. {raids}<br><br>A raid is spotted a few Cycles before it arrives: it shows here with its size and arrival time, and as <b style="color:#ff5a4a">! RAID</b> on the Star Map. Raids hit your <b>outlying colonies</b> first; the capital only when nothing else is in reach.<br><br>Later, from Cycle 100, this panel also shows the <b>Leviathan Brood</b>: a monster nest that wakes at the edge of your space and grows every Cycle. Hunt it down for an Omega blueprint.<br><br>This raid is staged for practice. Let\'s play it out.'
   },
   {
     screen: 'battle', demo: 'setup', pos: 'side', target: '#main .panel', title: 'A raid arrives',

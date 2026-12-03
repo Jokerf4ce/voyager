@@ -37,7 +37,8 @@ const State = {
       log: [],
       history: [],
       trade: [],          // trading posts found (js/trade.js)
-      nextTradeId: 1,        // per-Cycle economy snapshots for the Statistics screen (Economy.record)
+      nextTradeId: 1,
+      cheapOrbitNoted: true, // v0.112.4: no orbit buildings from before the orbit price fix in a new game (State.load)
       pendingEvents: [],
       reports: [],
       lastSeen: Date.now(),
@@ -137,6 +138,17 @@ const State = {
         for (const b of c.build || []) if (b.key === 'skimmer') b.key = to;
       }
       if (!data.trade) { data.trade = []; data.nextTradeId = 1; }
+      // v0.112.4: buildings that can stand on either layer cost in orbit what they cost on the surface since v0.112.3;
+      // the levels already bought in orbit at the old, cheaper rate are noted (c.cheapOrbit) so demolishing them
+      // refunds what was paid, not the new price.
+      if (!data.cheapOrbitNoted) {
+        for (const s of data.systems || []) for (const p of s.planets || []) {
+          const c = p.colony;
+          if (!c || !c.orbit || !(p.slots && p.slots.surface) || DATA.habitability[p.hab].surface <= DATA.habitability[p.hab].orbit) continue;
+          for (const k in c.orbit) if (c.orbit[k] > 0 && DATA.buildings[k] && DATA.buildings[k].layers.includes('surface')) (c.cheapOrbit || (c.cheapOrbit = {}))[k] = c.orbit[k];
+        }
+        data.cheapOrbitNoted = true;
+      }
       // v0.100: fleets hold at most DATA.fleetMax ships in DATA.fleetSlots of space (Large ships now take 3 slots); a
       // fleet over the limit keeps the ships that fit, in order, and the rest go to the hangar.
       for (const f of data.fleets || []) {

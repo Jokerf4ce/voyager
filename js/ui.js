@@ -46,6 +46,9 @@ const UI = {
     if (!G) return;
     if (this.hintEl && !this.hintEl.isConnected) this.hideHint(); // its element is about to be (or was) replaced
     if (this.screen === 'map' && StarMap.dragging) { this.renderPending = true; return; } // don't rebuild the map mid-drag
+    // nor in the middle of a click: a redraw between press and release replaces the element and the click is lost
+    // (a Cycle, a battle step or a voice line ending at the wrong moment). It happens right after the click instead.
+    if (this.pressing && Date.now() - this.pressing < 2000) { this.renderPending = true; return; }
     this.renderTop();
     this.renderNav();
     const main = this.$('main'), fn = this['screen_' + this.screen];
@@ -93,6 +96,14 @@ const UI = {
     const screens = G.over === 'lose' ? [['gameover', '☠', 'Fallen'], ...avail] : avail;
     this.$('nav').innerHTML = screens.map(([id, ico, label]) =>
       `<button class="nav-btn ${this.screen === id ? 'active' : ''} ${alert[id] || ''}" data-act="screen" data-a="${id}"><span>${ico}</span><em>${label}${id === 'battle' && G.battle ? ' !' : ''}</em></button>`).join('');
+  },
+
+  // A press in progress (UI.pressing = when it began): render() waits for it, then catches up once the click is through.
+  pressStart() { this.pressing = Date.now(); },
+  pressEnd() {
+    if (!this.pressing) return;
+    this.pressing = 0;
+    setTimeout(() => { if (this.renderPending && !this.pressing && !(this.screen === 'map' && StarMap.dragging)) { this.renderPending = false; this.render(); } }, 0); // after the click event
   },
 
   // ---- the modal (one at a time; Game.afterModal opens whatever waits next) ----

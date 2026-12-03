@@ -132,9 +132,8 @@ const Voice = {
     this.duck(true);
     const done = () => {
       this.speaking = false; this.duck(false);
-      // refresh the file status list, but never in the middle of a click (a redraw between press and release eats it)
-      const refresh = () => { if (typeof UI !== 'undefined' && UI.screen === 'settings') UI.render(); };
-      if (Voice.pressed) Voice.afterPress = refresh; else refresh();
+      // refresh the file status list (UI.render waits for a click in progress to finish)
+      if (typeof UI !== 'undefined' && UI.screen === 'settings') UI.render();
     };
     this.playFile(id, line, done);
     return true;
@@ -248,9 +247,3 @@ const Voice = {
   toggle() { this.enabled = !this.enabled; this.savePrefs(); },
   setVolume(v) { this.volume = Math.max(0, Math.min(1, v)); this.savePrefs(); },
 };
-
-// A press in progress (pointer down, not yet released): Voice holds its Settings refresh until the click is over.
-document.addEventListener('pointerdown', () => { Voice.pressed = true; }, true);
-const voiceRelease = () => { Voice.pressed = false; const f = Voice.afterPress; Voice.afterPress = null; if (f) setTimeout(f, 0); };
-document.addEventListener('pointerup', voiceRelease, true);
-document.addEventListener('pointercancel', voiceRelease, true);

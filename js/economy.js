@@ -27,7 +27,6 @@ const Colonies = {
         if (--c.eta > 0) continue;
         p.colony.build.splice(p.colony.build.indexOf(c), 1);
         p.colony[c.layer][c.key] = (p.colony[c.layer][c.key] || 0) + 1;
-        if (c.key === 'bastion' || c.key === 'platform') s.garrison = this.maxGarrison(s);
         Log.add(`${DATA.buildings[c.key].name} (${DATA.layers[c.layer]}) ${p.colony[c.layer][c.key] > 1 ? `upgraded to level ${p.colony[c.layer][c.key]}` : 'completed'} on ${this.planetName(s, p)}.`, 'good');
         done++;
       }
@@ -49,8 +48,7 @@ const Colonies = {
     const s = G.systems[sysId];
     const p = s.planets[pIdx];
     p.colony = { founded: G.cycle, surface: Object.assign({}, surface), orbit: Object.assign({}, orbit) };
-    if (s.owner !== owner) { s.owner = owner; s.garrison = 0; }
-    s.garrison = this.maxGarrison(s);
+    if (s.owner !== owner) s.owner = owner;
     return p;
   },
 
@@ -96,17 +94,6 @@ const Colonies = {
     Log.add(`Settlers land on ${this.planetName(s, p)}.`, 'good');
     if (typeof Voice !== 'undefined') Voice.trigger('colony');
     return true;
-  },
-
-  maxGarrison(s) {
-    const mod = s.owner === 'player' ? State.mods().bastion : 1 + G.cycle / 60;
-    return Math.round((20 + this.sysLevel(s, 'bastion') * 25 + this.sysLevel(s, 'platform') * 15) * mod);
-  },
-
-  defenseAtk(s) {
-    if (!s.owner) return 0;
-    const mod = s.owner === 'player' ? State.mods().bastion : 1 + G.cycle / 80;
-    return (this.sysLevel(s, 'bastion') * 6 + this.sysLevel(s, 'platform') * 10) * mod;
   },
 
   // Cost multiplier for building a level (1 = a new building): +15 % of base per level up to level 5,
@@ -179,7 +166,9 @@ const Colonies = {
   // Everything paid for a building so far: the price of each level from 1 up to its current level.
   invested(p, layer, key) {
     const def = DATA.buildings[key], lvl = (p.colony && p.colony[layer][key]) || 0, h = this.habMult(p, layer, key) * State.diff().costMult, out = {};
-    for (let i = 1; i <= lvl; i++) for (const k in def.cost) out[k] = (out[k] || 0) + Math.ceil(def.cost[k] * h * this.levelMult(i));
+    // levels bought in orbit before v0.112.3 at the cheaper orbit rate (p.colony.cheapOrbit, noted on load)
+    const cheap = layer === 'orbit' && p.colony.cheapOrbit ? p.colony.cheapOrbit[key] || 0 : 0, hOld = this.habMult(p, layer) * State.diff().costMult;
+    for (let i = 1; i <= lvl; i++) for (const k in def.cost) out[k] = (out[k] || 0) + Math.ceil(def.cost[k] * (i <= cheap ? hOld : h) * this.levelMult(i));
     return out;
   },
   // What demolishing gives back: DATA.demolishRefund of everything invested, rounded down.
@@ -204,7 +193,7 @@ const Colonies = {
     const refund = this.demolishRefund(p, layer, key), lvl = p.colony[layer][key];
     for (const k in refund) G.res[k] = (G.res[k] || 0) + refund[k];
     delete p.colony[layer][key];
-    if (key === 'bastion' || key === 'platform') s.garrison = Math.min(s.garrison, this.maxGarrison(s));
+    if (p.colony.cheapOrbit && layer === 'orbit') delete p.colony.cheapOrbit[key];
     Log.add(`${DATA.buildings[key].name} Lv ${lvl} (${DATA.layers[layer]}) demolished on ${this.planetName(s, p)}. Salvaged ${Object.entries(refund).map(([k, v]) => `${v} ${DATA.resources[k].name}`).join(', ') || 'nothing'}.`);
     return true;
   },
@@ -273,7 +262,7 @@ const Colonies = {
     return { levels: list.reduce((a, x) => a + x.lvl, 0), list };
   },
 
-  // Capture: every colony in the system changes hands, buildings are damaged, the garrison is reset.
+  // Capture: every colony in the system changes hands and its buildings are damaged.
   capture(sysId, newOwner) {
     const s = G.systems[sysId];
     const old = s.owner;
@@ -283,7 +272,6 @@ const Colonies = {
     }
     s.projectBuild = []; // half-built system projects are lost; finished ones go dark until the system is retaken
     s.owner = newOwner;
-    s.garrison = Math.round(this.maxGarrison(s) * 0.3);
     return old;
   },
 

@@ -152,21 +152,54 @@ const Sprites = {
   shipKey: {},          // template grey level -> [material, shade]
   shipKeyPoint: { hull: 5, metal: 3, accent: 3, glass: 4, glow: 0, halo: 0, void: 0, outline: 0 }, // where the base colour sits in each ramp
   shipDefaults: { void: '#050404', outline: '#0a0807' },
+  blank: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', // a transparent pixel
 
+  // The templates come on one sheet (v0.113; they used to be data URIs inside the script): once it has loaded, every
+  // frame is cut out, and whatever was drawn before (ships without a picture yet) is drawn again.
+  // Opened straight from disk (file://) the browser won't let us read an image file's pixels: then the same templates
+  // come as data URIs from js/shipsprites-inline.js, which is loaded only for that (or if the sheet can't be read).
   loadShipTemplates() {
     if (typeof ShipSprites === 'undefined') return;
     for (const [g, v] of Object.entries(ShipSprites.greys)) this.shipKey[+g] = v;
-    for (const [type, uri] of Object.entries(ShipSprites.images)) {
-      const img = new Image();
-      img.onload = () => {
-        const c = this.canvas(img.width, img.height), ctx = c.getContext('2d');
+    if (location.protocol === 'file:') return this.loadInlineTemplates();
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const c = this.canvas(img.width, img.height), ctx = c.getContext('2d', { willReadFrequently: true });
         ctx.drawImage(img, 0, 0);
-        this.shipTpl[type] = ctx.getImageData(0, 0, img.width, img.height);
-        // once every template is in, redraw whatever shows grey placeholders
-        if (Object.keys(this.shipTpl).length === Object.keys(ShipSprites.images).length && typeof G !== 'undefined' && G && typeof UI !== 'undefined') UI.render();
-      };
-      img.src = uri;
-    }
+        for (const [type, [x, y, w, h]] of Object.entries(ShipSprites.frames)) this.shipTpl[type] = ctx.getImageData(x, y, w, h);
+      } catch (e) { return this.loadInlineTemplates(); }
+      this.templatesLoaded();
+    };
+    img.onerror = () => this.loadInlineTemplates();
+    img.src = ShipSprites.sheet;
+  },
+  loadInlineTemplates() {
+    const decode = () => {
+      const list = Object.entries(ShipSprites.images || {});
+      let left = list.length;
+      for (const [type, uri] of list) {
+        const img = new Image();
+        img.onload = () => {
+          const c = this.canvas(img.width, img.height), ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0);
+          this.shipTpl[type] = ctx.getImageData(0, 0, img.width, img.height);
+          if (--left === 0) this.templatesLoaded();
+        };
+        img.src = uri;
+      }
+    };
+    if (ShipSprites.images) return decode();
+    const sc = document.createElement('script');
+    sc.src = 'js/shipsprites-inline.js';
+    sc.onload = decode;
+    document.head.appendChild(sc);
+  },
+  // Every template is in: redraw whatever was drawn without ship pictures.
+  templatesLoaded() {
+    this.shipsReady = true;
+    this.shipCache = {};
+    if (typeof G !== 'undefined' && G && typeof UI !== 'undefined') UI.render();
   },
 
   hexRgb(h) { return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); },
@@ -198,7 +231,7 @@ const Sprites = {
   // Template name of a design: 'scout' (design 0), 'scout_2', 'scout_3'.
   shipTplName(type, variant = 0) {
     const n = variant > 0 ? `${type}_${variant + 1}` : type;
-    return typeof ShipSprites !== 'undefined' && ShipSprites.images[n] ? n : type;
+    return typeof ShipSprites !== 'undefined' && ShipSprites.frames[n] ? n : type;
   },
   // The sprite of a ship type (and design variant) for an owner (faction) or an explicit palette object.
   shipImg(type, owner = 'player', variant = 0) {
@@ -207,7 +240,7 @@ const Sprites = {
     const key = name + '|' + palKey;
     if (this.shipCache[key]) return this.shipCache[key];
     const tpl = this.shipTpl[name];
-    if (!tpl) return (typeof ShipSprites !== 'undefined' && ShipSprites.images[name]) || ''; // grey until decoded
+    if (!tpl) return this.blank; // nothing until the sheet has loaded (a moment after the start)
     const ramps = this.shipRamps(typeof owner === 'object' ? owner : DATA.shipPalettes[palKey]);
     const c = this.canvas(tpl.width, tpl.height), ctx = c.getContext('2d');
     const img = ctx.createImageData(tpl.width, tpl.height), src = tpl.data, dst = img.data;

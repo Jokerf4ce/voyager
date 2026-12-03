@@ -164,6 +164,46 @@ Object.assign(UI, {
     const note = this.why(why, ['Not enough resources', 'Colonists are on their way'], '', 'muted');
     return this.btn(`Send colonists <small>${U.costText(Missions.colonizeCost(p, s.id))}</small>`, 'colonize', `${s.id}:${p.idx}`, !!why, 'small gold') + (note ? ` ${note}` : '');
   },
+
+  // ---------- Star map: missions for a system ----------
+  missionPanel(s) {
+    let out = '';
+    const idle = Ships.idleFleets();
+    const g = Missions.guard(s);
+    if (s.explored && g) {
+      out += `<h4>${U.esc(g.name)} <span class="muted small">power ${Ships.groupPower(g.ships)}</span></h4>
+        <div class="cardrow wrap">${g.ships.map((sh) => this.shipCard(sh, { small: true, owner: g.owner })).join('')}</div>`;
+    }
+    const opts = [];
+    const eta = Missions.distance(s.id);
+    const etaText = eta ? ` · ${eta} Cycle${eta > 1 ? 's' : ''}` : '';
+    if (!s.explored && Explore.isSeen(s.id)) {
+      const why = Missions.surveyBlocker(s.id);
+      opts.push(`<h4>Explore</h4><div class="btnrow">${this.btn(`Launch a survey probe <small>${U.costText(State.cost(DATA.survey.cost))}${etaText}</small>`, 'survey', s.id, !!why, 'gold')}</div>${why && why !== 'Not enough resources' ? `<small class="muted">${why}</small>` : ''}`);
+    }
+    if (s.explored && Missions.hostile(s)) {
+      const enemyPower = g ? Ships.groupPower(g.ships) : 0;
+      opts.push(`<h4>Attack</h4>` + (idle.length ? `<div class="btnrow">${idle.map((f) => {
+        const p = Ships.groupPower(Ships.fleetShips(f));
+        const tired = Ships.maintCount(f, Missions.distance(s.id) || 0); // ships still in maintenance when it arrives fight fatigued
+        return this.btn(`${U.esc(f.name)} <small>power ${p}${enemyPower ? (p >= enemyPower ? ' ✓' : ' ⚠') : ''} · ${Missions.distance(s.id) || '?'} Cycles${tired ? ` · <span class="maint">⚙ ${tired} arrive${tired > 1 ? '' : 's'} fatigued</span>` : ''}</small>`, 'mission', `${f.id}|attack|${s.id}`, !!Missions.blocker(f.id, 'attack', s.id));
+      }).join('')}</div>` : '<p class="small muted">No fleet is free.</p>'));
+    }
+    if (s.explored && !s.owner && !g) {
+      const going = G.expeditions.find((m) => m.target === s.id);
+      opts.push(`<h4>Settle</h4><p class="small">${going ? 'Colonists are on their way.' : `Choose a planet below and <b>send colonists</b> there: a colony expedition costs ${U.costText(State.cost(DATA.colonize.cost, 'colonize'))} for a Barren world, ×${DATA.colonize.hab[5]} for Natural Life Support up to ×${DATA.colonize.hab[1]} for the harshest${etaText}.`}</p>`);
+    }
+    const coming = G.fleets.filter((f) => f.mission && f.mission.target === s.id);
+    const exps = G.expeditions.filter((m) => m.target === s.id), probes = G.surveys.filter((m) => m.target === s.id);
+    const threats = G.threats.filter((t) => t.target === s.id);
+    const notes = [
+      ...coming.map((f) => `<div class="small res-power">➤ ${U.esc(f.name)}: ${U.esc(Missions.label(f.mission))}</div>`),
+      ...probes.map((m) => `<div class="small res-research">➤ Survey probe arrives in ${m.eta}</div>`),
+      ...exps.map((m) => `<div class="small good">➤ Colony expedition to ${U.esc(s.planets[m.planet] ? Colonies.planetName(s, s.planets[m.planet]) : s.name)} arrives in ${m.eta}</div>`),
+      ...threats.map((t) => `<div class="small bad">⚠ ${U.esc(t.name)} (${t.ships.length} ships, power ${Ships.groupPower(t.ships)}) arrives in ${t.eta}</div>`),
+    ];
+    return out + opts.join('') + notes.join('');
+  },
 });
 
 // after a render: draw the canvases and wire them up

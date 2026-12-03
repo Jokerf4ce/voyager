@@ -52,7 +52,7 @@ const Galaxy = {
     const used = new Set(G.galaxy.names);
     const s = {
       id: G.systems.length, name: this.makeName(used), x: Math.round(x), y: Math.round(y), star,
-      planets: this.makePlanets(star), lanes: [], owner: null, garrison: 0, explored: false,
+      planets: this.makePlanets(star), lanes: [], owner: null, explored: false,
     };
     G.galaxy.names.push(s.name);
     G.systems.push(s);

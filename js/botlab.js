@@ -121,7 +121,13 @@ const Bot = {
       for (const s of Ships.all()) have[s.size] = (have[s.size] || 0) + 1;
       const total = Object.values(this.fleetMix).reduce((a, v) => a + v, 0), all = Ships.all().length + 1;
       const order = ['S', 'M', 'L'].sort((a, c) => (have[a] - this.fleetMix[a] / total * all) - (have[c] - this.fleetMix[c] / total * all));
-      for (const z of order) if (!Ships.blocker(z) && afford(Ships.buildCost(z)) && G.res.metal > 80) { Ships.build(z); break; }
+      // blueprints first (v0.112.4): a Strong or better ship of exactly that rarity for the same hull price
+      const bp = Ships.bp(), best = ['omega', 'legendary', 'epic', 'strong'].find((r) => bp[r] >= DATA.blueprints.build);
+      for (const z of order) {
+        if (Ships.blocker(z) || !afford(Ships.buildCost(z)) || G.res.metal <= 80) continue;
+        if (best && !Ships.bpBuildBlocker(best, z) && Ships.buildBlueprint(best, z)) { T.bpBuilt = (T.bpBuilt || 0) + 1; break; }
+        Ships.build(z); break;
+      }
     }
     // fleets: hangar ships fill fleets
     for (const s of Ships.hangar()) { let f = G.fleets.find((x) => !x.mission && Ships.fits(x, s)); if (!f) { if (!Ships.canNewFleet()) break; f = Ships.newFleet(); } Ships.assign(s.id, f.id); } // fleets: one per shipyard
@@ -171,6 +177,11 @@ const Bot = {
       if (!idleOfficers.length) break;
       Ships.assignOfficer(idleOfficers.shift(), f.id);
     }
+    // blueprints (v0.112.4): Normal ones only pay off traded up (5 → 1 Strong); ten Legendary make an Omega
+    while (Ships.tradeBlueprints('normal', 'strong')) T.bpTrades = (T.bpTrades || 0) + 1;
+    while (Ships.tradeBlueprints('legendary', 'omega')) T.bpTrades = (T.bpTrades || 0) + 1;
+    // spare guns: melt down Normal physical and energy weapons as they come in (never specials)
+    if (G.cycle === 1) Object.assign(Ships.weaponScrapFilter(), { rarity: 'normal', sizes: ['S', 'M', 'L'], kinds: ['physical', 'energy'], auto: true });
     // weapons for sale (v0.108): buy a special one at a post when the shards are spare
     for (const post of G.trade || []) (post.weapons || []).forEach((o, i) => { if (o.w.kind === 'special' && !Trade.buyWeaponBlocker(post, i) && G.res.crypto >= o.price + 2 && Trade.buyWeapon(post.id, i)) T.boughtWeapons = (T.boughtWeapons || 0) + 1; });
     // special weapons: fit any from the armory onto a ship of the right size at home (not its first slot, one per
@@ -206,7 +217,8 @@ const Bot = {
   summary() {
     const T = this.T;
     return { cycle: G.cycle, over: G.over, planets: Colonies.playerPlanets().length, systems: Colonies.playerSystems().length,
-      late: { advfab: Research.level('advfab'), hired: T.hired || 0, fitted: T.fitted || 0, officers: Ships.officers().length, specials: Ships.all().filter((s) => s.weapons.some((w) => w && w.kind === 'special')).length },
+      late: { advfab: Research.level('advfab'), hired: T.hired || 0, fitted: T.fitted || 0, officers: Ships.officers().length, specials: Ships.all().filter((s) => s.weapons.some((w) => w && w.kind === 'special')).length,
+        blueprints: G.stats.blueprints || 0, bpBuilt: T.bpBuilt || 0, bpTrades: T.bpTrades || 0 },
       ships: Ships.all().length, sizes: Ships.all().reduce((a, s) => { a[s.size] = (a[s.size] || 0) + 1; return a; }, { S: 0, M: 0, L: 0 }), built: T.built, raids: T.raids, captured: T.captured, defended: T.defended, attacks: T.attacks, snaps: T.snaps,
       defLog: T.defLog, trades: T.trades || 0, econ: T.econ, firstRaid: T.raids.length ? T.raids[0].c : null, stats: G.stats,
       ai: AI.ids.map((id) => G.systems.filter((s) => s.owner === id).length), aiAlive: AI.ids.filter((id) => G.ai[id].alive).length,
@@ -230,7 +242,7 @@ const Bot = {
       lostColonies: sum((g) => g.captured.length), ships: Math.round(sum((g) => g.ships) / n), trades: Math.round(sum((g) => g.trades || 0) / n),
       xenos: Math.round(sum((g) => (g.ai || []).reduce((a, v) => a + v, 0)) / n), planets: games.map((g) => g.planets), errors: games.flatMap((g) => g.errors || []).slice(0, 3),
       econ: this.econDigest(games), combat: this.combatDigest(games),
-      late: ['advfab', 'officers', 'hired', 'specials', 'fitted'].reduce((o, k) => { o[k] = Math.round(games.reduce((a, g) => a + ((g.late || {})[k] || 0), 0) / n * 10) / 10; return o; }, {}) };
+      late: ['advfab', 'officers', 'hired', 'specials', 'fitted', 'blueprints', 'bpBuilt', 'bpTrades'].reduce((o, k) => { o[k] = Math.round(games.reduce((a, g) => a + ((g.late || {})[k] || 0), 0) / n * 10) / 10; return o; }, {}) };
   },
   // Raid defences in detail: how strong the raids were against the fleet that met them, how often a defence was won
   // when the raid was weaker / about even / stronger, rounds per battle, and the hull sizes on both sides (average).
