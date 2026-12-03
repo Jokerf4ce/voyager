@@ -145,6 +145,174 @@ const Battle = {
       use(b) { const t = Battle.targetFor(Battle.current()); if (!t) return 'there is nothing to snare'; Battle.addEffect(t, 'snared', 'battle', 'Gravity Snare'); return `${t.name} is caught in a gravity snare`; },
       wise(b) { const t = Battle.targetFor(Battle.current()); return !!t && !Battle.hasEffect(t, 'snared') && Battle.evasion(t) >= 20; },
     },
+    // ---- v0.121: twenty-five more (one per new officer type, Officers.types) ----
+    rally: {
+      use(b) {
+        for (const u of Battle.alive('player')) { u.shield = Math.min(u.shieldMax, Math.round((u.shield + u.shieldMax * 0.15) * 10) / 10); u.hull = Math.min(u.hullMax, Math.round((u.hull + u.hullMax * 0.1) * 10) / 10); Battle.fx(b.units.indexOf(u), 'restore'); }
+        return 'the fleet rallies: shields and hulls are shored up';
+      },
+      wise(b) { const ps = Battle.alive('player'); const now = ps.reduce((a, u) => a + u.shield + u.hull, 0), max = ps.reduce((a, u) => a + u.shieldMax + u.hullMax, 0); return now < max * 0.7; },
+    },
+    aegis: {
+      use(b) { const a = Battle.current(); a.shield = a.shieldMax; Battle.addEffect(a, 'braced', 'round', 'Aegis'); Battle.fx(b.units.indexOf(a), 'restore'); return `${a.name}'s shields blaze back to full, and it takes half damage until the round ends`; },
+      wise(b) { const a = Battle.current(); return a.shieldMax > 0 && a.shield < a.shieldMax * 0.4 && Battle.incoming(a) > 0; },
+    },
+    decoy: {
+      use(b) {
+        const mine = Battle.alive('player').filter((x) => !Battle.hasEffect(x, 'intercept')).sort((p, q) => Battle.incoming(q) - Battle.incoming(p)).slice(0, 2);
+        for (const x of mine) { Battle.addEffect(x, 'intercept', 'battle', 'Decoy Flares'); Battle.fx(b.units.indexOf(x), 'skip', { label: '⛊ DECOY' }); }
+        return mine.length ? `decoys bloom around ${mine.map((x) => x.name).join(' and ')}` : 'every ship is covered already';
+      },
+      wise(b) { return Battle.alive('player').filter((x) => !Battle.hasEffect(x, 'intercept') && Battle.incoming(x) > 0).length >= 2; },
+    },
+    crossfire: {
+      use(b) { for (const u of Battle.alive('player')) Battle.addEffect(u, 'crossfire', 'round', 'Crossfire'); return 'firing solutions cover every lane until the round ends'; },
+      wise(b) { return Battle.alive('player').filter((u) => { const t = Battle.targetFor(u); return t && t.lane !== u.lane; }).length >= 2; },
+    },
+    sabotage: {
+      use(b) { const t = Battle.targetFor(Battle.current()); if (!t) return 'there is nothing to sabotage'; for (const w of t.weapons) w.cdLeft = Math.max(w.cdLeft, 0) + 4; Battle.fx(b.units.indexOf(t), 'skip', { label: '⚙ SABOTAGED' }); return `saboteurs wreck ${t.name}'s weapon feeds`; },
+      wise(b) { const t = Battle.targetFor(Battle.current()); return !!t && Battle.threat(t) >= Math.max(...Battle.alive('enemy').map((x) => Battle.threat(x))) * 0.9 && Battle.threat(t) > 0; },
+    },
+    execute: {
+      use(b) {
+        const t = Battle.targetFor(Battle.current());
+        if (!t) return 'there is no one to execute';
+        if (t.hull <= t.hullMax * 0.35) return Battle.wound(t, t.hull, `${t.name} is executed`);
+        return Battle.wound(t, Math.round(t.hullMax * 0.15 * 10) / 10, `${t.name} survives the execution order, barely`);
+      },
+      wise(b) { const t = Battle.targetFor(Battle.current()); return !!t && t.hull <= t.hullMax * 0.35 && t.hull > 3; },
+    },
+    purge: {
+      use(b) {
+        let n = 0;
+        for (const u of Battle.alive('player')) { const k = (u.effects || []).length; u.effects = (u.effects || []).filter((e) => (DATA.battleEffects[e.key] || {}).kind !== 'debuff'); n += k - u.effects.length; }
+        for (const u of Battle.alive('enemy')) { const k = (u.effects || []).length; u.effects = (u.effects || []).filter((e) => (DATA.battleEffects[e.key] || {}).kind !== 'buff'); n += k - u.effects.length; Battle.addEffect(u, 'judged', 'battle', 'Purge'); }
+        return `the Inquisition passes judgement${n ? ` and burns away ${n} effect${n > 1 ? 's' : ''}` : ''}: every enemy takes +15 % damage`;
+      },
+      wise(b) { return b.round === 1 || Battle.alive('player').some((u) => (u.effects || []).some((e) => (DATA.battleEffects[e.key] || {}).kind === 'debuff' && Battle.live(e))); },
+    },
+    breach: {
+      use(b) { let sum = 0; for (const u of Battle.alive('enemy')) { const d = Math.round(u.shield * 0.4 * 10) / 10; u.shield = Math.round((u.shield - d) * 10) / 10; sum += d; if (d >= 0.5) Battle.fx(b.units.indexOf(u), 'hit', { sh: Math.round(d), hu: 0 }); } return `breaching charges strip ${Math.round(sum)} shields across the enemy line`; },
+      wise(b) { const es = Battle.alive('enemy'); return es.reduce((a, u) => a + u.shield, 0) >= Math.max(30, es.reduce((a, u) => a + u.shieldMax, 0) * 0.5); },
+    },
+    slipstream: {
+      use(b) { for (const u of Battle.alive('player')) Battle.addEffect(u, 'slipstream', 'battle', 'Slipstream'); return 'the fleet rides the slipstream: +4 speed for the battle'; },
+      wise(b) { return b.round <= 2; },
+    },
+    laststand: {
+      use(b) {
+        const low = Battle.alive('player').filter((u) => u.hull <= u.hullMax * 0.4);
+        for (const u of low) { Battle.addEffect(u, 'laststand', 'battle', 'Last Stand'); Battle.fx(b.units.indexOf(u), 'skip', { label: '✠ LAST STAND' }); }
+        return low.length ? `${low.length} crippled ship${low.length > 1 ? 's swear' : ' swears'} to die fighting` : 'no ship is desperate enough';
+      },
+      wise(b) { return Battle.alive('player').filter((u) => u.hull <= u.hullMax * 0.4).length >= Math.min(2, Battle.alive('player').length); },
+    },
+    flak: {
+      use(b) {
+        const hot = Battle.alive('player').filter((x) => !Battle.hasEffect(x, 'intercept') && Battle.incoming(x) > 0).sort((p, q) => Battle.incoming(q) - Battle.incoming(p)).slice(0, 3);
+        for (const u of hot) { Battle.addEffect(u, 'intercept', 'battle', 'Flak Screen'); Battle.fx(b.units.indexOf(u), 'skip', { label: '⛊ FLAK' }); }
+        return hot.length ? `a wall of flak goes up over ${hot.map((x) => x.name).join(', ')}` : 'no ship is under fire';
+      },
+      wise(b) { return Battle.alive('player').filter((x) => !Battle.hasEffect(x, 'intercept') && Battle.incoming(x) > 0).length >= 2; },
+    },
+    terror: {
+      use(b) { for (const u of Battle.alive('enemy')) Battle.addEffect(u, 'terrified', 'round', 'Terror Broadcast'); return 'a scream floods every enemy channel: their fire falters until the round ends'; },
+      wise(b) { return Battle.sidePower('enemy') > Battle.sidePower('player') * 0.6 && b.order.slice(b.turn + 1).filter((i) => b.units[i].side === 'enemy' && !b.units[i].dead).length >= 2; },
+    },
+    minefield: {
+      use(b) { for (const u of Battle.alive('enemy')) (Battle.wound(u, Math.round(u.hullMax * 0.08 * 10) / 10)); return 'mines detonate under every enemy hull'; },
+      wise(b) { return Battle.alive('enemy').length >= 3; },
+    },
+    arc: {
+      use(b) {
+        const t = Battle.targetFor(Battle.current());
+        if (!t) return 'the lightning finds nothing';
+        const near = Battle.alive('enemy').filter((x) => x !== t && Math.abs(x.lane - t.lane) === 1);
+        for (const x of near) Battle.wound(x, Math.round(x.hullMax * 0.08 * 10) / 10);
+        return Battle.wound(t, Math.round(t.hullMax * 0.15 * 10) / 10, `lightning arcs through ${t.name}${near.length ? ' and its neighbours' : ''}`);
+      },
+      wise(b) { const t = Battle.targetFor(Battle.current()); return !!t && Battle.alive('enemy').filter((x) => Math.abs(x.lane - t.lane) <= 1).length >= 2; },
+    },
+    drones: {
+      use(b) { for (const u of Battle.alive('player')) Battle.addEffect(u, 'drones', 'battle', 'Repair Drones'); return 'repair drones swarm the fleet: every ship mends 5 % hull each turn'; },
+      wise(b) { return b.round <= 2 && Battle.alive('player').some((u) => u.hull < u.hullMax); },
+    },
+    vanish: {
+      use(b) { const a = Battle.current(); Battle.addEffect(a, 'veiled', 'battle', 'Vanish'); Battle.fx(b.units.indexOf(a), 'skip', { label: '◌ VANISHED' }); return `${a.name} slips into the dark: it is hard to hit for the rest of the battle`; },
+      wise(b) { const a = Battle.current(); return Battle.incoming(a) > 0 && Battle.unitPower(a) >= Math.max(...Battle.alive('player').map((x) => Battle.unitPower(x))) * 0.8; },
+    },
+    lock: {
+      use(b) { const a = Battle.current(); Battle.addEffect(a, 'locked', 'round', 'Precision Lock'); return `${a.name}'s guns lock on: its shots cannot miss this round`; },
+      wise(b) { const a = Battle.current(), t = Battle.targetFor(a); return !!t && a.weapons.some((w) => w.kind !== 'special' && Battle.ready(w) && Battle.hitChance(w, t, a) < 0.55); },
+    },
+    ammo: {
+      use(b) { for (const u of Battle.alive('player')) for (const w of u.weapons) w.cdLeft = 0; return 'fresh shells and cells reach every gun: all weapons are ready'; },
+      wise(b) { return Battle.alive('player').reduce((n, u) => n + u.weapons.filter((w) => w.cdLeft > 0).length, 0) >= 3; },
+    },
+    foresight: {
+      use(b) { for (const u of Battle.alive('player')) Battle.addEffect(u, 'foresight', 'round', 'Foresight'); return 'the Seer calls every shot before it is fired: +30 evasion until the round ends'; },
+      wise(b) { return Battle.sidePower('enemy') > Battle.sidePower('player') * 0.6 && b.turn < b.order.length / 2; },
+    },
+    ram: {
+      use(b) {
+        const a = Battle.current(), t = Battle.targetFor(a);
+        if (!t) return 'there is nothing to ram';
+        const self = Math.min(a.hull - 1, Math.round(a.hullMax * 0.1 * 10) / 10);
+        a.hull = Math.max(1, Math.round((a.hull - self) * 10) / 10);
+        Battle.fx(b.units.indexOf(a), 'hit', { sh: 0, hu: Math.round(self) });
+        return Battle.wound(t, Math.round(a.hullMax * 0.3 * 10) / 10, `${a.name} rams ${t.name} at full burn`);
+      },
+      wise(b) { const a = Battle.current(), t = Battle.targetFor(a); return !!t && a.hull >= a.hullMax * 0.6 && a.hullMax * 0.3 >= t.hull * 0.5; },
+    },
+    stasis: {
+      use(b) { const t = Battle.targetFor(Battle.current()); if (!t) return 'the field closes on nothing'; Battle.addEffect(t, 'stasis', 1, 'Stasis Field'); Battle.fx(b.units.indexOf(t), 'skip', { label: '❄ STASIS' }); return `${t.name} freezes in a stasis field and loses its next turn`; },
+      wise(b) { const t = Battle.targetFor(Battle.current()); return !!t && !Battle.hasEffect(t, 'stasis') && Battle.threat(t) >= Math.max(...Battle.alive('enemy').map((x) => Battle.threat(x))) * 0.8 && b.order.slice(b.turn + 1).includes(b.units.indexOf(t)); },
+    },
+    triage: {
+      use(b) {
+        const w = Battle.alive('player').reduce((p, u) => (!p || u.hull / u.hullMax < p.hull / p.hullMax ? u : p), null);
+        if (!w) return 'no one needs the surgeon';
+        const was = w.hull; w.hull = Math.min(w.hullMax, Math.round((w.hull + w.hullMax * 0.5) * 10) / 10); Battle.fx(b.units.indexOf(w), 'restore');
+        return `surgeons rebuild ${w.name} (+${Math.round(w.hull - was)} hull)`;
+      },
+      wise(b) { return Battle.alive('player').some((u) => u.hull <= u.hullMax * 0.4); },
+    },
+    bloodoath: {
+      use(b) { for (const u of Battle.alive('player')) Battle.addEffect(u, 'bloodoath', 'battle', 'Blood Oath'); return 'the fleet swears a blood oath: +25 % damage, +15 % damage taken'; },
+      wise(b) { return b.round === 1 && Battle.sidePower('player') >= Battle.sidePower('enemy') * 0.8; },
+    },
+    shieldshare: {
+      use(b) {
+        const ps = Battle.alive('player').filter((u) => u.shieldMax > 0), sum = ps.reduce((a, u) => a + u.shield, 0), max = ps.reduce((a, u) => a + u.shieldMax, 0);
+        if (!max) return 'there are no shields to share';
+        for (const u of ps) { u.shield = Math.round(u.shieldMax * Math.min(1, (sum * 1.1) / max) * 10) / 10; Battle.fx(b.units.indexOf(u), 'restore'); }
+        return 'shield power is pooled and shared out evenly (+10 %)';
+      },
+      wise(b) { const ps = Battle.alive('player').filter((u) => u.shieldMax > 0); return ps.some((u) => u.shield < u.shieldMax * 0.25) && ps.some((u) => u.shield > u.shieldMax * 0.6); },
+    },
+    gamble: {
+      use(b) {
+        if (Math.random() < 0.6) { for (const u of Battle.alive('enemy')) Battle.wound(u, Math.round(u.hullMax * 0.18 * 10) / 10); return 'the dice come up sixes: every enemy hull is torn open'; }
+        for (const u of Battle.alive('player')) { const d = Math.min(u.hull - 1, Math.round(u.hullMax * 0.1 * 10) / 10); u.hull = Math.max(1, Math.round((u.hull - d) * 10) / 10); Battle.fx(b.units.indexOf(u), 'hit', { sh: 0, hu: Math.round(d) }); }
+        return 'the dice come up ones: a reactor surge scorches the fleet';
+      },
+      wise(b) { return b.round === 1; },
+    },
+  },
+  // Hull damage from an officer ability, shields or not (v0.121): kills the ship at 0 and ends the battle when the
+  // last enemy falls. Returns the text (or `text` if given).
+  wound(t, d, text) {
+    const b = G.battle;
+    d = Math.min(t.hull, Math.max(0, d));
+    t.hull = Math.max(0, Math.round((t.hull - d) * 10) / 10);
+    this.fx(b.units.indexOf(t), 'hit', { sh: 0, hu: Math.round(d) });
+    let out = text || `${t.name} loses ${Math.round(d)} hull`;
+    if (t.hull <= 0 && !t.dead) {
+      t.dead = true; out += ` (${t.name} is destroyed)`;
+      if (typeof Sfx !== 'undefined') Sfx.play('explode', { delay: 0.12, rate: 0.9 + Math.random() * 0.2 });
+      if (t.side === 'enemy' && !this.alive('enemy').length && b.phase === 'fight') { this.say(`${t.name} is destroyed!`, 'player'); this.finish('win'); }
+    }
+    return out;
   },
   canUseOfficer() { const b = G.battle; return !!b && b.phase === 'fight' && !!b.officer && !b.officer.used && !!this.current() && this.current().side === 'player'; },
   // Use the officer's ability: once per battle, on your turn, without using the ship's turn.
@@ -285,6 +453,8 @@ const Battle = {
     for (const w of u.weapons) w.cdLeft = Math.max(0, w.cdLeft - 1);
     if (u.restoreCd > 0) u.restoreCd--;
     const skip = this.tickEffects(u);
+    const regen = this.effectSum(u, 'regen'); // Repair Drones (v0.121)
+    if (regen && u.hull < u.hullMax) { u.hull = Math.min(u.hullMax, Math.round((u.hull + u.hullMax * regen) * 10) / 10); this.fx(b.units.indexOf(u), 'restore'); }
     if (skip) { const d = DATA.battleEffects[skip.key]; this.say(`${u.name} is ${d.name.toLowerCase()} and loses its turn${skip.turns > 0 ? ` (${skip.turns} more)` : ''}.`, u.side === 'player' ? 'enemy' : 'player'); this.fx(b.units.indexOf(u), 'skip', { label: `${d.icon} ${d.name.toUpperCase()}` }); return this.endTurn(); }
     if (!u.weapons.some((w) => this.ready(w))) { this.say(`${u.name} recharges its weapons.`); return this.endTurn(); }
   },
@@ -488,11 +658,12 @@ const Battle = {
   },
   // a = attacker (for the lane and tracking penalties); without it, the chance as if shooting straight ahead
   hitChance(w, t, a) {
-    const lane = a && a.lane !== t.lane ? DATA.offLaneHit : 1;
+    const lane = a && a.lane !== t.lane && !this.effectSum(a, 'flank') ? DATA.offLaneHit : 1; // Crossfire (v0.121) lifts it
     const track = a && a.size === 'L' && t.size === 'S' ? DATA.largeVsSmallHit : 1; // big guns can't track small ships
     const aug = a && a.side === 'player' ? State.mods().acc * (a.accMult || 1) : 1; // Targeting Augurs, officer passives
     const size = (a && DATA.sizes[a.size] && DATA.sizes[a.size].accuracy) || 1; // Small ships are more accurate (DATA.sizes accuracy)
-    const fx = a ? this.effectMult(a, 'hit') : 1; // buffs / debuffs (DATA.battleEffects)
+    const fx = (a ? this.effectMult(a, 'hit') : 1) * this.effectMult(t, 'hitIn'); // buffs / debuffs (DATA.battleEffects; hitIn: Vanish)
+    if (a && this.effectSum(a, 'sure')) return 1; // Precision Lock (v0.121)
     return Math.max(0.05, Math.min(1, (w.acc / 100) * (1 - this.evasion(t) / 100) * lane * track * aug * size * fx));
   },
 

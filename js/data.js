@@ -347,6 +347,18 @@ DATA.battleEffects = {
   fervor:  { name: 'Fervor',      icon: '✝', kind: 'buff',   dmgOut: 1.15,           desc: 'Sermon of Fire: +15 % damage, and no fatigue from maintenance.' },
   intercept: { name: 'Intercept', icon: '⛊', kind: 'buff', block: 1,          desc: 'Interceptor Missile: the next hit on this ship is shot down and does no damage.' },
   snared:  { name: 'Snared',      icon: '⌖', kind: 'debuff', evade: -100, speed: -3, desc: 'Gravity Snare: no evasion, −3 speed.' },
+  // v0.121: officer abilities
+  crossfire:  { name: 'Crossfire',   icon: '⨯', kind: 'buff',   flank: 1,               desc: 'Crossfire: no hit-chance penalty across lanes.' },
+  slipstream: { name: 'Slipstream',  icon: '»', kind: 'buff',   speed: 4,               desc: 'Slipstream: +4 speed.' },
+  laststand:  { name: 'Last Stand',  icon: '✠', kind: 'buff',   dmgOut: 1.6, dmgIn: 0.6, desc: 'Last Stand: +60 % damage, takes 40 % less.' },
+  terrified:  { name: 'Terrified',   icon: '☠', kind: 'debuff', dmgOut: 0.6,            desc: 'Terror Broadcast: does 40 % less damage.' },
+  drones:     { name: 'Drones',      icon: '✚', kind: 'buff',   regen: 0.05,            desc: 'Repair Drones: mends 5 % of max hull at the start of each turn.' },
+  veiled:     { name: 'Vanished',    icon: '◌', kind: 'buff',   hitIn: 0.4,             desc: 'Vanish: shots at it have 40 % of their hit chance.' },
+  judged:     { name: 'Judged',      icon: '⚖', kind: 'debuff', dmgIn: 1.15,            desc: 'Purge: takes +15 % damage.' },
+  locked:     { name: 'Locked On',   icon: '⌖', kind: 'buff',   sure: 1,                desc: 'Precision Lock: its shots always hit.' },
+  foresight:  { name: 'Foresight',   icon: '☉', kind: 'buff',   evade: 30,              desc: 'Foresight: +30 evasion.' },
+  stasis:     { name: 'Stasis',      icon: '❄', kind: 'debuff', skip: true,             desc: 'Stasis Field: loses its next turn.' },
+  bloodoath:  { name: 'Blood Oath',  icon: '♱', kind: 'buff',   dmgOut: 1.25, dmgIn: 1.15, desc: 'Blood Oath: +25 % damage, takes +15 % damage.' },
 };
 DATA.restore = { shield: 0.25, hull: 0.1, cd: 3 }; // battle action Restore: part of max shields / hull regained; then cd of the ship's own turns before it can Restore again (v0.80.1)
 // Hangar: ships in no fleet wait at an Orbital Shipyard. Each shipyard holds `base` ships at level 1, plus

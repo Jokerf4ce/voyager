@@ -289,7 +289,7 @@ The base is then applied to the target's shield first, then its hull:
 - 6 of those 10 were needed, so 40 % of the base (8) carries over.
 - The hull takes 8 × 1.5 = **12**.
 
-**Officers** (concept §8): the officer leading a fleet adds its two passives to that fleet's ships at the start of a battle (hull, shields, evasion, hit chance, speed; damage for Small, Medium or Large ships or for energy or physical weapons), and its ability can be used once per battle on your turn without using the ship's turn. Thirteen officer types each have their own ability (concept §8.1): Hold the Line, Smoke and Mirrors, Prophecy of Ruin, Full Broadside, Emergency Repairs, Coordinated Strike, Evasive Pattern, Jam Fire Control, Mark the Prey, Brace for Impact, Sermon of Fire, Boarding Party, Gravity Snare. The damage effects multiply: Full Broadside ×1.5 on one shot, Coordinated Strike ×1.4 for your shots this round, Mark the Prey ×1.35 on the marked ship, Brace for Impact ×0.5 on your ships this round. Planetary Defenses get no officer bonuses. Officers are rolled per game; see the concept.
+**Officers** (concept §8): the officer leading a fleet adds its two passives to that fleet's ships at the start of a battle (hull, shields, evasion, hit chance, speed; damage for Small, Medium or Large ships or for energy or physical weapons), and its ability can be used once per battle on your turn without using the ship's turn. Thirty-eight officer types each have their own ability (concept §8.1): Hold the Line, Smoke and Mirrors, Prophecy of Ruin, Full Broadside, Emergency Repairs, Coordinated Strike, Evasive Pattern, Jam Fire Control, Mark the Prey, Brace for Impact, Sermon of Fire, Boarding Party, Gravity Snare, and since v0.121 Rally the Fleet, Aegis, Decoy Flares, Crossfire, Sabotage, Execution Order, Purge, Breaching Charges, Slipstream, Last Stand, Flak Screen, Terror Broadcast, Minefield, Lightning Arc, Repair Drones, Vanish, Precision Lock, Ammunition Run, Foresight, Ramming Speed, Stasis Field, Triage, Blood Oath, Shield Transfer, Double or Nothing. Abilities that deal hull damage directly (Execution Order, Minefield, Lightning Arc, Ramming Speed, Double or Nothing, Boarding Party) ignore shields and can destroy a ship; those that hurt your own ships never destroy them. The damage effects multiply: Full Broadside ×1.5 on one shot, Coordinated Strike ×1.4 for your shots this round, Mark the Prey ×1.35 on the marked ship, Brace for Impact ×0.5 on your ships this round. Planetary Defenses get no officer bonuses. Officers are rolled per game; see the concept.
 
 **In maintenance** (concept §7.4): a ship that fought in the last few Cycles is fatigued: its damage is ×0.75 and its shields start at 50 %.
 
@@ -362,7 +362,19 @@ Battle effects (`DATA.battleEffects`) sit on a ship and show as a banner on its 
 | ↯ Evasive | buff | +12 evasion | the battle | Evasive Pattern (all your ships) |
 | ✝ Fervor | buff | +15 % damage (and fatigue from maintenance lifted) | the battle | Sermon of Fire (all your ships) |
 | ⌖ Snared | debuff | no evasion, −3 speed | the battle | Gravity Snare (the target) |
-| ⛊ Intercept | buff | the next hit on it does no damage (`block`), then it is gone | until it stops a hit | Interceptor Missile (one of your ships) |
+| ⛊ Intercept | buff | the next hit on it does no damage (`block`), then it is gone | until it stops a hit | Interceptor Missile (one of your ships); Decoy Flares, Flak Screen |
+| ⨯ Crossfire | buff | no across-lanes hit penalty (`flank`) | the round | Crossfire (all your ships) |
+| » Slipstream | buff | +4 speed | the battle | Slipstream (all your ships) |
+| ✠ Last Stand | buff | +60 % damage, 40 % less damage taken | the battle | Last Stand (your ships at ≤ 40 % hull) |
+| ☠ Terrified | debuff | −40 % damage | the round | Terror Broadcast (all enemies) |
+| ✚ Drones | buff | mends 5 % of max hull at the start of each of its turns (`regen`) | the battle | Repair Drones (all your ships) |
+| ◌ Vanished | buff | shots at it ×0.4 hit chance (`hitIn`) | the battle | Vanish (the active ship) |
+| ⌖ Locked On | buff | its shots always hit (`sure`) | the round | Precision Lock (the active ship) |
+| ☉ Foresight | buff | +30 evasion | the round | Foresight (all your ships) |
+| ❄ Stasis | debuff | loses its next turn | 1 turn | Stasis Field (the target) |
+| ♱ Blood Oath | buff | +25 % damage, +15 % damage taken | the battle | Blood Oath (all your ships) |
+| ⚖ Judged | debuff | +15 % damage taken | the battle | Purge (all enemies) |
+| ⛨ Braced | | (also) | the round | Aegis (the active ship) |
 
 ### 4.8 Planetary Defenses
 

@@ -2,6 +2,8 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.121.0 — 2026-12-03
+- **25 new officer types** (38 in all), each with its own once-per-battle ability and signature passive: Field Marshal (*Rally the Fleet*), Aegis Keeper (*Aegis*), Illusionist (*Decoy Flares*), Tactician (*Crossfire*), Saboteur (*Sabotage*), Executioner (*Execution Order*), Inquisitor (*Purge*), Siege Master (*Breaching Charges*), Navigator (*Slipstream*), Iron Martyr (*Last Stand*), Flak Commander (*Flak Screen*), Dread Lord (*Terror Broadcast*), Minelayer (*Minefield*), Storm Caller (*Lightning Arc*), Drone Mother (*Repair Drones*), Shadow Captain (*Vanish*), Sharpshooter (*Precision Lock*), Quartermaster (*Ammunition Run*), Warp Seer (*Foresight*), Wrecker (*Ramming Speed*), Frost Admiral (*Stasis Field*), Fleet Surgeon (*Triage*), Warlord (*Blood Oath*), Shield Architect (*Shield Transfer*) and Gambler (*Double or Nothing*). Eleven new battle effects come with them (Crossfire, Slipstream, Last Stand, Terrified, Drones, Vanished, Locked On, Foresight, Stasis, Blood Oath, Judged). New games and officers for hire roll from all 38; officers you already have keep their type. Combat Lab: each new type wins 62–80 % against the same fleet without an officer (the first thirteen: 62–86 %).
 ## 0.120.1 — 2026-12-03
 - Shipyard: while Advanced Ship Fabrication (or pity) raises the odds, each rate now shows its base value struck out before it (e.g. Strong ~~20%~~ 34% at level 14), so the bonus is visible. The bonus itself was already applied correctly: +5 % of the base rate per level, so level 14 gives ×1.7. The research text now says so.
 ## 0.120.0 — 2026-12-03

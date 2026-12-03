@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.120.1**.
+Version at the time of writing: **v0.121.0**.
 
 ---
 
@@ -405,7 +405,9 @@ Adaptive moves between them, always within 4–7 (`DATA.maintenance`).
 ### 8.1 Rules — **Decided**
 - An officer leads one fleet (`fleet.officer`; one fleet per officer; not while the fleet is away).
 - **Officer types** (v0.85, `Officers.types`): every officer has a type, which sets its ability and one of its two
-  passives (the other is random). Thirteen types:
+  passives (the other is random). Thirty-eight types (13 from v0.85, 25 more in v0.121). Combat Lab, *Officers*
+  test (400 battles each, a Strong mixed fleet against the same without an officer, ~49 % without): the new ones land at
+  62–80 %, like the first thirteen (62–86 %).
 
   | Type | ★ Ability (once per battle) | Signature passive |
   |---|---|---|
@@ -422,6 +424,32 @@ Adaptive moves between them, always within 4–7 (`DATA.maintenance`).
   | War Chaplain | **Sermon of Fire**: +15 % damage for the rest of the battle; ships in maintenance lose the damage fatigue | +12–18 % damage, Small ships |
   | Marine Commander | **Boarding Party**: the active ship's target loses 25 % of its max hull, shields or not (can destroy it) | +8–14 % hull |
   | Void Warden | **Gravity Snare**: the active ship's target loses all evasion and 3 speed for the rest of the battle | +4–7 % hit chance |
+  | **v0.121:** | | |
+  | Field Marshal | **Rally the Fleet**: every ship regains 15 % of max shields and 10 % of max hull | +8–14 % hull |
+  | Aegis Keeper | **Aegis**: the active ship's shields refill; it takes half damage until the round ends | +10–18 % shields |
+  | Illusionist | **Decoy Flares**: your two ships under the heaviest fire get ⛊ Intercept | +4–8 evasion |
+  | Tactician | **Crossfire**: no across-lanes hit penalty for your ships until the round ends | +4–7 % hit chance |
+  | Saboteur | **Sabotage**: the active ship's target gets 4 turns of recharge on every weapon | +10–15 % physical damage |
+  | Executioner | **Execution Order**: the target is destroyed at ≤ 35 % hull, else loses 15 % of max hull | +12–18 % damage, Small ships |
+  | Inquisitor | **Purge**: debuffs on your ships and buffs on enemies end; every enemy ⚖ Judged (+15 % damage taken) | +10–15 % energy damage |
+  | Siege Master | **Breaching Charges**: every enemy loses 40 % of its current shields | +10–16 % damage, Large ships |
+  | Navigator | **Slipstream**: +4 speed for your ships for the rest of the battle | +1–2 speed, every ship |
+  | Iron Martyr | **Last Stand**: your ships at ≤ 40 % hull do +60 % damage and take 40 % less, for the battle | +8–14 % hull |
+  | Flak Commander | **Flak Screen**: your three ships under the heaviest fire get ⛊ Intercept | +10–18 % shields |
+  | Dread Lord | **Terror Broadcast**: enemies do 40 % less damage until the round ends | +10–16 % damage, Medium ships |
+  | Minelayer | **Minefield**: every enemy loses 8 % of its max hull, shields or not | +10–15 % physical damage |
+  | Storm Caller | **Lightning Arc**: the target loses 15 % of max hull, its lane neighbours 8 %, shields or not | +10–15 % energy damage |
+  | Drone Mother | **Repair Drones**: your ships mend 5 % of max hull at the start of each turn, for the battle | +10–18 % shields |
+  | Shadow Captain | **Vanish**: shots at the active ship have 40 % of their hit chance, for the battle | +1–3 speed, Small ships |
+  | Sharpshooter | **Precision Lock**: the active ship's shots always hit until the round ends | +4–7 % hit chance |
+  | Quartermaster | **Ammunition Run**: every weapon of every ship of yours is ready at once | +10–16 % damage, Medium ships |
+  | Warp Seer | **Foresight**: +30 evasion for your ships until the round ends (max 75) | +4–8 evasion |
+  | Wrecker | **Ramming Speed**: the active ship deals 30 % of its own max hull to the target's hull, takes 10 % (never fatal) | +10–16 % damage, Large ships |
+  | Frost Admiral | **Stasis Field**: the target loses its next turn | +1–2 speed, every ship |
+  | Fleet Surgeon | **Triage**: your most damaged ship regains 50 % of its max hull | +8–14 % hull |
+  | Warlord | **Blood Oath**: your ships do +25 % damage and take +15 % for the battle | +12–18 % damage, Small ships |
+  | Shield Architect | **Shield Transfer**: all your shields pooled, +10 %, shared out evenly by max shields | +10–18 % shields |
+  | Gambler | **Double or Nothing**: 60 % every enemy loses 18 % of max hull; 40 % every ship of yours loses 10 % (never fatal) | +1–3 speed, Small ships |
 
 - **Passives** (two per officer) apply to the fleet's ships for the whole battle, not to Planetary Defenses: hull,
   shields, evasion, hit chance or speed for all ships; damage for Small, Medium or Large ships; energy- or
