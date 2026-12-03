@@ -115,7 +115,7 @@ const Game = {
     'bopen', 'bshow', 'selplanet', 'mapsys', 'opensys', 'mapzoom', 'maphome', 'mapcenter', 'splashclose',
     'rules', 'officerinfo', 'tutorial', 'tutnext', 'tutback', 'tutskip', 'tutmin', 'music', 'musicplay', 'musicskip', 'musiccombat', 'musicperf', 'setopen', 'musicmode', 'voice', 'voicetest', 'sfx', 'subtitles']),
   // Actions that make their own sound (or one that follows right away), so they don't also click.
-  ownSound: new Set(['officer', 'buildship', 'bpbuild', 'bptrade', 'forge', 'bfire', 'brestore', 'build', 'project', 'buildauto', 'bauto', 'bplace', 'sfx', 'voicetest', 'difficulty']),
+  ownSound: new Set(['officer', 'buildship', 'buildmany', 'bpbuild', 'bptrade', 'forge', 'bfire', 'brestore', 'build', 'project', 'buildauto', 'bauto', 'bplace', 'sfx', 'voicetest', 'difficulty']),
   tourPractice: new Set(['officer', 'bfire', 'bswapnav', 'brestore', 'bswapconfirm', 'battleauto', 'bresolve', 'bretreat', 'bdefend']),
   lockedByTour(act) {
     if (!Tutorial.active || this.tourSafe.has(act)) return false;
@@ -251,6 +251,8 @@ const Game = {
     tutmin: () => { Tutorial.min = !Tutorial.min; },
     build: (a) => { const [sid, pi, layer, k] = a.split(':'); Colonies.build(sid + ':' + pi, layer, k); },
     buildship: (a) => { const s = Ships.build(a); if (s) { UI.lastShip = s.id; UI.lastScrapped = s.scrapped ? s : null; UI.lastWeapon = null; UI.splashShip(s); } },
+    buildmany: (a) => { const [z, n] = a.split(':'); const r = Ships.buildMany(z, Math.max(1, +n || 1)); if (r.ships.length) { const last = r.ships[r.ships.length - 1]; UI.lastShip = last.id; UI.lastScrapped = null; UI.lastWeapon = null; UI.splashShips(r.ships, z, r.stop); Achievements.check(); } },
+    splashpick: (a) => { UI.closeSplash(); UI.screen = 'fleets'; if (G.ships[a]) { UI.selShip = a; UI.scrollToShip = true; } },
     splashclose: () => { UI.closeSplash(); },
     rules: () => { UI.rulesModal(); },
     officer: () => { Battle.useOfficer(); },

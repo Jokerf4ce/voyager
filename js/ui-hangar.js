@@ -26,7 +26,7 @@ Object.assign(UI, {
         <div class="tile-ships">${types.map((t) => `<span title="${U.esc(t.desc)}"><img class="px" src="${Sprites.shipImg(Object.keys(DATA.shipTypes).find((k) => DATA.shipTypes[k] === t))}" alt="">${t.name}</span>`).join('')}</div>
         <div>${U.costText(Ships.buildCost(size))}</div>
         ${why && why !== 'Not enough resources' ? `<small class="bad">${why}</small>` : ''}
-        ${this.btn('Lay down a hull', 'buildship', size, !!why, 'gold')}
+        <div class="btnrow">${this.btn('Lay down a hull', 'buildship', size, !!why, 'gold')}${this.batchBtns(size)}</div>
       </div>`;
     };
     // (a new ship is unveiled on the splash and shows up in its fleet or the hangar below)
@@ -36,6 +36,14 @@ Object.assign(UI, {
         <h4>Weapon Forge</h4><p class="small muted">${DATA.forge.desc} Forged weapons go to the armory; fit them in a ship's details.</p>
         <div class="btnrow">${['S', 'M', 'L'].map((z) => this.btn(`${DATA.sizes[z].name} weapon <small>${U.costText(State.cost(DATA.forge.cost))}</small>`, 'forge', z, !Ships.unlocked(z) || !Colonies.canAfford(State.cost(DATA.forge.cost)))).join('')}</div>
         ${lw ? `<div class="forged">New: ${this.weaponChip(lw)} <small class="muted">(${DATA.sizes[lw.size].name})</small></div>` : this.lastWeaponScrapped ? `<div class="forged">New: ${this.weaponChip(this.lastWeaponScrapped)} <small class="bad">auto-scrapped</small></div>` : ''}`);
+  },
+
+  // Batch orders (v0.120): ×5, ×10 and Max, each only when that many can be built now.
+  batchBtns(size) {
+    const max = Ships.maxBuild(size), cost = Ships.buildCost(size);
+    const times = (n) => U.costText(Object.fromEntries(Object.entries(cost).map(([k, v]) => [k, v * n])));
+    return DATA.buildBatches.map((n) => this.btn(`×${n}`, 'buildmany', `${size}:${n}`, max < n, 'small', `Build ${n} at once: ${times(n).replace(/<[^>]+>/g, '')}`)).join('')
+      + this.btn(`Max${max > 1 ? ` ×${max}` : ''}`, 'buildmany', `${size}:${max}`, max < 2, 'small', max > 1 ? `As many as you can pay for and house now: ${max}` : 'Not enough for two');
   },
 
   // The shipyard's odds right now (with the pity bias of Normal hulls in a row, DATA.pity).
@@ -268,6 +276,42 @@ Object.assign(UI, {
     if (typeof Sfx !== 'undefined') {
       Sfx.play('reveal');
       if (rare) setTimeout(() => Sfx.play('rare', { rate: ship.rarity === 'void' ? 0.6 : ship.rarity === 'omega' ? 0.84 : ship.rarity === 'legendary' ? 1.12 : 1 }), 380);
+    }
+  },
+
+  // The batch splash (v0.120): every hull of a batch order at once, best first, with a tally by rarity. A card
+  // opens that ship in the Hangar.
+  splashShips(list, size, stop) {
+    const el = this.$('splash');
+    if (!el || !list.length) return;
+    if (list.length === 1) return this.splashShip(list[0]);
+    const rank = (s) => Ships.rarityRank(s.rarity);
+    const sorted = list.slice().sort((a, b) => rank(b) - rank(a) || b.quality - a.quality);
+    const best = sorted[0], rar = DATA.shipRarities[best.rarity] || DATA.shipRarities.normal;
+    const glow = best.rarity === 'void' ? '#b090ff' : best.rarity === 'omega' ? '#ff4040' : best.rarity === 'normal' ? '#d8d0c0' : rar.color;
+    const rare = ['epic', 'legendary', 'omega', 'void'].includes(best.rarity);
+    this.splash = best.scrapped ? null : best.id;
+    const tally = [...Object.keys(DATA.shipRarities), 'void'].map((k) => [k, list.filter((s) => s.rarity === k).length]).filter(([, n]) => n)
+      .reverse().map(([k, n]) => `<span style="color:${DATA.shipRarities[k].color}">${n} ${DATA.shipRarities[k].name}</span>`).join(' · ');
+    const scrapped = list.filter((s) => s.scrapped).length, avgQ = Math.round(list.reduce((a, s) => a + s.quality, 0) / list.length);
+    const cards = sorted.map((s, i) => `<div class="sp-card ${s.scrapped ? 'scrapped' : ''}" style="animation-delay:${0.25 + Math.min(i, 30) * 0.05}s">${this.shipCard(s, s.scrapped ? {} : { act: 'splashpick', a: s.id })}${s.scrapped ? '<i class="sp-gone">scrapped</i>' : ''}</div>`).join('');
+    const why = Ships.blocker(size), n = list.length;
+    el.innerHTML = `<div class="splash multi r-${best.rarity} ${rare ? 'rare' : ''}" style="--rc:${rar.color};--glow:${glow}" role="dialog" aria-label="New ships">
+      ${rare ? '<div class="sp-rays"></div>' : ''}<div class="sp-flash"></div>
+      <div class="sp-box">
+        <div class="sp-kicker">◆ ${n} hulls commissioned ◆</div>
+        <div class="sp-rarity">${n} NEW SHIPS</div>
+        <div class="sp-tally">${tally} <span class="muted">· average Q${avgQ}</span></div>
+        <div class="sp-grid">${cards}</div>
+        <div class="sp-where small">${stop ? `<span class="bad">Stopped after ${n}: ${U.esc(stop)}.</span> ` : ''}${scrapped ? `<span class="bad">${scrapped} auto-scrapped.</span> ` : ''}New ships joined fleets at home with room, the rest wait in the hangar. Click a card to open it.</div>
+        <div class="btnrow">${this.btn('Show in Hangar', 'splashhangar')}${this.btn(`Build ${n} more <small>${U.costText(Object.fromEntries(Object.entries(Ships.buildCost(size)).map(([k, v]) => [k, v * n])))}</small>`, 'buildmany', `${size}:${n}`, !!why || Ships.maxBuild(size) < n)}${this.btn('Close', 'splashclose', '', false, 'gold')}</div>
+      </div></div>`;
+    el.classList.add('show');
+    document.body.classList.add('splashing');
+    this.splashAt = Date.now();
+    if (typeof Sfx !== 'undefined') {
+      Sfx.play('reveal');
+      if (rare) setTimeout(() => Sfx.play('rare', { rate: best.rarity === 'void' ? 0.6 : best.rarity === 'omega' ? 0.84 : best.rarity === 'legendary' ? 1.12 : 1 }), 380);
     }
   },
 

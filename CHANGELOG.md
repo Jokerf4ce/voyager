@@ -2,6 +2,8 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.120.0 — 2026-12-03
+- **Build several ships at once**: each hull size in the Shipyard now has **×5**, **×10** and **Max ×n** next to *Lay down a hull* (Max = as many as you can pay for and have room for, up to 50). Every hull is rolled as usual (pity, auto scrap). Afterwards a **batch splash** shows all the new ships as cards, best rarity first, with a tally by rarity and the average Q; click a card to open that ship in the Hangar, or *Build n more* to repeat the order.
 ## 0.119.0 — 2026-12-03
 - **Aim the Virus SLCM**: like the Interceptor Missile, clicking it now opens a row of buttons, one per enemy ship (any lane), each showing how hard that ship hits right now; ★ marks the most dangerous one, the old automatic pick. Ships already hacked can't be picked. Enemies and Auto still pick the most dangerous ship themselves.
 ## 0.118.1 — 2026-12-03

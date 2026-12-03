@@ -620,6 +620,14 @@ body.splashing #comms { bottom: auto; top: 8px; } /* Assistant subtitles move up
   -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 40%); mask-image: radial-gradient(circle, #000 0%, transparent 40%); }
 .splash.r-omega .sp-rarity { animation: sp-word .6s steps(6) both .15s, sp-glitch 1.6s steps(1) infinite 1s; }
 .splash.r-normal .sp-box { border-color: var(--edge-hi); }
+/* batch splash (v0.120) */
+.splash.multi .sp-box { width: min(980px, 96vw); }
+.sp-tally { margin: 2px 0 8px; font-size: 15px; animation: sp-fade .4s steps(4) both .2s; }
+.sp-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-height: 56vh; overflow: auto; padding: 4px; margin-bottom: 6px; }
+.sp-card { position: relative; animation: sp-fade .35s steps(4) both; }
+.sp-card .scard { cursor: pointer; }
+.sp-card.scrapped .scard { opacity: .35; filter: grayscale(1); cursor: default; }
+.sp-gone { position: absolute; left: 0; right: 0; top: 45%; font-style: normal; color: #c07060; font-family: var(--font-head); font-size: 11px; letter-spacing: 2px; text-transform: uppercase; text-shadow: 1px 1px 0 #000; }
 @keyframes sp-in { from { opacity: 0; } }
 @keyframes sp-flash { 0% { opacity: .55; } 100% { opacity: 0; } }
 @keyframes sp-print { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }

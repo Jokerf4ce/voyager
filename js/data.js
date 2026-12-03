@@ -196,6 +196,8 @@ DATA.statSpread = { shield: 0.15, hull: 0.15, speed: 0.15, maneuver: 0.2, dmg: 0
 // varied and they averaged out: almost every ship landed at Q 92–108. Now about two in three land within Q 82–118 and
 // one in ten below Q 72 or above Q 132.
 DATA.shipQuality = { spread: 0.16, min: 0.55, max: 1.5 };
+// Building several hulls at once (v0.120, Shipyard): the batch buttons, and the most one "Max" order builds.
+DATA.buildBatches = [5, 10]; DATA.buildMax = 50;
 
 // Rarity of a ship (and of a forged weapon). mult shifts the mean of every stat roll and of weapon damage.
 // Ship upkeep (Metals per Cycle, plus chemShare × that in Chemicals): the type's upkeep × scale, × the rarity's
@@ -623,7 +625,7 @@ DATA.tutorial = [
   },
   {
     screen: 'fleets', target: '#main .buildtile, #main .panel', title: 'Hangar: the Shipyard',
-    text: 'You need an <b>Orbital Shipyard</b> in orbit around one of your planets. Then choose a hull: <b>Small</b>, <b>Medium</b> or <b>Large</b>, all available from the start. The exact type, stats and weapons are rolled, from Normal up to a one-in-a-thousand <b>Omega</b>, and every new ship is unveiled on screen as it leaves the slipway. Bad luck doesn\'t last: every Normal hull in a row raises the odds of a better one, and after nine the next is at least Strong. And if you ever lose every ship, a Relief Fleet comes once.<br><br>Small beats Large, Large beats Medium, and Medium beats Small.'
+    text: 'You need an <b>Orbital Shipyard</b> in orbit around one of your planets. Then choose a hull: <b>Small</b>, <b>Medium</b> or <b>Large</b>, all available from the start. The exact type, stats and weapons are rolled, from Normal up to a one-in-a-thousand <b>Omega</b>, and every new ship is unveiled on screen as it leaves the slipway. <b>×5</b>, <b>×10</b> and <b>Max</b> build several at once and show them all together afterwards. Bad luck doesn\'t last: every Normal hull in a row raises the odds of a better one, and after nine the next is at least Strong. And if you ever lose every ship, a Relief Fleet comes once.<br><br>Small beats Large, Large beats Medium, and Medium beats Small.'
   },
   {
     screen: 'fleets', target: '#main .fleetrow, #main .panel', title: 'Hangar: fleets',

@@ -248,6 +248,33 @@ const Ships = {
     return ship;
   },
 
+  // Several hulls at once (v0.120): builds up to n, stopping early when the next can't be built. Returns
+  // { ships, stop } (stop: why it stopped short, or null).
+  buildMany(size, n) {
+    const ships = [];
+    let stop = null;
+    for (let i = 0; i < n; i++) {
+      stop = this.blocker(size);
+      if (stop) break;
+      ships.push(this.build(size));
+    }
+    return { ships, stop: ships.length < n ? stop : null };
+  },
+  // How many hulls of a size you could build right now: what you can pay for and where they would go (fleets at
+  // home with room, then the hangar; auto-scrapped ships make room again, so this is a floor). At most DATA.buildMax.
+  maxBuild(size) {
+    if (!Colonies.yards().length || !this.unlocked(size)) return 0;
+    const cost = this.buildCost(size);
+    let pay = Infinity;
+    for (const [k, v] of Object.entries(cost)) if (v > 0) pay = Math.min(pay, Math.floor(G.res[k] / v));
+    let room = Math.max(0, this.hangarFree());
+    for (const f of G.fleets) {
+      if (f.mission || !f.ships.length) continue;
+      room += Math.max(0, Math.min(DATA.fleetMax - f.ships.length, Math.floor((DATA.fleetSlots - this.slotsUsed(f.ships)) / this.slotsOf(size))));
+    }
+    return Math.max(0, Math.min(DATA.buildMax, pay, room));
+  },
+
   forge(size) {
     if (!this.unlocked(size) || !Colonies.canAfford(State.cost(DATA.forge.cost))) return null;
     Colonies.pay(State.cost(DATA.forge.cost));

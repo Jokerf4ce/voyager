@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.119.0**.
+Version at the time of writing: **v0.120.0**.
 
 ---
 
@@ -281,6 +281,11 @@ You choose and pay for a **hull size**; the type, rarity, stats, design and weap
   (`DATA.upkeep`). If you can't pay, stores bottom out at 0 and no ship repairs. Upkeep is always called *Upkeep*;
   *maintenance* only means the post-battle state (§7.4).
 - Every build is revealed on a full-screen **new-ship splash** (sprite, rarity, rolls, weapons, where it went).
+- **Batch orders** (v0.120): next to *Lay down a hull*, **×5**, **×10** and **Max ×n** build several hulls of that size
+  at once (`DATA.buildBatches`; Max = as many as you can pay for and house in fleets at home and the hangar, at most
+  `DATA.buildMax` = 50). Each hull is rolled like a single build (pity, auto scrap and all), and the order stops early
+  if the next can't be built. Afterwards a **batch splash** shows every new ship as a card, best rarity first, with a
+  tally by rarity and the average Q; a card opens that ship in the Hangar, and *Build n more* repeats the order.
 
 ### 7.2 Weapons — **Decided**
 Rolled with the ship (one per slot, at the ship's rarity) and swappable in the Hangar. **Physical** weapons do ×1.5 to
