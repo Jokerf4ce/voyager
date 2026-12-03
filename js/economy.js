@@ -296,7 +296,9 @@ const Colonies = {
   projectPower(s, key) { const d = DATA.systemProjects[key]; return (d.power || 0) * DATA.starClasses[s.star].solar * (State.mods().power || 1); },
   // v0.126: Compute (× the star's Compute multiplier), and what a project gives per Cycle before rationing
   projectCompute(s, key) { const d = DATA.systemProjects[key]; return (d.compute || 0) * ((DATA.starClasses[s.star].mult || {}).compute || 1) * (State.mods().compute || 1); },
-  projectYield(s, key) { const d = DATA.systemProjects[key]; return { research: (d.research || 0) * (State.mods().research || 1), crypto: d.crypto || 0 }; },
+  // Every project scales with its research (v0.126.1): Power with Reactor Litanies, Compute with Cold Logic Engines,
+  // Research with Ossuary Indexing, Crypto Shards with Ledger Cantos.
+  projectYield(s, key) { const d = DATA.systemProjects[key], m = State.mods(); return { research: (d.research || 0) * (m.research || 1), crypto: (d.crypto || 0) * (m.crypto || 1) }; },
   // What a project does, as short text (the panel and the completion line).
   projectEffectText(s, key, html = true) {
     const d = DATA.systemProjects[key], y = this.projectYield(s, key), parts = [];
@@ -304,7 +306,7 @@ const Colonies = {
     if (d.power) parts.push(c('power', `${DATA.capacities.power.icon} +${U.fmt1(this.projectPower(s, key))} Power`));
     if (d.compute) parts.push(c('compute', `${DATA.capacities.compute.icon} +${U.fmt1(this.projectCompute(s, key))} Compute`));
     if (y.research) parts.push(c('research', `${DATA.resources.research.icon} +${U.fmt1(y.research)} Research/Cycle`));
-    if (y.crypto) parts.push(c('crypto', `${DATA.resources.crypto.icon} +${y.crypto} Crypto/Cycle`));
+    if (y.crypto) parts.push(c('crypto', `${DATA.resources.crypto.icon} +${+y.crypto.toFixed(2)} Crypto/Cycle`));
     for (const [k, v] of Object.entries(d.draws || {})) parts.push(html ? `<span class="muted">uses ${v} ${DATA.capacities[k].icon}</span>` : `uses ${v} ${DATA.capacities[k].name}`);
     return parts.join(html ? ' · ' : ', ');
   },
@@ -476,7 +478,7 @@ const Economy = {
     }
     out.research = (L('lab') * 2 + (p.colony.capital ? 1 : 0)) * m.research * k;
     // Finance Districts mine Crypto Shards (tiny amounts by design)
-    for (const [key, d] of Object.entries(DATA.buildings)) if (d.crypto) out.crypto += d.crypto * L(key) * k;
+    for (const [key, d] of Object.entries(DATA.buildings)) if (d.crypto) out.crypto += d.crypto * L(key) * (m.crypto || 1) * k; // Ledger Cantos (v0.126.1)
     return out;
   },
 

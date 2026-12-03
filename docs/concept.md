@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.126.0**.
+Version at the time of writing: **v0.126.1**.
 
 ---
 
@@ -252,10 +252,11 @@ See §4.4 and §5.3. Survey probes cost a flat fee; colony expeditions and settl
 expeditions are exempt from the difficulty price multiplier.
 
 ### 6.6 Research — **Decided**
-15 small stacking projects and two unlocks (`DATA.techs`), each project up to 10 levels (`DATA.techMax`); level n costs base × 1.35^(n−1).
+16 small stacking projects and three unlocks (`DATA.techs`), each project up to 10 levels (`DATA.techMax`); level n costs base × 1.35^(n−1).
 A project continues level after level; when complete, the cheapest unfinished one is picked.
-- Economy (10): +5 % Metals, Rare Minerals, Organics, Electronics, Chemicals and Research; +4 % Power,
-  Infrastructure and Compute; −3 % ship upkeep.
+- Economy (11): +5 % Metals, Rare Minerals, Organics, Electronics, Chemicals, Research and (v0.126.1, *Ledger
+  Cantos*) Crypto Shards; +4 % Power, Infrastructure and Compute; −3 % ship upkeep. System projects scale with the
+  matching one (§6.4): Power, Compute, Research and Crypto Shards alike.
 - Military (5): +3 % weapon damage, +3 % shields and hull, +2 % hit chance, +6 % Planetary Defenses, +10 % repair
   speed.
 - **Advanced Ship Fabrication** (late game, v0.103): needs Plasma Weave 3 and Bone-grown Hulls 3 (`req`; locked

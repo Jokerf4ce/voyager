@@ -93,7 +93,7 @@ const State = {
 
   // Sum of every bonus source (research).
   mods() {
-    const m = { metal: 1, rare: 1, organics: 1, electronics: 1, chemicals: 1, research: 1, power: 1, infra: 1, compute: 1, atk: 1, hp: 1, bastion: 1, all: 1, aiAggro: 0, upkeep: 1, repair: 1, acc: 1 };
+    const m = { metal: 1, rare: 1, organics: 1, electronics: 1, chemicals: 1, research: 1, crypto: 1, power: 1, infra: 1, compute: 1, atk: 1, hp: 1, bastion: 1, all: 1, aiAggro: 0, upkeep: 1, repair: 1, acc: 1 };
     const add = (mods, scale) => { for (const k in mods) m[k] = (m[k] || 0) + mods[k] * scale; };
     for (const [id, lvl] of Object.entries(G.techs)) if (lvl > 0 && DATA.techs[id]) add(DATA.techs[id].mods, lvl);
     return m;

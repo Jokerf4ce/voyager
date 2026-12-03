@@ -522,6 +522,7 @@ DATA.techs = {
   rationing:   { group: 'economy',  name: 'Ration Protocols',           cost: 35, growth: 1.35, mods: { infra: 0.04       }, desc: '+4 % Infrastructure' },
   coldlogic:   { group: 'economy',  name: 'Cold Logic Engines',         cost: 35, growth: 1.35, mods: { compute: 0.04     }, desc: '+4 % Compute' },
   ossuary:     { group: 'economy',  name: 'Ossuary Indexing',           cost: 25, growth: 1.35, mods: { research: 0.05    }, desc: '+5 % Research' },
+  ledger:      { group: 'economy',  name: 'Ledger Cantos',              cost: 40, growth: 1.35, mods: { crypto: 0.05      }, desc: '+5 % Crypto Shards (Finance Districts, Crypto Mining Platforms)' },
   austerity:   { group: 'economy',  name: 'Austerity Rites',            cost: 40, growth: 1.35, mods: { upkeep: -0.03     }, desc: '−3 % ship upkeep' },
   plasmaweave: { group: 'military', name: 'Plasma Weave',               cost: 40, growth: 1.35, mods: { atk: 0.03         }, desc: '+3 % weapon damage' },
   bonehulls:   { group: 'military', name: 'Bone-grown Hulls',           cost: 40, growth: 1.35, mods: { hp: 0.03          }, desc: '+3 % ship shields and hull' },

@@ -2,6 +2,8 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.126.1 — 2026-12-04
+- System projects scale with research: the Dyson Sphere already did with Reactor Litanies (Power), the AI Supercomputer with Cold Logic Engines (Compute) and the Research Space Station with Ossuary Indexing (Research). Crypto had no research, so there is a new economy project, **Ledger Cantos** (+5 % Crypto Shards per level, up to 10 levels), for the Crypto Mining Platform and Finance Districts alike.
 ## 0.126.0 — 2026-12-04
 - **Three new system projects** (megastructures for a whole system, on the Colonies screen under the system's star): **Research Space Station** (+30 Research per Cycle, raised by research bonuses; uses 8 Power, 6 Compute), **AI Supercomputer** (+50 Compute, ×2 at a pulsar and ×2.5 at a black hole; uses 14 Power) and **Crypto Mining Platform** (+0.6 Crypto Shards per Cycle; uses 12 Power, 10 Compute). Each costs about two-thirds of a Dyson Sphere and takes 10–12 Cycles. A system still holds one project, so you choose per system. Their output and draw show in the resource and capacity hover cards.
 ## 0.125.1 — 2026-12-03
