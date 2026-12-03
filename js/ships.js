@@ -78,16 +78,18 @@ const Ships = {
     const t = DATA.shipTypes[type], rarity = opts.rarity || this.rollRarity(opts.bias || 0);
     const rar = DATA.shipRarities[rarity], mult = rar.mult;
     const slots = Math.min(3, t.slots + (rar.extraSlot ? 1 : 0));
-    // Every stat is rolled from a normal distribution around the type's average, shifted up by rarity.
+    // Every stat is rolled from a normal distribution around the type's average, shifted up by rarity, and scaled by
+    // the hull's build quality (one roll for the whole ship, DATA.shipQuality).
+    const q = DATA.shipQuality, build = Math.max(q.min, Math.min(q.max, U.gauss(1, q.spread)));
     const mean = {
       shield: t.shield * mult, hull: t.hull * mult,
       speed: t.speed * (1 + (mult - 1) * 0.5), maneuver: t.maneuver * (1 + (mult - 1) * 0.5),
     };
     const r = {
-      shield: Math.max(0, Math.round(this.roll(mean.shield, 'shield'))),
-      hull: Math.max(1, Math.round(this.roll(mean.hull, 'hull'))),
-      speed: Math.max(1, Math.round(this.roll(mean.speed, 'speed'))),
-      maneuver: Math.max(0, Math.min(60, Math.round(this.roll(mean.maneuver, 'maneuver')))),
+      shield: Math.max(0, Math.round(this.roll(mean.shield * build, 'shield'))),
+      hull: Math.max(1, Math.round(this.roll(mean.hull * build, 'hull'))),
+      speed: Math.max(1, Math.round(this.roll(mean.speed * build, 'speed'))),
+      maneuver: Math.max(0, Math.min(60, Math.round(this.roll(mean.maneuver * build, 'maneuver')))),
     };
     // quality: how this ship compares with the average of its type and rarity (100 = average)
     const parts = Object.keys(mean).filter((k) => mean[k] > 0).map((k) => r[k] / mean[k]);

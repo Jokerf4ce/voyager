@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.116.0**.
+Version at the time of writing: **v0.117.0**.
 
 ---
 
@@ -273,7 +273,8 @@ You choose and pay for a **hull size**; the type, rarity, stats, design and weap
 - **Types:** Small: Scout, Fighter, Heavy Fighter. Medium: Corvette, Frigate, Gunboat. Large: Destroyer, Battleship,
   Carrier. Types differ only in average stats.
 - **Stats:** shield, hull, speed (turn order), evasion, weapon slots (1–3) and upkeep. Every stat is rolled from a
-  normal distribution around the type's average, so every ship differs.
+  normal distribution around the type's average, scaled by one build-quality roll for the whole hull (v0.117,
+  `DATA.shipQuality`: Q usually 82–118, at the extremes about 50–155), so every ship differs.
 - **Rarity:** Normal 76.9 % (×1), Strong 20 % (×1.2), Epic 2 % (×1.45, +1 slot), Legendary 1 % (×1.75, +1 slot),
   Omega 0.1 % (×2.2, +1 slot) (`DATA.shipRarities`). Shipyard odds rise with the rarity pity (§7.6).
 - **Upkeep** (Metals per Cycle, plus a quarter as much in Chemicals) grows steeply with rarity and roll quality

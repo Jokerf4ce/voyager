@@ -72,16 +72,18 @@ The extra slot can't take a ship past 3 slots.
 
 Every stat is drawn from a **normal distribution** (a bell curve):
 
-- **The mean** is the type's average (1.2) shifted up by rarity (`m` = the rarity multiplier).
+- **The mean** is the type's average (1.2) shifted up by rarity (`m` = the rarity multiplier) and scaled by the
+  hull's **build quality** `b` (v0.117): one roll per ship, normal around 1 with a 16 % spread, kept within 0.55–1.5
+  (`DATA.shipQuality`). It moves every stat of the ship together, so a hull is good or bad as a whole.
 - **The standard deviation** (the spread) is a share of that mean.
 - **The cap:** rolls are limited to ±3 standard deviations.
 
 | Stat | Mean | Spread (standard deviation) | Limits |
 |---|---|---|---|
-| Shield | average × m | 15 % of the mean | at least 0 |
-| Hull | average × m | 15 % of the mean | at least 1 |
-| Speed | average × (1 + (m − 1) × 0.5) | 15 % of the mean | at least 1 |
-| Evasion | average × (1 + (m − 1) × 0.5) | 20 % of the mean | 0 – 60 % |
+| Shield | average × m × b | 15 % of the mean | at least 0 |
+| Hull | average × m × b | 15 % of the mean | at least 1 |
+| Speed | average × (1 + (m − 1) × 0.5) × b | 15 % of the mean | at least 1 |
+| Evasion | average × (1 + (m − 1) × 0.5) × b | 20 % of the mean | 0 – 60 % |
 
 What a 15 % spread means in practice:
 - About two ships in three land within ±15 % of the mean.
@@ -96,8 +98,11 @@ Rarities overlap. A lucky Normal can out-roll an unlucky Strong, but on average 
 - Each card shows **Q**, the ship's rolls compared with the average of its type and rarity.
 - It is the mean of (rolled stat ÷ expected mean) over shield, hull, speed and evasion.
 - 100 is average, above 110 is shown green, below 90 red.
+- Spread (v0.117, with build quality): about two ships in three land within Q 82–118, one in ten below Q 72 or above
+  Q 132, the extremes near Q 50 and Q 155. Roughly 30 % of ships show green and 30 % red. Before v0.117 the separate
+  stat rolls averaged out and almost every ship landed within Q 92–108.
 
-**Upkeep** (v0.53) grows steeply with rarity and roll: `type upkeep × 3 × m^1.5 × (Q / 100)² × r`, where `m` is the rarity multiplier and `r` a personal random factor of each ship (about ±12 %, never beyond ±30 %). Averages: a Normal Fighter about 0.9 Metals per Cycle, a Legendary one 2.1, an Omega 2.9; a Normal Battleship about 7.8, an Omega one about 25. Among Normal Fighters the weakest rolls (Q 85) cost about 0.6, the best (Q 116) about 1.2. `DATA.upkeep`.
+**Upkeep** (v0.53) grows steeply with rarity and roll: `type upkeep × 3 × m^1.5 × (Q / 100)² × r`, where `m` is the rarity multiplier and `r` a personal random factor of each ship (about ±12 %, never beyond ±30 %). Averages: a Normal Fighter about 0.9 Metals per Cycle, a Legendary one 2.1, an Omega 2.9; a Normal Battleship about 7.8, an Omega one about 25. Among Normal Fighters a Q 75 roll costs about 0.5, a Q 125 one about 1.4. `DATA.upkeep`.
 
 **Weapons:** one per slot, rolled at the ship's rarity (see 2.2).
 

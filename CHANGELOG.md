@@ -2,10 +2,10 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
-
-## 0.116.0 — 2026-12-03
+## 0.117.0 — 2026-12-03
+- **Ship quality spreads much wider**: every hull now also rolls one shared build quality that scales all its stats together, so a ship is good or bad as a whole. Q used to land within about 92–108 for almost every ship; now about two in three land within 82–118, one in ten below 72 or above 132, and the extremes reach about 50 and 155. Roughly 30 % of new ships show a green Q (110+) and 30 % a red one (90 and below). Averages are unchanged; upkeep still follows Q, so great hulls cost more to fly. Ships you already have keep their rolls. (`DATA.shipQuality`.)
+## 0.116.2 — 2026-12-03
 - Changed coloring for void in `js/data.js`, `css/style.css`
-
 ## 0.116.0 — 2026-12-03
 - **Five more designs for every ship type** (26 each): scouts (dragonfly, hourglass, sickle, lattice, jellyfish), fighters (swallowtail, kestrel, needle trio, leaf, pincer), heavy fighters (ox, lamprey, stacked barge, chevrons, rail rider), corvettes (lancehead, sail runner, tri-drive, keel blade, arc pincer), frigates (terraced wedge, ladder, cathedral prow, drum, skeleton), gunboats (mortar nest, battering ram, twin towers, space tank, mace), destroyers (arrow, double blade, barbed, catamaran, lighthouse), battleships (ring citadel, triple hull, spine of guns, galleon, anchor) and carriers (angled deck, beehive, catapult, whale, nest). New ships roll one of them; ships you already have keep their look.
 - Tester setup: the ship rows also cover the rarity added in v0.114 (tester mode only).

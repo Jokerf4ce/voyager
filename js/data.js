@@ -192,6 +192,11 @@ DATA.shipTypes = {
 // Spread of the normal distribution: standard deviation as a share of the mean (15 % = about two in three ships
 // land within ±15 % of the average, almost all within ±45 %).
 DATA.statSpread = { shield: 0.15, hull: 0.15, speed: 0.15, maneuver: 0.2, dmg: 0.15 };
+// Build quality (v0.117): every hull also rolls one shared factor that scales all its stat means at once (normal around
+// 1, sd `spread`, kept within min..max), so a ship is good or bad as a whole. Before, only the separate stat rolls
+// varied and they averaged out: almost every ship landed at Q 92–108. Now about two in three land within Q 82–118 and
+// one in ten below Q 72 or above Q 132.
+DATA.shipQuality = { spread: 0.16, min: 0.55, max: 1.5 };
 
 // Rarity of a ship (and of a forged weapon). mult shifts the mean of every stat roll and of weapon damage.
 // Ship upkeep (Metals per Cycle, plus chemShare × that in Chemicals): the type's upkeep × scale, × the rarity's
