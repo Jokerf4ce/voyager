@@ -754,3 +754,14 @@ Object.assign(UI, {
       <b>C${r.c} · ${U.esc(r.sys)}</b> vs ${U.esc(r.enemy)}<br><small>Lost: ${r.myLost.map(U.esc).join(', ') || 'none'} · Destroyed: ${r.theirLost.map(U.esc).join(', ') || 'none'}</small><br><small>${U.esc(r.outcome)}</small></div>`).join('') || '<p class="muted">No battles yet. That will change.</p>';
   },
 });
+
+// after a render: fit the battle board and draw its target arrow; on phones a newly picked ship's sheet starts at its top
+Object.assign(UI.afterRender, {
+  battle() { this.fitBattle(); this.sizeOfficerCard(); this.drawBattleArrow(); },
+  fleets() {
+    if (!this.scrollToShip) return;
+    this.scrollToShip = false;
+    const side = document.querySelector('.fleetscreen .side.has-ship');
+    if (side) side.scrollTop = 0;
+  },
+});

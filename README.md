@@ -67,7 +67,16 @@ js/voice.js       ship's computer voice engine
 js/voicelines.js  voice lines and their triggers
 js/map.js         star map canvas (galaxy)
 js/sysmap.js      solar system map canvas (one system)
-js/ui.js          screens and modals (Overview, maps' panels, Buildings, Colonies, Research, Trade, Statistics, Achievements, Settings)
+js/ui.js          UI core: state, screen registry, render loop (per-screen afterRender hooks), top bar, side menu, modal
+js/ui-widgets.js  generic UI building blocks: panel, buttons, segmented buttons, sliders, bars, hover cards
+js/ui-parts.js    game display pieces shared by screens: planet/star images, yields, building effects, slot meters, cost tags
+js/ui-map.js      Star Map and Solar System screens, system panel, map hover card
+js/ui-colonies.js Colonies and Buildings screens, construction sites, system projects
+js/ui-empire.js   Overview, Game Over, Research, Chronicle, Achievements
+js/ui-stats.js    Statistics screen and its SVG chart
+js/ui-trade.js    Trade screen, one method per trading-post service
+js/ui-settings.js Settings screen, difficulty picker
+js/ui-botlab.js   Bot Lab screen (tester mode)
 js/tutorial.js    first-play guided tour (its steps are DATA.tutorial in data.js)
 js/ui-ships.js    ship cards, the Hangar (with its Shipyard panel), officers and the Battle screen
 js/main.js        turn loop, input, boot
