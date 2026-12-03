@@ -32,7 +32,7 @@ DATA.minEfficiency = 0.25;
 // Habitability 1–5: 1 Extremely Hazardous (Venus, Jupiter) … 5 Natural Life Support (old Earth).
 // surface / orbit multiply the cost of building on that layer. Settling uses the surface rate
 // (the orbit rate for planets without a surface). The orbit rate is for orbit-only buildings: one that can also stand
-// on the surface costs as much in orbit as on the surface (v0.112.2, Colonies.habMult).
+// on the surface costs as much in orbit as on the surface (v0.112.3, Colonies.habMult).
 DATA.habitability = {
   1: { name: 'Extremely Hazardous', surface: 7.5, orbit: 2.5, color: '#c04030' },
   2: { name: 'Hazardous', surface: 5, orbit: 2, color: '#c07030' },

@@ -55,7 +55,7 @@ const Colonies = {
   },
 
   // Habitability cost multiplier for a layer of a planet. With a building key: a building that can stand on both layers
-  // costs in orbit at least what it costs on this planet's surface (v0.112.2; orbit was cheaper on every planet but the
+  // costs in orbit at least what it costs on this planet's surface (v0.112.3; orbit was cheaper on every planet but the
   // best ones). Orbit-only buildings keep the orbit rate, and so does everything on planets without a surface.
   habMult(p, layer = 'surface', key = null) {
     const h = DATA.habitability[p.hab], d = key && DATA.buildings[key];

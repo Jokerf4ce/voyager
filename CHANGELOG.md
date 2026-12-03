@@ -3,11 +3,11 @@
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
 
-## 0.112.2 — 2026-12-03
+## 0.112.3 — 2026-12-03
 - Fix: a building that can stand on either layer (Power Plant, Datacenter, Research Lab, Fabrication Center, Chemical Plant) was much cheaper in orbit than on the surface (orbit ×1 against ×2.5–5 on most planets). It now costs as much in orbit as on that planet's surface. Orbit-only buildings (Mining Fleet, Atmospheric Collector, Solar Array, Habitat Ring, Orbital Shipyard, Defense Platform) keep the cheaper orbit rate, and so does everything on planets without a surface. Demolishing refunds by the same prices. The colony header, the habitability hover text and the tutorial say so.
 - Playtest bot, 10 games each, 200 Cycles: Commander unchanged (colonies at Cycle 100 avg 15.9 → 15.4, defences won 34 % → 38 %); Learning grows a bit slower (colonies at Cycle 100 avg 34 → 27, Metals net +120 → +89 per Cycle), defences won 64 % → 71 %.
-## 0.112.2 — 2026-12-03
 
+## 0.112.2 — 2026-12-03
 - rearrange panels `js/ui-ships.js`
 
 ## 0.112.1 — 2026-12-03
