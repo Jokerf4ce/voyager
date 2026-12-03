@@ -28,6 +28,18 @@ const AI = {
   setGuard(s, id, n) { s.guard = { owner: id, name: DATA.factions[id].short + ' Garrison', ships: this.team(id, n) }; },
 
   // ---------- headquarters (v0.124, DATA.hq) ----------
+  // The empire whose headquarters this system is (still held by it), or null (v0.126.2).
+  hqOf(s) { return this.ids.find((id) => G.ai[id] && G.ai[id].alive && G.ai[id].homeId === s.id && s.owner === id) || null; },
+  // Where an empire's headquarters lies seen from the Ark-Home: a compass direction and the jumps along every lane.
+  hqHint(id) {
+    const h = G.systems[G.ai[id].homeId], home = G.systems[G.homeId];
+    if (!h || !home) return null;
+    const a = Math.atan2(h.y - home.y, h.x - home.x); // map y grows downward (south)
+    const dirs = ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east'];
+    const dir = dirs[((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8];
+    const d = U.distances(G.homeId)[h.id];
+    return { dir, jumps: d == null ? null : d, found: h.explored, s: h };
+  },
   // The power an empire's home system guard is held to: at least DATA.hq.min, and DATA.hq.lead × your best fleet.
   hqTarget() { const H = DATA.hq; return Math.round(Math.max(H.min, Ships.groupPower(Ships.bestFleet(Ships.all())) * H.lead)); },
   // A Citadel Guard of about `power`: DATA.hq.sizes hulls, all Normal, raised a rarity at a time (weakest first),

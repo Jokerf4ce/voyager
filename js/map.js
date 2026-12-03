@@ -265,6 +265,7 @@ const StarMap = {
           }
         }
       } else text('?', sx, sy - 26, '#8a7c6c', size + 2, false);
+      if (s.explored && AI.hqOf(s)) text('♛ HQ', sx, sy - (detail ? 54 : 40), DATA.factions[s.owner].color, size + 2, true); // v0.126.2: alien headquarters
       if (G.threats.some((t) => t.target === s.id)) text('! RAID', sx, sy - 52, '#ff5a4a', size, true);
       else if (s.explored && Trade.at(s.id)) text('⚖', sx, sy - 30, '#e0c070', size + 2, false); // a trading post
     }

@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.126.1**.
+Version at the time of writing: **v0.126.2**.
 
 ---
 
@@ -566,7 +566,11 @@ that fit one fleet, as `Ships.bestFleet`). Whenever it falls more than 3 % below
 it is rebuilt at full strength at the end of the Cycle: Normal hulls raised a rarity at a time, the weakest first, and
 past all-Omega its hull, shields and guns grow to match. It is never rebuilt during a battle there, and damage it
 takes stays (it repairs 10 % a Cycle like any garrison) until the next rebuild. Officers, research and fleet order are
-not in the comparison, so they are your edge; the system's Planetary Defenses fight on top. It costs the empire ore
+not in the comparison, so they are your edge; the system's Planetary Defenses fight on top. **Finding it**
+(v0.126.2): a charted headquarters is marked **♛ HQ** on the Star Map, in its hover card and system panel; until then
+the Overview's Xenos panel gives the augurs' bearing on it from the Ark-Home (compass direction and jumps along every
+lane), and once charted its name with a Star Map button. Generation check: in 30 new galaxies both headquarters were
+7–15 jumps from home and always reachable. It costs the empire ore
 about as the old home garrison did (60 per rebuild, now and then a ship's price in upkeep), so raids are paid for as
 before (playtest, Commander, 8 games each: raids defended 45/102 against 44/107 without it).
 Taking a system captures it (each building there loses one level). An empire with no systems left is extinguished.

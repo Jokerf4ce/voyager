@@ -112,7 +112,7 @@ Object.assign(UI, {
     if (!s.explored) return `<h4>? ${U.esc(s.name)}</h4><p class="muted small">Uncharted. Send a survey probe.</p>${fleetLine}`;
     const st = DATA.starClasses[s.star], owner = s.owner ? DATA.factions[s.owner] : null;
     return `<div class="sys-head">${this.starImg(s, 36)}<div><h4>${U.esc(s.name)}</h4><small style="color:${st.color}">${st.name}</small></div></div>
-      <div class="small" style="color:${owner ? owner.color : '#8a8070'}">${owner ? owner.name : 'Unclaimed'}</div>
+      <div class="small" style="color:${owner ? owner.color : '#8a8070'}">${owner ? owner.name : 'Unclaimed'}</div>${AI.hqOf(s) ? `<div class="small" style="color:${owner.color}">♛ Headquarters · Citadel Guard</div>` : ''}
       ${s.planets.map((p) => `<div class="hp-row">${this.planetImg(s, p, 20)}<span>${U.esc(Colonies.planetName(s, p))}</span>${p.colony ? '<span class="lvl">⌂</span>' : ''}<span class="hab-pips" style="color:${DATA.habitability[p.hab].color}">${this.habPips(p.hab)}</span></div>`).join('')}
       ${this.defenseNote(s, true)}${fleetLine}`;
   },
@@ -137,7 +137,7 @@ Object.assign(UI, {
     const st = DATA.starClasses[s.star], post = Trade.at(s.id);
     let body = `<div class="sys-head">${this.starImg(s, 64)}<div><h3>${U.esc(s.name)}</h3><b style="color:${st.color}">${st.name}</b></div></div>
       <div class="small muted">${st.desc} Starlight ×${st.solar} Power${st.habMod ? ', habitability ' + st.habMod : ''}${st.mult ? ', ' + Object.entries(st.mult).map(([k, v]) => (DATA.capacities[k] || DATA.resources[k]).name + ' ×' + v).join(', ') : ''}.</div>
-      <div style="color:${owner ? owner.color : '#8a8070'}">${owner ? owner.name : 'Unclaimed'}</div>
+      <div style="color:${owner ? owner.color : '#8a8070'}">${owner ? owner.name : 'Unclaimed'}</div>${AI.hqOf(s) ? `<div class="tnote" style="color:${owner.color}">♛ <b>Headquarters of ${U.esc(owner.name)}</b><br><small class="muted">Its Citadel Guard is always about 10 % stronger than your best fleet (officers and research are your edge).</small></div>` : ''}
       ${this.missionPanel(s)}
       ${this.defenseNote(s)}
       ${post ? `<div class="tnote">⚖ <b>${U.esc(Trade.title(post))}</b> ${this.btn('Trade', 'gotrade', post.id, false, 'small gold')}</div>` : ''}

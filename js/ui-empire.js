@@ -58,8 +58,13 @@ Object.assign(UI, {
     const f = DATA.factions[id], ai = G.ai[id];
     const known = G.systems.some((s) => s.owner === id && s.explored);
     const n = G.systems.filter((s) => s.owner === id).length;
+    // v0.126.2: where its headquarters is, or (not charted yet) the augurs' bearing on it from the Ark-Home
+    const hq = ai.alive && AI.hqHint(id);
+    const hqLine = !hq ? '' : hq.found && hq.s.owner === id
+      ? `<div class="small" style="margin-left:18px">♛ Headquarters: <b>${U.esc(hq.s.name)}</b> ${this.btn('Star Map', 'mapsys', hq.s.id, false, 'small')}</div>`
+      : `<div class="small muted" style="margin-left:18px">♛ Headquarters not charted yet. The augurs place it to the <b>${hq.dir}</b> of the Ark-Home${hq.jumps ? `, about ${hq.jumps} jumps out` : ''}.</div>`;
     return `<div class="row"><span class="dot" style="background:${f.color}"></span><b style="color:${f.color}">${known ? f.name : 'Unknown signal'}</b>
-        <span class="muted">${!ai.alive ? 'EXTINCT' : known ? `${n} known worlds` : 'not yet found'}</span></div>`;
+        <span class="muted">${!ai.alive ? 'EXTINCT' : known ? `${n} known worlds` : 'not yet found'}</span></div>${hqLine}`;
   },
 
   // Raids on their way (or when they will start), then the fleets away on missions.

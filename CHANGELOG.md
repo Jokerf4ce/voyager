@@ -2,6 +2,8 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.126.2 — 2026-12-04
+- **Finding the alien headquarters**: both are always generated and reachable (checked in 30 new galaxies: 7–15 jumps from home), but nothing marked them, and in a long game the charted space around home grows so large that the far edge is easy to miss. Now a charted headquarters shows **♛ HQ** on the Star Map and says so in its hover card and system panel, and the Overview's Xenos panel tells you where each one is: its name and a Star Map button once charted, otherwise the augurs' bearing from the Ark-Home (e.g. "to the north-east, about 11 jumps out").
 ## 0.126.1 — 2026-12-04
 - System projects scale with research: the Dyson Sphere already did with Reactor Litanies (Power), the AI Supercomputer with Cold Logic Engines (Compute) and the Research Space Station with Ossuary Indexing (Research). Crypto had no research, so there is a new economy project, **Ledger Cantos** (+5 % Crypto Shards per level, up to 10 levels), for the Crypto Mining Platform and Finance Districts alike.
 ## 0.126.0 — 2026-12-04
