@@ -69,6 +69,21 @@ const AI = {
     }
     return ships;
   },
+  // v0.126.3: an uncharted headquarters moves to a charted world of the empire once you have charted a lot (DATA.hq.relocateAfter):
+  // the one nearest the old seat, so the war goes on from the same side. The old seat keeps an ordinary garrison.
+  hqRelocate(id) {
+    const ai = G.ai[id], old = ai && G.systems[ai.homeId];
+    if (!ai || !ai.alive || ai.hqMoved || !old || old.explored || (G.stats.explored || 0) < DATA.hq.relocateAfter) return false;
+    const seen = G.systems.filter((s) => s.owner === id && s.explored && s.id !== old.id && s.planets.some((p) => p.colony));
+    if (!seen.length) return false;
+    const d = U.distances(old.id), to = seen.reduce((b, s) => ((d[s.id] ?? 1e9) < (d[b.id] ?? 1e9) ? s : b));
+    ai.homeId = to.id; ai.hqMoved = true;
+    if (old.owner === id) this.setGuard(old, id, 3); // the old seat: an ordinary garrison
+    to.guard = null;
+    this.hqGuard(id);
+    Log.add(`♛ ${DATA.factions[id].name} moves its seat of power to ${to.name}: its headquarters and Citadel Guard now stand there.`, 'bad');
+    return true;
+  },
   // Each Cycle (and at the start): rebuild an empire's home guard when it has fallen behind (never during a battle there).
   hqGuard(id) {
     const ai = G.ai[id], s = ai && G.systems[ai.homeId];
@@ -132,6 +147,7 @@ const AI = {
       // The headquarters keeps its Citadel Guard ahead of your best fleet (v0.124, DATA.hq). It still costs ore, about
       // what the old home garrison's reinforcements and refits did, so raids are paid for as before: a rebuild takes up
       // to 60, and the Citadel's upkeep a ship's price now and then.
+      this.hqRelocate(id); // v0.126.3
       if (this.hqGuard(id)) ai.ore = Math.max(0, ai.ore - 60);
       if (ai.ore > 90 && Math.random() < 0.2) ai.ore -= this.shipCost[this.pickSize()];
       // Reinforce garrisons: other worlds up to two or three ships' space (the home system has its Citadel Guard).

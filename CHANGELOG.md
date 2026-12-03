@@ -2,6 +2,8 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.126.3 — 2026-12-04
+- **A lost headquarters moves to you**: once you have charted 60 systems and an alien empire's headquarters is still uncharted, the empire moves its seat of power (once) to one of its worlds you have already charted, the one nearest the old seat. That world gets the Citadel Guard and the ♛ HQ mark; the old seat keeps an ordinary garrison. Existing saves get this as soon as they load.
 ## 0.126.2 — 2026-12-04
 - **Finding the alien headquarters**: both are always generated and reachable (checked in 30 new galaxies: 7–15 jumps from home), but nothing marked them, and in a long game the charted space around home grows so large that the far edge is easy to miss. Now a charted headquarters shows **♛ HQ** on the Star Map and says so in its hover card and system panel, and the Overview's Xenos panel tells you where each one is: its name and a Star Map button once charted, otherwise the augurs' bearing from the Ark-Home (e.g. "to the north-east, about 11 jumps out").
 ## 0.126.1 — 2026-12-04

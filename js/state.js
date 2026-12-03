@@ -169,6 +169,7 @@ const State = {
       if (data.researching && !DATA.techs[data.researching]) { data.researching = 'scanning'; data.researchProgress = 0; }
       G = data;
       Trade.migrate(); // v0.76.1: ship contracts and the full exchange
+      for (const id of AI.ids) AI.hqRelocate(id); // v0.126.3: a long-lost headquarters moves to a charted world
       for (const s of G.systems || []) if (s.guard && s.guard.owner === 'monster') s.guard = Galaxy.pirates(Galaxy.danger(s.x, s.y)); // v0.77: Lurkers → pirates
       // v0.118: the Hunt is gone. Its brood leaves its system empty, and a battle against it is called off (fleet home).
       for (const s of G.systems || []) if (s.guard && s.guard.owner === 'leviathan') s.guard = null;

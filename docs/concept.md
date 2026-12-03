@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.126.2**.
+Version at the time of writing: **v0.126.3**.
 
 ---
 
@@ -569,7 +569,10 @@ takes stays (it repairs 10 % a Cycle like any garrison) until the next rebuild. 
 not in the comparison, so they are your edge; the system's Planetary Defenses fight on top. **Finding it**
 (v0.126.2): a charted headquarters is marked **♛ HQ** on the Star Map, in its hover card and system panel; until then
 the Overview's Xenos panel gives the augurs' bearing on it from the Ark-Home (compass direction and jumps along every
-lane), and once charted its name with a Star Map button. Generation check: in 30 new galaxies both headquarters were
+lane), and once charted its name with a Star Map button. **Moving the seat** (v0.126.3, `DATA.hq.relocateAfter`):
+once you have charted 60 systems and an empire's headquarters is still uncharted, it moves (once per empire) to the
+empire's charted colony nearest the old seat, which gets the Citadel Guard; the old seat keeps an ordinary garrison.
+Checked on every load too, so long-running saves get it at once. Generation check: in 30 new galaxies both headquarters were
 7–15 jumps from home and always reachable. It costs the empire ore
 about as the old home garrison did (60 per rebuild, now and then a ship's price in upkeep), so raids are paid for as
 before (playtest, Commander, 8 games each: raids defended 45/102 against 44/107 without it).

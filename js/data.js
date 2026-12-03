@@ -291,7 +291,10 @@ DATA.raidOmega = { from: 60, perCycle: 0.0001, max: 0.015, escortMax: 'epic' };
 // always `lead` × the power of your best possible fleet (Ships.bestFleet over every ship you own), rebuilt stronger
 // whenever it falls more than `slack` below that. Hulls `sizes` (one fleet's space), raised a rarity at a time, the
 // weakest first, then (past all-Omega) hull, shields and guns grown to match.
-DATA.hq = { min: 1000, lead: 1.1, slack: 0.03, sizes: ['L', 'L', 'M', 'S', 'S'] };
+DATA.hq = { min: 1000, lead: 1.1, slack: 0.03, sizes: ['L', 'L', 'M', 'S', 'S'],
+  // v0.126.3: once you have charted `relocateAfter` systems and an empire's headquarters is still uncharted, it moves its
+  // seat of power to one of its worlds you have charted (once per empire), so a long game always gets to the endgame.
+  relocateAfter: 60 };
 DATA.raidScale = { rise: 0.15, fall: 0.02, creep: 0.002, floor: 55, spread: 0.15, starterGrace: 25, mixed: 0.96, largeFrom: 400 }; // largeFrom (v0.104): a raid of at least this power always brings a Large ship // starterGrace: Cycles the starting fleet is left out of your strength
 
 // Difficulty, chosen when a new game starts (G.difficulty; old saves count as 'learning'). It can't be changed later.
