@@ -266,6 +266,10 @@ DATA.weaponModels = {
 
 // Exploring and settling cost a flat fee instead of a ship. Both take one Cycle per hyperlane hop to arrive.
 DATA.survey = { name: 'Survey probe', cost: { metal: 20, electronics: 5 }, desc: 'Charts an uncharted system next to known space.' };
+// Auto survey (v0.123, the Exploration AI research): every Cycle it launches up to `rate` probes (G.autoSurvey: 0 = off, or
+// one of `rates`) at the nearest uncharted systems in sight, for a flat fee of `fee` × rate (× difficulty price) instead
+// of the probes' own cost. The fee is paid only in a Cycle with something left to chart.
+DATA.exploreAI = { rates: [1, 3, 5, 10], fee: { metal: 16, electronics: 4 } };
 // A colony expedition's fee depends on the target (v0.82.2): base cost (a Barren world) × hab[the planet's habitability].
 DATA.colonize = { name: 'Colony expedition', cost: { metal: 60, electronics: 25, chemicals: 15 }, hab: { 5: 0.8, 4: 0.9, 3: 1, 2: 1.25, 1: 1.5 }, desc: 'Founds a colony on a planet you choose in a charted, unclaimed, unguarded system.' };
 DATA.forge = { cost: { rare: 25, electronics: 15 }, desc: 'Forge a random weapon of the chosen size. Its rarity is rolled like a ship\'s.' };
@@ -483,6 +487,7 @@ DATA.fleetsPerYard = 1;
 DATA.techs = {
   // an unlock (v0.94): one level; Auto building needs it, and while it runs it draws Compute (DATA.econAI)
   combatai:    { group: 'systems',  name: 'Combat AI',                  cost: 60, growth: 1,    max: 1, mods: {},                   desc: 'Unlocks Auto and Resolve instantly in battle. Runs on 2 Compute for every fleet' },
+  exploreai:   { group: 'systems',  name: 'Exploration AI',             cost: 60, growth: 1,    max: 1, mods: {},                   desc: 'Unlocks Auto survey on the Star Map: 1, 3, 5 or 10 survey probes launched every Cycle for a flat fee' },
   econai:      { group: 'systems',  name: 'Economy AI',                 cost: 60, growth: 1,    max: 1, mods: {},                   desc: 'Unlocks Auto building. Runs on 5 Compute, +1 for every 3 colonies you hold' },
   scanning:    { group: 'economy',  name: 'Advanced Mineral Scanning',  cost: 20, growth: 1.35, mods: { metal: 0.05       }, desc: '+5 % Metals' },
   lattice:     { group: 'economy',  name: 'Deep Lattice Drilling',      cost: 30, growth: 1.35, mods: { rare: 0.05        }, desc: '+5 % Rare Minerals' },
@@ -623,7 +628,7 @@ DATA.tutorial = [
   },
   {
     screen: 'map', prepare: 'uncharted', target: '.mapscreen .side', title: 'Explore and expand',
-    text: 'Click a system to select it. This panel shows what you can do there; double-click a charted system (or use <b>Open solar system</b>) to see its star and planets on the <b>Solar System</b> screen.<br><br>A <b>survey probe</b> ({survey}) charts an unknown system next to known space. A <b>colony expedition</b> ({colonize} for a Barren world; less for kinder worlds, more for harsher ones) founds a colony on a planet you choose in a charted, unclaimed system: pick it in the panel\'s planet list (<b>Send colonists</b>). Systems with coloured flags next to them are guarded: send a fleet to clear them first.<br><br>One system next to home holds a <b>Rare deposit</b>: a Scorched Rock rich in Rare Minerals, which Electronics are made from. It makes a good early colony.'
+    text: 'Click a system to select it. This panel shows what you can do there; double-click a charted system (or use <b>Open solar system</b>) to see its star and planets on the <b>Solar System</b> screen.<br><br>A <b>survey probe</b> ({survey}) charts an unknown system next to known space; later, the <b>Exploration AI</b> research launches them for you every Cycle (<b>Auto survey</b>, here on the Star Map). A <b>colony expedition</b> ({colonize} for a Barren world; less for kinder worlds, more for harsher ones) founds a colony on a planet you choose in a charted, unclaimed system: pick it in the panel\'s planet list (<b>Send colonists</b>). Systems with coloured flags next to them are guarded: send a fleet to clear them first.<br><br>One system next to home holds a <b>Rare deposit</b>: a Scorched Rock rich in Rare Minerals, which Electronics are made from. It makes a good early colony.'
   },
   {
     screen: 'colonies', target: '#main .csys', title: 'Colonies',

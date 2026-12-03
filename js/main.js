@@ -12,6 +12,7 @@ const Game = {
     Ships.tickMaint();
     Trade.tick();
     Missions.tick();
+    Missions.autoSurvey(); // v0.123: the Exploration AI
     Economy.tick();
     Economy.record();
     Ships.repair();
@@ -155,6 +156,7 @@ const Game = {
     mission: (a) => { const [fid, kind, sid] = a.split('|'); Missions.launch(+fid, kind, +sid); },
     recall: (a) => { Missions.recall(+a); },
     survey: (a) => { Missions.survey(+a); },
+    autosurvey: (a) => { if (Research.exploreAI()) { G.autoSurvey = +a || 0; G.autoSurveyBroke = false; } },
     colonize: (a) => { const [sid, pi] = a.split(':').map(Number); Missions.colonize(sid, pi); },
     resetcolors: () => { Sprites.resetPlayerColors(); },
     gofleets: (a) => { UI.screen = 'fleets'; if (a) UI.selShip = null; },

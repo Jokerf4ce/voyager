@@ -79,6 +79,29 @@ const Missions = {
     return true;
   },
 
+  // ---------- Auto survey (v0.123, the Exploration AI) ----------
+  // The flat fee per Cycle at a rate (DATA.exploreAI), with the difficulty's prices.
+  autoSurveyFee(rate = G.autoSurvey || 0) { return State.cost(Object.fromEntries(Object.entries(DATA.exploreAI.fee).map(([k, v]) => [k, v * rate]))); },
+  // Systems a probe could fly to now, nearest first.
+  surveyTargets() {
+    return G.systems.filter((s) => !s.explored && Explore.isSeen(s.id) && !this.targeted(s.id, 'explore') && this.distance(s.id) != null)
+      .sort((a, b) => this.distance(a.id) - this.distance(b.id));
+  },
+  // Each Cycle: pay the fee and launch up to the rate's probes (no fee when nothing is left to chart).
+  autoSurvey() {
+    const rate = G.autoSurvey || 0;
+    if (!rate || !Research.exploreAI()) return 0;
+    const targets = this.surveyTargets().slice(0, rate);
+    if (!targets.length) return 0;
+    const fee = this.autoSurveyFee(rate);
+    if (!Colonies.canAfford(fee)) { if (!G.autoSurveyBroke) Log.add(`Auto survey is paused: its fee (${U.costText(fee).replace(/<[^>]+>/g, '')}) can't be paid this Cycle.`, 'bad'); G.autoSurveyBroke = true; return 0; }
+    G.autoSurveyBroke = false;
+    Colonies.pay(fee);
+    for (const s of targets) { const eta = this.distance(s.id); G.surveys.push({ target: s.id, eta, total: eta, auto: true }); }
+    Log.add(`Auto survey: ${targets.length} probe${targets.length > 1 ? 's' : ''} launched (${targets.map((s) => s.name).join(', ')}).`);
+    return targets.length;
+  },
+
   // ---------- colony expeditions (settling) ----------
   // An expedition goes to one planet you choose. One expedition per system at a time: once the colony
   // stands, the rest of the system is settled from there (Colonies.settle).

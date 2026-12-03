@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.122.0**.
+Version at the time of writing: **v0.123.0**.
 
 ---
 
@@ -262,6 +262,13 @@ A project continues level after level; when complete, the cheapest unfinished on
   screen needs it (until then the Auto buttons read *needs Economy AI*). Once researched it **runs on Compute**:
   5, +1 for every 3 colonies (planets) you hold (`DATA.econAI`), counted like a building's draw, so too little
   Compute rations production. The Compute hover card lists it. Tester games have it.
+- **Exploration AI** (60 Research, one level, v0.123, `DATA.exploreAI`): unlocks **Auto survey**, a panel on the Star
+  Map (above the system panel): **Off · 1 · 3 · 5 · 10** probes per Cycle (`G.autoSurvey`). At the end of every Cycle
+  it launches up to that many probes at the nearest uncharted systems in sight (not already targeted), for a **flat fee**
+  of 16 Metals + 4 Electronics per probe of the rate (× difficulty price; 3 per Cycle: 48 + 12), in place of each
+  probe's own 20 + 5. The fee is the same however many of the rate actually fly, and is not paid in a Cycle with
+  nothing in sight to chart. If the fee can't be paid, Auto survey pauses (the panel and the Chronicle say so) and
+  resumes once it can. No Compute. Tester games have it.
 - **Combat AI** (60 Research, one level, v0.95): **Auto** and **Resolve instantly** in battle need it (until then the
   buttons read *needs Combat AI*; the tutorial's practice fight and the playtest bot always have them). Once
   researched it runs on **2 Compute per fleet** with ships (`DATA.combatAI`).

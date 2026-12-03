@@ -2,6 +2,8 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.123.0 — 2026-12-03
+- **Exploration AI** (new Systems research, 60 Research): unlocks **Auto survey** on the Star Map. Pick **Off, 1, 3, 5 or 10** probes per Cycle; every Cycle it launches that many at the nearest uncharted systems in sight for a **flat fee** (16 Metals + 4 Electronics per probe of the rate, a bit less than launching them by hand). No fee in a Cycle with nothing in sight to chart; if the fee can't be paid, it pauses until it can. Tester games have it researched.
 ## 0.122.0 — 2026-12-03
 - **Auto ×5** on the Buildings screen: next to every Auto button, **×5** runs Auto five times in a row, each time at the best spot left (a spot under construction drops out), until the resources or the free spots run out. One construction sound, and a Chronicle line with how many were started. Needs the Economy AI, like Auto.
 ## 0.121.0 — 2026-12-03

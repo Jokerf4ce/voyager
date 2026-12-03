@@ -19,6 +19,8 @@ const Research = {
   available(id) { return !this.maxed(id) && !this.locked(id); },
   // Advanced Ship Fabrication: added to the odds of Strong-or-better hulls (Ships.rollRarity bias), linear per level.
   rarityBias() { return (State.mods().rarity || 0); },
+  // The Exploration AI (DATA.techs.exploreai, v0.123): Auto survey on the Star Map.
+  exploreAI() { return this.level('exploreai') > 0; },
   // The Economy AI (DATA.techs.econai): Auto building needs it; it draws Compute while it runs.
   econAI() { return this.level('econai') > 0; },
   // The Combat AI (DATA.techs.combatai): Auto and Resolve instantly in battle need it; 2 Compute per fleet.

@@ -114,7 +114,7 @@ Object.assign(UI, {
     };
     const group = (g) => Object.keys(DATA.techs).filter((id) => DATA.techs[id].group === g).map(row).join('');
     return this.panel('Current Project', curHtml)
-      + this.panel('Archives of the Covenant · Systems', `<p class="muted small">One-time unlocks. The Economy AI builds for you (<b>Auto</b> on the Buildings screen) and runs on ${DATA.econAI.base} Compute, +1 for every ${DATA.econAI.perColonies} colonies you hold${Research.econAI() ? ` (now ${Research.econAICompute()})` : ''}.</p>${group('systems')}`)
+      + this.panel('Archives of the Covenant · Systems', `<p class="muted small">One-time unlocks. The Economy AI builds for you (<b>Auto</b> on the Buildings screen) and runs on ${DATA.econAI.base} Compute, +1 for every ${DATA.econAI.perColonies} colonies you hold${Research.econAI() ? ` (now ${Research.econAICompute()})` : ''}. The Exploration AI launches survey probes for you (<b>Auto survey</b> on the Star Map) for a flat fee per Cycle.</p>${group('systems')}`)
       + this.panel('Archives of the Covenant · Economy', `<p class="muted small">Research is made by Research Labs. Each project gives a small bonus and can be researched up to ${DATA.techMax} times; every level costs more than the last.</p>${group('economy')}`)
       + this.panel('Archives of the Covenant · War', group('military'));
   },

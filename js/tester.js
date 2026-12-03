@@ -77,6 +77,7 @@ const Tester = {
     G.difficulty = 'learning';
     G.commander = Commander.random();
     G.techs.econai = 1; // the Economy AI, so Auto building works in tests
+    G.techs.exploreai = 1; // the Exploration AI (v0.123), so Auto survey works in tests
     G.techs.combatai = 1; // the Combat AI, so battle Auto and Resolve instantly work
     const home = G.systems[G.homeId];
     const dH = U.distances(home.id);
@@ -192,7 +193,7 @@ const Tester = {
     G.log = [];
     const shipNote = opts.ships ? Object.values(opts.ships).reduce((a, b) => a + b, 0) + ' test ships (' + Object.entries(opts.ships).filter(([, n]) => n).map(([r, n]) => n + ' ' + DATA.shipRarities[r].name).join(', ') + ') in ' + testFleets.length + ' fleets and the hangar'
       : 'the Home Guard and three fleets (mixed, full, a 7-ship swarm)';
-    Log.add('Tester mode: ' + out.length + ' extra colonies with random buildings; ' + shipNote + ', officers incl. a Legend, special weapons (a Virus SLCM), every weapon model in every size in the armory, the Graveyard, a raid on its way, Economy and Combat AI researched.');
+    Log.add('Tester mode: ' + out.length + ' extra colonies with random buildings; ' + shipNote + ', officers incl. a Legend, special weapons (a Virus SLCM), every weapon model in every size in the armory, the Graveyard, a raid on its way, Economy, Combat and Exploration AI researched.');
   },
 
   // Hull types the shipyards build (no monsters or structures).
