@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.128.0**.
+Version at the time of writing: **v0.128.1**.
 
 ---
 
@@ -644,7 +644,8 @@ over to it (corrupted, colonies kept) and it takes three empty systems around th
 - **The Void** (faction `voidspawn`, purple) never makes peace and is never extinguished. Its ships are fifteen
   tentacle-infested hulls of its own (`DATA.shipTypes` with `void: true`, palette `voidspawn`): Spawnling, Lasher,
   Leech, Wisp, Husk-skiff (Small); Reaver, Bloom, Grasper, Hive-hulk, Corrupted Frigate (Medium); Dread Hulk, Behemoth,
-  Flesh Cathedral, Kraken, Gulf Maw (Large), armed with Rending Tendrils (physical) and Rift Beams (energy). They are
+  Flesh Cathedral, Kraken, Gulf Maw (Large), armed with their own special weapons that do damage, ×1.2 against shields and hull alike (v0.128.1): Void Slash,
+  Reality Rupture and Slipspace Tear (the Arbiter also Judgement). They are
   monsters: never built, never a blueprint, never salvaged.
 - **Raids** every **5–8 Cycles** (one at a time), built to **1.15–1.35 × your best possible fleet** (at least 300):
   always stronger than you, so only Planetary Defenses, officers and research hold them. They hit your outer worlds

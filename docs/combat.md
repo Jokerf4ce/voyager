@@ -114,10 +114,15 @@ Rarities overlap. A lucky Normal can out-roll an unlucky Strong, but on average 
 
 | Type | vs Shield | vs Hull | Icon |
 |---|---|---|---|
-| **Physical** | ×0.5 | ×1.5 | ▲ |
-| **Energy** | ×1.5 | ×0.5 | ◆ |
+| **Physical** | ×0.8 | ×1 | ▲ |
+| **Energy** | ×1 | ×0.8 | ◆ |
+| **Special · Void** (v0.128.1, Void ships only) | ×1.2 | ×1.2 | ✦ |
 
-Energy weapons strip shields; physical weapons break hulls. A mixed loadout handles both.
+Energy weapons strip shields; physical weapons break hulls. A mixed loadout handles both. (This table read ×0.5 / ×1.5
+until v0.128.1; the game has used ×0.8 / ×1, `DATA.damageTypes`, and the table now matches it.)
+The Void's weapons are special weapons that do damage, strong against shields and hull alike: **Void Slash** (×1.2
+damage factor, recharge 0, 92 %), **Reality Rupture** (×2.0, recharge 1, 88 %), **Slipspace Tear** (×2.9, recharge 2,
+84 %); the Arbiter adds **Judgement** (×2.3, recharge 1, 95 %). Never forged, salvaged or traded.
 
 ### 2.2 Models
 

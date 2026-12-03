@@ -2,6 +2,9 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.128.1 — 2026-12-04
+- **Void weapons**: Void ships now carry their own weapons, a new damage type classed as special (✦, purple) that does damage and is strong against shields and hull alike (×1.2 against both): **Void Slash** (fast, no recharge), **Reality Rupture** (heavier, recharge 1) and **Slipspace Tear** (heaviest, recharge 2). The Arbiter's Judgement is one of them too. They replace the Rending Tendrils and Rift Beams.
+- Docs: the combat doc's damage-type table now matches the game (physical ×0.8 against shields, energy ×0.8 against hull).
 ## 0.128.0 — 2026-12-04
 - **The Void endgame.** Taking both alien headquarters no longer wins. Instead the **Void** comes through: every alien world left is corrupted, its **raids come every 5–8 Cycles and are always stronger than your best fleet**, and it spreads system by system over the galaxy (your worlds fall only to its raids). It cannot be outlasted.
 - **The Arbiter**, the final boss, waits in an uncharted system beyond your charted space (the Overview gives its bearing until you chart it; then the map marks ☠ THE ARBITER). It fights in **three forms in one battle** (enthroned, unsealed, unbound), each rising at full strength when the last falls, with fresh escorts. Withdraw and it keeps the form you drove it to. **Killing its last form wins the game.**

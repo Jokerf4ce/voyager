@@ -184,25 +184,25 @@ DATA.shipTypes = {
   // monsters: never built, only met
   lurker: { name: 'Lurker', size: 'S', shield: 0, hull: 26, speed: 7, maneuver: 22, slots: 1, upkeep: 0, monster: true, desc: 'Something from the dark.' },
   // The Void (v0.128): tentacle-infested ships of the endgame, and the Arbiter's three forms. Never built, never a
-  // blueprint, never salvaged; their palette is their own (palette), their weapons tendrils and rift beams (weapons).
-  vspawn:     { name: 'Spawnling',         size: 'S', shield: 4,  hull: 30,  speed: 7, maneuver: 18, slots: 1, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['tendril'], desc: 'A seed of the Void, trailing a knot of feelers.' },
-  vlash:      { name: 'Lasher',            size: 'S', shield: 6,  hull: 28,  speed: 8, maneuver: 20, slots: 2, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['tendril', 'riftbeam'], desc: 'A fighter that was ours once. Two whips reach past its nose.' },
-  vleech:     { name: 'Leech',             size: 'S', shield: 2,  hull: 36,  speed: 6, maneuver: 14, slots: 1, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['tendril'], desc: 'A ringed mouth that latches on and drinks.' },
-  vwisp:      { name: 'Wisp',              size: 'S', shield: 10, hull: 20,  speed: 9, maneuver: 26, slots: 1, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['riftbeam'], desc: 'An eye in a cage of bone, drifting where it pleases.' },
-  vhusk:      { name: 'Husk-skiff',        size: 'S', shield: 4,  hull: 32,  speed: 7, maneuver: 16, slots: 2, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['tendril', 'tendril'], desc: 'A dead scout split open. Something wears it now.' },
-  vreaver:    { name: 'Reaver',            size: 'M', shield: 18, hull: 72,  speed: 5, maneuver: 9,  slots: 2, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['tendril', 'riftbeam'], desc: 'An infested corvette, its armour peeled back like petals.' },
-  vbloom:     { name: 'Bloom',             size: 'M', shield: 26, hull: 60,  speed: 4, maneuver: 8,  slots: 2, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['riftbeam', 'riftbeam'], desc: 'A flower of flesh opening around a rift.' },
-  vgrasp:     { name: 'Grasper',           size: 'M', shield: 16, hull: 80,  speed: 4, maneuver: 7,  slots: 2, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['tendril', 'tendril'], desc: 'Four great arms, and a hull carried in them like prey.' },
-  vhive:      { name: 'Hive-hulk',         size: 'M', shield: 22, hull: 90,  speed: 3, maneuver: 5,  slots: 2, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['tendril', 'riftbeam'], desc: 'A bloated sac of pores. Things climb out of them.' },
-  vcorrupt:   { name: 'Corrupted Frigate', size: 'M', shield: 24, hull: 76,  speed: 4, maneuver: 8,  slots: 2, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['riftbeam', 'tendril'], desc: 'A frigate of the Covenant pattern. The crew is still aboard.' },
-  vdread:     { name: 'Dread Hulk',        size: 'L', shield: 40, hull: 170, speed: 3, maneuver: 3,  slots: 3, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['riftbeam', 'tendril', 'tendril'], desc: 'A battleship wreck, dragged back to war by what is wrapped around its spine.' },
-  vbehemoth:  { name: 'Behemoth',          size: 'L', shield: 36, hull: 190, speed: 2, maneuver: 2,  slots: 3, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['tendril', 'tendril', 'riftbeam'], desc: 'A flesh-ship the size of a moonlet, armoured in scutes.' },
-  vcathedral: { name: 'Flesh Cathedral',   size: 'L', shield: 50, hull: 150, speed: 3, maneuver: 3,  slots: 3, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['riftbeam', 'riftbeam', 'tendril'], desc: 'Spires of bone over a pulsing nave. It sings.' },
-  vkraken:    { name: 'Kraken',            size: 'L', shield: 34, hull: 180, speed: 3, maneuver: 4,  slots: 3, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['tendril', 'tendril', 'tendril'], desc: 'Eight arms and a hooked beak.' },
-  vgulf:      { name: 'Gulf Maw',          size: 'L', shield: 44, hull: 200, speed: 2, maneuver: 2,  slots: 3, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['riftbeam', 'tendril', 'riftbeam'], desc: 'A mouth wider than a battleship, lit from inside by the rift.' },
-  arbiter1:   { name: 'The Arbiter',          size: 'L', shield: 120, hull: 360, speed: 4, maneuver: 6,  slots: 3, upkeep: 0, monster: true, void: true, boss: 1, palette: 'arbiter', weapons: ['judgement', 'riftbeam', 'judgement'], desc: 'Enthroned in obsidian and gold. It has been waiting for whoever won.' },
-  arbiter2:   { name: 'The Arbiter, Unsealed', size: 'L', shield: 60, hull: 440, speed: 5, maneuver: 8, slots: 3, upkeep: 0, monster: true, void: true, boss: 2, palette: 'arbiter', weapons: ['judgement', 'tendril', 'judgement'], desc: 'The shell splits. The rift pours out between the halves.' },
-  arbiter3:   { name: 'The Arbiter, Unbound', size: 'L', shield: 0, hull: 560, speed: 6, maneuver: 10, slots: 3, upkeep: 0, monster: true, void: true, boss: 3, palette: 'arbiter', weapons: ['judgement', 'judgement', 'tendril'], desc: 'No ship is left. Only the eye, and what it has decided.' },
+  // blueprint, never salvaged; their palette is their own (palette), their weapons Void Slash, Reality Rupture and Slipspace Tear (weapons, v0.128.1).
+  vspawn:     { name: 'Spawnling',         size: 'S', shield: 4,  hull: 30,  speed: 7, maneuver: 18, slots: 1, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['voidslash'], desc: 'A seed of the Void, trailing a knot of feelers.' },
+  vlash:      { name: 'Lasher',            size: 'S', shield: 6,  hull: 28,  speed: 8, maneuver: 20, slots: 2, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['voidslash', 'rupture'], desc: 'A fighter that was ours once. Two whips reach past its nose.' },
+  vleech:     { name: 'Leech',             size: 'S', shield: 2,  hull: 36,  speed: 6, maneuver: 14, slots: 1, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['voidslash'], desc: 'A ringed mouth that latches on and drinks.' },
+  vwisp:      { name: 'Wisp',              size: 'S', shield: 10, hull: 20,  speed: 9, maneuver: 26, slots: 1, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['rupture'], desc: 'An eye in a cage of bone, drifting where it pleases.' },
+  vhusk:      { name: 'Husk-skiff',        size: 'S', shield: 4,  hull: 32,  speed: 7, maneuver: 16, slots: 2, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['voidslash', 'voidslash'], desc: 'A dead scout split open. Something wears it now.' },
+  vreaver:    { name: 'Reaver',            size: 'M', shield: 18, hull: 72,  speed: 5, maneuver: 9,  slots: 2, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['voidslash', 'rupture'], desc: 'An infested corvette, its armour peeled back like petals.' },
+  vbloom:     { name: 'Bloom',             size: 'M', shield: 26, hull: 60,  speed: 4, maneuver: 8,  slots: 2, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['rupture', 'rupture'], desc: 'A flower of flesh opening around a rift.' },
+  vgrasp:     { name: 'Grasper',           size: 'M', shield: 16, hull: 80,  speed: 4, maneuver: 7,  slots: 2, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['voidslash', 'slipstear'], desc: 'Four great arms, and a hull carried in them like prey.' },
+  vhive:      { name: 'Hive-hulk',         size: 'M', shield: 22, hull: 90,  speed: 3, maneuver: 5,  slots: 2, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['rupture', 'voidslash'], desc: 'A bloated sac of pores. Things climb out of them.' },
+  vcorrupt:   { name: 'Corrupted Frigate', size: 'M', shield: 24, hull: 76,  speed: 4, maneuver: 8,  slots: 2, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['rupture', 'slipstear'], desc: 'A frigate of the Covenant pattern. The crew is still aboard.' },
+  vdread:     { name: 'Dread Hulk',        size: 'L', shield: 40, hull: 170, speed: 3, maneuver: 3,  slots: 3, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['slipstear', 'rupture', 'voidslash'], desc: 'A battleship wreck, dragged back to war by what is wrapped around its spine.' },
+  vbehemoth:  { name: 'Behemoth',          size: 'L', shield: 36, hull: 190, speed: 2, maneuver: 2,  slots: 3, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['voidslash', 'voidslash', 'slipstear'], desc: 'A flesh-ship the size of a moonlet, armoured in scutes.' },
+  vcathedral: { name: 'Flesh Cathedral',   size: 'L', shield: 50, hull: 150, speed: 3, maneuver: 3,  slots: 3, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['rupture', 'rupture', 'slipstear'], desc: 'Spires of bone over a pulsing nave. It sings.' },
+  vkraken:    { name: 'Kraken',            size: 'L', shield: 34, hull: 180, speed: 3, maneuver: 4,  slots: 3, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['voidslash', 'voidslash', 'voidslash'], desc: 'Eight arms and a hooked beak.' },
+  vgulf:      { name: 'Gulf Maw',          size: 'L', shield: 44, hull: 200, speed: 2, maneuver: 2,  slots: 3, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['slipstear', 'rupture', 'slipstear'], desc: 'A mouth wider than a battleship, lit from inside by the rift.' },
+  arbiter1:   { name: 'The Arbiter',          size: 'L', shield: 120, hull: 360, speed: 4, maneuver: 6,  slots: 3, upkeep: 0, monster: true, void: true, boss: 1, palette: 'arbiter', weapons: ['judgement', 'rupture', 'judgement'], desc: 'Enthroned in obsidian and gold. It has been waiting for whoever won.' },
+  arbiter2:   { name: 'The Arbiter, Unsealed', size: 'L', shield: 60, hull: 440, speed: 5, maneuver: 8, slots: 3, upkeep: 0, monster: true, void: true, boss: 2, palette: 'arbiter', weapons: ['judgement', 'slipstear', 'judgement'], desc: 'The shell splits. The rift pours out between the halves.' },
+  arbiter3:   { name: 'The Arbiter, Unbound', size: 'L', shield: 0, hull: 560, speed: 6, maneuver: 10, slots: 3, upkeep: 0, monster: true, void: true, boss: 3, palette: 'arbiter', weapons: ['judgement', 'slipstear', 'voidslash'], desc: 'No ship is left. Only the eye, and what it has decided.' },
   maw: { name: 'Maw', size: 'M', shield: 0, hull: 70, speed: 4, maneuver: 8, slots: 2, upkeep: 0, monster: true, desc: 'All teeth, no eyes.' },
   // a colony's Bastions and Defense Platforms fight as one card
   defense: { name: 'Planetary Defenses', size: 'M', shield: 20, hull: 30, speed: 3, maneuver: 0, slots: 2, upkeep: 0, structure: true, desc: 'Bastions and Defense Platforms of the system.' },
@@ -247,6 +247,8 @@ DATA.damageTypes = {
   energy: { name: 'Energy', icon: '◆', shield: 1, hull: 0.8, color: '#60b0e0' },
   // v0.102: special weapons do no damage of their own; each has an effect (DATA.weaponModels[].effect, Battle.special)
   special: { name: 'Special', icon: '✦', shield: 0, hull: 0, color: '#c070e0' },
+  // v0.128.1: the Void's own weapons, special weapons that do damage: strong against shields and hull alike
+  void: { name: 'Special · Void', icon: '✦', shield: 1.2, hull: 1.2, color: '#b060ff' },
 };
 // dmg multiplies the size's base weapon damage; cd = turns to recharge after firing; acc = hit chance before evasion.
 // Weapon models. from = the lowest rarity that can roll it (v0.82.1): a ship, forged weapon or wreck of a lower rarity
@@ -280,10 +282,15 @@ DATA.weaponModels = {
   // monster and structure weapons
   claws: { name: 'Rending Claws', kind: 'physical', dmg: 1.3, cd: 0, acc: 90, weight: 0 },
   spit: { name: 'Acid Spit', kind: 'energy', dmg: 1.8, cd: 1, acc: 85, weight: 0 },
-  // v0.128: the Void's weapons (never forged, never salvaged)
+  // v0.128.1: the Void's weapons (never forged, never salvaged): special weapons that do damage, ×1.2 against shields
+  // and hull alike (DATA.damageTypes.void)
+  voidslash: { name: 'Void Slash', kind: 'void', dmg: 1.2, cd: 0, acc: 92, weight: 0 },
+  rupture: { name: 'Reality Rupture', kind: 'void', dmg: 2.0, cd: 1, acc: 88, weight: 0 },
+  slipstear: { name: 'Slipspace Tear', kind: 'void', dmg: 2.9, cd: 2, acc: 84, weight: 0 },
+  judgement: { name: 'Judgement', kind: 'void', dmg: 2.3, cd: 1, acc: 95, weight: 0 }, // the Arbiter's own
+  // v0.128 (kept so ships from 0.128.0 saves still read)
   tendril: { name: 'Rending Tendril', kind: 'physical', dmg: 1.35, cd: 0, acc: 90, weight: 0 },
   riftbeam: { name: 'Rift Beam', kind: 'energy', dmg: 2.0, cd: 1, acc: 88, weight: 0 },
-  judgement: { name: 'Judgement', kind: 'energy', dmg: 2.4, cd: 1, acc: 95, weight: 0 },
   battery: { name: 'Bastion Battery', kind: 'physical', dmg: 1.4, cd: 0, acc: 90, weight: 0 },
   lance: { name: 'Orbital Lance', kind: 'energy', dmg: 1.4, cd: 0, acc: 95, weight: 0 },
 };
