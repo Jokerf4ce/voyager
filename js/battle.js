@@ -397,12 +397,13 @@ const Battle = {
   sidePower(side) { return Math.round(G.battle.units.filter((u) => u.side === side).reduce((a, u) => a + this.unitPower(u), 0)); },
 
   // The player's action: which weapon to fire. The target is automatic.
-  // tIdx: a unit index, for a special weapon that is aimed at one of your own ships (the Interceptor Missile).
+  // tIdx: a unit index, for a special weapon you aim: one of your own ships (the Interceptor Missile) or any enemy (the Virus SLCM, v0.119).
   act(wIdx, tIdx) {
     const u = this.current();
     if (!u || u.side !== 'player') return false;
     const w = u.weapons[wIdx], t = tIdx != null && G.battle.units[tIdx] ? G.battle.units[tIdx] : this.targetFor(u);
     if (!w || !this.ready(w) || !t) return false;
+    G.battle.aimed = tIdx != null ? t : null; // a target the player picked (Virus SLCM, v0.119); special() reads it once
     this.fire(u, w, t);
     return true;
   },
@@ -569,6 +570,7 @@ const Battle = {
   special(a, w, t) {
     const b = G.battle, m = DATA.weaponModels[w.model] || {}, ai = b.units.indexOf(a), ti = b.units.indexOf(t);
     w.cdLeft = w.cd + 1;
+    const aimed = b.aimed; b.aimed = null;
     w.fired = (w.fired || 0) + 1; // on the battle copy only (Combat Lab statistics)
     if (w.usesLeft != null) w.usesLeft--;
     b.lastHit = { from: ai, to: ti, t: Date.now() };
@@ -581,9 +583,10 @@ const Battle = {
       for (const x of b.units) if (!x.dead && x.shield > 0) { x.shield = 0; this.fx(b.units.indexOf(x), 'skip', { label: '⚡ SHIELDS DOWN' }); }
       this.say(`${a.name} fires an EMP Shock: every shield in the battle collapses.`, a.side);
     } else if (m.effect === 'virus') {
-      // guided (v0.104): the missile seeks the most dangerous enemy not already hacked, in any lane, with no
-      // across-lanes penalty (Battle.guidedTarget)
-      t = this.guidedTarget(a) || t;
+      // guided (v0.104): the missile flies to any lane with no across-lanes penalty. You pick its target (v0.119, the
+      // aimed enemy, if alive and not hacked yet); the computer, or an aim that no longer holds, takes the most
+      // dangerous enemy not already hacked (Battle.guidedTarget).
+      t = aimed && aimed.side !== a.side && !aimed.dead && !this.hasEffect(aimed, 'hacked') ? aimed : this.guidedTarget(a) || t;
       const across = a.lane !== t.lane ? ' (guided)' : '';
       b.lastHit.to = b.units.indexOf(t);
       this.addEffect(t, 'hacked', 2, a.name); // special weapons never miss (v0.105)

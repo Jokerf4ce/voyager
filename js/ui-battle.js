@@ -170,7 +170,7 @@ Object.assign(UI, {
     const notes = [cur.lane !== tgt.lane ? `across lanes ×${DATA.offLaneHit} hit${cur.size === 'S' ? `, Small ×${DATA.sizes.S.accuracy}` : ''}` : '', cur.size === 'L' && tgt.size === 'S' ? `small target ×${DATA.largeVsSmallHit} hit` : ''].filter(Boolean);
     return `<div class="bprompt">Your turn: <b>${U.esc(cur.name)}</b> targets <b>${U.esc(tgt.name)}</b>${notes.length ? ` <span class="bad">(${notes.join(', ')})</span>` : ''}.</div>
         <div class="bweps">${cur.weapons.map((x, i) => `<button class="btn wbtn ${x.kind === 'special' ? 'special' : ''} ${(DATA.weaponModels[x.model] || {}).effect === 'overdrive' ? 'overdrive' : ''} ${coverPick && coverPick.w === i ? 'on' : ''}" data-act="bfire" data-a="${i}" ${Battle.ready(x) ? '' : 'disabled'}>${this.weaponChip(x)}${this.weaponPreview(cur, x, tgt)}</button>`).join('')}</div>
-        ${coverPick ? this.battleCover(b, cur, coverPick) : ''}
+        ${coverPick ? (coverPick.mode === 'virus' ? this.battleVirus(b, cur, coverPick) : this.battleCover(b, cur, coverPick)) : ''}
         <div class="btnrow swaprow">${v.pick != null ? this.battleConfirmMove(cur, v.pick) : this.battleRestoreBtn(cur)}</div>`;
   },
 
@@ -181,12 +181,20 @@ Object.assign(UI, {
     if (x.kind === 'special') { // special weapons (Battle.special): what it will do
       const e = (DATA.weaponModels[x.model] || {}).effect;
       const what = e === 'overdrive' ? `destroys ${U.esc(cur.name)} and ${U.esc(tgt.name)}` : e === 'emp' ? 'all shields in the battle → 0'
-        : e === 'virus' ? (() => { const g = Battle.guidedTarget(cur); return g ? `☣ seeks ${U.esc(g.name)}: skips 2 turns · never misses` : 'every enemy is hacked already'; })()
+        : e === 'virus' ? (Battle.guidedTarget(cur) ? '☣ pick an enemy to hack: skips 2 turns · never misses' : 'every enemy is hacked already')
         : e === 'interceptor' ? '⛊ pick a ship to cover' : '';
       return `<small>${what}${x.usesLeft != null ? ` · ${x.usesLeft} use${x.usesLeft > 1 ? 's' : ''} left` : ''}</small>`;
     }
     const d = Battle.preview(cur, x, tgt), sm = Battle.sizeMult(cur, tgt);
     return `<small>≈${Math.round(d.shield)} sh + ${Math.round(d.hull)} hu · ${Math.round(Battle.hitChance(x, tgt, cur) * 100)}% hit${sm > 1 ? ' ★' : sm < 1 ? ' ▽' : ''}</small>`;
+  },
+
+  // The Virus SLCM's choice (v0.119): which enemy to hack, any lane, with how hard it hits now; ★ marks the one the
+  // computer would pick (the most dangerous not yet hacked).
+  battleVirus(b, cur, pick) {
+    const best = Battle.guidedTarget(cur);
+    return `<div class="bcover virus"><span>☣ Hack which ship?</span>${Battle.alive('enemy').map((x) => { const on = Battle.hasEffect(x, 'hacked'), th = Math.round(Battle.threat(x));
+      return `<button class="btn small" data-act="bcover" data-a="${pick.w}|${b.units.indexOf(x)}" ${on ? 'disabled title="Already hacked"' : ''}>${x === best ? '★ ' : ''}${U.esc(x.name)} <small>${on ? '☣ hacked' : th ? `hits ≈${th}` : 'no shot now'}</small></button>`; }).join('')}${this.btn('Cancel', 'bcover', '', false, 'small')}</div>`;
   },
 
   // The Interceptor Missile's choice: which of your ships to cover, with the fire it would stop.

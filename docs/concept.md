@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.118.1**.
+Version at the time of writing: **v0.119.0**.
 
 ---
 
@@ -300,7 +300,7 @@ This applies to every side: xeno and pirate ships follow the same groups.
 
 **Special weapons** (v0.102, ✦, combat.md §2.4) do no damage but have an effect: **Slipspace Overdrive** (this ship
 and its target are both destroyed; once; Epic or better), **EMP Shock** (every ship in the battle loses its shields;
-once per battle; Strong or better) and **Virus SLCM** (guided since v0.104: it seeks the most dangerous enemy not yet
+once per battle; Strong or better) and **Virus SLCM** (guided since v0.104, you pick its target since v0.119; the computer takes the most dangerous enemy not yet
 hacked, in any lane, which is ☣ **Hacked**: it skips its next 2 turns and takes +25 % damage; recharge 2; Strong or
 better) and **Interceptor Missile** (v0.105: covers one of your own ships, which you pick: the next hit on it is shot
 down; recharge 2; Strong or better). **Special weapons never miss** (v0.105). A ship carries at most one, never in its first slot. Effects such as Hacked are **buffs and debuffs**

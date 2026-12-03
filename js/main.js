@@ -163,7 +163,9 @@ const Game = {
     bfire: (a) => {
       const u = Battle.current(), w = u && u.weapons[+a];
       // the Interceptor Missile: first pick the ship to cover (v0.105); anything else fires at once
-      if (w && (DATA.weaponModels[w.model] || {}).effect === 'interceptor' && Battle.ready(w)) { UI.coverPick = { w: +a, key: `${G.battle.round}:${G.battle.turn}` }; return; }
+      // the Virus SLCM (v0.119): first pick the enemy to hack
+      const eff = w && (DATA.weaponModels[w.model] || {}).effect;
+      if ((eff === 'interceptor' || eff === 'virus') && Battle.ready(w)) { UI.coverPick = { w: +a, key: `${G.battle.round}:${G.battle.turn}`, mode: eff }; return; }
       UI.coverPick = null; Battle.act(+a);
     },
     bcover: (a) => { const [w, t] = String(a).split('|'); UI.coverPick = null; if (t != null && t !== '') Battle.act(+w, +t); },

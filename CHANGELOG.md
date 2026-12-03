@@ -2,6 +2,8 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 0.119.0 — 2026-12-03
+- **Aim the Virus SLCM**: like the Interceptor Missile, clicking it now opens a row of buttons, one per enemy ship (any lane), each showing how hard that ship hits right now; ★ marks the most dangerous one, the old automatic pick. Ships already hacked can't be picked. Enemies and Auto still pick the most dangerous ship themselves.
 ## 0.118.1 — 2026-12-03
 - Fix: the Solar System view showed only six markers for a garrison at the jump point; a seventh ship sat hidden under the "N HOSTILE" label. Markers now run four to a row, centred, with the label below the last row.
 ## 0.118.0 — 2026-12-03

@@ -249,7 +249,7 @@ DATA.weaponModels = {
   emp:       { name: 'EMP Shock',           kind: 'special', effect: 'emp',       dmg: 0, cd: 0, acc: 100, uses: 1, weight: 0.3,  from: 'strong', value: 1.5,
     desc: 'Every ship in the battle, on both sides, loses all its shields. Never misses.' },
   virus:     { name: 'Virus SLCM',          kind: 'special', effect: 'virus',     dmg: 0, cd: 2, acc: 100, weight: 0.35, from: 'strong', value: 1.5,
-    desc: 'A guided cyber missile: it seeks the most dangerous enemy not yet hacked (any lane), which is Hacked: it skips its next 2 turns and takes +25 % damage meanwhile. Never misses.' },
+    desc: 'A guided cyber missile: it flies to any enemy you pick (any lane, not one hacked already), which is Hacked: it skips its next 2 turns and takes +25 % damage meanwhile. Never misses.' },
   interceptor: { name: 'Interceptor Missile', kind: 'special', effect: 'interceptor', dmg: 0, cd: 2, acc: 100, weight: 0.3, from: 'strong', value: 1.5,
     desc: 'Covers one of your ships (you pick it): the next hit on it is shot down and does no damage. Never misses.' },
 
@@ -647,7 +647,7 @@ DATA.tutorial = [
   },
   {
     screen: 'battle', demo: 'fight', pos: 'side', target: '#board .scard.target, #board .scard.acting', all: true, title: 'Damage',
-    text: 'Damage hits <b>shields</b> first, then <b>hull</b>. <b>Physical</b> weapons tear hull but bounce off shields; <b>energy</b> weapons strip shields. Rare ✦ <b>special</b> weapons do no damage but have an effect: the Slipspace Overdrive destroys its ship and its target (its button is red), the EMP Shock knocks out every shield in the battle, the Virus SLCM <b>hacks</b> its target, which skips 2 turns (shown as a banner on the card), and the Interceptor Missile covers one of your ships you pick against its next hit. Special weapons never miss.<br><br>Sizes beat each other: <b>Small beats Large, Large beats Medium, Medium beats Small</b>. The tag on the target arrow shows the bonus (×{adv}) or penalty (×{disadv}).'
+    text: 'Damage hits <b>shields</b> first, then <b>hull</b>. <b>Physical</b> weapons tear hull but bounce off shields; <b>energy</b> weapons strip shields. Rare ✦ <b>special</b> weapons do no damage but have an effect: the Slipspace Overdrive destroys its ship and its target (its button is red), the EMP Shock knocks out every shield in the battle, the Virus SLCM <b>hacks</b> an enemy you pick in any lane, which skips 2 turns (shown as a banner on the card), and the Interceptor Missile covers one of your ships you pick against its next hit. Special weapons never miss.<br><br>Sizes beat each other: <b>Small beats Large, Large beats Medium, Medium beats Small</b>. The tag on the target arrow shows the bonus (×{adv}) or penalty (×{disadv}).'
   },
   {
     screen: 'battle', demo: 'fight', pos: 'side', target: '#board .bcontrols', title: 'Your turn',
