@@ -195,8 +195,15 @@ const SystemMap = {
       ctx.fillStyle = '#5a5048';
       ctx.fillText('JUMP', jx, jy - 4);
       ctx.fillStyle = DATA.factions[g.owner].color;
-      g.ships.forEach((x, i) => { const fx = jx - 8 + (i % 3) * 6, fy = jy + Math.floor(i / 3) * 5; ctx.fillRect(fx, fy, 4, 1); ctx.fillRect(fx, fy + 1, 2, 1); ctx.fillRect(fx, fy + 2, 1, 1); });
-      ctx.fillText(g.ships.length + ' HOSTILE', jx, jy + 16);
+      // one marker per ship, four to a row, centred; the count goes below the last row (v0.118.1: a third row used
+      // to sit under the text, so a 7th ship was hidden)
+      const cols = Math.min(4, g.ships.length), rows = Math.ceil(g.ships.length / 4);
+      g.ships.forEach((x, i) => {
+        const inRow = Math.min(cols, g.ships.length - Math.floor(i / 4) * 4);
+        const fx = Math.round(jx - (inRow * 6 - 2) / 2 + (i % 4) * 6), fy = jy + Math.floor(i / 4) * 5;
+        ctx.fillRect(fx, fy, 4, 1); ctx.fillRect(fx, fy + 1, 2, 1); ctx.fillRect(fx, fy + 2, 1, 1);
+      });
+      ctx.fillText(g.ships.length + ' HOSTILE', jx, jy + rows * 5 + 8);
     }
   },
 
