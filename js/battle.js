@@ -663,6 +663,8 @@ const Battle = {
 
   // ---------- damage ----------
   sizeMult(a, t) {
+    if (DATA.sizes[a.size].beatsAll && a.size !== t.size) return DATA.sizeAdvantage; // v1.0.7: the Arbiter (size X)
+    if (DATA.sizes[t.size].beatsAll) return 1;
     if (DATA.sizes[a.size].beats === t.size) return DATA.sizeAdvantage;
     if (DATA.sizes[t.size].beats === a.size) return DATA.sizeDisadvantage;
     return 1;
@@ -774,6 +776,9 @@ const Battle = {
       this.addEffect(t, 'hacked', 2, a.name); // special weapons never miss (v0.105)
       this.say(`${a.name}'s ${w.name} hits ${t.name}${across}: its systems are hacked for 2 turns (+25 % damage taken).`, a.side);
       this.fx(b.units.indexOf(t), 'skip', { label: '☣ HACKED' });
+    } else if (m.effect === 'summon') {
+      // v1.0.7: the Arbiter calls two minions, if none of them is left (Void.summon)
+      if (typeof Void !== 'undefined') Void.summon(b, a);
     } else if (m.effect === 'interceptor') {
       // v0.105: covers one ship of its own side (the one passed in, else the one under the heaviest fire)
       const own = t && t.side === a.side && !t.dead ? t : this.protectTarget(a);
@@ -822,6 +827,9 @@ const Battle = {
       const g = this.guidedTarget(u);
       if (!g) return 0;
       return this.threat(g) * 1.6 + (g.shield * 0.6 + g.hull) * 0.1; // its lost turns, and the extra damage it takes (never misses)
+    }
+    if (m.effect === 'summon') { // v1.0.7: only when none of its minions is left, and then it is worth a lot
+      return this.alive(u.side).some((x) => x !== u && !x.boss) ? 0 : 200;
     }
     if (m.effect === 'interceptor') { // the next hit on its most threatened ship, if that ship isn't covered yet
       const p = this.protectTarget(u);

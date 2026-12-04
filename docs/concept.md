@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v1.0.6**.
+Version at the time of writing: **v1.0.7**.
 
 ---
 
@@ -664,15 +664,20 @@ world.
   random direction (space is generated to reach it; never a trading post). The Star Map marks it like a headquarters
   from the moment it appears, charted or not (v1.0.6): a ringed sigil, **☠ THE ARBITER** and ☠ on the minimap, with
   a note in its hover card and panel; the Overview's Xenos panel gives its bearing and jumps. Reaching it still takes
-  charting the systems on the way. Its guard
-  is the Arbiter plus three Void escorts (Large, Medium, Small), **0.55 / 0.65 / 0.75 × your best fleet** for forms
-  1 / 2 / 3 (at least 500 / 600 / 700), the Arbiter half of it. Rebuilt each Cycle to keep pace with you.
+  charting the systems on the way. Since v1.0.7 it has **no guard**: the Arbiter waits alone, in its own size class
+  **X (Colossal)**, strong against every size (×1.5 damage against Small, Medium and Large alike; nothing is strong
+  against it). Each form is built to **0.35 / 0.42 / 0.5 × your best fleet** (at least 400 / 480 / 560), the Arbiter
+  0.7 of that. Its weapon **Slipspace Summon** (special, recharge 2, never misses) calls **two Void minions** (Small or
+  Medium, 0.12 × the form's power each) into the battle, in wrecked minion lanes first, else new lanes, but only
+  when none of its minions is left standing. Rebuilt each Cycle to keep pace with you.
 - **Three forms in one battle:** *The Arbiter* (enthroned obsidian and gold), *Unsealed* (the shell split, the rift
   between) and *Unbound* (an eye in a crown of tentacles), each with its own sprite. When a form falls the next rises in
-  its lane at full strength and fresh escorts fill the wrecked lanes (`Battle.bossCheck`, `Void.rise`). If you withdraw
+  its lane at full strength (`Battle.bossCheck`, `Void.rise`); its minions stay, and it summons new ones when they are
+  gone (`Void.summon`). If you withdraw
   or the battle runs out of rounds, it **keeps the form you drove it to** for the next attack. Killing the third form
-  wins the game: the Void's raids end. Combat check (a tester fleet with an officer, 16 battles): each attack usually
-  drives it one form further; from the third form most attacks win, so expect about three attacks.
+  wins the game: the Void's raids end. Combat check (v1.0.7, a tester fleet with an officer, 16 battles): from the
+  first form an attack usually drives it to the second or third; from the second, about one attack in three wins; from
+  the third most do. Expect two or three attacks.
 - **Tester mode:** the setup window's *Endgame* row starts a test game in the Void attack (both headquarters fallen,
   the Void awake, the Arbiter placed).
 

@@ -173,7 +173,7 @@ const Void = {
     s.guard = this.arbiterGuard(1);
     return s;
   },
-  // The Arbiter in one of its forms, with Void escorts: arbiterLead × your best fleet (at least arbiterMin), the
+  // The Arbiter in one of its forms: arbiterLead × your best fleet (at least arbiterMin) for the form, the
   // Arbiter itself arbiterShare of it.
   arbiterShip(phase, power) {
     const sh = Ships.make('arbiter' + phase, { owner: this.id, rarity: 'omega', name: DATA.shipTypes['arbiter' + phase].name });
@@ -181,28 +181,37 @@ const Void = {
     return sh;
   },
   arbiterPower(phase) { const P = DATA.voidPhase; return Math.max(P.arbiterMin[phase - 1], this.yours() * P.arbiterLead[phase - 1]); },
-  escorts(power) {
-    const ships = ['L', 'M', 'S'].slice(0, DATA.voidPhase.escorts).map((z) => this.make(U.pick(this.types(z)), 0));
-    return this.raise(ships, power, (t, r) => this.make(t, r));
-  },
+  // v1.0.7: no guard, the Arbiter alone; its Slipspace Summon calls its minions in battle (Void.summon)
   arbiterGuard(phase) {
     const P = DATA.voidPhase, total = this.arbiterPower(phase);
-    return { owner: this.id, name: 'The Arbiter', boss: true, phase, ships: [this.arbiterShip(phase, total * P.arbiterShare), ...this.escorts(total * (1 - P.arbiterShare))] };
+    return { owner: this.id, name: 'The Arbiter', boss: true, phase, ships: [this.arbiterShip(phase, total * P.arbiterShare)] };
   },
-  // In battle: the Arbiter's unit fell in a form before the last; it rises in the next, and fresh escorts fill the
-  // wrecked lanes. Returns true if it rose.
+  // Slipspace Summon: two Void minions (Small or Medium) of DATA.voidPhase.minion × the form's power each join the
+  // enemy row (in wrecked lanes first, else new ones), when none of the Arbiter's minions is left.
+  summon(b, a) {
+    if (b.units.some((x) => x.side === a.side && !x.dead && x !== a && !x.boss)) { Battle.say(`${a.name} calls into slipspace, but its minions still stand.`, a.side); return 0; }
+    const per = this.arbiterPower(a.boss || 1) * DATA.voidPhase.minion;
+    let n = 0;
+    for (let i = 0; i < 2; i++) {
+      const ship = this.raise([this.make(U.pick(this.types(U.pick(['S', 'M']))), 0)], per, (t, r) => this.make(t, r))[0];
+      const u = Battle.unitFrom(ship, a.side, 'summon');
+      const wreck = b.units.find((x) => x.side === a.side && x.dead && !x.boss && x.ref === 'summon');
+      if (wreck) Object.assign(wreck, u, { lane: wreck.lane });
+      else { const lane = Battle.rowSize(a.side); if (lane >= DATA.fleetMax) break; u.lane = lane; b.units.push(u); }
+      Battle.fx(b.units.indexOf(wreck || u), 'skip', { label: '☠ SUMMONED' });
+      n++;
+    }
+    Battle.say(`${a.name} tears slipspace open: ${n} of its minions crawl through.`, a.side);
+    if (typeof Sfx !== 'undefined') Sfx.play('rare', { rate: 0.5 });
+    return n;
+  },
+  // In battle: the Arbiter's unit fell in a form before the last; it rises in the next (its minions stay; it calls new
+  // ones with its Slipspace Summon). Returns true if it rose.
   rise(b, u) {
     const next = u.boss + 1;
     if (next > 3) return false;
     const P = DATA.voidPhase, total = this.arbiterPower(next), idx = b.units.indexOf(u);
     Object.assign(u, Battle.unitFrom(this.arbiterShip(next, total * P.arbiterShare), 'enemy', u.ref), { lane: u.lane });
-    const fresh = this.escorts(total * (1 - P.arbiterShare));
-    for (const w of b.units.filter((x) => x.side === 'enemy' && x.dead && !x.boss)) {
-      const sh = fresh.shift();
-      if (!sh) break;
-      Object.assign(w, Battle.unitFrom(sh, 'enemy', w.ref), { lane: w.lane });
-      Battle.fx(b.units.indexOf(w), 'skip', { label: '☠ RISES' });
-    }
     b.bossPhase = next;
     Battle.fx(idx, 'skip', { label: next === 2 ? '☠ PHASE 2: UNSEALED' : '☠ PHASE 3: UNBOUND' });
     if (typeof Sfx !== 'undefined') Sfx.play('rare', { rate: 0.6 });

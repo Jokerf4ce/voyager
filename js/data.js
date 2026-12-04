@@ -156,6 +156,8 @@ DATA.sizes = {
   S: { name: 'Small',   beats: 'L', req: null, cost: { metal: 30, electronics: 6 }, weaponDmg: 12, slots: 1, accuracy: 1.2 },
   M: { name: 'Medium',  beats: 'S', req: null, cost: { metal: 70, electronics: 20, chemicals: 10 }, weaponDmg: 12, slots: 2, accuracy: 1 },
   L: { name: 'Large',   beats: 'M', req: null, cost: { metal: 160, rare: 40, electronics: 50, chemicals: 30 }, weaponDmg: 14, slots: 3, accuracy: 1 },
+  // v1.0.7: the Arbiter's own size class, never built: strong against every size (beatsAll), none is strong against it
+  X: { name: 'Colossal', beats: null, beatsAll: true, req: null, cost: {}, weaponDmg: 16, slots: 3, accuracy: 1 },
 };
 DATA.sizeAdvantage = 1.5;    // damage multiplier against the size you beat
 DATA.sizeDisadvantage = 0.7; // ... and against the size that beats you
@@ -200,9 +202,9 @@ DATA.shipTypes = {
   vcathedral: { name: 'Flesh Cathedral',   size: 'L', shield: 50, hull: 150, speed: 3, maneuver: 3,  slots: 3, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['rupture', 'rupture', 'slipstear'], desc: 'Spires of bone over a pulsing nave. It sings.' },
   vkraken:    { name: 'Kraken',            size: 'L', shield: 34, hull: 180, speed: 3, maneuver: 4,  slots: 3, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['voidslash', 'voidslash', 'voidslash'], desc: 'Eight arms and a hooked beak.' },
   vgulf:      { name: 'Gulf Maw',          size: 'L', shield: 44, hull: 200, speed: 2, maneuver: 2,  slots: 3, upkeep: 0, monster: true, void: true, palette: 'voidspawn', weapons: ['slipstear', 'rupture', 'slipstear'], desc: 'A mouth wider than a battleship, lit from inside by the rift.' },
-  arbiter1:   { name: 'The Arbiter',          size: 'L', shield: 120, hull: 360, speed: 4, maneuver: 6,  slots: 3, upkeep: 0, monster: true, void: true, boss: 1, palette: 'arbiter', weapons: ['judgement', 'rupture', 'judgement'], desc: 'Enthroned in obsidian and gold. It has been waiting for whoever won.' },
-  arbiter2:   { name: 'The Arbiter, Unsealed', size: 'L', shield: 60, hull: 440, speed: 5, maneuver: 8, slots: 3, upkeep: 0, monster: true, void: true, boss: 2, palette: 'arbiter', weapons: ['judgement', 'slipstear', 'judgement'], desc: 'The shell splits. The rift pours out between the halves.' },
-  arbiter3:   { name: 'The Arbiter, Unbound', size: 'L', shield: 0, hull: 560, speed: 6, maneuver: 10, slots: 3, upkeep: 0, monster: true, void: true, boss: 3, palette: 'arbiter', weapons: ['judgement', 'slipstear', 'voidslash'], desc: 'No ship is left. Only the eye, and what it has decided.' },
+  arbiter1:   { name: 'The Arbiter',          size: 'X', shield: 120, hull: 360, speed: 4, maneuver: 6,  slots: 3, upkeep: 0, monster: true, void: true, boss: 1, palette: 'arbiter', weapons: ['judgement', 'summon', 'rupture'], desc: 'Enthroned in obsidian and gold. It has been waiting for whoever won.' },
+  arbiter2:   { name: 'The Arbiter, Unsealed', size: 'X', shield: 60, hull: 440, speed: 5, maneuver: 8, slots: 3, upkeep: 0, monster: true, void: true, boss: 2, palette: 'arbiter', weapons: ['judgement', 'summon', 'slipstear'], desc: 'The shell splits. The rift pours out between the halves.' },
+  arbiter3:   { name: 'The Arbiter, Unbound', size: 'X', shield: 0, hull: 560, speed: 6, maneuver: 10, slots: 3, upkeep: 0, monster: true, void: true, boss: 3, palette: 'arbiter', weapons: ['judgement', 'summon', 'slipstear'], desc: 'No ship is left. Only the eye, and what it has decided.' },
   maw: { name: 'Maw', size: 'M', shield: 0, hull: 70, speed: 4, maneuver: 8, slots: 2, upkeep: 0, monster: true, desc: 'All teeth, no eyes.' },
   // a colony's Bastions and Defense Platforms fight as one card
   defense: { name: 'Planetary Defenses', size: 'M', shield: 20, hull: 30, speed: 3, maneuver: 0, slots: 2, upkeep: 0, structure: true, desc: 'Bastions and Defense Platforms of the system.' },
@@ -288,6 +290,9 @@ DATA.weaponModels = {
   rupture: { name: 'Reality Rupture', kind: 'void', dmg: 2.0, cd: 1, acc: 88, weight: 0 },
   slipstear: { name: 'Slipspace Tear', kind: 'void', dmg: 2.9, cd: 2, acc: 84, weight: 0 },
   judgement: { name: 'Judgement', kind: 'void', dmg: 2.3, cd: 1, acc: 95, weight: 0 }, // the Arbiter's own
+  // v1.0.7: the Arbiter's call (Void.summon): two minions join the battle, but only when none of them is left
+  summon: { name: 'Slipspace Summon', kind: 'special', effect: 'summon', dmg: 0, cd: 2, acc: 100, weight: 0, value: 1.5,
+    desc: 'Tears slipspace open and calls two of the Arbiter\'s Void minions into the battle, when none of them is left standing. Never misses.' },
   // v0.128 (kept so ships from 0.128.0 saves still read)
   tendril: { name: 'Rending Tendril', kind: 'physical', dmg: 1.35, cd: 0, acc: 90, weight: 0 },
   riftbeam: { name: 'Rift Beam', kind: 'energy', dmg: 2.0, cd: 1, acc: 88, weight: 0 },
@@ -591,9 +596,10 @@ DATA.factions = {
 // fleet every `raidEvery` Cycles; it spreads to a neighbouring system with `spread` chance per Cycle (empty or alien
 // worlds; yours only by raids); its garrisons `garrison` × your best fleet. Only slaying the Arbiter wins: it waits
 // `arbiterDist` beyond your charted space in an uncharted system, three forms of `arbiterLead` × your best fleet each
-// (with `escorts` Void ships), and remembers the form you drove it to.
+// (no guard since v1.0.7: alone, arbiterShare of it, its Slipspace Summon calls two minions of `minion` × each when none
+// is left), and remembers the form you drove it to.
 DATA.voidPhase = { raidEvery: [3, 10], raidLead: [1.35, 1.6], raidMin: 400, raidsAtOnce: 2, spread: 0.45, garrison: [0.8, 1.0], corruptEvery: 2,
-  arbiterDist: 260, arbiterLead: [0.55, 0.65, 0.75], arbiterMin: [500, 600, 700], arbiterShare: 0.5, escorts: 3 };
+  arbiterDist: 260, arbiterLead: [0.35, 0.42, 0.5], arbiterMin: [400, 480, 560], arbiterShare: 0.7, minion: 0.12 };
 
 // Exploration events. effect(G, ctx) mutates the game and returns a log line.
 DATA.events = {

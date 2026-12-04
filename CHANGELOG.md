@@ -2,6 +2,9 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 1.0.7 — 2026-12-04
+- **The Arbiter has its own size class, X (Colossal)**: strong against every size (×1.5 damage against Small, Medium and Large), and no size is strong against it.
+- **No guard any more**: the Arbiter waits alone. Its new weapon **Slipspace Summon** (special, recharge 2) calls two Void minions into the battle whenever none of them is left standing. Its forms were re-tuned for fighting alone (0.35 / 0.42 / 0.5 × your best fleet): an attack usually drives it a form or two further, so expect two or three attacks.
 ## 1.0.6 — 2026-12-04
 - **The Arbiter is marked on the map like a headquarters** from the moment the Void wakes, even while its system is uncharted: a ringed purple sigil, the **☠ THE ARBITER** label and ☠ on the minimap, and its hover card and panel say it waits there. You still have to chart the systems on the way to reach and attack it.
 ## 1.0.5 — 2026-12-04
