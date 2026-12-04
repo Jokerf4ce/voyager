@@ -2,6 +2,8 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 1.0.3 — 2026-12-04
+- **Void raids are stronger and far more frequent**: one every 2–4 Cycles instead of 5–8, up to two on their way at once instead of one, and built to 1.35–1.6 × your best fleet instead of 1.15–1.35 × (at least 400 power).
 ## 1.0.2 — 2026-12-04
 - The Void no longer takes every alien world the moment it wakes. It starts with one foothold (one alien world and a few empty systems around it) and corrupts the remaining alien worlds step by step, one every 2 Cycles (one next to its own systems first), while it keeps spreading. Games already in the Void endgame are unaffected.
 ## 1.0.1 — 2026-12-04

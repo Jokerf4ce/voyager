@@ -2,6 +2,7 @@
 // are always stronger than your best fleet, a slow spread over every system that is not yours (alien leftovers
 // included; your worlds only fall to its raids), and no victory but one: find the Arbiter, waiting in an uncharted
 // system beyond your charted space, and defeat its three forms (Battle.bossCheck turns it from one form into the next).
+// Raids (v1.0.3): every raidEvery Cycles, raidLead × your best fleet, up to raidsAtOnce on their way at once.
 // State: G.voidPhase = { start, nextRaid, arbiter (system id), phase (the form you drove it to, 1–3) }; G.arbiterSlain.
 
 const Void = {
@@ -32,7 +33,7 @@ const Void = {
     if (!quiet && typeof UI !== 'undefined' && UI.modal) {
       const h = s && this.hint();
       UI.modal(`<h2>☠ The Void Comes</h2><p class="flavor">The xenos are broken. In the silence where their songs were, something else is singing now, and it is not singing to them.</p>
-        <p>From now on <b>Void raids</b> come every few Cycles, always <b>stronger than your best fleet</b>. The Void spreads from system to system and will take the galaxy, your worlds last. <b>You cannot outlast it.</b></p>
+        <p>From now on <b>Void raids</b> come every 2–4 Cycles, often two at a time, always <b>far stronger than your best fleet</b>. The Void spreads from system to system and will take the galaxy, your worlds last. <b>You cannot outlast it.</b></p>
         <p>The only way to win: find and destroy <b>the Arbiter</b>${h ? `, somewhere to the <b>${h.dir}</b> of the Ark-Home, beyond charted space` : ''}. It has three forms.</p>
         <div class="btnrow">${UI.btn('Into the dark', 'close', '', false, 'gold')}</div>`);
     }
@@ -141,7 +142,7 @@ const Void = {
   tick() {
     if (!this.active() || G.over) return;
     const V = G.voidPhase, P = DATA.voidPhase;
-    if (G.cycle >= V.nextRaid && !G.threats.some((t) => t.owner === this.id)) {
+    if (G.cycle >= V.nextRaid && G.threats.filter((t) => t.owner === this.id).length < (P.raidsAtOnce || 1)) { // v1.0.3: up to raidsAtOnce on the way
       this.raid();
       V.nextRaid = G.cycle + U.randInt(P.raidEvery[0], P.raidEvery[1]);
     }
