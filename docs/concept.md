@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v1.0.5**.
+Version at the time of writing: **v1.0.6**.
 
 ---
 
@@ -661,8 +661,10 @@ world.
   never yours, which only fall to raids; never the Arbiter's), with a **Void Garrison** of 0.8–1.0 × your best fleet.
   It cannot be outlasted: it slowly takes the galaxy. You can retake its systems by attack.
 - **The Arbiter** waits in an **uncharted system** about 260 map units beyond the farthest system you have charted, in a
-  random direction (space is generated to reach it; never a trading post). The Overview's Xenos panel gives its
-  bearing and jumps until it is charted; then the Star Map marks it **☠ THE ARBITER** (and the minimap ☠). Its guard
+  random direction (space is generated to reach it; never a trading post). The Star Map marks it like a headquarters
+  from the moment it appears, charted or not (v1.0.6): a ringed sigil, **☠ THE ARBITER** and ☠ on the minimap, with
+  a note in its hover card and panel; the Overview's Xenos panel gives its bearing and jumps. Reaching it still takes
+  charting the systems on the way. Its guard
   is the Arbiter plus three Void escorts (Large, Medium, Small), **0.55 / 0.65 / 0.75 × your best fleet** for forms
   1 / 2 / 3 (at least 500 / 600 / 700), the Arbiter half of it. Rebuilt each Cycle to keep pace with you.
 - **Three forms in one battle:** *The Arbiter* (enthroned obsidian and gold), *Unsealed* (the shell split, the rift

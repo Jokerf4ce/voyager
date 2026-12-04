@@ -109,7 +109,7 @@ Object.assign(UI, {
     const fleetLine = (g && s.explored ? `<div class="small" style="color:${this.factionColor(g.owner)}">${U.esc(g.name)}: ${g.ships.length} ship${g.ships.length > 1 ? 's' : ''} · power ${Ships.groupPower(g.ships)}</div>` : '')
       + th.map((t) => `<div class="small bad">⚠ ${U.esc(t.name)} arrives in ${t.eta}</div>`).join('')
       + mine.map((f) => `<div class="small res-power">➤ ${U.esc(f.name)} · ${U.esc(Missions.label(f.mission))}</div>`).join('');
-    if (!s.explored) return `<h4>? ${U.esc(s.name)}</h4><p class="muted small">Uncharted. Send a survey probe.</p>${fleetLine}`;
+    if (!s.explored) return `<h4>? ${U.esc(s.name)}</h4>${s.arbiter ? `<div class="small" style="color:${DATA.factions.voidspawn.color}">☠ The Arbiter waits here</div>` : ''}<p class="muted small">Uncharted. ${s.arbiter ? 'Chart a way to it with survey probes; then attack it.' : 'Send a survey probe.'}</p>${fleetLine}`;
     const st = DATA.starClasses[s.star], owner = s.owner ? DATA.factions[s.owner] : null;
     return `<div class="sys-head">${this.starImg(s, 36)}<div><h4>${U.esc(s.name)}</h4><small style="color:${st.color}">${st.name}</small></div></div>
       <div class="small" style="color:${owner ? owner.color : '#8a8070'}">${owner ? owner.name : 'Unclaimed'}</div>${AI.hqOf(s) ? `<div class="small" style="color:${owner.color}">♛ Headquarters · Citadel Guard</div>` : ''}${s.arbiter && s.explored ? `<div class="small" style="color:${DATA.factions.voidspawn.color}">☠ The Arbiter</div>` : ''}
@@ -131,7 +131,7 @@ Object.assign(UI, {
     const s = this.selSys != null ? G.systems[this.selSys] : null;
     if (!s) return this.panel('No system selected', '<p class="muted">Select a star on the map.</p>');
     if (!s.explored) {
-      return this.panel('Uncharted', `<p class="flavor">The augurs see only static. Send a survey probe.</p>` + this.missionPanel(s));
+      return this.panel('Uncharted', `${s.arbiter ? `<div class="tnote" style="color:${DATA.factions.voidspawn.color}">☠ <b>The Arbiter waits here.</b><br><small class="muted">Chart the systems on the way with survey probes until this one is in reach, chart it, then attack it.</small></div>` : ''}<p class="flavor">The augurs see only static. Send a survey probe.</p>` + this.missionPanel(s));
     }
     const owner = s.owner ? DATA.factions[s.owner] : null;
     const st = DATA.starClasses[s.star], post = Trade.at(s.id);

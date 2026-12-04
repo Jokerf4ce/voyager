@@ -121,7 +121,7 @@ const StarMap = {
     }
   },
   // A faction's seat (v0.126.4): your Ark-Home, or an alien headquarters you have charted. Returns the faction or null.
-  seatOf(s) { return s.id === G.homeId && s.owner === 'player' ? 'player' : s.explored && s.arbiter ? 'voidspawn' : s.explored && typeof AI !== 'undefined' ? AI.hqOf(s) : null; },
+  seatOf(s) { return s.id === G.homeId && s.owner === 'player' ? 'player' : s.arbiter ? 'voidspawn' : s.explored && typeof AI !== 'undefined' ? AI.hqOf(s) : null; },
   // The seat's sigil on the pixel layer: a ring with four spikes in the faction colour.
   seatMark(ctx, p, color) {
     const r = 15;
@@ -174,7 +174,8 @@ const StarMap = {
     });
   },
 
-  visible(s) { return s.explored || Explore.isSeen(s.id); },
+  // v1.0.5: the Arbiter's system is always on the map, charted or not, like a beacon (reaching it still takes charting)
+  visible(s) { return s.explored || Explore.isSeen(s.id) || !!s.arbiter; },
 
   // ---------- the frame ----------
   draw(canvas) {
@@ -225,7 +226,8 @@ const StarMap = {
         const seat = this.seatOf(s);
         if (seat) this.seatMark(ctx, p, DATA.factions[seat].color);
       } else {
-        ctx.fillStyle = '#3a3430'; ctx.fillRect(p.x - 1, p.y - 1, 3, 3);
+        ctx.fillStyle = s.arbiter ? DATA.factions.voidspawn.color : '#3a3430'; ctx.fillRect(p.x - 1, p.y - 1, 3, 3);
+        if (s.arbiter) this.seatMark(ctx, p, DATA.factions.voidspawn.color); // v1.0.5: marked like a headquarters, even uncharted
       }
       if (s.id === UI.selSys) this.brackets(ctx, p, 11, '#f0e8d0');
       const pip = (fx, fy, col) => { ctx.fillStyle = col; ctx.fillRect(fx, fy, 3, 1); ctx.fillRect(fx, fy + 1, 2, 1); ctx.fillRect(fx, fy + 2, 1, 1); };

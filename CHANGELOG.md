@@ -2,6 +2,8 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 1.0.6 — 2026-12-04
+- **The Arbiter is marked on the map like a headquarters** from the moment the Void wakes, even while its system is uncharted: a ringed purple sigil, the **☠ THE ARBITER** label and ☠ on the minimap, and its hover card and panel say it waits there. You still have to chart the systems on the way to reach and attack it.
 ## 1.0.5 — 2026-12-04
 - Void raids now come every 3–10 Cycles (was 2–4). Their strength (1.35–1.6 × your best fleet) and the limit of two on their way at once are unchanged.
 ## 1.0.4 — 2026-12-04
