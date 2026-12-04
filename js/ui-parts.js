@@ -110,7 +110,7 @@ Object.assign(UI, {
     const pc = (e) => Math.round(e * 100) + ' %';
     const worst = Math.min(fx.during, fx.after);
     const txt = fx.after < fx.now - 1e-9 ? `⚠ rations production to ${pc(fx.after)}${fx.during < fx.after - 1e-9 ? ` (${pc(fx.during)} while building)` : ''}` : `⚠ rations to ${pc(fx.during)} while building`;
-    return `<small class="ration" title="Production now ${pc(fx.now)}. Over a capacity cap, all production is rationed until you add capacity.">${txt}</small><br>`;
+    return `<small class="ration" title="Production now ${pc(fx.now)}. Over a capacity cap, all production is rationed until you add capacity: a quarter at once, then far more the further over.">${txt}</small><br>`;
   },
 
   // Small button that asks before tearing a building down (a = "sysId:planetIdx:layer:key").

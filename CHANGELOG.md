@@ -2,6 +2,8 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 1.0.10 — 2026-12-04
+- **Rationing hurts much more**, so going over Power, Infrastructure or Compute is something to avoid rather than a small tax. The moment any capacity is overdrawn, all production drops by a quarter, and it falls steeply from there: 1 % over leaves about 72 %, 5 % over 61 %, 10 % over 51 %, 20 % over 36 %, a third over 24 %, and it can go as low as 10 % (was simply capacity ÷ usage, at least 25 %: 10 % over used to cost only 9 %). Construction sites draw capacity too, so add Power and Infrastructure before you start new builds. The capacity and rationing cards, the build warnings and the tutorial say so.
 ## 1.0.9 — 2026-12-04
 - **Playtest bot: endgame mode** (`tools/playtest/playtest.py --endgame`): games run up to 500 Cycles (`-c` to change) and until the Arbiter is slain or the Covenant falls. The bot now charts its way to the alien headquarters, gathers its best ships into a strike fleet, storms the headquarters, then probes toward the Arbiter and attacks it until it dies. Each game reports when the headquarters fell, when the Void came, when the Arbiter was found, every assault and the form reached. Long games count Cycles rather than bot steps, and colonies are reported at Cycles 300, 400 and 500 too. The in-game Bot Lab is unchanged.
 ## 1.0.8 — 2026-12-04

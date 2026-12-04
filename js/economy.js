@@ -387,13 +387,21 @@ const Economy = {
       for (const c of s.projectBuild || []) for (const [k, v] of Object.entries(DATA.construction.cap)) out[k].buildings += v;
     }
     out.compute.ai = Research.econAICompute() + Research.combatAICompute(); // the Economy and Combat AIs run on Compute
-    let eff = 1;
+    let ratio = 1;
     for (const k in out) {
       out[k].used = out[k].buildings + out[k].ships + (out[k].ai || 0);
       out[k].free = out[k].cap - out[k].used;
-      if (out[k].used > out[k].cap) eff = Math.min(eff, out[k].cap / out[k].used);
+      if (out[k].used > out[k].cap) ratio = Math.min(ratio, out[k].cap / out[k].used);
     }
-    out.eff = Math.max(DATA.minEfficiency, eff);
+    out.ratio = ratio; // the worst cap ÷ usage
+    out.eff = this.rationEff(ratio);
+    return out;
+  },
+  // Production left at a cap ÷ usage ratio (DATA.rationCurve): a flat cut the moment anything is overdrawn, then steep.
+  rationEff(ratio) {
+    if (ratio >= 1) return 1;
+    const R = DATA.rationCurve;
+    return Math.max(DATA.minEfficiency, Math.pow(Math.max(0, ratio), R.steep) * R.flat);
     return out;
   },
 

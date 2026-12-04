@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v1.0.9**.
+Version at the time of writing: **v1.0.10**.
 
 ---
 
@@ -183,7 +183,11 @@ and the playtest bot found Metals blocking most builds while Organics and Rare p
   (colony base 5, Habitats +5, Habitat Rings +6) and **Compute** ⋇ (Datacenters +4) are not stockpiled: buildings
   provide and draw them.
 - **Capacities never block building** (decided v0.71.2; a full cap used to block every build, a soft-lock). Usage may
-  go over a cap; then **all production is rationed** to the worst cap ÷ usage, never below 25 % (`DATA.minEfficiency`).
+  go over a cap; then **all production is rationed**, and harshly (v1.0.10, so the player avoids it): with r = the
+  worst cap ÷ usage, production falls to r⁴ × 75 % (`DATA.rationCurve`: flat 0.75, steep 4), never below 10 %
+  (`DATA.minEfficiency`). The moment anything is overdrawn a quarter is gone: 1 % over ≈ 72 %, 5 % ≈ 61 %, 10 % ≈ 51 %,
+  20 % ≈ 36 %, 33 % ≈ 24 %, the floor from about 65 % over. (Until v1.0.9 it was simply r, at least 25 %: 10 % over
+  cost only 9 %.) Construction sites draw too (3 Power, 3 Infrastructure each), so build capacity first.
 - A Build or Upgrade button that would ration (or ration more) says so: "⚠ rations to 92 % while building" or
   "⚠ rations production to 80 %".
 

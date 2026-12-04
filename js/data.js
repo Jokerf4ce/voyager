@@ -18,7 +18,7 @@ DATA.resources = {
 };
 
 // Capacities: not stockpiled. Buildings provide them and buildings/ships use them.
-// Building past a cap is allowed: while usage is over any cap, all production is rationed (cap / used).
+// Building past a cap is allowed: while usage is over any cap, all production is rationed (DATA.rationCurve).
 //   Power:          used by almost every building.
 //   Infrastructure: life support, meals and bunks for colony workers and ship crews.
 //   Compute:        needed by Research Labs, Defense Platforms and advanced warships.
@@ -27,7 +27,11 @@ DATA.capacities = {
   infra: { name: 'Infrastructure', icon: '⇄', color: '#d8c070', base: 5, desc: 'Life support, meals and bunks for workers and ship crews.' },
   compute: { name: 'Compute', icon: '⋇', color: '#70c0c8', base: 0, desc: 'Cogitator capacity for labs, defense grids and advanced warships.' },
 };
-DATA.minEfficiency = 0.25;
+// Rationing (v1.0.10, much harsher than the old plain cap / used): the moment any capacity is overdrawn, output drops by
+// `flat`, and then falls with the overdraw to the power `steep`: (cap / used)^steep × flat, never below minEfficiency.
+// 1 % over ≈ 72 %, 5 % ≈ 61 %, 10 % ≈ 51 %, 20 % ≈ 36 %, 33 % ≈ 24 %, from about 65 % over: 10 %.
+DATA.rationCurve = { flat: 0.75, steep: 4 };
+DATA.minEfficiency = 0.1;
 
 // Habitability 1–5: 1 Extremely Hazardous (Venus, Jupiter) … 5 Natural Life Support (old Earth).
 // surface / orbit multiply the cost of building on that layer. Settling uses the surface rate
@@ -698,7 +702,7 @@ DATA.tutorial = [
   },
   {
     target: '#top-res', title: 'Resources',
-    text: 'Your stores, with the change per Cycle next to them. <b>Metals</b>, <b>Rare Minerals</b> and <b>Organics</b> are gathered; <b>Electronics</b> and <b>Chemicals</b> are refined from them. <b>Research</b> unlocks technology. <b>Crypto Shards</b> ♃, mined in tiny amounts by Finance Districts, are an interstellar currency for trade.<br><br>On the right are your capacities, shown as used / available: <b>Power</b>, <b>Infrastructure</b> and <b>Compute</b>. Every building uses some. If you use more than you have, all production is rationed.<br><br>Point at any of them (or tap it) for details: what it is, and which colonies and buildings produce and use it.'
+    text: 'Your stores, with the change per Cycle next to them. <b>Metals</b>, <b>Rare Minerals</b> and <b>Organics</b> are gathered; <b>Electronics</b> and <b>Chemicals</b> are refined from them. <b>Research</b> unlocks technology. <b>Crypto Shards</b> ♃, mined in tiny amounts by Finance Districts, are an interstellar currency for trade.<br><br>On the right are your capacities, shown as used / available: <b>Power</b>, <b>Infrastructure</b> and <b>Compute</b>. Every building (and every construction site) uses some. If you use more than you have, all production is <b>rationed</b>, and rationing hurts: even 1 % over cuts everything by about a quarter, 10 % over halves it. Add capacity before you build past it.<br><br>Point at any of them (or tap it) for details: what it is, and which colonies and buildings produce and use it.'
   },
   {
     target: '#btn-end', title: 'Cycles',

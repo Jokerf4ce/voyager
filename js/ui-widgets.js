@@ -101,10 +101,10 @@ Object.assign(UI, {
         <div class="tip-row"><span>Used / available</span><b class="${over ? 'neg' : ''}">${U.fmt(x.used)} / ${U.fmt(x.cap)}</b></div>
         <div class="tip-bar ${over ? 'over' : ''}" style="color:${d.color}"><i style="width:${pct}%"></i></div>
         ${x.ships ? `<div class="tip-row small"><span>Buildings ${U.fmt(x.buildings)} · ships ${U.fmt(x.ships)}</span></div>` : ''}
-        ${over ? '<p class="neg small">Over capacity: all production is rationed.</p>' : ''}`;
+        ${over ? `<p class="neg small">Over capacity: all production is rationed, down to ${Math.round(c.eff * 100)}%.</p>` : `<p class="muted small">Going over costs a lot: even 1% over cuts all production by about a quarter.</p>`}`;
     }
     return `<div class="tip-head"><span class="tip-ico neg">⚠</span><div><b class="neg">Rationing ${Math.round(c.eff * 100)}%</b><small>Over capacity</small></div></div>
-      <p>A capacity is overdrawn, so every colony produces only ${Math.round(c.eff * 100)}% of its output. Build Power Plants, Habitats or Datacenters, or demolish something.</p>`;
+      <p>A capacity is overdrawn (${Math.round((1 / Math.max(0.01, c.ratio) - 1) * 100)}% over), so every colony produces only ${Math.round(c.eff * 100)}% of its output. Rationing is harsh: any overdraw costs a quarter of everything at once, and the rest falls fast with it. Build Power Plants, Habitats or Datacenters, or demolish something.</p>`;
   },
 
   // The producers / consumers lists under a hover card.
