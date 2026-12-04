@@ -33,7 +33,7 @@ const Void = {
     if (!quiet && typeof UI !== 'undefined' && UI.modal) {
       const h = s && this.hint();
       UI.modal(`<h2>☠ The Void Comes</h2><p class="flavor">The xenos are broken. In the silence where their songs were, something else is singing now, and it is not singing to them.</p>
-        <p>From now on <b>Void raids</b> come every 2–4 Cycles, often two at a time, always <b>far stronger than your best fleet</b>. The Void spreads from system to system and will take the galaxy, your worlds last. <b>You cannot outlast it.</b></p>
+        <p>From now on <b>Void raids</b> come every 3–10 Cycles, sometimes two at a time, always <b>far stronger than your best fleet</b>. The Void spreads from system to system and will take the galaxy, your worlds last. <b>You cannot outlast it.</b></p>
         <p>The only way to win: find and destroy <b>the Arbiter</b>${h ? `, somewhere to the <b>${h.dir}</b> of the Ark-Home, beyond charted space` : ''}. It has three forms.</p>
         <div class="btnrow">${UI.btn('Into the dark', 'close', '', false, 'gold')}</div>`);
     }

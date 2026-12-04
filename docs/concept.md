@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v1.0.4**.
+Version at the time of writing: **v1.0.5**.
 
 ---
 
@@ -653,8 +653,8 @@ world.
   Flesh Cathedral, Kraken, Gulf Maw (Large), armed with their own special weapons that do damage, ×1.2 against shields and hull alike (v0.128.1): Void Slash,
   Reality Rupture and Slipspace Tear (the Arbiter also Judgement). They are
   monsters: never built, never a blueprint, never salvaged.
-- **Raids** every **2–4 Cycles** (up to **two** on their way at once), built to **1.35–1.6 × your best possible
-  fleet** (at least 400; since v1.0.3, before every 5–8 Cycles, one at a time, 1.15–1.35 ×):
+- **Raids** every **3–10 Cycles** (v1.0.5; 2–4 in v1.0.3, 5–8 before), up to **two** on their way at once, built to
+  **1.35–1.6 × your best possible fleet** (at least 400; since v1.0.3, before one at a time, 1.15–1.35 ×):
   always stronger than you, so only Planetary Defenses, officers and research hold them. They hit your outer worlds
   first, the capital last; a lost defence hands the system to the Void.
 - **The spread:** each Cycle a **45 %** chance that the Void takes a system next to one it holds (empty or alien;

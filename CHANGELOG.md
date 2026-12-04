@@ -2,6 +2,8 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 1.0.5 — 2026-12-04
+- Void raids now come every 3–10 Cycles (was 2–4). Their strength (1.35–1.6 × your best fleet) and the limit of two on their way at once are unchanged.
 ## 1.0.4 — 2026-12-04
 - **A broken empire crumbles faster and faster**: after its headquarters falls, its worlds no longer break away at a steady one every 3 Cycles. The pace grows every Cycle: about one every 2–3 Cycles at first, one a Cycle from about the 8th Cycle, two a Cycle from the 13th, five a Cycle by the 20th.
 ## 1.0.3 — 2026-12-04
