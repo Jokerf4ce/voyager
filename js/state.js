@@ -169,6 +169,11 @@ const State = {
       if (data.researching && !DATA.techs[data.researching]) { data.researching = 'scanning'; data.researchProgress = 0; }
       G = data;
       Trade.migrate(); // v0.76.1: ship contracts and the full exchange
+      // v1.0.11: Void and Citadel Guard guns grown to a power used to keep a decimal; round them to whole numbers
+      const roundGuns = (list) => { for (const sh of list || []) for (const w of (sh && sh.weapons) || []) if (w && w.dmg) w.dmg = Math.max(1, Math.round(w.dmg)); };
+      roundGuns(Object.values(G.ships || {}));
+      for (const s of G.systems || []) if (s.guard) roundGuns(s.guard.ships);
+      for (const t of G.threats || []) roundGuns(t.ships);
       for (const id of AI.ids) AI.hqRelocate(id); // v0.126.3: a long-lost headquarters moves to a charted world
       for (const s of G.systems || []) if (s.guard && s.guard.owner === 'monster') s.guard = Galaxy.pirates(Galaxy.danger(s.x, s.y)); // v0.77: Lurkers → pirates
       // v0.118: the Hunt is gone. Its brood leaves its system empty, and a battle against it is called off (fleet home).

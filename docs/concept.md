@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v1.0.10**.
+Version at the time of writing: **v1.0.11**.
 
 ---
 

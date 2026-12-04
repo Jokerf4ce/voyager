@@ -13,7 +13,7 @@ Object.assign(UI, {
     if (sp) return `<span class="wchip special" style="--wc:${dt.color};--rc:${rar.color}" title="${U.esc(rar.name)} ${U.esc(w.name)} · Special: ${U.esc(sp.desc || '')}${sp.acc < 100 ? ` Accuracy ${w.acc}%.` : ''}${sp.uses ? ` ${sp.uses} use${sp.uses > 1 ? 's' : ''} per battle.` : ''}${w.cd ? ` Recharges ${w.cd} turns after firing.` : ''}${sp.from && sp.from !== 'normal' ? ` Only on ${DATA.shipRarities[sp.from].name} or better.` : ''}">
       <i>${dt.icon}</i><em>${U.esc(w.name)}</em><b>${sp.uses ? `×${w.usesLeft != null ? w.usesLeft : sp.uses}` : '✦'}</b>${w.cd ? `<small>⟳${w.cd}</small>` : ''}${extra}</span>`;
     return `<span class="wchip" style="--wc:${dt.color};--rc:${rar.color}" title="${U.esc(rar.name)} ${U.esc(w.name)} · ${dt.name}: ×${dt.shield} vs shields, ×${dt.hull} vs hull · accuracy ${w.acc}%${w.cd ? ` · recharges ${w.cd} turn${w.cd > 1 ? 's' : ''} after firing` : ''}${(DATA.weaponModels[w.model] || {}).from && DATA.weaponModels[w.model].from !== 'normal' ? ` · only on ${DATA.shipRarities[DATA.weaponModels[w.model].from].name} or better` : ''}">
-      <i>${dt.icon}</i><em>${U.esc(w.name)}</em><b>${w.dmg}</b>${w.cd ? `<small>⟳${w.cd}</small>` : ''}${extra}</span>`;
+      <i>${dt.icon}</i><em>${U.esc(w.name)}</em><b>${Math.round(w.dmg)}</b>${w.cd ? `<small>⟳${w.cd}</small>` : ''}${extra}</span>`;
   },
 
   bar(cls, now, max) {

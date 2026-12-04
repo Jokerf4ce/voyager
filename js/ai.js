@@ -105,7 +105,7 @@ const AI = {
       const m = power / have;
       for (const x of ships) {
         x.hull = Math.round(x.hull * m); x.shield = Math.round(x.shield * m); x.hullNow = x.hull;
-        for (const w of x.weapons) if (w) w.dmg = Math.round(w.dmg * m * 10) / 10;
+        for (const w of x.weapons) if (w && w.dmg) w.dmg = Math.max(1, Math.round(w.dmg * m)); // whole numbers (v1.0.11)
       }
     }
     return ships;

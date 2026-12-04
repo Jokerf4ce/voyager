@@ -2,6 +2,8 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 1.0.11 — 2026-12-04
+- **Fix:** Void monster weapons (and Citadel Guard weapons) showed damage with decimals such as 13.7. Their guns are now grown in whole numbers, saved games round the guns already in play on load, and weapon chips always show whole numbers.
 ## 1.0.10 — 2026-12-04
 - **Rationing hurts much more**, so going over Power, Infrastructure or Compute is something to avoid rather than a small tax. The moment any capacity is overdrawn, all production drops by a quarter, and it falls steeply from there: 1 % over leaves about 72 %, 5 % over 61 %, 10 % over 51 %, 20 % over 36 %, a third over 24 %, and it can go as low as 10 % (was simply capacity ÷ usage, at least 25 %: 10 % over used to cost only 9 %). Construction sites draw capacity too, so add Power and Infrastructure before you start new builds. The capacity and rationing cards, the build warnings and the tutorial say so.
 ## 1.0.9 — 2026-12-04
