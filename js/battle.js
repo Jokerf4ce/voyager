@@ -107,12 +107,12 @@ const Battle = {
       wise(b) { return b.round === 1; },
     },
     jam: {
-      use(b) { for (const u of Battle.alive('enemy')) for (const w of u.weapons) w.cdLeft = Math.max(w.cdLeft, 0) + 2; return 'enemy fire control goes dark; their next shots are lost'; },
+      use(b) { for (const u of Battle.alive('enemy')) if (!u.boss) for (const w of u.weapons) w.cdLeft = Math.max(w.cdLeft, 0) + 2; return 'enemy fire control goes dark; their next shots are lost'; }, // the Arbiter is immune (v1.0.8)
       wise(b) { return b.order.slice(b.turn + 1).filter((i) => b.units[i].side === 'enemy' && !b.units[i].dead).length >= 2; },
     },
     mark: {
-      use(b) { const t = Battle.targetFor(Battle.current()); if (!t) return 'there is no prey'; Battle.addEffect(t, 'marked', 'battle', 'Mark the Prey'); return `${t.name} is marked for the kill`; },
-      wise(b) { const t = Battle.targetFor(Battle.current()); return !!t && !Battle.hasEffect(t, 'marked') && t.hull >= Math.max(...Battle.alive('enemy').map((x) => x.hull)) * 0.9; },
+      use(b) { const t = Battle.targetFor(Battle.current()); if (!t) return 'there is no prey'; if (Battle.immune(t, 'marked')) { Battle.addEffect(t, 'marked'); return `${t.name} is immune; the mark slides off`; } Battle.addEffect(t, 'marked', 'battle', 'Mark the Prey'); return `${t.name} is marked for the kill`; },
+      wise(b) { const t = Battle.targetFor(Battle.current()); return !!t && !t.boss && !Battle.hasEffect(t, 'marked') && t.hull >= Math.max(...Battle.alive('enemy').map((x) => x.hull)) * 0.9; },
     },
     brace: {
       use(b) { for (const u of Battle.alive('player')) Battle.addEffect(u, 'braced', 'round', 'Brace for Impact'); return 'all hands brace; incoming fire is halved until the round ends'; },
@@ -143,8 +143,8 @@ const Battle = {
       wise(b) { const t = Battle.targetFor(Battle.current()); return !!t && (t.hull <= t.hullMax * 0.25 + 1 || (t.size === 'L' && t.hull >= t.hullMax * 0.6)); },
     },
     snare: {
-      use(b) { const t = Battle.targetFor(Battle.current()); if (!t) return 'there is nothing to snare'; Battle.addEffect(t, 'snared', 'battle', 'Gravity Snare'); return `${t.name} is caught in a gravity snare`; },
-      wise(b) { const t = Battle.targetFor(Battle.current()); return !!t && !Battle.hasEffect(t, 'snared') && Battle.evasion(t) >= 20; },
+      use(b) { const t = Battle.targetFor(Battle.current()); if (!t) return 'there is nothing to snare'; if (Battle.immune(t, 'snared')) { Battle.addEffect(t, 'snared'); return `${t.name} is immune; the snare finds no grip`; } Battle.addEffect(t, 'snared', 'battle', 'Gravity Snare'); return `${t.name} is caught in a gravity snare`; },
+      wise(b) { const t = Battle.targetFor(Battle.current()); return !!t && !t.boss && !Battle.hasEffect(t, 'snared') && Battle.evasion(t) >= 20; },
     },
     // ---- v0.121: twenty-five more (one per new officer type, Officers.types) ----
     rally: {
@@ -171,17 +171,17 @@ const Battle = {
       wise(b) { return Battle.alive('player').filter((u) => { const t = Battle.targetFor(u); return t && t.lane !== u.lane; }).length >= 2; },
     },
     sabotage: {
-      use(b) { const t = Battle.targetFor(Battle.current()); if (!t) return 'there is nothing to sabotage'; for (const w of t.weapons) w.cdLeft = Math.max(w.cdLeft, 0) + 4; Battle.fx(b.units.indexOf(t), 'skip', { label: '⚙ SABOTAGED' }); return `saboteurs wreck ${t.name}'s weapon feeds`; },
-      wise(b) { const t = Battle.targetFor(Battle.current()); return !!t && Battle.threat(t) >= Math.max(...Battle.alive('enemy').map((x) => Battle.threat(x))) * 0.9 && Battle.threat(t) > 0; },
+      use(b) { const t = Battle.targetFor(Battle.current()); if (!t) return 'there is nothing to sabotage'; if (t.boss) { Battle.fx(b.units.indexOf(t), 'skip', { label: '☠ IMMUNE' }); return `${t.name} has nothing a saboteur can touch`; } for (const w of t.weapons) w.cdLeft = Math.max(w.cdLeft, 0) + 4; Battle.fx(b.units.indexOf(t), 'skip', { label: '⚙ SABOTAGED' }); return `saboteurs wreck ${t.name}'s weapon feeds`; },
+      wise(b) { const t = Battle.targetFor(Battle.current()); return !!t && !t.boss && Battle.threat(t) >= Math.max(...Battle.alive('enemy').map((x) => Battle.threat(x))) * 0.9 && Battle.threat(t) > 0; },
     },
     execute: {
       use(b) {
         const t = Battle.targetFor(Battle.current());
         if (!t) return 'there is no one to execute';
-        if (t.hull <= t.hullMax * 0.35) return Battle.wound(t, t.hull, `${t.name} is executed`);
+        if (t.hull <= t.hullMax * 0.35 && !t.boss) return Battle.wound(t, t.hull, `${t.name} is executed`); // never the Arbiter (v1.0.8)
         return Battle.wound(t, Math.round(t.hullMax * 0.15 * 10) / 10, `${t.name} survives the execution order, barely`);
       },
-      wise(b) { const t = Battle.targetFor(Battle.current()); return !!t && t.hull <= t.hullMax * 0.35 && t.hull > 3; },
+      wise(b) { const t = Battle.targetFor(Battle.current()); return !!t && !t.boss && t.hull <= t.hullMax * 0.35 && t.hull > 3; },
     },
     purge: {
       use(b) {
@@ -266,8 +266,8 @@ const Battle = {
       wise(b) { const a = Battle.current(), t = Battle.targetFor(a); return !!t && a.hull >= a.hullMax * 0.6 && a.hullMax * 0.3 >= t.hull * 0.5; },
     },
     stasis: {
-      use(b) { const t = Battle.targetFor(Battle.current()); if (!t) return 'the field closes on nothing'; Battle.addEffect(t, 'stasis', 1, 'Stasis Field'); Battle.fx(b.units.indexOf(t), 'skip', { label: '❄ STASIS' }); return `${t.name} freezes in a stasis field and loses its next turn`; },
-      wise(b) { const t = Battle.targetFor(Battle.current()); return !!t && !Battle.hasEffect(t, 'stasis') && Battle.threat(t) >= Math.max(...Battle.alive('enemy').map((x) => Battle.threat(x))) * 0.8 && b.order.slice(b.turn + 1).includes(b.units.indexOf(t)); },
+      use(b) { const t = Battle.targetFor(Battle.current()); if (!t) return 'the field closes on nothing'; if (Battle.immune(t, 'stasis')) { Battle.addEffect(t, 'stasis'); return `${t.name} is immune; the stasis field shatters`; } Battle.addEffect(t, 'stasis', 1, 'Stasis Field'); Battle.fx(b.units.indexOf(t), 'skip', { label: '❄ STASIS' }); return `${t.name} freezes in a stasis field and loses its next turn`; },
+      wise(b) { const t = Battle.targetFor(Battle.current()); return !!t && !t.boss && !Battle.hasEffect(t, 'stasis') && Battle.threat(t) >= Math.max(...Battle.alive('enemy').map((x) => Battle.threat(x))) * 0.8 && b.order.slice(b.turn + 1).includes(b.units.indexOf(t)); },
     },
     triage: {
       use(b) {
@@ -399,7 +399,10 @@ const Battle = {
   ready(w) { return w.cdLeft === 0 && (w.usesLeft == null || w.usesLeft > 0); },
   // Put an effect on a ship. dur: a number = that many of its own turns; 'round' = until the round ends; 'battle' =
   // the rest of the battle. A second dose refreshes it (the longer duration wins).
+  // The Arbiter (v1.0.8, a boss) is immune to every status effect that would weaken it (debuffs).
+  immune(u, key) { return !!(u && u.boss && (DATA.battleEffects[key] || {}).kind === 'debuff'); },
   addEffect(u, key, dur, from) {
+    if (this.immune(u, key)) { if (G.battle) this.fx(G.battle.units.indexOf(u), 'skip', { label: '☠ IMMUNE' }); return false; }
     u.effects = u.effects || [];
     const e = u.effects.find((x) => x.key === key), b = G.battle;
     const fresh = typeof dur === 'number' ? { turns: dur } : dur === 'round' ? { until: b ? b.round : 0 } : { battle: true };
@@ -758,7 +761,11 @@ const Battle = {
     w.fired = (w.fired || 0) + 1; // on the battle copy only (Combat Lab statistics)
     if (w.usesLeft != null) w.usesLeft--;
     b.lastHit = { from: ai, to: ti, t: Date.now() };
-    if (m.effect === 'overdrive') {
+    if (m.effect === 'overdrive' && t.boss) {
+      // v1.0.8: the Arbiter is immune: the overload breaks against it, and the ship that tried it survives, spent
+      this.fx(ti, 'skip', { label: '☠ IMMUNE' });
+      this.say(`${a.name} overloads its slipspace generator at ${t.name}, but the rift folds around it and the overload dies in the dark. The Arbiter is untouched.`, a.side);
+    } else if (m.effect === 'overdrive') {
       // both ships are gone: the target first, then the ship that overloaded its drive
       for (const x of [t, a]) { x.shield = 0; x.hull = 0; x.dead = true; this.fx(b.units.indexOf(x), 'skip', { label: '✦ OVERDRIVE' }); }
       if (typeof Sfx !== 'undefined') Sfx.play('explode', { delay: 0.12, rate: 0.7 });
@@ -773,6 +780,7 @@ const Battle = {
       t = aimed && aimed.side !== a.side && !aimed.dead && !this.hasEffect(aimed, 'hacked') ? aimed : this.guidedTarget(a) || t;
       const across = a.lane !== t.lane ? ' (guided)' : '';
       b.lastHit.to = b.units.indexOf(t);
+      if (t.boss) { this.fx(b.units.indexOf(t), 'skip', { label: '☠ IMMUNE' }); this.say(`${a.name}'s ${w.name} reaches ${t.name}${across}, and finds nothing there to hack. The Arbiter is immune.`, a.side); return this.endTurn(); }
       this.addEffect(t, 'hacked', 2, a.name); // special weapons never miss (v0.105)
       this.say(`${a.name}'s ${w.name} hits ${t.name}${across}: its systems are hacked for 2 turns (+25 % damage taken).`, a.side);
       this.fx(b.units.indexOf(t), 'skip', { label: '☣ HACKED' });
@@ -808,14 +816,15 @@ const Battle = {
   },
   // The Virus SLCM's target (v0.104): the most dangerous enemy that isn't hacked already, or null.
   guidedTarget(u) {
-    const foes = this.alive(u.side === 'player' ? 'enemy' : 'player').filter((x) => !this.hasEffect(x, 'hacked'));
+    const foes = this.alive(u.side === 'player' ? 'enemy' : 'player').filter((x) => !x.boss && !this.hasEffect(x, 'hacked')); // never the immune Arbiter
     return foes.reduce((best, x) => (!best || this.threat(x) > this.threat(best) ? x : best), null);
   },
   // The computer's worth of a special weapon now, on the scale of expected damage (0 = not worth firing).
   specialWorth(u, w, t) {
     const m = DATA.weaponModels[w.model] || {}, foe = u.side === 'player' ? 'enemy' : 'player';
     const life = (x) => x.shield * 0.6 + x.hull;
-    if (m.effect === 'overdrive') { // trade up: only for a target clearly worth more than this ship
+    if (m.effect === 'overdrive') { // trade up: only for a target clearly worth more than this ship (never the immune Arbiter)
+      if (t && t.boss) return 0;
       const gain = this.unitPower(t) - this.unitPower(u) * 1.3;
       return gain > 0 ? (life(t) + gain) * 1.5 : 0;
     }

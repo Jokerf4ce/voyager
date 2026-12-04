@@ -599,7 +599,7 @@ DATA.factions = {
 // (no guard since v1.0.7: alone, arbiterShare of it, its Slipspace Summon calls two minions of `minion` × each when none
 // is left), and remembers the form you drove it to.
 DATA.voidPhase = { raidEvery: [3, 10], raidLead: [1.35, 1.6], raidMin: 400, raidsAtOnce: 2, spread: 0.45, garrison: [0.8, 1.0], corruptEvery: 2,
-  arbiterDist: 260, arbiterLead: [0.35, 0.42, 0.5], arbiterMin: [400, 480, 560], arbiterShare: 0.7, minion: 0.12 };
+  arbiterDist: 260, arbiterLead: [0.5, 0.6, 0.7], arbiterMin: [700, 850, 1000], arbiterShare: 0.75, minion: 0.15 };
 
 // Exploration events. effect(G, ctx) mutates the game and returns a log line.
 DATA.events = {

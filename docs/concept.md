@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v1.0.7**.
+Version at the time of writing: **v1.0.8**.
 
 ---
 
@@ -666,18 +666,22 @@ world.
   a note in its hover card and panel; the Overview's Xenos panel gives its bearing and jumps. Reaching it still takes
   charting the systems on the way. Since v1.0.7 it has **no guard**: the Arbiter waits alone, in its own size class
   **X (Colossal)**, strong against every size (×1.5 damage against Small, Medium and Large alike; nothing is strong
-  against it). Each form is built to **0.35 / 0.42 / 0.5 × your best fleet** (at least 400 / 480 / 560), the Arbiter
-  0.7 of that. Its weapon **Slipspace Summon** (special, recharge 2, never misses) calls **two Void minions** (Small or
-  Medium, 0.12 × the form's power each) into the battle, in wrecked minion lanes first, else new lanes, but only
+  against it). Each form is built to **0.5 / 0.6 / 0.7 × your best fleet** (at least 700 / 850 / 1,000; v1.0.8, was
+  0.35 / 0.42 / 0.5), the Arbiter 0.75 of that. It is **immune to every status effect** that would weaken it (Hacked,
+  Blinded, Marked, Snared, Stasis, Terrified, Judged, Jam Fire Control and Sabotage pass it by), to the **Slipspace
+  Overdrive** (the overload fizzles and the ship that tried it survives) and to the Execution Order's kill; damage,
+  shield stripping (EMP, Prophecy of Ruin, Breaching Charges) and boarding still work, and its cards show ☠ IMMUNE.
+  Its weapon **Slipspace Summon** (special, recharge 2, never misses) calls **two Void minions** (Small or
+  Medium, 0.15 × the form's power each) into the battle, in wrecked minion lanes first, else new lanes, but only
   when none of its minions is left standing. Rebuilt each Cycle to keep pace with you.
 - **Three forms in one battle:** *The Arbiter* (enthroned obsidian and gold), *Unsealed* (the shell split, the rift
   between) and *Unbound* (an eye in a crown of tentacles), each with its own sprite. When a form falls the next rises in
   its lane at full strength (`Battle.bossCheck`, `Void.rise`); its minions stay, and it summons new ones when they are
   gone (`Void.summon`). If you withdraw
   or the battle runs out of rounds, it **keeps the form you drove it to** for the next attack. Killing the third form
-  wins the game: the Void's raids end. Combat check (v1.0.7, a tester fleet with an officer, 16 battles): from the
-  first form an attack usually drives it to the second or third; from the second, about one attack in three wins; from
-  the third most do. Expect two or three attacks.
+  wins the game: the Void's raids end. Combat check (v1.0.8, a tester fleet with an officer but no research, 16
+  battles): it loses nearly every attack, usually without breaking the first form. Beating it takes your strongest
+  fleet with research, a fitting officer and several attacks (it keeps the form you drove it to).
 - **Tester mode:** the setup window's *Endgame* row starts a test game in the Void attack (both headquarters fallen,
   the Void awake, the Arbiter placed).
 

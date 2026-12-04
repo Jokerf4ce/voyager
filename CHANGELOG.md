@@ -2,6 +2,9 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 1.0.8 — 2026-12-04
+- **The Arbiter is much stronger**: its forms are built to 0.5 / 0.6 / 0.7 × your best fleet (was 0.35 / 0.42 / 0.5), at least 700 / 850 / 1,000 power, and its minions are stronger too.
+- **The Arbiter is immune** to every status effect that would weaken it (Hacked, Blinded, Marked, Snared, Stasis, Terrified, Judged, Jam Fire Control, Sabotage), to the **Slipspace Overdrive** (the overload fizzles, and the ship that tried it survives) and to the Execution Order's kill. Its card shows ☠ IMMUNE when something bounces off. Damage, shield stripping and boarding still work.
 ## 1.0.7 — 2026-12-04
 - **The Arbiter has its own size class, X (Colossal)**: strong against every size (×1.5 damage against Small, Medium and Large), and no size is strong against it.
 - **No guard any more**: the Arbiter waits alone. Its new weapon **Slipspace Summon** (special, recharge 2) calls two Void minions into the battle whenever none of them is left standing. Its forms were re-tuned for fighting alone (0.35 / 0.42 / 0.5 × your best fleet): an attack usually drives it a form or two further, so expect two or three attacks.
