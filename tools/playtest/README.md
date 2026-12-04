@@ -20,6 +20,8 @@ python3 tools/playtest/playtest.py -g 3 -c 120 commander   # 3 games of Commande
 python3 tools/playtest/playtest.py adaptive                # 5 games of Adaptive
 python3 tools/playtest/playtest.py --json results.json     # also save every game's details (timeline, raids, defences)
 python3 tools/playtest/playtest.py --chrome /usr/bin/google-chrome   # use an installed Chrome
+python3 tools/playtest/playtest.py --endgame -g 2 commander  # play to the end (Arbiter slain or Covenant fallen), up to 500 Cycles
+python3 tools/playtest/playtest.py --endgame -c 800 learning # the same with a higher Cycle cap
 ```
 
 A run of 10 games × 200 Cycles takes about two minutes.
@@ -48,6 +50,17 @@ A run of 10 games × 200 Cycles takes about two minutes.
   weapons from the armory onto its strongest ship of that size, in place of its weakest gun (never the first slot).
   A **late game** line prints the Fabrication level, officers (hired), and ships carrying a special weapon.
 
+- **Endgame** (`--endgame`, v1.0.9): the bot plays for the win. It sends probes (up to two at once) toward the
+  alien headquarters, gathers the best ships of its idle fleets and hangar into one **strike fleet** (the strongest
+  fleet, which keeps its officer) and storms the weaker headquarters once the strike fleet is rested (every ship at
+  90 % hull or more), has at least 80 % of the Citadel Guard's power and no raid is two Cycles or less away; then it
+  waits a few Cycles before the next try. From Cycle 60 it builds up to three ships a Cycle with no fleet target while
+  Metal income is over 15, breaks up its weakest ships beyond 40, and weighs the path to Advanced Ship Fabrication at
+  a fifth of its price (quality is what wins a fleet with fixed room). Once the Void comes, it probes toward the
+  Arbiter and attacks it on the same terms (rested, at least 80 % of its power); each form reached stays reached. The game ends when the
+  Arbiter dies (win) or the Covenant falls (lose), or at the Cycle cap (`-c`, 500 by default in this mode).
+  Long games are slow: the bot expands without limit, so expect several minutes per game past Cycle 300.
+
 It is a decent player, not a good one: it fights on auto, under-builds its fleet, doesn't swap rested ships into
 fleets, doesn't buy ships or officers at trading posts and ignores achievements, so it loses more raid defences than a human would. Compare results between difficulties or versions with the same bot rather than reading them as
 absolute.
@@ -68,5 +81,12 @@ fight itself is off (check it in the Combat Lab); if only against stronger ones,
 
 One line per game (Cycle reached, result, colonies, ships, raids, colonies lost, defences and attacks won-lost, trades, final
 stores, xeno systems), then a summary per difficulty. With `--json`, each game also has `snaps` (colonies, fleet power, Metal
-income and upkeep at Cycles 25, 50, 100, 150, 200), `raids` (Cycle and size), `captured` and `defLog` (your
+income and upkeep at Cycles 25, 50, 100, 150, 200, 300, 400, 500), `raids` (Cycle and size), `captured` and `defLog` (your
 fleet's power against each raid's).
+
+With `--endgame`, each game gets a second line: when each headquarters fell, when the Void came, when the Arbiter
+was found, the form it was driven to, the Cycle it died (or *no*), the best possible fleet's power at the end, and
+every assault as `C<cycle>:<W|L><your strike fleet as it set out>v<theirs>` (`/f<form>` for the Arbiter). An **endgame** line per
+difficulty sums it up: games won (and at which Cycle), lost, still going at the cap, headquarters fallen, Void and
+Arbiter Cycles, and assaults won. Colonies are also reported at Cycles 300, 400 and 500. The JSON has the same under
+`end`.

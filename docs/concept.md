@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v1.0.8**.
+Version at the time of writing: **v1.0.9**.
 
 ---
 
@@ -923,7 +923,14 @@ follows. It can be skipped and replayed from Settings.
   first; once raids are near, the path to Advanced Ship Fabrication at half price), hires officers at trading posts
   when shards are spare and gives each a fleet, and fits special weapons from the armory; a **Late game** row shows
   the Fabrication level, officers (hired) and ships with a special weapon. Balance changes are checked with it
-  before and after.
+  before and after. **Endgame mode** (v1.0.9, `playtest.py --endgame`, 500 Cycles by default): the bot also plays for
+  the win. It probes toward the alien headquarters, gathers its best ships into one strike fleet and storms a
+  headquarters once that fleet is rested and has at least 80 % of the Citadel Guard's power (never with a raid two
+  Cycles out); it builds on without a fleet target while Metals are plentiful, breaks up its weakest ships past 40,
+  and weighs the path to Advanced Ship Fabrication at a fifth of its price. Once the Void comes it probes toward the
+  Arbiter and attacks it on the same terms. The game runs until the Arbiter dies or the Covenant
+  falls (or the Cycle cap); each game reports when each headquarters fell, when the Void came, when the Arbiter was
+  found, the form reached, every assault (power on both sides) and the Cycle it died.
 - **Smoke test** (`tools/smoke/smoke.py`, v0.104): opens the game headless on a desktop, a laptop and two phone sizes
   and clicks through every screen, a battle (fire, a confirmed move, Auto, Resolve, a raid defence), the Hangar
   (readable fleet cards, the ship panel, the scrap warning, a weapon swap), five Cycles, a save and reload and both

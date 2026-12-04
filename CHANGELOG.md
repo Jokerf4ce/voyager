@@ -2,6 +2,8 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 1.0.9 — 2026-12-04
+- **Playtest bot: endgame mode** (`tools/playtest/playtest.py --endgame`): games run up to 500 Cycles (`-c` to change) and until the Arbiter is slain or the Covenant falls. The bot now charts its way to the alien headquarters, gathers its best ships into a strike fleet, storms the headquarters, then probes toward the Arbiter and attacks it until it dies. Each game reports when the headquarters fell, when the Void came, when the Arbiter was found, every assault and the form reached. Long games count Cycles rather than bot steps, and colonies are reported at Cycles 300, 400 and 500 too. The in-game Bot Lab is unchanged.
 ## 1.0.8 — 2026-12-04
 - **The Arbiter is much stronger**: its forms are built to 0.5 / 0.6 / 0.7 × your best fleet (was 0.35 / 0.42 / 0.5), at least 700 / 850 / 1,000 power, and its minions are stronger too.
 - **The Arbiter is immune** to every status effect that would weaken it (Hacked, Blinded, Marked, Snared, Stasis, Terrified, Judged, Jam Fire Control, Sabotage), to the **Slipspace Overdrive** (the overload fizzles, and the ship that tried it survives) and to the Execution Order's kill. Its card shows ☠ IMMUNE when something bounces off. Damage, shield stripping and boarding still work.

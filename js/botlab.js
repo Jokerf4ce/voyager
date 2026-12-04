@@ -27,14 +27,27 @@ const Bot = {
     const fin = Battle.finish.bind(Battle);
     Battle.finish = (r) => {
       const b = G.battle;
-      if (Bot.T && b && b.phase !== 'over') Bot.T[b.kind === 'defend' ? 'defended' : 'attacks'][r === 'win' ? 'win' : 'lose']++;
+      if (Bot.T && b && b.phase !== 'over') {
+        Bot.T[b.kind === 'defend' ? 'defended' : 'attacks'][r === 'win' ? 'win' : 'lose']++;
+        // endgame battles (v1.0.9): the alien headquarters and the Arbiter
+        const s = G.systems[b.sys], E = Bot.T.end;
+        if (b.kind !== 'defend' && s && (s.arbiter || AI.hqOf(s))) {
+          const mine = E.sent || 0; E.sent = null; // the strike fleet's power when it set out
+          (s.arbiter ? E.boss : E.hq).push({ c: G.cycle, won: r === 'win', mine: Math.round(mine), enemy: Math.round(Ships.groupPower(s.guard ? s.guard.ships : [])), phase: s.arbiter ? (b.bossPhase || 1) : undefined });
+        }
+      }
       return fin(r);
     };
     const bld = Ships.build.bind(Ships);
     Ships.build = (z) => { const s = bld(z); if (s && Bot.T) Bot.T.built++; return s; };
   },
 
-  reset() { this.T = { raids: [], captured: [], built: 0, defended: { win: 0, lose: 0 }, attacks: { win: 0, lose: 0 }, snaps: {}, defLog: [], econ: { cycles: 0, low: {}, short: {}, made: {} } }; },
+  // opts.endgame (v1.0.9, playtest --endgame): the bot also storms the alien headquarters and hunts the Arbiter.
+  reset(opts = {}) {
+    this.endgame = !!opts.endgame;
+    this.T = { raids: [], captured: [], built: 0, defended: { win: 0, lose: 0 }, attacks: { win: 0, lose: 0 }, snaps: {}, defLog: [], econ: { cycles: 0, low: {}, short: {}, made: {} },
+      end: { hq: [], boss: [], hqFell: {}, voidStart: null, arbiterFound: null, slain: null } };
+  },
   // Economy tracking (v0.93): the five materials the economy runs on, and when a stock counts as "low".
   econRes: ['metal', 'rare', 'organics', 'electronics', 'chemicals'],
   econLow: { metal: 60, rare: 15, organics: 30, electronics: 20, chemicals: 20 },
@@ -113,14 +126,17 @@ const Bot = {
     for (const k of want) { if (builds >= 2) break; if (tryBuild(k)) builds++; }
     // military: once raids are near, keep building while the economy carries the upkeep
     const power = Ships.groupPower(Ships.all());
-    const goal = raidsSoon ? 60 + G.cycle * 4 : 30;
-    if (yard && power < goal && net.metal > 2 && net.chemicals > 0.3) {
+    // endgame (v1.0.9): a strike fleet has only so much room, so quality wins there: build on while the economy
+    // allows (more hulls, more lucky rolls) and break up the weakest once there are plenty (endgameStep)
+    const goal = this.endgame && G.cycle > 60 && net.metal > 15 ? Infinity : raidsSoon ? 60 + G.cycle * 4 : 30;
+    for (let n = 0; n < (goal === Infinity ? 3 : 1); n++) if (yard && power < goal && net.metal > 2 && net.chemicals > 0.3) {
       // aim for the mixed fleet that does best in the Combat Lab (Bot.fleetMix: 3 Small, 2 Medium, 1 Large per fleet):
       // build the size furthest below its share, then the others
       const have = { S: 0, M: 0, L: 0 };
       for (const s of Ships.all()) have[s.size] = (have[s.size] || 0) + 1;
       const total = Object.values(this.fleetMix).reduce((a, v) => a + v, 0), all = Ships.all().length + 1;
       const order = ['S', 'M', 'L'].sort((a, c) => (have[a] - this.fleetMix[a] / total * all) - (have[c] - this.fleetMix[c] / total * all));
+      if (goal === Infinity) order.sort(() => Math.random() - 0.5); // endgame: every size alike, the strike fleet picks the best
       // blueprints first (v0.112.4): a Strong or better ship of exactly that rarity for the same hull price
       const bp = Ships.bp(), best = ['omega', 'legendary', 'epic', 'strong'].find((r) => bp[r] >= DATA.blueprints.build);
       for (const z of order) {
@@ -131,6 +147,7 @@ const Bot = {
     }
     // fleets: hangar ships fill fleets
     for (const s of Ships.hangar()) { let f = G.fleets.find((x) => !x.mission && Ships.fits(x, s)); if (!f) { if (!Ships.canNewFleet()) break; f = Ships.newFleet(); } Ships.assign(s.id, f.id); } // fleets: one per shipyard
+    if (this.endgame) this.endgameStep();
     // attack weak targets, but always keep the strongest fleet at home once raids are possible
     const idle = Ships.idleFleets().sort((a, b) => Ships.groupPower(Ships.fleetShips(b)) - Ships.groupPower(Ships.fleetShips(a)));
     const free = raidsSoon ? idle.slice(1) : idle;
@@ -147,7 +164,7 @@ const Bot = {
     const E = T.econ, inc = Economy.income(), netNow = Economy.net();
     E.cycles++;
     for (const r of this.econRes) { if (G.res[r] < this.econLow[r]) E.low[r] = (E.low[r] || 0) + 1; E.made[r] = (E.made[r] || 0) + Math.max(0, inc[r] || 0); }
-    for (const c of [25, 50, 100, 150, 200, 300]) if (G.cycle === c) T.snaps[c] = { planets: Colonies.playerPlanets().length, systems: Colonies.playerSystems().length,
+    for (const c of [25, 50, 100, 150, 200, 300, 400, 500]) if (G.cycle === c) T.snaps[c] = { planets: Colonies.playerPlanets().length, systems: Colonies.playerSystems().length,
       power: Math.round(Ships.groupPower(Ships.all())), ships: Ships.all().length, metalNet: +netNow.metal.toFixed(1), upkeep: +Ships.upkeep().toFixed(1),
       net: Object.fromEntries(this.econRes.map((r) => [r, +(netNow[r] || 0).toFixed(1)])), stock: Object.fromEntries(this.econRes.map((r) => [r, Math.round(G.res[r])])),
       ai: AI.ids.map((id) => G.systems.filter((s) => s.owner === id).length).join('/') };
@@ -166,7 +183,7 @@ const Bot = {
       T.levels = levels;
       const ids = Object.keys(DATA.techs).filter((id) => Research.available(id) && !(DATA.techs[id].max === 1 && DATA.techs[id].group === 'systems'));
       const req = DATA.techs.advfab.req || {}, late = G.raidsOpen || G.cycle > 60;
-      const score = (id) => Research.cost(id) * (late && (id === 'advfab' || (req[id] && Research.level(id) < req[id])) ? 0.5 : 1);
+      const score = (id) => Research.cost(id) * (late && (id === 'advfab' || (req[id] && Research.level(id) < req[id])) ? (this.endgame ? 0.2 : 0.5) : 1);
       const pick = ids.sort((a, c) => score(a) - score(c))[0];
       if (pick && pick !== G.researching) Research.select(pick);
     }
@@ -196,6 +213,70 @@ const Bot = {
     }
   },
 
+  // ---------- the endgame (v1.0.9, playtest --endgame) ----------
+  // Gather the best ships of the idle fleets and the hangar into one strike fleet (the strongest idle fleet, which
+  // keeps its officer); the rest fill the other idle fleets, and whatever doesn't fit waits in the hangar.
+  regroup() {
+    const idle = Ships.idleFleets().sort((a, c) => Ships.groupPower(Ships.fleetShips(c)) - Ships.groupPower(Ships.fleetShips(a)));
+    if (!idle.length) return null;
+    const pool = idle.flatMap((f) => Ships.fleetShips(f)).concat(Ships.hangar());
+    const best = Ships.bestFleet(pool), ids = new Set(best.map((x) => x.id)), strike = idle[0], others = idle.slice(1);
+    strike.ships = best.map((x) => x.id);
+    for (const f of others) f.ships = [];
+    for (const sh of pool.filter((x) => !ids.has(x.id)).sort((a, c) => Ships.power(c) - Ships.power(a))) { const f = others.find((x) => Ships.fits(x, sh)); if (f) f.ships.push(sh.id); }
+    Ships.cleanup();
+    return strike;
+  },
+  // Forge weapons with spare Rare and Electronics, and give the best ships (those a strike fleet would take) the best
+  // guns of their size from the armory, slot by slot (special weapons stay where they are); keep the armory trim.
+  arm() {
+    const val = (w) => (!w ? 0 : w.kind === 'special' ? Ships.weaponValue(w) : w.dmg / (1 + w.cd * 0.6));
+    if (G.cycle > 60 && G.res.rare > 400 && G.res.electronics > 300) for (const z of ['S', 'M', 'L']) Ships.forgeMany(z, 3);
+    const home = Ships.all().filter((x) => !(Ships.fleetOf(x.id) && Ships.fleetOf(x.id).mission));
+    for (const ship of Ships.bestFleet(home)) ship.weapons.forEach((w, slot) => {
+      if (w && w.kind === 'special') return;
+      const better = G.armory.filter((x) => x.size === ship.size && x.kind !== 'special' && val(x) > val(w) * 1.05).sort((a, c) => val(c) - val(a))[0];
+      if (better && Ships.fit(ship.id, slot, better.id)) this.T.armed = (this.T.armed || 0) + 1;
+    });
+    const plain = G.armory.filter((x) => x.kind !== 'special').sort((a, c) => val(c) - val(a));
+    if (plain.length > 30) Ships.scrapWeapons(plain.slice(30).map((x) => x.id), true);
+  },
+  // A probe toward a far system: the one it can survey nearest to it (the target itself once it is in sight).
+  surveyToward(t) {
+    if (!t || t.explored || G.surveys.length >= 2) return;
+    const sv = G.systems.filter((x) => !x.explored && !Missions.surveyBlocker(x.id)).sort((a, c) => Math.hypot(a.x - t.x, a.y - t.y) - Math.hypot(c.x - t.x, c.y - t.y))[0];
+    if (sv) Missions.survey(sv.id);
+  },
+  // Each Cycle: find the alien headquarters (then the Arbiter), and send the strike fleet in, rested, every few Cycles.
+  endgameStep() {
+    const E = this.T.end;
+    // the weakest idle ships go once there are plenty (they hold back the upkeep and the hangar)
+    const spare = Ships.all().filter((x) => !(Ships.fleetOf(x.id) && Ships.fleetOf(x.id).mission)).sort((a, c) => Ships.power(a) - Ships.power(c));
+    for (let n = Ships.all().length - 40, i = 0; n > 0 && i < spare.length; n--, i++) Ships.scrap(spare[i].id);
+    this.arm();
+    for (const id of AI.ids) if (G.ai[id].hqFallen && E.hqFell[id] == null) E.hqFell[id] = G.cycle;
+    let targets;
+    if (Void.active()) {
+      if (E.voidStart == null) E.voidStart = G.voidPhase.start;
+      const a = G.systems[G.voidPhase.arbiter];
+      if (!a) return;
+      if (a.explored && E.arbiterFound == null) E.arbiterFound = G.cycle;
+      this.surveyToward(a);
+      targets = [a];
+    } else {
+      targets = AI.ids.map((id) => G.ai[id].alive && !G.ai[id].hqFallen && G.systems[G.ai[id].homeId]).filter(Boolean);
+      for (const t of targets) this.surveyToward(t);
+    }
+    targets = targets.filter((t) => t.explored && Missions.guard(t) && !Missions.targeted(t.id, 'attack') && Missions.distance(t.id) != null);
+    if (!targets.length || G.cycle < (E.next || 0) || G.threats.some((t) => t.eta <= 2)) return; // never with a raid at the door
+    const strike = this.regroup();
+    if (!strike || Ships.fleetShips(strike).some((x) => x.hullNow < x.hull * 0.9)) return; // rested first
+    const t = targets.sort((a, c) => Ships.groupPower(a.guard.ships) - Ships.groupPower(c.guard.ships))[0];
+    const p = Ships.groupPower(Ships.fleetShips(strike));
+    if (p < Ships.groupPower(t.guard.ships) * 0.8) return; // only when close
+    if (Missions.launch(strike.id, 'attack', t.id)) E.sent = p, E.next = G.cycle + Missions.distance(t.id) * 2 + 4;
+  },
+
   trade() {
     const surplus = { metal: 600, rare: 250, organics: 400, electronics: 300, chemicals: 400 };
     const short = (list) => list.slice().sort((a, b) => G.res[a] / surplus[a] - G.res[b] / surplus[b])[0];
@@ -222,7 +303,8 @@ const Bot = {
       ships: Ships.all().length, sizes: Ships.all().reduce((a, s) => { a[s.size] = (a[s.size] || 0) + 1; return a; }, { S: 0, M: 0, L: 0 }), built: T.built, raids: T.raids, captured: T.captured, defended: T.defended, attacks: T.attacks, snaps: T.snaps,
       defLog: T.defLog, trades: T.trades || 0, econ: T.econ, firstRaid: T.raids.length ? T.raids[0].c : null, stats: G.stats,
       ai: AI.ids.map((id) => G.systems.filter((s) => s.owner === id).length), aiAlive: AI.ids.filter((id) => G.ai[id].alive).length,
-      res: Object.fromEntries(Object.entries(G.res).map(([k, v]) => [k, Math.round(v)])) };
+      res: Object.fromEntries(Object.entries(G.res).map(([k, v]) => [k, Math.round(v)])),
+      end: Object.assign({}, T.end, { slain: G.arbiterSlain ? G.cycle : null, phase: G.voidPhase ? G.voidPhase.phase : null, best: Math.round(Ships.groupPower(Ships.bestFleet(Ships.all()))), armed: T.armed || 0 }) };
   },
 
   // ---------- Bot Lab (tester mode): runs in this tab, in memory ----------
