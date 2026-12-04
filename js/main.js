@@ -113,7 +113,7 @@ const Game = {
 
   // While the tutorial runs the game is locked: you can look around, change audio settings and use the tutorial,
   // and on its practice steps fight the practice battle. Anything else nudges the tutorial panel instead.
-  tourSafe: new Set(['screen', 'close', 'selship', 'gofleets', 'gobattle', 'gocolony', 'colsys', 'colopen', 'colback', 'goyard', 'hangarsort', 'statsmetric', 'statsview', 'statsrange', 'statsscale', 'statspreset',
+  tourSafe: new Set(['screen', 'close', 'tradefilter', 'selship', 'gofleets', 'gobattle', 'gocolony', 'colsys', 'colopen', 'colback', 'goyard', 'hangarsort', 'statsmetric', 'statsview', 'statsrange', 'statsscale', 'statspreset',
     'bopen', 'bshow', 'selplanet', 'mapsys', 'opensys', 'mapzoom', 'maphome', 'mapcenter', 'splashclose',
     'rules', 'officerinfo', 'tutorial', 'tutnext', 'tutback', 'tutskip', 'tutmin', 'music', 'musicplay', 'musicskip', 'musiccombat', 'musicperf', 'setopen', 'musicmode', 'voice', 'voicetest', 'sfx', 'subtitles']),
   // Actions that make their own sound (or one that follows right away), so they don't also click.
@@ -341,6 +341,7 @@ const Game = {
     tset: (a) => { Tester.setStep(a); },
     tpreset: (a) => { Tester.preset(a); },
     tvoid: (a) => { Tester.setVoid(a); },
+    tradefilter: (a) => { UI.tradeFilter = a || ''; }, // v1.0.1: the Trade screen's filter by trade type
     tgen: () => { Tester.generate(); },
     'newgame-confirm': () => { UI.modalOpen = false; UI.$('modal').classList.remove('show'); Game.newGame(); },
   },

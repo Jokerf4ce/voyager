@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v0.128.1**.
+Version at the time of writing: **v1.0.1**.
 
 ---
 
@@ -697,7 +697,8 @@ over to it (corrupted, colonies kept) and it takes three empty systems around th
   × the post's prices, ±10 %. Achievement *Gunrunner*: buy one.
 - **Stock** (contracts, rates, weapons, the officer) renews every **12 Cycles**.
 - Prices are sized to the shard economy: one Finance District mines 0.05 per Cycle.
-- Shown on the **Trade** screen, as ⚖ on the Star Map and on the post's planet, and in the system panel.
+- Shown on the **Trade** screen (since v1.0.1 with a filter by trade type: All, Ships, Material exchange, Weapons,
+  Officers, each with how many known posts offer it; a filter shows only those posts and only that service), as ⚖ on the Star Map and on the post's planet, and in the system panel.
 
 ## 12. Difficulty
 

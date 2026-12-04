@@ -630,6 +630,8 @@ body.splashing #comms { bottom: auto; top: 8px; } /* Assistant subtitles move up
 .scard.boss { box-shadow: 0 0 0 2px #b060ff, 0 0 18px rgba(176, 96, 255, .55); }
 .scard.boss3 { box-shadow: 0 0 0 2px #ff4ae0, 0 0 24px rgba(255, 74, 224, .7); }
 .scard.boss .sc-img img { filter: drop-shadow(0 0 6px rgba(200, 120, 255, .8)); }
+.tfilter { margin: 6px 0 10px; flex-wrap: wrap; }
+.tfilter .btn small { opacity: .7; margin-left: 4px; }
 .forgegrps { display: flex; flex-wrap: wrap; gap: 4px 18px; }
 .forgegrps .btnrow { margin: 2px 0; }
 .sp-wep { position: relative; animation: sp-fade .35s steps(4) both; }

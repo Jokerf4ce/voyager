@@ -9,20 +9,27 @@ Object.assign(UI, {
         <p class="small muted">Each offers two services: ship contracts, weapons and officers for Crypto Shards (mined by Finance Districts), or a material exchange that swaps materials and buys them for shards, always at a loss. You can trade with any post whose system the xenos don't hold.</p>`);
     }
     if (this.tradeSel != null) posts.sort((a, b) => (b.id === this.tradeSel) - (a.id === this.tradeSel));
-    return this.panel(`Trade (${posts.length} post${posts.length > 1 ? 's' : ''})`, `<p class="small muted">You hold ${this.shards(G.res.crypto)} (a Finance District mines ${DATA.resources.crypto.icon} 0.05 per Cycle). Ship contracts, weapons and officers cost Crypto Shards; the exchange swaps materials and buys them for shards, always at a loss. New stock every ${T.restock} Cycles.</p>${posts.map((post) => this.tradePost(post)).join('')}`);
+    // v1.0.1: a filter by trade type (UI.tradeFilter: '' = all, or a DATA.trade.services key): only posts that offer
+    // it, and only that section of each
+    const f = this.tradeFilter && T.services[this.tradeFilter] ? this.tradeFilter : '';
+    const shown = f ? posts.filter((p) => p.services.includes(f)) : posts;
+    const count = (k) => posts.filter((p) => p.services.includes(k)).length;
+    const bar = `<div class="btnrow tfilter">${this.seg('tradefilter', [['', `All <small>${posts.length}</small>`], ...['ships', 'exchange', 'weapons', 'officers'].map((k) => [k, `${T.services[k].icon} ${T.services[k].name} <small>${count(k)}</small>`, T.services[k].desc])], f)}</div>`;
+    return this.panel(`Trade (${posts.length} post${posts.length > 1 ? 's' : ''})`, `<p class="small muted">You hold ${this.shards(G.res.crypto)} (a Finance District mines ${DATA.resources.crypto.icon} 0.05 per Cycle). Ship contracts, weapons and officers cost Crypto Shards; the exchange swaps materials and buys them for shards, always at a loss. New stock every ${T.restock} Cycles.</p>${bar}
+      ${shown.length ? shown.map((post) => this.tradePost(post, f)).join('') : `<p class="muted">No known post offers ${U.esc(T.services[f].name.toLowerCase())}. Chart more systems.</p>`}`);
   },
 
   // An amount of Crypto Shards, as prices are shown.
   shards(v) { return `<b class="res-crypto">${DATA.resources.crypto.icon} ${U.amount('crypto', v)}</b>`; },
 
   // One post: where it is and when it restocks, then a section per service it offers (in its own order).
-  tradePost(post) {
+  tradePost(post, only) {
     const s = G.systems[post.sys], K = DATA.trade.kinds[post.kind], open = Trade.open(post);
     const where = `${U.esc(s.name)} · ${U.esc(Colonies.planetName(s, s.planets[post.planet]))}`;
     const head = `<div class="tpost-head"><div><h3>${U.esc(Trade.title(post))}</h3><small class="muted">${where} · ${U.esc(K.desc)}</small></div>
       <div class="right"><small class="${open ? 'muted' : 'bad'}">${open ? `new stock in ${this.cycles(Math.max(1, post.next - G.cycle))}` : `Closed: ${U.esc(DATA.factions[s.owner].name)} hold the system`}</small><br>${this.btn('Star Map', 'mapsys', s.id, false, 'small')}</div></div>`;
     const sections = { ships: this.tradeShips, exchange: this.tradeExchange, weapons: this.tradeWeapons, officers: this.tradeOfficers };
-    const order = ['ships', 'exchange', 'weapons', 'officers'].filter((k) => post.services.includes(k));
+    const order = ['ships', 'exchange', 'weapons', 'officers'].filter((k) => post.services.includes(k) && (!only || k === only));
     return `<div class="tpost ${open ? '' : 'closed'} ${post.id === this.tradeSel ? 'sel' : ''}">${head}${order.map((k) => sections[k].call(this, post)).join('')}</div>`;
   },
 

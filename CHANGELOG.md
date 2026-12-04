@@ -2,6 +2,9 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 1.0.1 — 2026-12-04
+- **Version 1.0**: the game is feature-complete with the Void endgame (0.128), so the version moves to the 1.0 line.
+- **Trade filter**: the Trade screen has a filter by trade type (All, Ships, Material exchange, Weapons, Officers), each showing how many known posts offer it. A filter lists only the posts that offer that service and only that section of each.
 ## 0.128.1 — 2026-12-04
 - **Void weapons**: Void ships now carry their own weapons, a new damage type classed as special (✦, purple) that does damage and is strong against shields and hull alike (×1.2 against both): **Void Slash** (fast, no recharge), **Reality Rupture** (heavier, recharge 1) and **Slipspace Tear** (heaviest, recharge 2). The Arbiter's Judgement is one of them too. They replace the Rending Tendrils and Rift Beams.
 - Docs: the combat doc's damage-type table now matches the game (physical ×0.8 against shields, energy ×0.8 against hull).
