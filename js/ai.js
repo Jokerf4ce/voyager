@@ -48,21 +48,28 @@ const AI = {
       weapons.push(`${DATA.shipRarities[w.rarity].name} ${w.name}${Ships.armoryAdd(w) ? '' : ' (auto-scrapped)'}`);
     }
     Log.add(`♛ The headquarters of ${DATA.factions[id].name} has fallen at ${s.name}! Its vaults are yours, its raids will be weaker, and its worlds will break away one by one.`, 'mythic');
-    const text = ` ♛ The headquarters of ${DATA.factions[id].name} has fallen! Spoils: ${Object.entries(res).map(([k, v]) => `${v} ${DATA.resources[k].name}`).join(', ')}; ${Ships.bpText(bp)} blueprints; ${weapons.join(', ')}. Its raids are weaker from now on (×${DATA.hq.fallen.raid}), and every ${DATA.hq.fallen.loseEvery} Cycles one of its worlds breaks away.`;
+    const text = ` ♛ The headquarters of ${DATA.factions[id].name} has fallen! Spoils: ${Object.entries(res).map(([k, v]) => `${v} ${DATA.resources[k].name}`).join(', ')}; ${Ships.bpText(bp)} blueprints; ${weapons.join(', ')}. Its raids are weaker from now on (×${DATA.hq.fallen.raid}), and its worlds will break away, faster with every Cycle.`;
     return { text, res, bp, weapons };
   },
-  // Each Cycle, a broken empire loses one of its worlds every DATA.hq.fallen.loseEvery Cycles: the colonists scatter and
-  // the system stands empty (never one you are fighting over right now). Its last world going ends the empire.
+  // Each Cycle a broken empire's worlds break away, faster and faster (v1.0.4, DATA.hq.fallen.collapse): the colonists
+  // scatter and the system stands empty (never one you are fighting over right now). Its last world going ends it.
   hqCollapse(id) {
-    const ai = G.ai[id];
-    if (!ai || !ai.alive || !ai.hqFallen || (G.cycle - ai.fallenAt) <= 0 || (G.cycle - ai.fallenAt) % DATA.hq.fallen.loseEvery) return null;
-    const owned = G.systems.filter((s) => s.owner === id && !(G.battle && G.battle.sys === s.id) && !G.fleets.some((f) => f.mission && f.mission.target === s.id && f.mission.phase === 'battle'));
-    if (!owned.length) return null;
-    const s = U.pick(owned);
-    for (const p of s.planets) if (p.colony) p.colony = null;
-    s.owner = null; s.guard = null; s.projectBuild = [];
-    if (s.explored || Explore.isSeen(s.id)) Log.add(`${s.name} breaks away from ${DATA.factions[id].name}: with its headquarters gone, the colony scatters and the system stands empty.`, 'good');
-    return s;
+    const ai = G.ai[id], C = DATA.hq.fallen.collapse;
+    const age = G.cycle - (ai ? ai.fallenAt : 0);
+    if (!ai || !ai.alive || !ai.hqFallen || age <= 0) return null;
+    ai.collapseDebt = (ai.collapseDebt || 0) + C.start * Math.pow(C.growth, age - 1);
+    let lost = null;
+    while (ai.collapseDebt >= 1) {
+      ai.collapseDebt -= 1;
+      const owned = G.systems.filter((s) => s.owner === id && !(G.battle && G.battle.sys === s.id) && !G.fleets.some((f) => f.mission && f.mission.target === s.id && f.mission.phase === 'battle'));
+      if (!owned.length) break;
+      const s = U.pick(owned);
+      for (const p of s.planets) if (p.colony) p.colony = null;
+      s.owner = null; s.guard = null; s.projectBuild = [];
+      if (s.explored || Explore.isSeen(s.id)) Log.add(`${s.name} breaks away from ${DATA.factions[id].name}: with its headquarters gone, the colony scatters and the system stands empty.`, 'good');
+      lost = s;
+    }
+    return lost;
   },
   // Where an empire's headquarters lies seen from the Ark-Home: a compass direction and the jumps along every lane.
   hqHint(id) {

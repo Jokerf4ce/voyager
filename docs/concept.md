@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v1.0.3**.
+Version at the time of writing: **v1.0.4**.
 
 ---
 
@@ -579,8 +579,11 @@ Checked on every load too, so long-running saves get it at once.
 are yours, rolled at random: **500–1,500 each of Metals, Rare Minerals, Organics, Electronics and Chemicals**,
 **6–15 Crypto Shards**, **0–2 Omega, 2–4 Legendary and 3–6 Epic blueprints** and **2–4 weapons** (Legendary, or Omega
 three times in ten, any size), all listed in the battle report. The empire is **broken** for the rest of the game: it
-no longer expands, its raids are built to **×0.6** the usual power, and **every 3 Cycles one of its worlds breaks
-away** (the colony scatters, the system stands empty and can be settled; never a system in a battle). Its last world
+no longer expands, its raids are built to **×0.6** the usual power, and its worlds **break away faster and faster**
+(since v1.0.4; before, one every 3 Cycles): each Cycle it owes 0.34 × 1.15^(Cycles since the fall) worlds and loses
+one for every whole one owed (`DATA.hq.fallen.collapse`): about one every 2–3 Cycles at first, one a Cycle from about
+the 8th Cycle, two from the 13th, five by the 20th (34 worlds in 20 Cycles). The colony scatters, the system stands
+empty and can be settled; never a system in a battle. Its last world
 going ends it. A broken empire never gets a headquarters again, even if it retakes the old seat. Generation check: in 30 new galaxies both headquarters were
 7–15 jumps from home and always reachable. It costs the empire ore
 about as the old home garrison did (60 per rebuild, now and then a ship's price in upkeep), so raids are paid for as

@@ -327,8 +327,10 @@ DATA.hq = { min: 1000, lead: 1.1, slack: 0.03, sizes: ['L', 'L', 'M', 'S', 'S'],
   // seat of power to one of its worlds you have charted (once per empire), so a long game always gets to the endgame.
   relocateAfter: 60,
   // v0.127: when you take an empire's headquarters: a randomized spoils haul (each a [min, max] roll), its raids
-  // weaker (× raid power) for the rest of the game, and one of its worlds breaking away every `loseEvery` Cycles.
-  fallen: { raid: 0.6, loseEvery: 3,
+  // weaker (× raid power) for the rest of the game, and its worlds breaking away faster and faster (v1.0.4): each Cycle
+  // it owes `collapse.start` × `collapse.growth`^(Cycles since the fall) worlds, and loses one for each whole one owed
+  // (about one every 3 Cycles at first, one a Cycle after ~8 Cycles, two a Cycle after ~13).
+  fallen: { raid: 0.6, collapse: { start: 0.34, growth: 1.15 },
     spoils: { res: [500, 1500], crypto: [6, 15], weapons: [2, 4], bp: { omega: [0, 2], legendary: [2, 4], epic: [3, 6] } } } };
 DATA.raidScale = { rise: 0.15, fall: 0.02, creep: 0.002, floor: 55, spread: 0.15, starterGrace: 25, mixed: 0.96, largeFrom: 400 }; // largeFrom (v0.104): a raid of at least this power always brings a Large ship // starterGrace: Cycles the starting fleet is left out of your strength
 

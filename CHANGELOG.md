@@ -2,6 +2,8 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 1.0.4 — 2026-12-04
+- **A broken empire crumbles faster and faster**: after its headquarters falls, its worlds no longer break away at a steady one every 3 Cycles. The pace grows every Cycle: about one every 2–3 Cycles at first, one a Cycle from about the 8th Cycle, two a Cycle from the 13th, five a Cycle by the 20th.
 ## 1.0.3 — 2026-12-04
 - **Void raids are stronger and far more frequent**: one every 2–4 Cycles instead of 5–8, up to two on their way at once instead of one, and built to 1.35–1.6 × your best fleet instead of 1.15–1.35 × (at least 400 power).
 ## 1.0.2 — 2026-12-04
