@@ -22,9 +22,12 @@ const Void = {
   begin(quiet) {
     G.voidPhase = { start: G.cycle, nextRaid: G.cycle + 3, arbiter: null, phase: 1 };
     const s = this.spawnArbiter();
-    // the first footholds: every alien world left, and a few empty systems around them, go over to the Void
-    for (const t of G.systems.filter((x) => x.owner && x.owner !== 'player' && x.owner !== this.id)) this.take(t);
+    // the first foothold (v1.0.2: one alien world, not all of them at once) and a few empty systems around it; the
+    // rest of the alien worlds fall step by step (corrupt, every DATA.voidPhase.corruptEvery Cycles)
+    const aliens = G.systems.filter((x) => x.owner && x.owner !== 'player' && x.owner !== this.id);
+    if (aliens.length) this.take(U.pick(aliens));
     for (let i = 0; i < 3; i++) this.spread(true);
+    G.voidPhase.nextCorrupt = G.cycle + DATA.voidPhase.corruptEvery;
     Log.add('☠ The empires are broken, and something has come through the wound they left: the Void. Its raids will always be stronger than your fleets, and it will take every world in the end. Only the Arbiter, waiting somewhere beyond the charted stars, can be killed to stop it.', 'mythic');
     if (!quiet && typeof UI !== 'undefined' && UI.modal) {
       const h = s && this.hint();
@@ -99,6 +102,16 @@ const Void = {
     return t;
   },
 
+  // One alien world goes over to the Void: one next to its systems if there is one, else any.
+  corrupt() {
+    const aliens = G.systems.filter((x) => x.owner && x.owner !== 'player' && x.owner !== this.id && G.ai[x.owner]);
+    if (!aliens.length) return null;
+    const near = aliens.filter((x) => x.lanes.some((n) => G.systems[n].owner === this.id));
+    const t = this.take(U.pick(near.length ? near : aliens));
+    if (t.explored || Explore.isSeen(t.id)) Log.add(`☠ The Void corrupts ${t.name}: the world that was there still answers, but not in its own voice.`, 'bad');
+    return t;
+  },
+
   // ---------- raids ----------
   // A target: one of your systems the Void can reach (outer worlds first, the capital last).
   target() {
@@ -133,6 +146,8 @@ const Void = {
       V.nextRaid = G.cycle + U.randInt(P.raidEvery[0], P.raidEvery[1]);
     }
     if (Math.random() < P.spread) this.spread();
+    // v1.0.2: one alien world goes over every corruptEvery Cycles (one next to the Void first, else any)
+    if (G.cycle >= (V.nextCorrupt || 0)) { this.corrupt(); V.nextCorrupt = G.cycle + P.corruptEvery; }
     // the Arbiter keeps pace with you, in the form you drove it to (never during a battle there)
     const s = G.systems[V.arbiter];
     if (s && s.arbiter && !(G.battle && G.battle.sys === s.id)) s.guard = this.arbiterGuard(V.phase);

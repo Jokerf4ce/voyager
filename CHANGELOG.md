@@ -2,6 +2,8 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 1.0.2 — 2026-12-04
+- The Void no longer takes every alien world the moment it wakes. It starts with one foothold (one alien world and a few empty systems around it) and corrupts the remaining alien worlds step by step, one every 2 Cycles (one next to its own systems first), while it keeps spreading. Games already in the Void endgame are unaffected.
 ## 1.0.1 — 2026-12-04
 - **Version 1.0**: the game is feature-complete with the Void endgame (0.128), so the version moves to the 1.0 line.
 - **Trade filter**: the Trade screen has a filter by trade type (All, Ships, Material exchange, Weapons, Officers), each showing how many known posts offer it. A filter lists only the posts that offer that service and only that section of each.

@@ -590,7 +590,7 @@ DATA.factions = {
 // worlds; yours only by raids); its garrisons `garrison` × your best fleet. Only slaying the Arbiter wins: it waits
 // `arbiterDist` beyond your charted space in an uncharted system, three forms of `arbiterLead` × your best fleet each
 // (with `escorts` Void ships), and remembers the form you drove it to.
-DATA.voidPhase = { raidEvery: [5, 8], raidLead: [1.15, 1.35], raidMin: 300, spread: 0.45, garrison: [0.8, 1.0],
+DATA.voidPhase = { raidEvery: [5, 8], raidLead: [1.15, 1.35], raidMin: 300, spread: 0.45, garrison: [0.8, 1.0], corruptEvery: 2,
   arbiterDist: 260, arbiterLead: [0.55, 0.65, 0.75], arbiterMin: [500, 600, 700], arbiterShare: 0.5, escorts: 3 };
 
 // Exploration events. effect(G, ctx) mutates the game and returns a log line.

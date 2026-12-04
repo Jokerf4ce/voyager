@@ -10,7 +10,7 @@
 > other. The full combat rules are in [combat.md](combat.md), which follows this document.
 > The history of every change is in [CHANGELOG.md](../CHANGELOG.md).
 
-Version at the time of writing: **v1.0.1**.
+Version at the time of writing: **v1.0.2**.
 
 ---
 
@@ -639,8 +639,11 @@ cut: `js/hunt.js`, `DATA.hunt`, its faction, palette, achievements and the Levia
 `G.hunt`; a living brood's system is left empty, and a battle against one is called off with the fleet sent home.
 ### 10.3 The Void and the Arbiter — **Decided** (v0.128, `js/void.js`, `DATA.voidPhase`)
 The endgame. **Trigger:** once both alien empires are broken (headquarters taken, §10.1) or gone (`Void.check`, with
-every faction check), the Void comes through: a window announces it (none in tester mode), every alien world left goes
-over to it (corrupted, colonies kept) and it takes three empty systems around them. The empires are extinguished.
+every faction check), the Void comes through: a window announces it (none in tester mode), one alien world goes over
+to it as its foothold (corrupted, colonies kept) and it takes three empty systems around it. The remaining alien worlds
+fall **step by step** (since v1.0.2; before, all at once): one every **2 Cycles** (`corruptEvery`; one next to the
+Void first), on top of the spread and the broken empires' own losses (§10.1). An empire is extinguished with its last
+world.
 - **The Void** (faction `voidspawn`, purple) never makes peace and is never extinguished. Its ships are fifteen
   tentacle-infested hulls of its own (`DATA.shipTypes` with `void: true`, palette `voidspawn`): Spawnling, Lasher,
   Leech, Wisp, Husk-skiff (Small); Reaver, Bloom, Grasper, Hive-hulk, Corrupted Frigate (Medium); Dread Hulk, Behemoth,
