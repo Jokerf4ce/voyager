@@ -307,6 +307,10 @@ The base is then applied to the target's shield first, then its hull:
 
 ### 4.6 Your controls
 
+The ship cards on the battle board don't list their weapons (v1.0.12): hover a ship to see them in a hover card, each
+with its damage, type, accuracy and recharge (or a special weapon's effect). The acting ship's weapons are the fire
+buttons under the board.
+
 | Button | What it does |
 |---|---|
 | A weapon | fire it at the ship's target (your turn only) |

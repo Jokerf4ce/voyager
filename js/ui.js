@@ -44,7 +44,7 @@ const UI = {
   // Redraw the top bar, the side menu and the current screen from G (after every action and Cycle).
   render() {
     if (!G) return;
-    if (this.hintEl && !this.hintEl.isConnected) this.hideHint(); // its element is about to be (or was) replaced
+    if (this.hintEl && !this.hintEl.isConnected) this.rehint(); // its element is about to be (or was) replaced
     if (this.screen === 'map' && StarMap.dragging) { this.renderPending = true; return; } // don't rebuild the map mid-drag
     // nor in the middle of a click: a redraw between press and release replaces the element and the click is lost
     // (a Cycle, a battle step or a voice line ending at the wrong moment). It happens right after the click instead.

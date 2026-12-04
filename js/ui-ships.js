@@ -16,6 +16,17 @@ Object.assign(UI, {
       <i>${dt.icon}</i><em>${U.esc(w.name)}</em><b>${Math.round(w.dmg)}</b>${w.cd ? `<small>⟳${w.cd}</small>` : ''}${extra}</span>`;
   },
 
+  // v1.0.12: a ship's weapons as a hover card (the battle board shows them there instead of under each ship)
+  weaponList(weapons) {
+    const rows = (weapons || []).filter(Boolean).map((w) => {
+      const dt = DATA.damageTypes[w.kind], m = DATA.weaponModels[w.model] || {};
+      const note = w.kind === 'special' ? `${m.desc || ''}${m.uses ? ` ${m.uses} use${m.uses > 1 ? 's' : ''} per battle.` : ''}`
+        : `${dt.name}: ×${dt.shield} vs shields, ×${dt.hull} vs hull · accuracy ${w.acc}%`;
+      return `<div class="hw-row">${this.weaponChip(w)}<small>${U.esc(note)}${w.cd ? ` · recharges ${w.cd} turn${w.cd > 1 ? 's' : ''}` : ''}</small></div>`;
+    });
+    return rows.length ? `<div class="hint-weps">${rows.join('')}</div>` : '<p class="muted">No weapons.</p>';
+  },
+
   bar(cls, now, max) {
     const pct = max > 0 ? Math.max(0, Math.min(100, now / max * 100)) : 0;
     return `<div class="sbar ${cls}" title="${cls === 'sh' ? 'Shield' : 'Hull'} ${Math.round(now)}/${Math.round(max)}"><i style="width:${pct}%"></i><span>${Math.round(now)}</span></div>`;
@@ -27,14 +38,15 @@ Object.assign(UI, {
     const owner = opts.owner || d.owner || 'player';
     const shield = d.shieldMax != null ? d.shield : d.shield, shieldMax = d.shieldMax != null ? d.shieldMax : d.shield;
     const hull = d.hullMax != null ? d.hull : d.hullNow, hullMax = d.hullMax != null ? d.hullMax : d.hull;
-    const act = (opts.act ? `data-act="${opts.act}" data-a="${opts.a}"` : '') + (opts.attrs ? ' ' + opts.attrs : '');
+    const act = (opts.act ? `data-act="${opts.act}" data-a="${opts.a}"` : '') + (opts.attrs ? ' ' + opts.attrs : '')
+      + (opts.wepHover ? ` data-hint="weapons" data-hint-head="${U.esc(d.name)}" data-hint-html="${U.esc(this.weaponList(d.weapons))}"` : '');
     return `<div class="scard r-${d.rarity} ${opts.cls || ''} ${opts.small ? 'small' : ''}" style="--rc:${rar.color};${opts.style || ''}" ${act}>
       <div class="sc-top"><span class="sc-size" title="${DATA.sizes[d.size].name}: ${DATA.sizes[d.size].beatsAll ? 'strong against every size' : `beats ${DATA.sizes[DATA.sizes[d.size].beats].name}`}">${d.size}</span><span class="sc-rar">${rar.name}</span></div>
       <div class="sc-img"><img class="px" src="${Sprites.shipImg(d.type, owner, d.variant || 0)}" alt="${U.esc(t.name)}"></div>
       <b class="sc-name" title="${U.esc(d.name)}">${U.esc(d.name)}</b><small class="sc-type">${t.name}</small>
       ${this.bar('sh', shield, shieldMax)}${this.bar('hu', hull, hullMax)}
       <div class="sc-stats"><span title="Speed (turn order)">»${d.effects ? Battle.speedOf(d) : d.speed}</span><span title="Maneuverability (evasion chance)">◌${d.effects ? Battle.evasion(d) : d.maneuver}%</span>${d.upkeep != null && !opts.small && !t.monster && !t.structure ? `<span title="Upkeep per Cycle">⚙${d.upkeep}</span>` : ''}${d.quality != null && !opts.small && !t.structure ? `<span class="q ${d.quality >= 110 ? 'hi' : d.quality <= 90 ? 'lo' : ''}" title="Stat roll compared with the average ${U.esc(t.name)} of this rarity (100 = average)">Q${d.quality}</span>` : ''}</div>
-      ${opts.small ? '' : `<div class="sc-weps">${d.weapons.map((w) => this.weaponChip(w)).join('')}</div>`}
+      ${opts.small || opts.wepHover ? '' : `<div class="sc-weps">${d.weapons.map((w) => this.weaponChip(w)).join('')}</div>`}
       ${opts.extra || ''}${d.maint > 0 && !d.dead ? `<div class="maint-stamp" title="In maintenance for ${d.maint} more Cycle${d.maint > 1 ? 's' : ''}. It can fight, fatigued: −${Math.round((1 - DATA.maintenance.dmg) * 100)} % damage, shields start at ${Math.round(DATA.maintenance.shields * 100)} %.">⚙ MAINTENANCE${opts.small ? '' : ` · ${d.maint}`}</div>` : ''}
       ${!d.dead ? (d.effects || []).filter((e) => Battle.live(e) && DATA.battleEffects[e.key]).map((e, k) => { const x = DATA.battleEffects[e.key];
         const left = e.turns > 0 ? `${e.turns} more turn${e.turns > 1 ? 's' : ''}` : e.until != null ? 'until the round ends' : 'for the rest of the battle';

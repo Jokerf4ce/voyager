@@ -60,9 +60,18 @@ Object.assign(UI, {
     const text = el.dataset.hint;
     if (!text) return;
     this.hintEl = el;
-    card.innerHTML = this.hintHtml(text, el.dataset.hintHead);
+    card.innerHTML = el.dataset.hintHtml != null ? `${el.dataset.hintHead ? `<div class="hint-head">${U.esc(el.dataset.hintHead)}</div>` : ''}${el.dataset.hintHtml}` : this.hintHtml(text, el.dataset.hintHead);
     card.classList.add('show');
     this.placeAtCursor(card, el);
+  },
+
+  // The element under a hover card was redrawn (the battle board updates while you hover): follow its successor, a
+  // battle ship by its data-unit, else close the card.
+  rehint() {
+    const el = this.hintEl;
+    if (!el || el.isConnected) return;
+    const next = el.dataset.unit != null ? document.querySelector(`[data-unit="${el.dataset.unit}"]`) : null;
+    if (next && next.dataset.hint && (!this.mouse || next.matches(':hover'))) this.showHint(next); else this.hideHint();
   },
 
   hideHint() { this.hintEl = null; const card = this.$('hint'); if (card) card.classList.remove('show'); },

@@ -2,6 +2,8 @@
 
 Versions: MINOR for new features, PATCH for fixes and tweaks. The version shown in the game's bottom-right corner comes from `js/version.js`.
 
+## 1.0.12 — 2026-12-04
+- **Battle board: weapons on hover.** Ship cards in battle no longer list their weapons under the ship, which leaves more room for the board. Hover a ship (yours or the enemy's) to see its weapons in a hover card, with damage, damage type, accuracy and recharge, or a special weapon's effect. The card stays open while the board updates. Your acting ship's weapons are still the fire buttons under the board.
 ## 1.0.11 — 2026-12-04
 - **Fix:** Void monster weapons (and Citadel Guard weapons) showed damage with decimals such as 13.7. Their guns are now grown in whole numbers, saved games round the guns already in play on load, and weapon chips always show whole numbers.
 ## 1.0.10 — 2026-12-04

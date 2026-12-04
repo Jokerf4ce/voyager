@@ -411,7 +411,7 @@ document.addEventListener('scroll', () => UI.hideHint(), true);
 document.addEventListener('focusin', (ev) => { const el = ev.target.closest && ev.target.closest('[data-hint], [title]'); if (el && !el.closest('#top-res')) UI.showHint(el); });
 document.addEventListener('focusout', () => UI.hideHint());
 // a card whose element vanished in a re-render (battles update the board while you hover)
-setInterval(() => { if (UI.hintEl && !UI.hintEl.isConnected) UI.hideHint(); }, 300);
+setInterval(() => { if (UI.hintEl && !UI.hintEl.isConnected) UI.rehint(); }, 120);
 
 // Sliders and other inputs use data-input instead of data-act.
 document.addEventListener('input', (ev) => {

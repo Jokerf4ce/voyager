@@ -119,7 +119,7 @@ Object.assign(UI, {
     const attrs = `data-unit="${i}"` + (u.side === 'player' ? ` data-droplane="${v.planLane(u)}"` : '') + (acting && myTurn ? ' draggable="true" data-drag="1"' : '');
     const mvAge = mv ? Date.now() - b.moves.t : 0, psAge = ps ? Date.now() - this.planSlide.t : 0;
     const style = [mv ? `--dl:${mv[1]};animation-delay:-${mvAge}ms,-${mvAge}ms` : '', ps ? `--dl:${ps[1]};animation-delay:-${psAge}ms` : ''].filter(Boolean).join(';');
-    return this.shipCard(u, { owner: u.side === 'player' ? 'player' : v.enemyOwner, cls, extra, attrs, style });
+    return this.shipCard(u, { owner: u.side === 'player' ? 'player' : v.enemyOwner, cls, extra, attrs, style, wepHover: true }); // weapons on hover (v1.0.12)
   },
 
   // The latest effect on a unit (b.fx): a shield shimmer and hull sparks with the damage numbers, or a floating label

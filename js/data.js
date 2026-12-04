@@ -758,7 +758,7 @@ DATA.tutorial = [
   },
   {
     screen: 'battle', demo: 'fight', pos: 'side', target: '#board .bcontrols', title: 'Your turn',
-    text: 'On your ship\'s turn, pick one:<br>• <b>Fire</b> a weapon. Each button shows the damage and hit chance; small, fast ships can make you <b>MISS</b>.<br>• <b>Restore</b>: hold position and regain {restore}; that ship then needs 3 turns before it can Restore again.<br>• <b>Move</b>: drag the ship to another lane, or use ◀ ▶ on its card. Ships in between slide over.<br><br>Try it: this practice fight doesn\'t count.<br><br>Your fleet\'s <b>officer</b> sits next to its name below the ships: the <b>★ ability</b> can be used once per battle, on your turn, and doesn\'t use the ship\'s turn.'
+    text: 'On your ship\'s turn, pick one:<br>• <b>Fire</b> a weapon. Each button shows the damage and hit chance (hover any ship to see its weapons); small, fast ships can make you <b>MISS</b>.<br>• <b>Restore</b>: hold position and regain {restore}; that ship then needs 3 turns before it can Restore again.<br>• <b>Move</b>: drag the ship to another lane, or use ◀ ▶ on its card. Ships in between slide over.<br><br>Try it: this practice fight doesn\'t count.<br><br>Your fleet\'s <b>officer</b> sits next to its name below the ships: the <b>★ ability</b> can be used once per battle, on your turn, and doesn\'t use the ship\'s turn.'
   },
   {
     screen: 'battle', demo: 'fight', pos: 'side', target: '#board .bhead2 .btnrow', title: 'Auto, and after the fight',

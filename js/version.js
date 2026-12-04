@@ -1,3 +1,3 @@
 // Voyager — build version. Bump this with every change and add a line to CHANGELOG.md.
 // Format: MAJOR.MINOR.PATCH — MINOR for new features, PATCH for fixes and tweaks.
-const VERSION = { number: '1.0.11', date: '2026-12-04' };
+const VERSION = { number: '1.0.12', date: '2026-12-04' };
